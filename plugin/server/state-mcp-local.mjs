@@ -49154,8 +49154,8 @@ AFTER: update state.json harvest_cursors.calendar to the current ISO timestamp; 
 };
 var system_map_generated_default = {
   schema_version: 1,
-  generated_at: "2026-10-01T15:29:17Z",
-  plugin_version: "5.6.4",
+  generated_at: "2026-10-01T22:08:48Z",
+  plugin_version: "5.6.5",
   columns: [
     {
       id: "sources",
@@ -49675,7 +49675,7 @@ var system_map_generated_default = {
       kind: "skill",
       column: "generate",
       label: "project-console",
-      desc: "Open Project State where it lives \u2014 'open my console', 'where's my dashboard', 'open the admin', 'show me Runs'. Cloud projects: the Console, Admin and Runs pages. Local ones: the kanban or a snapshot. Both: says which is which.",
+      desc: "Open Project State where it lives \u2014 'open my console', 'open the admin', 'show me Runs'. Cloud: the Console pages; local: the kanban or a snapshot. Org admins: 'publish our console' puts the org's own pages in their account.",
       path: "skills/project-console",
       tier: "P2",
       capability: null,
