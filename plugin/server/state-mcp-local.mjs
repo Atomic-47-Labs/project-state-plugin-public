@@ -49106,8 +49106,8 @@ AFTER: update state.json harvest_cursors.calendar to the current ISO timestamp; 
 };
 var system_map_generated_default = {
   schema_version: 1,
-  generated_at: "2026-10-01T00:20:51Z",
-  plugin_version: "5.6.0",
+  generated_at: "2026-10-01T03:29:41Z",
+  plugin_version: "5.6.1",
   columns: [
     {
       id: "sources",
@@ -60078,6 +60078,34 @@ function checkParses(rel, text) {
     }
   }
 }
+var metaStamped = (d) => !!d && typeof d === "object" && !Array.isArray(d) && !!d.meta && typeof d.meta === "object" && !Array.isArray(d.meta) && ("last_modified" in d.meta || "created" in d.meta);
+function stampMeta(text, d, email3, isNew) {
+  const now = (/* @__PURE__ */ new Date()).toISOString();
+  const fields = { ...isNew && !d.meta.created ? { created: now, created_by: email3 } : {}, last_modified: now, last_modified_by: email3 };
+  const leftover = ["last_modified", "last_modified_by"].filter((k) => k in d);
+  const base = leftover.length ? patchYamlText(text, {}, leftover) : text;
+  const lines = base.split("\n"), m = lines.findIndex((l) => /^meta:\s*$/.test(l));
+  if (m >= 0) {
+    let end = m + 1;
+    while (end < lines.length && (lines[end] === "" || /^\s/.test(lines[end]))) end++;
+    while (end > m + 1 && lines[end - 1].trim() === "") end--;
+    const ind = (lines.slice(m + 1, end).find((l) => l.trim()) || "  x").match(/^\s*/)[0];
+    for (const [k, v3] of Object.entries(fields)) {
+      const line = `${ind}${k}: ${JSON.stringify(v3)}`, at = lines.slice(m + 1, end).findIndex((l) => l.startsWith(`${ind}${k}:`));
+      if (at >= 0) lines[m + 1 + at] = line;
+      else {
+        lines.splice(end, 0, line);
+        end++;
+      }
+    }
+    const out = lines.join("\n"), want = { ...yaml.load(base), meta: { ...d.meta, ...fields } };
+    try {
+      if (JSON.stringify(yaml.load(out)) === JSON.stringify(want)) return out;
+    } catch {
+    }
+  }
+  return patchYamlText(text, { meta: { ...d.meta, ...fields } }, leftover);
+}
 function stamp(rel, text, email3, isNew) {
   const now = (/* @__PURE__ */ new Date()).toISOString();
   const set4 = { last_modified: now, last_modified_by: email3, ...isNew ? { created: now, created_by: email3 } : {} };
@@ -60085,6 +60113,7 @@ function stamp(rel, text, email3, isNew) {
   try {
     if (ext === ".yaml" || ext === ".yml") {
       const d = yaml.load(text);
+      if (metaStamped(d)) return stampMeta(text, d, email3, isNew);
       if (d && typeof d === "object" && !Array.isArray(d)) {
         if (!isNew || !("created" in d)) return patchYamlText(text, isNew && "created" in d ? { last_modified: now, last_modified_by: email3 } : set4);
       }
@@ -60315,7 +60344,13 @@ function registerWriteTools(server2, { store: store2, control, principal: princi
       if (base_sha256 && sha256(Buffer.from(text)) !== base_sha256) throw new Error(`${rel} has changed since you read it; read it again`);
       const full = { ...set4, last_modified: (/* @__PURE__ */ new Date()).toISOString(), last_modified_by: email3 };
       const ext = path34.extname(rel).toLowerCase();
-      const next = ext === ".md" ? patchFrontmatter(text, full, unset) : ext === ".yaml" || ext === ".yml" ? patchYamlText(text, full, unset) : ext === ".json" ? patchJsonText(text, set4, unset, rel) : null;
+      const yamlNext = () => {
+        const d = yaml.load(text);
+        if (!metaStamped(d)) return patchYamlText(text, full, unset);
+        const t = patchYamlText(text, set4, unset);
+        return stampMeta(t, yaml.load(t), email3, false);
+      };
+      const next = ext === ".md" ? patchFrontmatter(text, full, unset) : ext === ".yaml" || ext === ".yml" ? yamlNext() : ext === ".json" ? patchJsonText(text, set4, unset, rel) : null;
       if (next == null) throw new Error(`entity_patch works on .yaml, .json and .md files; write ${rel} whole with entity_put (content)`);
       checkParses(rel, next);
       fs29.writeFileSync(abs, next);
