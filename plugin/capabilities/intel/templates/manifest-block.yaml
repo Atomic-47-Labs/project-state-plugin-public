@@ -14,7 +14,11 @@ capabilities:
     competitive:                   # the competitive layer — docs/INTEL-CI-SPEC.md §4 (OCI v0.1, L1)
       self_entity: ~               # INT-E-NNN of type self; REQUIRED by intel-battlecard / deal-coach, not by enable
       competitors: []              # INT-E ids in scope; empty = every entity of type competitor
-      audiences: []                # - {id: cio-enterprise, persona: cio, segment: enterprise, geography: NA}
+      audiences: []                # - {id: cio-enterprise, persona: cio, segment: enterprise, geography: NA, weights: {data-location: 3, entry-price: 2}}
+      dimensions: []               # the comparison matrix's factors (intel-compare); empty = templates/dimensions.yaml.
+                                   #   - {id, label, question, categories: [...], audiences: [], scale: {1: ..., 3: ..., 5: ...}} — no scale = descriptive
+      compare:
+        rank_min_coverage: 0.6     # a subject is ranked only when evidenced cells carry this share of the audience's weight
       half_lives_days:             # OCI §3.3 defaults — freshness is DERIVED from these, never authored
         pricing: 90
         packaging: 90

@@ -177,8 +177,8 @@ class Facility:
 
     # ── projections ──────────────────────────────────────────────────────────
     def projections(self):
-        """Every generated file the validator polices: profiles, battlecards, deal briefs, briefs, win-loss analyses, kept answers."""
-        pats = ["intel/profiles/*.md", "intel/battlecards/*.md", "intel/deals/*/brief.md", "intel/reports/brief-*.md", "intel/reports/winloss-*.md", "intel/answers/*.md"]
+        """Every generated file the validator polices: profiles, battlecards, deal briefs, briefs, win-loss analyses, kept answers, matrices."""
+        pats = ["intel/profiles/*.md", "intel/battlecards/*.md", "intel/deals/*/brief.md", "intel/reports/brief-*.md", "intel/reports/winloss-*.md", "intel/answers/*.md", "intel/matrices/*.md"]
         out = []
         for pat in pats:
             for f in sorted(self.root.glob(pat)):

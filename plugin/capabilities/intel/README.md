@@ -52,8 +52,11 @@ inbox — into ranked moves), `intel-brief` (the period's material changes, allo
 changed), `intel-ask` (answers from retrieved claims, staleness inline, unknown is an answer).
 Every material line of every projection carries `[INT-C-…]`; a hand-edited projection is a fork.
 The **Competitive** page (`views/build-intel-competitive.py`) is the second declared report:
-coverage per competitor by freshness, the contested grid, open unknowns, battlecard currency,
-30 days of change events. `samples/competitive.html` is its fixture render.
+the latest brief first, coverage per competitor by freshness, the profiles, the contested grid,
+open unknowns, battlecard currency with each card readable in place, 30 days of change events.
+`samples/competitive.html` is its fixture render. From 1.2.1, `intel-compare` adds the comparison
+matrix (`intel/matrices/`): every competitor and us on declared dimensions, each cell cited and scored on a
+rubric, totals always shown with their coverage — derived by `scripts/compare.py`, never by the model.
 
 ## Watch, learn, measure (1.2) — `docs/INTEL-CI-SPEC.md` §14
 

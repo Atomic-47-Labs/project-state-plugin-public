@@ -33587,6 +33587,26 @@ var registry_default = {
       ],
       format: "any"
     },
+    "intel:intel/matrices": {
+      source: "capability:intel",
+      capability: "intel",
+      entity: false,
+      common: [],
+      required: [],
+      enums: {},
+      strict_enums: false,
+      kind_aliases: [],
+      append_only: false,
+      append_only_log: false,
+      line_requires_one_of: null,
+      history_by_date: null,
+      derived: false,
+      doc: null,
+      patterns: [
+        "intel/matrices/**"
+      ],
+      format: "any"
+    },
     "intel:agenda.yaml": {
       source: "capability:intel",
       capability: "intel",
@@ -35430,6 +35450,10 @@ var registry_default = {
     [
       "intel/mandates/**",
       "intel:intel/mandates"
+    ],
+    [
+      "intel/matrices/**",
+      "intel:intel/matrices"
     ],
     [
       "intel/profiles/**",
@@ -49106,8 +49130,8 @@ AFTER: update state.json harvest_cursors.calendar to the current ISO timestamp; 
 };
 var system_map_generated_default = {
   schema_version: 1,
-  generated_at: "2026-10-01T03:29:41Z",
-  plugin_version: "5.6.1",
+  generated_at: "2026-10-01T13:08:27Z",
+  plugin_version: "5.6.2",
   columns: [
     {
       id: "sources",
@@ -49995,6 +50019,18 @@ var system_map_generated_default = {
       role: null
     },
     {
+      id: "skill:intel-compare",
+      kind: "skill",
+      column: "generate",
+      label: "intel-compare",
+      desc: "Build the comparison matrix \u2014 'compare us with competitors', 'feature matrix', 'score the competitors', 'how do we stack up'. Every competitor and us on declared dimensions, each cell cited and scored; totals with coverage.",
+      path: "capabilities/intel/skills/intel-compare",
+      tier: "capability",
+      capability: "intel",
+      profile_driven: false,
+      role: null
+    },
+    {
       id: "skill:intel-deal-coach",
       kind: "skill",
       column: "generate",
@@ -50475,7 +50511,7 @@ var system_map_generated_default = {
       kind: "report",
       column: "reports",
       label: "Competitive projections",
-      desc: "The competitive layer's regenerable projections \u2014 competitor profiles, battlecards, deal briefs, the monthly brief, kept answers \u2014 every material line citing claim ids; the weekly claim refresh.",
+      desc: "The competitive layer's regenerable projections \u2014 competitor profiles, battlecards, deal briefs, the monthly brief, the comparison matrix, kept answers \u2014 every material line citing claim ids; the weekly claim refresh.",
       capability: "intel"
     },
     {
@@ -50625,7 +50661,7 @@ var system_map_generated_default = {
       column: "control",
       label: "intel capability",
       sub: "bundles intel-default",
-      desc: "Teaches a project to hold its competitive and ecosystem intelligence natively:\nentities (the players), append-only signals (the findings), and mandates\n(engagements with intel context) as first-class substrate kinds \u2014 harvested by\nresearch runs and inbox drains, surfaced through the one daily briefing, scheduled\nby the one reporting matrix. 1.1 adds the competitive layer \u2014 claims as the atom\n(epistemic status, derived freshness, supersession, surfaced conflicts) and the\nseller-facing projections: an implementation of Open Competitive Intelligence v0.1 at\nL1 Grounded (docs/INTEL-CI-SPEC.md). 1.2 adds the scheduled change monitor and win-loss\nanalysis (L2 Connected), the OCI \xA713 evaluation harness over a golden set (L3), and the\nmigration from a standalone intel-state facility. Replaces the standalone intel-state facility shape\nper decision 2026-08-28-intel-capability-only; the org's standing desk is a\nProject with this capability enabled.",
+      desc: "Teaches a project to hold its competitive and ecosystem intelligence natively:\nentities (the players), append-only signals (the findings), and mandates\n(engagements with intel context) as first-class substrate kinds \u2014 harvested by\nresearch runs and inbox drains, surfaced through the one daily briefing, scheduled\nby the one reporting matrix. 1.1 adds the competitive layer \u2014 claims as the atom\n(epistemic status, derived freshness, supersession, surfaced conflicts) and the\nseller-facing projections: an implementation of Open Competitive Intelligence v0.1 at\nL1 Grounded (docs/INTEL-CI-SPEC.md). 1.2 adds the scheduled change monitor and win-loss\nanalysis (L2 Connected), the OCI \xA713 evaluation harness over a golden set (L3), and the\nmigration from a standalone intel-state facility. 1.2.1 adds the comparison matrix\n(intel-compare): every competitor and us on declared dimensions, each cell cited and scored\non a rubric, totals shown with the share of the weight the evidence covers\n(docs/INTEL-COMPARE-AND-MAP-SPEC.md). Replaces the standalone intel-state facility shape\nper decision 2026-08-28-intel-capability-only; the org's standing desk is a\nProject with this capability enabled.",
       path: "capabilities/intel",
       capability: "intel"
     },
@@ -52298,6 +52334,36 @@ var system_map_generated_default = {
     {
       kind: "harvest",
       source: "source:operator",
+      target: "skill:intel-compare"
+    },
+    {
+      kind: "read",
+      source: "substrate:manifest",
+      target: "skill:intel-compare"
+    },
+    {
+      kind: "rw",
+      source: "skill:intel-compare",
+      target: "substrate:intel"
+    },
+    {
+      kind: "write",
+      source: "skill:intel-compare",
+      target: "substrate:log"
+    },
+    {
+      kind: "call",
+      source: "skill:intel-compare",
+      target: "skill:intel-harvester"
+    },
+    {
+      kind: "produce",
+      source: "skill:intel-compare",
+      target: "report:intel-competitive"
+    },
+    {
+      kind: "harvest",
+      source: "source:operator",
       target: "skill:intel-deal-coach"
     },
     {
@@ -53638,6 +53704,11 @@ var system_map_generated_default = {
     {
       kind: "provide",
       source: "cap:intel",
+      target: "skill:intel-compare"
+    },
+    {
+      kind: "provide",
+      source: "cap:intel",
       target: "pack:intel-default"
     },
     {
@@ -54921,6 +54992,18 @@ var system_map_generated_default = {
       family: "intel-winloss"
     },
     {
+      pack: "intel-default",
+      id: "intel-monthly-comparison",
+      report: "intel-monthly-comparison",
+      stakeholder: "internal",
+      cadence: "monthly",
+      format: "markdown",
+      surface: "intel/matrices/comparison-{date}.md",
+      generator: "intel-compare",
+      profile: null,
+      family: "intel-competitive"
+    },
+    {
       pack: "portfolio-default",
       id: "portfolio-weekly-collect",
       report: "portfolio-weekly-collect",
@@ -55249,6 +55332,22 @@ var system_map_generated_default = {
           "runner"
         ],
         missing_for: {},
+        binding: null
+      },
+      "intel-compare": {
+        requires: [
+          "memory",
+          "python"
+        ],
+        targets: [
+          "local",
+          "runner"
+        ],
+        missing_for: {
+          "claude-ai": [
+            "python"
+          ]
+        },
         binding: null
       },
       "intel-deal-coach": {
@@ -56187,15 +56286,15 @@ var system_map_generated_default = {
     }
   },
   counts: {
-    skills: 68,
+    skills: 69,
     substrate: 25,
     reports: 28,
     surfaces: 11,
     sources: 14,
     packs: 21,
     capabilities: 5,
-    matrix_entries: 75,
-    edges: 615
+    matrix_entries: 76,
+    edges: 622
   },
   warnings: []
 };

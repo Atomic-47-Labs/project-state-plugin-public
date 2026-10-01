@@ -27,3 +27,5 @@ events:
   - intel.winloss.recorded       # payload: id, deal_ref, outcome, competitor, has_buyer_evidence
   - intel.winloss.evidenced      # buyer evidence added to a record after the close (interview, debrief letter)
   - intel.winloss.analyzed       # payload: report path, sample size, divergence rate, segments
+  # ── the comparison matrix (1.2.1) ─────────────────────────────────────────────
+  - intel.matrix.generated       # payload: path, audience, health

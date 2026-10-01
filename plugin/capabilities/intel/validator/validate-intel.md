@@ -80,4 +80,11 @@ Report findings plainly; fix nothing silently.
 21. **Evaluation (L3 claimed).** When `competitive.conformance_target` is `L3`,
     `scripts/eval_metrics.py` over the project passes every OCI §13.2 threshold it can measure —
     report each failing line; the claim of L3 is withdrawn until they pass.
+22. **Comparison matrices.** `python3 scripts/compare.py <facility> check` passes: every cell's claims
+    resolve, are about that cell's subject and were current when the matrix was generated; a cell
+    citing one side of an open conflict cites the other; each cell's `state`, `provisional` and
+    `stale` equal what its claims give under the spec's §1.3 rules; scores sit on the dimension's
+    scale, never on an unknown, no-claim or descriptive cell; `versus`, `totals` and `health` equal
+    what the script computes; frontmatter `claims:` equals the ids cited; a hash that differs from
+    `state/intel.json` is a fork. Fail on any of these.
 

@@ -8,7 +8,10 @@ Reads:
     intel/entities/*.yaml         the registry (self, competitors)
     intel/claims/*.yaml           the atoms — freshness is DERIVED here from the half-life table
     intel/changes/*.yaml          change events (noise omitted)
-    intel/battlecards/*.md        projection frontmatter (generated_at) for currency
+    intel/battlecards/*.md        projection frontmatter (generated_at) for currency, and the card itself
+    intel/profiles/*.md           the competitor profiles, readable in place
+    intel/reports/brief-*.md      the latest competitive brief (intel-brief), shown first
+    intel/matrices/*.md           the comparison matrix (intel-compare), drawn from its own frontmatter
     state/intel.json              projection hashes (forks are flagged); the monitor's cursors
     intel/watch.yaml, intel/winloss/*.yaml   (1.2) the watch list and the win-loss records
 
@@ -20,6 +23,8 @@ unknowns on P0 competitors, battlecard currency, and the last 30 days of change 
 1.2 two more (§14.4): the watch list as the monitor last read it, and what closed deals teach —
 sellers' reasons against buyers', every pattern with its sample. Those two reuse
 capabilities/intel/scripts (monitor.plan, winloss.analyse), so the report and the skills agree.
+The projections are readable in place: the latest brief opens the page, and every profile and
+battlecard is a <details> under its section — the page carries the synthesis, not only its health.
 """
 from __future__ import annotations
 
@@ -102,6 +107,74 @@ def scalar(v):
     if isinstance(v, list):
         return v[0] if v else None
     return v
+
+
+def body_of(text: str) -> str:
+    """A markdown projection without its frontmatter."""
+    if text and text.startswith("---"):
+        end = text.find("\n---", 3)
+        if end >= 0:
+            return text[end + 4:].lstrip("\n")
+    return text or ""
+
+
+def _inline(s: str) -> str:
+    s = esc(s)
+    s = re.sub(r"`([^`]+)`", r"<code>\1</code>", s)
+    s = re.sub(r"\*\*([^*]+)\*\*", r"<b>\1</b>", s)
+    s = re.sub(r"(?<![\w*])\*([^*\n]+)\*(?![\w*])", r"<i>\1</i>", s)
+    s = re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", r'<a href="\2" rel="noopener">\1</a>', s)
+    return s
+
+
+def md_html(src: str) -> str:
+    """The markdown the intel projections use — headings, paragraphs, lists, quotes, tables — as HTML.
+    No scripts, no external resources: the report stays a self-contained page."""
+    out, para, lst, i = [], [], None, 0
+    lines = (src or "").splitlines()
+
+    def flush():
+        nonlocal para, lst
+        if para:
+            out.append("<p>" + _inline(" ".join(para)) + "</p>"); para = []
+        if lst:
+            out.append(f"<{lst[0]}>" + "".join(f"<li>{_inline(x)}</li>" for x in lst[1]) + f"</{lst[0]}>"); lst = None
+    while i < len(lines):
+        ln = lines[i].rstrip()
+        if not ln.strip():
+            flush(); i += 1; continue
+        m = re.match(r"^(#{1,6})\s+(.*)$", ln)
+        if m:
+            flush(); lvl = min(len(m.group(1)) + 1, 6); out.append(f"<h{lvl}>{_inline(m.group(2))}</h{lvl}>"); i += 1; continue
+        if ln.lstrip().startswith("|") and i + 1 < len(lines) and re.match(r"^\s*\|[\s:|-]+\|\s*$", lines[i + 1]):
+            flush()
+            cells = lambda r: [c.strip() for c in r.strip().strip("|").split("|")]
+            head = cells(ln); i += 2; rows = []
+            while i < len(lines) and lines[i].lstrip().startswith("|"):
+                rows.append(cells(lines[i])); i += 1
+            out.append('<div class="tbl"><table><thead><tr>' + "".join(f"<th>{_inline(c)}</th>" for c in head) + "</tr></thead><tbody>"
+                       + "".join("<tr>" + "".join(f"<td>{_inline(c)}</td>" for c in r) + "</tr>" for r in rows) + "</tbody></table></div>")
+            continue
+        if ln.startswith(">"):
+            flush(); q = []
+            while i < len(lines) and lines[i].startswith(">"):
+                q.append(lines[i].lstrip(">").strip()); i += 1
+            out.append("<blockquote>" + _inline(" ".join(q)) + "</blockquote>"); continue
+        m = re.match(r"^\s*([-*]|\d+[.)])\s+(.*)$", ln)
+        if m:
+            kind = "ol" if m.group(1)[0].isdigit() else "ul"
+            if para:
+                flush()
+            if not lst or lst[0] != kind:
+                flush(); lst = (kind, [])
+            lst[1].append(m.group(2)); i += 1; continue
+        if lst and ln.startswith("  "):
+            lst[1][-1] += " " + ln.strip(); i += 1; continue
+        if lst:
+            flush()
+        para.append(ln.strip()); i += 1
+    flush()
+    return "\n".join(out)
 
 
 def main(argv=None) -> int:
@@ -219,7 +292,7 @@ def main(argv=None) -> int:
 
     # ── 4. battlecard currency ───────────────────────────────────────────────
     proj = (state.get("projections") or {})
-    cards = []
+    cards, card_text = [], {}
     for p in sorted((fac / "intel" / "battlecards").glob("*.md")):
         fm, text = frontmatter(p)
         if not fm:
@@ -231,11 +304,96 @@ def main(argv=None) -> int:
         forked = bool(rec.get("sha256")) and hashlib.sha256(text.encode("utf-8")).hexdigest() != rec.get("sha256")
         h = (fm.get("health") or {})
         cards.append((p.name, sid, gen, len(newer), forked, h.get("stale_claims_used", "—"), h.get("unsourced_lines", "—"), (fm.get("audience") or {}).get("id")))
+        card_text[p.name] = body_of(text)
     card_rows = "".join(
         f'<tr><td class="lbl">{esc(ents.get(sid, {}).get("name") or sid)}{(" · " + esc(aud)) if aud else ""}</td><td class="mono">{gen or "?"}</td>'
         f'<td>{("<span class=badge-warn>behind by " + str(n) + " material claim(s)</span>") if n else "<span class=badge-ok>current</span>"}{" <span class=badge-crit>fork — edited after generation</span>" if fk else ""}</td>'
         f'<td class="num">{esc(st)}</td><td class="num">{esc(us)}</td></tr>'
         for (fn, sid, gen, n, fk, st, us, aud) in cards) or '<tr><td colspan="5" class="mut">No battlecard yet — run intel-battlecard on a competitor once its claims exist.</td></tr>'
+    card_docs = "".join(
+        f'<details class="doc"><summary><b>{esc(ents.get(sid, {}).get("name") or sid)}</b>{(" · " + esc(aud)) if aud else " · general"}<span class="tiny"> · generated {gen or "?"} · intel/battlecards/{esc(fn)}</span></summary><div class="prose">{md_html(card_text.get(fn, ""))}</div></details>'
+        for (fn, sid, gen, n, fk, st, us, aud) in cards)
+
+    # ── 4b. the profiles and the latest brief: the synthesis, readable in place ──
+    profiles = []
+    for p in sorted((fac / "intel" / "profiles").glob("*.md")):
+        fm, text = frontmatter(p)
+        if not fm:
+            continue
+        sid = fm.get("subject"); cov = fm.get("coverage") or {}
+        profiles.append({"path": "intel/profiles/" + p.name, "subject": sid, "name": (ents.get(sid) or {}).get("name") or sid, "self": sid == self_id,
+                         "priority": (ents.get(sid) or {}).get("priority"), "generated": str(fm.get("generated_at") or "")[:10] or None,
+                         "claims": len(fm.get("claims") or []), "fresh": cov.get("fresh"), "aging": cov.get("aging"), "stale": cov.get("stale"),
+                         "uncovered": cov.get("categories_uncovered") or [], "body": body_of(text)})
+    profiles.sort(key=lambda x: (not x["self"], str(x["priority"] or "P9"), str(x["name"])))
+    profile_docs = "".join(
+        f'<details class="doc"><summary><b>{("us · " if x["self"] else "") + esc(x["name"])}</b><span class="tiny"> · {esc(x["priority"] or "")} · {x["claims"]} claim(s): {x["fresh"] or 0} fresh, {x["aging"] or 0} aging, {x["stale"] or 0} stale · generated {esc(x["generated"] or "?")}</span></summary><div class="prose">{md_html(x["body"])}</div></details>'
+        for x in profiles) or '<p class="mut">No profile yet — intel-harvester competitor &lt;id&gt; writes one per competitor.</p>'
+    brief = None
+    briefs = sorted((fac / "intel" / "reports").glob("brief-*.md"))
+    if briefs:
+        fm, text = frontmatter(briefs[-1])
+        fm = fm or {}
+        brief = {"path": "intel/reports/" + briefs[-1].name, "period": str(fm.get("period") or briefs[-1].stem[6:]), "audience": fm.get("audience"),
+                 "generated": str(fm.get("generated_at") or "")[:10] or None, "material_changes": fm.get("material_changes"), "body": body_of(text)}
+    # ── 4c. the comparison matrix (1.2.1): the newest general matrix, read from its own frontmatter ──
+    matrices = []
+    for p in sorted((fac / "intel" / "matrices").glob("*.md")):
+        fm, _text = frontmatter(p)
+        if fm and fm.get("kind") == "matrix":
+            matrices.append((str(fm.get("generated_at") or ""), "intel/matrices/" + p.name, fm))
+    matrices.sort(key=lambda x: x[0], reverse=True)
+    general = next((m for m in matrices if not m[2].get("audience")), matrices[0] if matrices else None)
+    matrix = None
+    matrix_html = '<div class="fig"><p class="mut">No comparison matrix yet. <b>intel-compare</b> puts every competitor and us on the declared dimensions — each cell cited and scored, totals with their coverage.</p></div>'
+    if general:
+        _, mpath, mf = general
+        gen = to_date(mf.get("generated_at"))
+        subj_ids = [s.get("id") for s in mf.get("subjects") or []]
+        behind = sum(1 for c in current if c["_subject"] in subj_ids and c.get("material") and gen and to_date(c.get("created")) and to_date(c.get("created")) > gen)
+        name_of = {s.get("id"): (("us · " if s.get("self") else "") + str(s.get("name") or s.get("id"))) for s in mf.get("subjects") or []}
+        matrix = {"path": mpath, "slug": mf.get("slug"), "audience": mf.get("audience"), "generated": str(mf.get("generated_at") or "")[:10] or None, "behind": behind,
+                  "dimensions": mf.get("dimensions") or [], "subjects": mf.get("subjects") or [], "cells": mf.get("cells") or [], "totals": mf.get("totals") or {},
+                  "versus": mf.get("versus") or [], "health": mf.get("health") or {}, "others": [{"path": p, "audience": f.get("audience"), "generated": str(f.get("generated_at") or "")[:10]} for _, p, f in matrices if p != mpath]}
+        by = {(c.get("subject"), c.get("dimension")): c for c in matrix["cells"]}
+        stmt = {c["id"]: c.get("statement") or "" for c in claims}
+
+        def mcell(c, dim):
+            st = c.get("state")
+            if st == "no-claim":
+                return '<td class="mx none" title="no claim — nobody has looked yet"></td>'
+            sc = c.get("score")
+            tip = esc(" · ".join(f'{i}: {stmt.get(i, "")[:140]}' for i in c.get("claims") or []))
+            ids = " ".join(c.get("claims") or [])
+            cls = f"mx {st}" + (" stale" if c.get("stale") else "")
+            shade = f' style="--s:{sc}"' if isinstance(sc, int) else ""
+            label = ("—" if st == "unknown" else f"{sc[0]}/{sc[1]}" if isinstance(sc, list) else (f"~{sc}" if c.get("provisional") else str(sc)) if sc is not None else "")
+            return (f'<td class="{cls}"{shade} title="{tip}"><div class="mv">{esc(c.get("value"))}</div>'
+                    f'<div class="ms"><b>{esc(label)}</b><span>{esc(st)}{" · stale" if c.get("stale") else ""}</span></div><div class="mi">{esc(ids)}</div></td>')
+        dims = matrix["dimensions"]
+        grid = ('<div class="tbl"><table class="mxt"><thead><tr><th></th>' + "".join(f'<th>{esc(d.get("label"))}{"" if d.get("scored") else "<br><span class=tiny>descriptive</span>"}</th>' for d in dims) + "</tr></thead><tbody>"
+                + "".join(f'<tr><td class="lbl">{esc(name_of.get(s))}</td>' + "".join(mcell(by.get((s, d.get("id")), {"state": "no-claim"}), d) for d in dims) + "</tr>" for s in subj_ids) + "</tbody></table></div>")
+        tot_html = ""
+        for key, t in (matrix["totals"] or {}).items():
+            trows = "".join(
+                f'<tr><td class="lbl">{esc(name_of.get(r["subject"]))}</td><td class="num">{r["score"] if r.get("score") is not None else "—"}</td>'
+                f'<td><div class="tb"><i style="width:{(100 * (r.get("score") or 0) / 5):.0f}%"></i></div></td>'
+                f'<td class="num">{round(100 * (r.get("coverage") or 0))}%</td><td class="num">{round(100 * (r.get("provisional_share") or 0))}%</td>'
+                f'<td>{"<span class=badge-ok>ranked</span>" if r.get("ranked") else "<span class=badge-warn>not enough evidence to rank</span>"}</td></tr>' for r in t.get("rows") or [])
+            tot_html += (f'<p class="cites"><b>{esc("unweighted" if key == "all" else key)}</b> — scored cells only; a subject ranks when evidenced cells hold '
+                         f'{round(100 * (t.get("rank_min_coverage") or 0.6))}% of the weight</p><div class="tbl"><table><thead><tr><th>Subject</th><th class="num">Score</th><th>of 5</th>'
+                         f'<th class="num">Coverage</th><th class="num">Provisional</th><th></th></tr></thead><tbody>{trows}</tbody></table></div>')
+        h_ = matrix["health"]
+        matrix_html = (f'<div class="fig"><p class="cites">{esc(mpath)} · generated {esc(matrix["generated"])}'
+                       f'{(" · <span class=badge-warn>behind by " + str(behind) + " material claim(s)</span>") if behind else ""} · '
+                       f'{h_.get("evidenced", 0)} evidenced · {h_.get("inferred", 0)} inferred · {h_.get("unknown", 0)} unknown · {h_.get("no_claim", 0)} no claim · '
+                       f'{h_.get("contested", 0)} contested · {h_.get("stale", 0)} stale</p>{grid}'
+                       '<div class="legend"><span><i class="lg-ev"></i>evidenced — the score shades the cell</span><span><i class="lg-inf"></i>~ provisional: inferred or low-confidence</span>'
+                       '<span><i class="lg-unk"></i>— unknown: searched, nothing found</span><span><i class="lg-none"></i>blank: nobody has looked</span><span><i class="hatchbox"></i>stale</span></div>'
+                       f'{tot_html}<p class="cites">A missing cell is never a zero; a total weights what is evidenced and is not a verdict. Rubrics and weights are in the matrix file.</p></div>')
+
+    brief_html = (f'<div class="fig"><p class="cites">{esc(brief["path"])} · period {esc(brief["period"])} · for {esc(brief["audience"] or "—")} · generated {esc(brief["generated"] or "?")}</p><div class="prose">{md_html(brief["body"])}</div></div>'
+                  if brief else '<div class="fig"><p class="mut">No brief yet. <b>intel-brief</b> writes the period\'s synthesis — what changed, why it matters, what to do, what we are watching — to intel/reports/brief-YYYY-MM.md.</p></div>')
 
     # ── 5. changes, 30 days ──────────────────────────────────────────────────
     sx0, sx1 = 60, 936; spx = (sx1 - sx0) / 30
@@ -310,7 +468,10 @@ def main(argv=None) -> int:
             "conflicts": [{"subject": nm(sub), "category": cat, "pairs": [[{"id": x["id"], "status": x.get("epistemic_status"), "date": str(x.get("source_date") or x.get("retrieved_at") or ""), "statement": x.get("statement")} for x in pr] for pr in pairs]} for (sub, cat), pairs in sorted(open_conf.items())],
             "grid": [{"subject": nm(sid), "cells": [{"category": cat, "conflicts": len(open_conf.get((sid, cat), [])), "claims": sum(1 for c in current if c["_subject"] == sid and str(c.get("category")) == cat)} for cat in cats_used]} for sid in subjects],
             "unknowns": [{"id": c["id"], "subject": nm(c["_subject"]), "category": c.get("category"), "statement": c.get("statement"), "age_days": age(c), "past_half_life": age(c) > half.get(str(c.get("category")), 180)} for c in unk],
-            "battlecards": [{"file": f, "subject": nm(sid), "generated": (g.isoformat() if g else None), "behind": b, "forked": fk, "stale_used": su, "unsourced": us, "audience": au} for f, sid, g, b, fk, su, us, au in cards],
+            "battlecards": [{"file": f, "path": "intel/battlecards/" + f, "subject": nm(sid), "generated": (g.isoformat() if g else None), "behind": b, "forked": fk, "stale_used": su, "unsourced": us, "audience": au} for f, sid, g, b, fk, su, us, au in cards],
+            "profiles": [{k: v for k, v in x.items() if k != "body"} for x in profiles],
+            "brief": brief,
+            "matrix": matrix,
             "changes": [{"detected_at": str(x.get("detected_at")), "subject": nm(x.get("subject")), "type": x.get("change_type"), "significance": x.get("significance"), "before": x.get("before") or [], "after": x.get("after") or [], "action": x.get("recommended_action")} for x in sorted(recent, key=lambda x: str(x.get("detected_at")), reverse=True)],
             "noise_suppressed": noise_n, "claims_total": len(claims), "superseded": len(superseded),
             "monitor": ({"last_run": mon["last_run"], "due": [{k: r[k] for k in ("id", "name", "via", "categories", "last_checked", "last_status", "days_since")} | {"overdue": r["id"] in mon["overdue"]} for r in mon["due"]],
@@ -323,7 +484,7 @@ def main(argv=None) -> int:
     counts_html = '<div class="counts">' + "".join(f'<div class="c"><b>{v}</b><span>{k}</span></div>' for v, k in counts) + "</div>"
     self_note = (f'Self entity <b>{esc(ents[self_id].get("name"))}</b> ({esc(self_id)}) with {sum(1 for c in current if c["_subject"] == self_id)} claim(s).' if self_id in ents else '<b>No self entity declared</b> — nothing about us is provable; battlecards cannot pass the three-part test. Run intel-onboarding competitive.')
     page = PAGE.format(title=esc(name), now=esc(now_s), self_note=self_note, coverage=coverage_svg, legend=legend, counts=counts_html, contested=contested_svg, conf_rows=conf_rows or "", n_conf=n_conf,
-                       unk_rows=unk_rows, card_rows=card_rows, monitor=mon_html, winloss=wl_html, changes=changes_svg, change_rows=change_rows or '<tr><td colspan="6" class="mut">No material or notable change in the last 30 days.</td></tr>', noise=noise_n, nclaims=len(claims), nsup=len(superseded))
+                       unk_rows=unk_rows, card_rows=card_rows, card_docs=card_docs, profile_docs=profile_docs, brief=brief_html, matrix=matrix_html, monitor=mon_html, winloss=wl_html, changes=changes_svg, change_rows=change_rows or '<tr><td colspan="6" class="mut">No material or notable change in the last 30 days.</td></tr>', noise=noise_n, nclaims=len(claims), nsup=len(superseded))
     out = Path(args.out) if args.out else fac / "intel" / "reports" / "competitive.html"
     out.parent.mkdir(parents=True, exist_ok=True); out.write_text(page, encoding="utf-8")
     print(f"intel-competitive → {out}\n  as of {today} · {n_cur} current claims ({n_fresh} fresh, {n_stale_mat} material stale) · {n_conf} open conflict(s) · {len(unk)} P0 unknown(s) · {len(cards)} battlecard(s), {sum(1 for c in cards if c[3])} behind · {len(recent)} change(s) in 30 d")
@@ -351,14 +512,29 @@ svg .lbl{{font-weight:600;font-size:12.5px}}svg .onbar{{fill:#fff;font-size:11px
 td.num,th.num{{text-align:right;font-variant-numeric:tabular-nums}}td.lbl,.lbl{{font-weight:600}}.mut{{color:var(--muted)}}.tiny{{font-size:.78rem;color:var(--muted)}}td.mono{{font-family:var(--mono);font-size:.8rem}}
 .badge-ok,.badge-warn,.badge-crit{{display:inline-block;padding:1px 8px;border-radius:10px;font-size:.75rem;font-weight:600}}.badge-ok{{background:var(--ok-soft);color:var(--ok)}}.badge-warn{{background:var(--warn-soft);color:var(--warn)}}.badge-crit{{background:var(--crit-soft);color:var(--crit)}}
 .cites{{font-family:var(--mono);font-size:.74rem;color:var(--muted);margin:10px 0 0;line-height:1.7}}.cites b{{color:var(--accent);font-weight:500}}
+.mxt td.mx{{min-width:120px;font-size:.8rem;background:color-mix(in srgb,var(--accent) calc(var(--s,0)*9%),var(--paper))}}.mxt td.mx .mv{{font-weight:500}}.mxt td.mx .ms{{display:flex;gap:6px;align-items:baseline;margin-top:3px}}.mxt td.mx .ms b{{font-family:var(--serif);font-size:1rem}}.mxt td.mx .ms span,.mxt td.mx .mi{{font-family:var(--mono);font-size:.68rem;color:var(--muted)}}
+.mxt td.mx.inferred{{opacity:.62}}.mxt td.mx.unknown{{background:var(--paper);outline:1px dashed var(--rule);outline-offset:-4px}}.mxt td.mx.none{{background:transparent}}.mxt td.mx.contested{{background:var(--warn-soft)}}.mxt td.mx.stale{{background-image:repeating-linear-gradient(45deg,transparent 0 6px,color-mix(in srgb,var(--muted) 18%,transparent) 6px 8px)}}
+.tb{{width:120px;height:8px;background:var(--line);border-radius:4px;overflow:hidden}}.tb i{{display:block;height:100%;background:var(--accent)}}.legend i.lg-ev{{background:var(--accent)}}.legend i.lg-inf{{background:var(--accent-mid);opacity:.6}}.legend i.lg-unk{{border:1px dashed var(--rule)}}.legend i.lg-none{{border:1px solid var(--line)}}
+details.doc{{border-top:1px solid var(--line);padding:10px 0}}details.doc:first-child{{border-top:0}}details.doc>summary{{cursor:pointer;list-style-position:outside}}details.doc[open]>summary{{margin-bottom:8px}}
+.prose{{font-size:.92rem;max-width:78ch}}.prose h2,.prose h3,.prose h4{{font-family:var(--serif);font-weight:600;margin:18px 0 6px}}.prose h2{{font-size:1.3rem}}.prose h3{{font-size:1.1rem}}.prose h4{{font-size:1rem}}
+.prose p,.prose ul,.prose ol{{margin:6px 0}}.prose li{{margin:3px 0}}.prose blockquote{{margin:8px 0;padding:6px 12px;border-left:3px solid var(--line);color:var(--muted)}}.prose code{{font-family:var(--mono);font-size:.82em}}.prose .tbl{{margin:8px 0}}.prose a{{color:var(--accent)}}
 </style></head><body><div class="wrap">
   <div class="eyebrow">intel capability · competitive layer · generated by build-intel-competitive · {now}</div>
   <h1>{title} — competitive at a glance</h1>
   <p class="lede">Drawn from intel/claims (append-only), intel/changes, the battlecards' own frontmatter and the half-life table in the manifest. Freshness is derived here, never stored. Every mark carries its claim ids.</p>
   <div class="focus">{self_note}</div>
 
+  <section><header><div class="q">What does it add up to?</div><div class="w">The latest competitive brief · the period's synthesis from claims and change events, every material line cited</div></header>
+  {brief}</section>
+
   <section><header><div class="q">How much of each competitor is actually evidenced?</div><div class="w">Current claims per subject, stacked by derived freshness · the honesty budget, drawn</div></header>
   <div class="fig">{coverage}{legend}</div>{counts}</section>
+
+  <section><header><div class="q">What do we know about each competitor?</div><div class="w">The profiles, generated from claims · open one to read it · coverage shows what is thin</div></header>
+  <div class="fig">{profile_docs}</div></section>
+
+  <section><header><div class="q">How do they compare?</div><div class="w">Every competitor and us on the declared dimensions · each cell cited, its evidence state shown, scored on the dimension's rubric · totals always with their coverage</div></header>
+  {matrix}</section>
 
   <section><header><div class="q">Where do the sources disagree?</div><div class="w">Category × competitor · a filled cell is an open conflict, shown side by side and dated, never resolved silently</div></header>
   <div class="fig">{contested}<div class="tbl"><table><thead><tr><th>Subject</th><th>Category</th><th>Contested claims</th></tr></thead><tbody>{conf_rows}</tbody></table></div><p class="cites">{n_conf} open conflict(s). A new claim with <b>supersedes:</b> closes one; nothing else does.</p></div></section>
@@ -367,7 +543,7 @@ td.num,th.num{{text-align:right;font-variant-numeric:tabular-nums}}td.lbl,.lbl{{
   <div class="fig"><div class="tbl"><table><thead><tr><th>Competitor</th><th>Category</th><th>Unknown</th><th class="num">Age</th><th>Status</th></tr></thead><tbody>{unk_rows}</tbody></table></div></div></section>
 
   <section><header><div class="q">Are the battlecards current with the evidence?</div><div class="w">Each card's generation date against the newest material claim on its subject · a hand-edited card is a fork</div></header>
-  <div class="fig"><div class="tbl"><table><thead><tr><th>Battlecard</th><th>Generated</th><th>Currency</th><th class="num">Stale used</th><th class="num">Unsourced</th></tr></thead><tbody>{card_rows}</tbody></table></div></div></section>
+  <div class="fig"><div class="tbl"><table><thead><tr><th>Battlecard</th><th>Generated</th><th>Currency</th><th class="num">Stale used</th><th class="num">Unsourced</th></tr></thead><tbody>{card_rows}</tbody></table></div>{card_docs}</div></section>
 
   <section><header><div class="q">What changed in the last 30 days?</div><div class="w">Change events as claim deltas · material and notable only · {noise} noise event(s) suppressed</div></header>
   <div class="fig">{changes}<div class="tbl"><table><thead><tr><th>Detected</th><th>Subject</th><th>Type</th><th>Significance</th><th>Before → after</th><th>Action</th></tr></thead><tbody>{change_rows}</tbody></table></div>

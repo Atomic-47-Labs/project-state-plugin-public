@@ -232,6 +232,8 @@ details summary { cursor: pointer; color: var(--mid); font-family: var(--ps-seri
 .prose { font-size: 14.5px; line-height: 1.6; color: var(--ink-2); max-width: 72ch; }
 .prose h1, .prose h2, .prose h3 { margin: 1.1em 0 0.4em; color: var(--ink); } .prose h1 { font-size: 22px; } .prose h2 { font-size: 17px; } .prose h3 { font-size: 15px; }
 .prose p { margin: 0.6em 0; } .prose ul, .prose ol { padding-left: 1.3em; } .prose code { font-family: var(--ps-mono); font-size: 12.5px; background: var(--raised-2); padding: 1px 4px; }
+.prose .tbl { overflow-x: auto; margin: 0.8em 0; } .prose table { border-collapse: collapse; width: 100%; font-size: 13px; } .prose th, .prose td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--rule); } .prose th { font-family: var(--ps-mono); font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-3, var(--ink-2)); font-weight: 500; }
+.prose blockquote { margin: 0.8em 0; padding: 4px 12px; border-left: 3px solid var(--rule); color: var(--ink-3, var(--ink-2)); }
 .prose a.wl { color: var(--terra-deep); text-decoration: none; border-bottom: 1px solid var(--terra-soft); cursor: pointer; }
 .prose a.wl.missing { color: var(--rose); border-bottom-style: dashed; }
 
@@ -900,7 +902,26 @@ PS.md = (src, { onWiki } = {}) => {
   }
   let list = null, para = []
   const flush = () => { if (para.length) { out.append(h('p', {}, inline(para.join(' ')))); para = [] } }
-  for (const line of String(src).split('\n')) {
+  const lines = String(src).split('\n'), cells = (r) => r.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim())
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]
+    // a pipe table (header, separator, rows) and a block quote: the intel battlecards and briefs use both
+    if (/^\s*\|/.test(line) && /^\s*\|[\s:|-]+\|\s*$/.test(lines[i + 1] || '')) {
+      flush(); list = null
+      const head = cells(line), rows = []
+      for (i += 2; i < lines.length && /^\s*\|/.test(lines[i]); i++) rows.push(cells(lines[i]))
+      i--
+      out.append(h('div', { class: 'tbl' }, h('table', {}, h('thead', {}, h('tr', {}, head.map((c) => h('th', {}, inline(c))))), h('tbody', {}, rows.map((r) => h('tr', {}, r.map((c) => h('td', {}, inline(c)))))))))
+      continue
+    }
+    if (/^>/.test(line)) {
+      flush(); list = null
+      const q = []
+      for (; i < lines.length && /^>/.test(lines[i]); i++) q.push(lines[i].replace(/^>\s?/, ''))
+      i--
+      out.append(h('blockquote', {}, inline(q.join(' '))))
+      continue
+    }
     const hm = line.match(/^(#{1,4})\s+(.*)/), li = line.match(/^\s*([-*]|\d+\.)\s+(.*)/)
     if (hm) { flush(); list = null; out.append(h(`h${Math.min(4, hm[1].length + 1)}`, {}, inline(hm[2]))) }
     else if (li) { flush(); if (!list) { list = h(/\d/.test(li[1]) ? 'ol' : 'ul'); out.append(list) } list.append(h('li', {}, inline(li[2]))) }
@@ -1768,7 +1789,7 @@ PS.views['cap-sred'] = {
 
 // ── Intel ────────────────────────────────────────────────────────────────────
 PS.views['cap-intel'] = {
-  tab: 'Intel', title: 'Intel', icon: 'target', desc: 'The intel desk and the competitive picture', tools: ['view_capability'],
+  tab: 'Intel', title: 'Intel', icon: 'target', desc: 'The intel desk and the competitive picture', tools: ['view_capability', 'get_entity'],
   mount(el, { project, watch }) {
     const { h, fmt } = PS
     const wrap = h('div', { class: 'page' }), body = h('div', { class: 'page' })
@@ -1791,18 +1812,50 @@ PS.views['cap-intel'] = {
           sec('Which engagements carry intel context?', `${d.counts.mandates} mandates`, h('div', { style: 'padding:6px 0' }, Object.entries(d.mandates).map(([lane, ms]) => h('div', { class: 'row', style: 'grid-template-columns:110px 1fr' }, h('span', { class: 'eyebrow', style: 'font-size:10px' }, `${lane} · ${ms.length}`), h('span', { class: 'chips' }, ms.length ? ms.map((m) => PS.chip(`${m.id} · ${m.entity}`)) : h('span', { class: 'faint' }, '—'))))))),
       ]
     }
+    // the comparison matrix (intel 1.2.1, docs/INTEL-COMPARE-AND-MAP-SPEC.md §1): drawn from the matrix file's own frontmatter
+    function matrixView(m) {
+      const by = Object.fromEntries(m.cells.map((c) => [`${c.subject}|${c.dimension}`, c]))
+      const name = (s) => { const x = m.subjects.find((y) => y.id === s); return x ? `${x.self ? 'us · ' : ''}${x.name}` : s }
+      const shade = (sc) => typeof sc === 'number' ? `background:color-mix(in srgb,var(--terra) ${sc * 9}%,var(--raised))` : ''
+      const label = (c) => c.state === 'unknown' ? '—' : Array.isArray(c.score) ? `${c.score[0]}/${c.score[1]}` : c.score == null ? '' : c.provisional ? `~${c.score}` : String(c.score)
+      const cell = (c) => {
+        if (!c || c.state === 'no-claim') return h('td', { title: 'no claim: nobody has looked yet' })
+        const style = [shade(c.score), c.state === 'inferred' ? 'opacity:.62' : '', c.state === 'unknown' ? 'outline:1px dashed var(--rule);outline-offset:-4px' : '', c.state === 'contested' ? 'background:var(--amber-wash)' : '',
+          c.stale ? 'background-image:repeating-linear-gradient(45deg,transparent 0 6px,color-mix(in srgb,var(--mid) 16%,transparent) 6px 8px)' : '', 'cursor:pointer;min-width:120px'].filter(Boolean).join(';')
+        return h('td', { style, title: `${c.claims.join(', ')} · ${c.state}${c.stale ? ' · stale' : ''}`, onclick: () => c.claims[0] && PS.openEntity(`intel/claims/${c.claims[0]}.yaml`, `${c.claims[0]} · ${name(c.subject)}`) },
+          h('div', { style: 'font-size:12.5px' }, c.value || ''), h('div', { style: 'display:flex;gap:6px;align-items:baseline;margin-top:3px' }, h('b', { style: 'font-family:var(--ps-serif);font-size:15px' }, label(c)), h('span', { class: 'faint mono', style: 'font-size:10.5px' }, `${c.state}${c.stale ? ' · stale' : ''}`)))
+      }
+      const grid = h('div', { class: 'scroll-x' }, h('table', { class: 't' }, h('thead', {}, h('tr', {}, h('th', {}), m.dimensions.map((dm) => h('th', {}, dm.label, dm.scored ? null : h('div', { class: 'faint', style: 'font-weight:400;text-transform:none' }, 'descriptive'))))),
+        h('tbody', {}, m.subjects.map((s) => h('tr', {}, h('td', { style: 'font-weight:600;min-width:150px' }, name(s.id)), m.dimensions.map((dm) => cell(by[`${s.id}|${dm.id}`])))))))
+      const totals = Object.entries(m.totals || {}).map(([key, t]) => h('div', { style: 'padding:10px 18px 4px' },
+        h('div', { class: 'eyebrow', style: 'margin-bottom:6px' }, `${key === 'all' ? 'unweighted' : key} · ranked at ${Math.round(100 * (t.rank_min_coverage ?? 0.6))}% coverage`),
+        h('ul', { class: 'rows' }, t.rows.map((r) => h('li', { class: 'row', style: 'grid-template-columns:minmax(150px,240px) 1fr auto' }, h('span', { style: 'font-weight:600' }, name(r.subject)),
+          h('span', { style: 'display:flex;gap:10px;align-items:center' }, h('b', { style: 'font-family:var(--ps-serif);min-width:32px' }, r.score ?? '—'), h('span', { class: 'bar', style: 'width:140px;height:8px' }, h('span', { style: `width:${(100 * (r.score || 0)) / 5}%;background:var(--terra)` })),
+            h('span', { class: 'faint mono', style: 'font-size:11px' }, `${Math.round(100 * r.coverage)}% of the weight evidenced${r.provisional_share ? ` · ${Math.round(100 * r.provisional_share)}% provisional` : ''}`)),
+          r.ranked ? PS.chip('ranked', 'good') : PS.chip('not enough evidence to rank', 'warn'))))))
+      const hl = m.health || {}
+      return h('div', {}, h('div', { class: 'faint', style: 'padding:10px 18px 0;font-size:12px' }, `${hl.evidenced ?? 0} evidenced · ${hl.inferred ?? 0} inferred · ${hl.unknown ?? 0} unknown · ${hl.no_claim ?? 0} no claim · ${hl.contested ?? 0} contested · ${hl.stale ?? 0} stale. Click a cell for its claim; a missing cell is never a zero.`),
+        h('div', { style: 'padding:8px 18px' }, grid), ...totals,
+        h('div', { style: 'padding:6px 18px 14px' }, h('button', { class: 'btn ghost', onclick: () => PS.openEntity(m.path, 'Comparison matrix') }, 'Open the matrix file')))
+    }
     function competitive(d) {
       const n = d.counts
       const max = Math.max(1, ...d.coverage.map((c) => c.total))
       return [
         d.self ? h('div', { class: 'callout good' }, 'Self entity ', h('b', {}, d.self.name), ` (${d.self.id}) with ${d.self.claims} claim(s).`) : h('div', { class: 'callout warn' }, h('b', {}, 'No self entity declared. '), 'Nothing about us is provable, so battlecards cannot pass the three-part test. Run intel-onboarding competitive.'),
         h('div', { class: 'stats' }, PS.tile(n.current_claims, 'current claims'), PS.tile(n.fresh, 'fresh', 'good'), PS.tile(n.material_and_stale, 'material & stale', n.material_and_stale ? 'warn' : ''), PS.tile(n.open_conflicts, 'open conflicts', n.open_conflicts ? 'crit' : ''), PS.tile(n.P0_unknowns, 'P0 unknowns', n.P0_unknowns ? 'warn' : ''), PS.tile(n.battlecards_behind, 'battlecards behind', n.battlecards_behind ? 'warn' : '')),
+        // the synthesis first: the latest brief, read in place (intel-brief writes intel/reports/brief-YYYY-MM.md)
+        sec('What does it add up to?', d.brief ? `brief ${d.brief.period} · for ${d.brief.audience || '—'} · generated ${fmt.short(d.brief.generated)}` : null, d.brief
+          ? h('div', { style: 'padding:4px 18px 14px' }, h('div', { class: 'prose' }, PS.md(d.brief.body || '')), h('button', { class: 'btn ghost', onclick: () => PS.openEntity(d.brief.path, `Competitive brief ${d.brief.period}`) }, 'Open the file'))
+          : PS.empty('No brief yet. Run intel-brief: what changed, why it matters, what to do and what we are watching, from the claims.')),
+        d.profiles ? sec('What do we know about each competitor?', 'profiles generated from claims · open one to read it', d.profiles.length ? h('ul', { class: 'rows' }, d.profiles.map((p) => h('li', { class: 'row clickable', onclick: () => PS.openEntity(p.path, `${p.name} · profile`) }, h('span', { class: 'when' }, fmt.short(p.generated)), h('span', { class: 'what' }, h('div', { class: 'title' }, p.self ? `us · ${p.name}` : p.name), h('div', { class: 'sub' }, `${p.priority || 'P?'} · ${p.claims} claim(s): ${p.fresh || 0} fresh, ${p.aging || 0} aging, ${p.stale || 0} stale${p.uncovered.length ? ` · nothing yet on ${p.uncovered.length} categor${p.uncovered.length === 1 ? 'y' : 'ies'}` : ''}`)), PS.chip('read')))) : PS.empty('No profiles yet. intel-harvester competitor <id> writes one per competitor.')) : null,
+        d.matrix !== undefined ? sec('How do they compare?', d.matrix ? `${d.matrix.slug || 'matrix'} · generated ${fmt.short(d.matrix.generated)}${d.matrix.behind ? ` · behind by ${d.matrix.behind} material claim(s)` : ''}` : null, d.matrix ? matrixView(d.matrix) : PS.empty('No comparison matrix yet. intel-compare puts every competitor and us on the declared dimensions: each cell cited and scored, totals with their coverage.')) : null,
         sec('How much of each competitor is actually evidenced?', 'fresh · aging · stale, by half-life per category', d.coverage.length ? h('div', { style: 'padding:12px 18px;display:grid;gap:8px' }, d.coverage.map((c) => h('div', { style: 'display:grid;grid-template-columns:minmax(140px,220px) 1fr;gap:12px;align-items:center' },
           h('div', {}, h('div', { style: 'font-weight:600' }, c.self ? `us · ${c.name}` : c.name), h('div', { class: 'faint mono', style: 'font-size:11px' }, `${c.priority || 'P?'} · ${c.total} current claim(s)`)),
           c.total ? h('div', { class: 'bar', style: `height:14px;width:${(100 * c.total) / max}%` }, h('span', { style: `width:${(100 * c.fresh) / c.total}%;background:var(--terra)` }), h('span', { style: `width:${(100 * c.aging) / c.total}%;background:var(--terra-soft)` }), h('span', { style: `width:${(100 * c.stale) / c.total}%;background:repeating-linear-gradient(45deg,var(--rule),var(--rule) 3px,transparent 3px,transparent 6px)` })) : h('span', { class: 'faint', style: 'font-size:12px' }, 'no claims: nothing is evidenced')))) : PS.empty('No competitors in scope yet.')),
         d.conflicts.length ? sec('Where do the sources disagree?', `${n.open_conflicts} open conflict(s)`, h('ul', { class: 'rows' }, d.conflicts.flatMap((c) => c.pairs.map((p) => h('li', { class: 'row', style: 'grid-template-columns:160px 1fr' }, h('span', {}, h('b', {}, c.subject), h('div', { class: 'faint', style: 'font-size:11px' }, c.category)), h('span', { style: 'display:grid;gap:6px;font-size:12.5px' }, p.map((x) => h('span', {}, h('span', { class: 'mono' }, `${x.id} · ${x.status} · ${x.date} `), x.statement)))))))) : null,
         sec('What do we not know about the competitors that matter most?', 'unknowns on P0 competitors, oldest first', d.unknowns.length ? h('ul', { class: 'rows' }, d.unknowns.map((u) => h('li', { class: 'row' }, h('span', { class: 'when' }, `${u.age_days} d`), h('span', { class: 'what' }, h('div', { class: 'title' }, u.statement), h('div', { class: 'sub' }, `${u.subject} · ${u.category}`)), u.past_half_life ? PS.chip('past half-life: re-search', 'warn') : PS.chip('open')))) : PS.empty('No open unknowns on P0 competitors.')),
-        sec('Are the battlecards current with the evidence?', null, d.battlecards.length ? h('ul', { class: 'rows' }, d.battlecards.map((b) => h('li', { class: 'row' }, h('span', { class: 'when' }, fmt.short(b.generated)), h('span', { class: 'what' }, h('div', { class: 'title' }, `${b.subject} · ${b.audience || ''}`), h('div', { class: 'sub' }, `stale claims used ${b.stale_used} · unsourced lines ${b.unsourced}`)), h('span', { class: 'chips' }, b.behind ? PS.chip(`behind by ${b.behind} material claim(s)`, 'warn') : PS.chip('current', 'good'), b.forked ? PS.chip('edited after generation') : null)))) : PS.empty('No battlecards yet.')),
+        sec('Are the battlecards current with the evidence?', null, d.battlecards.length ? h('ul', { class: 'rows' }, d.battlecards.map((b) => h('li', { class: b.path ? 'row clickable' : 'row', onclick: b.path ? () => PS.openEntity(b.path, `${b.subject} · battlecard${b.audience ? ` · ${b.audience}` : ''}`) : null }, h('span', { class: 'when' }, fmt.short(b.generated)), h('span', { class: 'what' }, h('div', { class: 'title' }, `${b.subject} · ${b.audience || 'general'}`), h('div', { class: 'sub' }, `stale claims used ${b.stale_used} · unsourced lines ${b.unsourced}`)), h('span', { class: 'chips' }, b.behind ? PS.chip(`behind by ${b.behind} material claim(s)`, 'warn') : PS.chip('current', 'good'), b.forked ? PS.chip('edited after generation') : null)))) : PS.empty('No battlecards yet.')),
         sec('What changed in the last 30 days?', `${d.noise_suppressed} noise events suppressed · ${d.claims_total} claims on file, ${d.superseded} superseded`, d.changes.length ? h('ul', { class: 'rows' }, d.changes.map((c) => h('li', { class: 'row' }, h('span', { class: 'when' }, fmt.short(c.detected_at)), h('span', { class: 'what' }, h('div', { class: 'title' }, `${c.subject} · ${fmt.label(c.type)}`), h('div', { class: 'sub' }, `${c.before.join(', ') || '—'} → ${c.after.join(', ') || '—'}${c.action ? ` · ${c.action}` : ''}`)), PS.chip(c.significance, c.significance === 'material' ? 'crit' : 'accent')))) : PS.empty('No material or notable changes in 30 days.')),
         // intel 1.2: the monitor's watch list and what closed deals teach (docs/INTEL-CI-SPEC.md §14)
         sec('Is the watch list being read?', d.monitor ? `last run ${d.monitor.last_run ? fmt.date(d.monitor.last_run) : 'never'} · ${d.monitor.due.length} due` : null, d.monitor ? h('div', {},

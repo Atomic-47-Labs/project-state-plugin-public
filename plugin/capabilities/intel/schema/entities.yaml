@@ -33,6 +33,9 @@ directories:
     kind: intel-winloss
   - path: "intel/monitor"
     kind: none            # monitor run reports: runs/YYYY-MM-DD.md — regenerable, never state
+  # ── the comparison matrix (1.2.1, docs/INTEL-COMPARE-AND-MAP-SPEC.md §1) ──────────
+  - path: "intel/matrices"
+    kind: none            # projections — intel-compare assembles them through scripts/compare.py, never edited
 
 files:
   - path: "intel/agenda.yaml"

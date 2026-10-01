@@ -63,3 +63,12 @@ entries:
     producer: intel-winloss
     producer_args: "analyze"
     review: PL                 # a finding about the sales organisation goes to people after review
+  # ── the comparison matrix (1.2.1, docs/INTEL-COMPARE-AND-MAP-SPEC.md §1.7) ─────
+  - id: intel-monthly-comparison
+    stakeholder: internal
+    report: "Comparison matrix — every competitor and us on the declared dimensions, cited, scored, totals with coverage"
+    cadence: monthly
+    format: markdown
+    surface: "intel/matrices/comparison-{date}.md"
+    producer: intel-compare
+    review: PL                 # scores travel; a person reads the rubric and the coverage before a matrix leaves the Project

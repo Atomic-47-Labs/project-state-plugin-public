@@ -34,7 +34,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from intel_lib import CITE_RE, EVIDENCE_RE, ID_RE, Facility, to_date, yload  # noqa: E402
 
-NON_MATERIAL_SECTIONS = re.compile(r"discovery questions|questions for the next call|talk track|avoid saying|^do not|does not know|do not know|not known|missing context|watching next|open questions|recommended actions|proposed next|sample$|^confidence", re.I)
+NON_MATERIAL_SECTIONS = re.compile(r"discovery questions|questions for the next call|talk track|avoid saying|^do not|does not know|do not know|not known|missing context|watching next|open questions|recommended actions|proposed next|sample$|^confidence|where the picture is thin|how the scores were made|does not say|^totals|against each competitor", re.I)
 LABEL = {"inferred": re.compile(r"\binferred\b|\binference\b", re.I), "hypothesis": re.compile(r"\bhypothes[ie]s\b", re.I)}
 NON_MATERIAL_LINE = re.compile(r"^\**(not known|proposed next action)\b", re.I)
 UNKNOWN_SAID = re.compile(r"\bunknown\b|not known|no evidence|not published|do not know|don't know|no (?:public )?(?:source|figure|data)", re.I)

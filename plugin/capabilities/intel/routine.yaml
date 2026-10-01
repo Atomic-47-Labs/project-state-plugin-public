@@ -111,6 +111,21 @@ checks:
     action: "Put the correction in the claim set (new claim, supersession, confidence downgrade), then regenerate."
     handler: intel-battlecard
 
+  # ── The comparison matrix (1.2.1, docs/INTEL-COMPARE-AND-MAP-SPEC.md §1.7) ────────
+  - id: "intel.matrix-behind"
+    when: "a matrix under intel/matrices/ whose generated_at predates the newest material claim on any of its subjects"
+    severity: soon
+    message: "The {slug} comparison matrix is behind {n} newer material claim(s)."
+    action: "Run /intel-compare (with --audience when the matrix is an audience's) — matrices are regenerated, never edited."
+    handler: intel-compare
+
+  - id: "intel.matrix-thin"
+    when: "a matrix whose no-claim cells exceed a third of its grid (health.no_claim / health.cells > 1/3)"
+    severity: ondeck
+    message: "{n} of {cells} cells in the {slug} matrix have no claim behind them."
+    action: "Its 'Where the picture is thin' section names the intel-harvester run that fills each gap."
+    handler: intel-harvester
+
   # ── Monitor and win-loss (1.2, docs/INTEL-CI-SPEC.md §14) ────────────────────────
   - id: "intel.change-material"
     when: "any intel-change with significance material detected in the last 7 days whose affected teams have not been briefed (no intel-brief or deal brief generated since it)"
