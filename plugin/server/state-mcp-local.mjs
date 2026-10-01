@@ -3263,8 +3263,8 @@ var require_utils = __commonJS({
       }
       return ind;
     }
-    function removeDotSegments(path37) {
-      let input2 = path37;
+    function removeDotSegments(path38) {
+      let input2 = path38;
       const output2 = [];
       let nextSlash = -1;
       let len = 0;
@@ -3673,8 +3673,8 @@ var require_schemes = __commonJS({
       }
       if (wsComponent.resourceName) {
         const queryIndex = wsComponent.resourceName.indexOf("?");
-        const path37 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
-        wsComponent.path = path37 && path37 !== "/" ? path37 : void 0;
+        const path38 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
+        wsComponent.path = path38 && path38 !== "/" ? path38 : void 0;
         wsComponent.query = queryIndex === -1 ? void 0 : wsComponent.resourceName.slice(queryIndex + 1);
         wsComponent.resourceName = void 0;
       }
@@ -7187,12 +7187,12 @@ var require_dist = __commonJS({
         throw new Error(`Unknown format "${name}"`);
       return f;
     };
-    function addFormats(ajv, list, fs31, exportName) {
+    function addFormats(ajv, list, fs33, exportName) {
       var _a3;
       var _b;
       (_a3 = (_b = ajv.opts.code).formats) !== null && _a3 !== void 0 ? _a3 : _b.formats = (0, codegen_1._)`require("ajv-formats/dist/formats").${exportName}`;
       for (const f of list)
-        ajv.addFormat(f, fs31[f]);
+        ajv.addFormat(f, fs33[f]);
     }
     module.exports = exports = formatsPlugin;
     Object.defineProperty(exports, "__esModule", { value: true });
@@ -7201,7 +7201,7 @@ var require_dist = __commonJS({
 });
 
 // services/state-mcp/src/local.mjs
-import path36 from "node:path";
+import path37 from "node:path";
 
 // services/state-mcp/node_modules/@modelcontextprotocol/sdk/dist/esm/server/stdio.js
 import process2 from "node:process";
@@ -8022,10 +8022,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema3) {
   return mergeDefs(schema3._zod.def);
 }
-function getElementAtPath(obj, path37) {
-  if (!path37)
+function getElementAtPath(obj, path38) {
+  if (!path38)
     return obj;
-  return path37.reduce((acc, key) => acc?.[key], obj);
+  return path38.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -8365,11 +8365,11 @@ function explicitlyAborted(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path37, issues) {
+function prefixIssues(path38, issues) {
   return issues.map((iss) => {
     var _a3;
     (_a3 = iss).path ?? (_a3.path = []);
-    iss.path.unshift(path37);
+    iss.path.unshift(path38);
     return iss;
   });
 }
@@ -8819,16 +8819,16 @@ function flattenError(error62, mapper = (issue2) => issue2.message) {
 }
 function formatError(error62, mapper = (issue2) => issue2.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error63, path37 = []) => {
+  const processError = (error63, path38 = []) => {
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path37, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path38, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path37, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path38, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path37, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path38, ...issue2.path]);
       } else {
-        const fullpath = [...path37, ...issue2.path];
+        const fullpath = [...path38, ...issue2.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue2));
         } else {
@@ -8867,17 +8867,17 @@ function formatError(error62, mapper = (issue2) => issue2.message) {
 }
 function treeifyError(error62, mapper = (issue2) => issue2.message) {
   const result2 = { errors: [] };
-  const processError = (error63, path37 = []) => {
+  const processError = (error63, path38 = []) => {
     var _a3;
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path37, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path38, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path37, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path38, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path37, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path38, ...issue2.path]);
       } else {
-        const fullpath = [...path37, ...issue2.path];
+        const fullpath = [...path38, ...issue2.path];
         if (fullpath.length === 0) {
           result2.errors.push(mapper(issue2));
           continue;
@@ -8916,8 +8916,8 @@ function treeifyError(error62, mapper = (issue2) => issue2.message) {
 }
 function toDotPath(_path) {
   const segs = [];
-  const path37 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path37) {
+  const path38 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+  for (const seg of path38) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -26019,13 +26019,13 @@ function resolveRef(ref, ctx) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
-  const path37 = ref.slice(1).split("/").filter(Boolean);
-  if (path37.length === 0) {
+  const path38 = ref.slice(1).split("/").filter(Boolean);
+  if (path38.length === 0) {
     return ctx.rootSchema;
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
-  if (path37[0] === defsKey) {
-    const key = path37[1] === void 0 ? void 0 : decodeJSONPointerSegment(path37[1]);
+  if (path38[0] === defsKey) {
+    const key = path38[1] === void 0 ? void 0 : decodeJSONPointerSegment(path38[1]);
     if (!key || !ctx.defs[key]) {
       throw new Error(`Reference not found: ${ref}`);
     }
@@ -36524,8 +36524,8 @@ function getErrorMap2() {
 
 // services/state-mcp/node_modules/zod/v3/helpers/parseUtil.js
 var makeIssue = (params) => {
-  const { data, path: path37, errorMaps, issueData } = params;
-  const fullPath = [...path37, ...issueData.path || []];
+  const { data, path: path38, errorMaps, issueData } = params;
+  const fullPath = [...path38, ...issueData.path || []];
   const fullIssue = {
     ...issueData,
     path: fullPath
@@ -36640,11 +36640,11 @@ var errorUtil;
 
 // services/state-mcp/node_modules/zod/v3/types.js
 var ParseInputLazyPath = class {
-  constructor(parent, value, path37, key) {
+  constructor(parent, value, path38, key) {
     this._cachedPath = [];
     this.parent = parent;
     this.data = value;
-    this._path = path37;
+    this._path = path38;
     this._key = key;
   }
   get path() {
@@ -40195,11 +40195,11 @@ function normalizeObjectSchema(schema3) {
   }
   return void 0;
 }
-function getDotPath(path37) {
-  if (path37.length === 0) {
+function getDotPath(path38) {
+  if (path38.length === 0) {
     return "object root";
   }
-  return path37.reduce((acc, seg, index) => {
+  return path38.reduce((acc, seg, index) => {
     if (index === 0) {
       return String(seg);
     }
@@ -44366,7 +44366,7 @@ async function viewDashboard(store2, ref, today = todayUTC()) {
     risks: { open: risks.length, by_level: riskCounts },
     decisions: { open: openDecisions.length, total: decisions.length },
     objectives: { total: objectives.length, by_status: objByStatus },
-    gantt: { start: dates[0] ?? null, end: dates.at(-1) ?? null, rows: gantt.map(({ id, title, status, planned_start, planned_end, actual_end, done: done2, overdue: overdue2, path: path37 }) => ({ id, title, status, planned_start, planned_end, actual_end, done: done2, overdue: overdue2, path: path37 })) }
+    gantt: { start: dates[0] ?? null, end: dates.at(-1) ?? null, rows: gantt.map(({ id, title, status, planned_start, planned_end, actual_end, done: done2, overdue: overdue2, path: path38 }) => ({ id, title, status, planned_start, planned_end, actual_end, done: done2, overdue: overdue2, path: path38 })) }
   };
 }
 async function viewRisks(store2, ref, today = todayUTC()) {
@@ -44476,9 +44476,9 @@ var CADENCE_TEXT = (c) => {
   if (k === "event-driven" || k === "ad-hoc" || k === "on-publish") return `On event: ${c.trigger || c.on_event || k}`;
   return k || null;
 };
-function anchorDate(manifest, path37) {
+function anchorDate(manifest, path38) {
   let v3 = manifest;
-  for (const p of String(path37 || "").split(".")) v3 = v3?.[p];
+  for (const p of String(path38 || "").split(".")) v3 = v3?.[p];
   return day2(v3) || (typeof v3 === "string" && /^\d{2}-\d{2}$/.test(v3) ? v3 : null);
 }
 function nextDeadline(c, manifest, today) {
@@ -49154,8 +49154,8 @@ AFTER: update state.json harvest_cursors.calendar to the current ISO timestamp; 
 };
 var system_map_generated_default = {
   schema_version: 1,
-  generated_at: "2026-10-01T13:27:11Z",
-  plugin_version: "5.6.2",
+  generated_at: "2026-10-01T15:29:17Z",
+  plugin_version: "5.6.4",
   columns: [
     {
       id: "sources",
@@ -49665,6 +49665,18 @@ var system_map_generated_default = {
       label: "project-change-register",
       desc: "Log and classify a project change \u2014 'log a change', 'we need to change the scope', 'swap X for Y', 'is this a change order'. Separates material changes (change orders) from change-log entries.",
       path: "skills/project-change-register",
+      tier: "P2",
+      capability: null,
+      profile_driven: false,
+      role: null
+    },
+    {
+      id: "skill:project-console",
+      kind: "skill",
+      column: "generate",
+      label: "project-console",
+      desc: "Open Project State where it lives \u2014 'open my console', 'where's my dashboard', 'open the admin', 'show me Runs'. Cloud projects: the Console, Admin and Runs pages. Local ones: the kanban or a snapshot. Both: says which is which.",
+      path: "skills/project-console",
       tier: "P2",
       capability: null,
       profile_driven: false,
@@ -50682,7 +50694,7 @@ var system_map_generated_default = {
       kind: "surface",
       column: "surfaces",
       label: "Claude artifact",
-      desc: "A private claude.ai page: the Project State Console filled with a local project's data (a read-only snapshot), refreshed by republishing to the same URL."
+      desc: "A claude.ai page: the Project State Console and its single pages, live through the Project State connector for cloud projects, or a local project's read-only snapshot refreshed by republishing to the same URL."
     },
     {
       id: "surface:chat",
@@ -51381,6 +51393,31 @@ var system_map_generated_default = {
       kind: "produce",
       source: "skill:project-change-register",
       target: "report:change-order"
+    },
+    {
+      kind: "read",
+      source: "substrate:manifest",
+      target: "skill:project-console"
+    },
+    {
+      kind: "call",
+      source: "skill:project-console",
+      target: "skill:project-artifacts"
+    },
+    {
+      kind: "deliver",
+      source: "skill:project-console",
+      target: "surface:artifact"
+    },
+    {
+      kind: "deliver",
+      source: "skill:project-console",
+      target: "surface:kanban"
+    },
+    {
+      kind: "deliver",
+      source: "skill:project-console",
+      target: "surface:chat"
     },
     {
       kind: "harvest",
@@ -55707,6 +55744,18 @@ var system_map_generated_default = {
         missing_for: {},
         binding: null
       },
+      "project-console": {
+        requires: [
+          "memory"
+        ],
+        targets: [
+          "local",
+          "claude-ai",
+          "runner"
+        ],
+        missing_for: {},
+        binding: null
+      },
       "project-doc-suite": {
         requires: [
           "memory",
@@ -56385,7 +56434,7 @@ var system_map_generated_default = {
     }
   },
   counts: {
-    skills: 70,
+    skills: 71,
     substrate: 25,
     reports: 28,
     surfaces: 11,
@@ -56393,7 +56442,7 @@ var system_map_generated_default = {
     packs: 21,
     capabilities: 5,
     matrix_entries: 77,
-    edges: 629
+    edges: 634
   },
   warnings: []
 };
@@ -59987,10 +60036,10 @@ async function commit({ store: store2, ref, org, project: project2, db, local, r
     const after = walk2(workDir);
     const changes = diff(before, after);
     if (drop) {
-      const real2 = changes.filter((c) => c.op !== "touch");
-      if (real2.length !== 1 || real2[0].rel !== drop.path || real2[0].op !== drop.op) {
+      const real3 = changes.filter((c) => c.op !== "touch");
+      if (real3.length !== 1 || real3[0].rel !== drop.path || real3[0].op !== drop.op) {
         fs28.rmSync(path33.dirname(workDir), { recursive: true, force: true });
-        throw new WriteRefused(`refused: a drop may only ${drop.op} ${drop.path}; this change touched ${real2.map((c) => `${c.op} ${c.rel}`).join(", ") || "nothing"}`);
+        throw new WriteRefused(`refused: a drop may only ${drop.op} ${drop.path}; this change touched ${real3.map((c) => `${c.op} ${c.rel}`).join(", ") || "nothing"}`);
       }
     }
     if (!changes.length) {
@@ -60638,7 +60687,7 @@ function summary(e) {
   for (const f of ["owner", "severity", "likelihood", "impact", "percent_complete", "phase"]) if (d[f] != null && typeof d[f] !== "object") out[f] = d[f];
   return out;
 }
-function buildServer(store2, { audit, control, principal: principal2, transfer, registrars = [], readOnly: readOnly2 = false, onlyTools = null } = {}) {
+function buildServer(store2, { audit, control, principal: principal2, transfer, registrars = [], readOnly: readOnly2 = false, onlyTools = null, surfaces = null } = {}) {
   const server2 = new McpServer({ name: "project-state", version: "0.1.0" }, {
     // The local server (the plugin's, over folders on this machine) and the cloud one share every tool but not their
     // rules: until 2026-09-28 the local one sent the cloud's text, telling Claude that only projects whose home is
@@ -60646,13 +60695,15 @@ function buildServer(store2, { audit, control, principal: principal2, transfer, 
     instructions: (store2.driver === "fs" ? [
       "project-state projects on this machine, served by the plugin's local server. Start with project_list: it names each project this server serves, its folder, whether you can write, and whose name changes are signed with.",
       'Read: due_between for "what is due", list_entities to browse a kind, get_entity to read one file, the view_* tools for whole screens. Cite paths; report as_of when freshness matters.',
-      readOnly2 ? "This server is read-only (PROJECT_STATE_READ_ONLY): read through it, and make no change to these projects in this session." : "Write through these tools, never by editing the files yourself: screen actions (queue_action, milestone_update, kpi_reading, objective_status, inbox_action, meeting_save, wiki_save, person_note, document_pin) or, when a skill says to write a file, entity_put / entity_patch / entity_delete with the path it names, then log_append for the event it names. The server checks each change against the kind registry, refuses it if the file changed on disk meanwhile, and signs it. A project that moved to the cloud is read-only here: make the change through the Project State connector. Confirm with the user before changing anything."
+      readOnly2 ? "This server is read-only (PROJECT_STATE_READ_ONLY): read through it, and make no change to these projects in this session." : "Write through these tools, never by editing the files yourself: screen actions (queue_action, milestone_update, kpi_reading, objective_status, inbox_action, meeting_save, wiki_save, person_note, document_pin) or, when a skill says to write a file, entity_put / entity_patch / entity_delete with the path it names, then log_append for the event it names. The server checks each change against the kind registry, refuses it if the file changed on disk meanwhile, and signs it. A project that moved to the cloud is read-only here: make the change through the Project State connector. Confirm with the user before changing anything.",
+      'Where to open these projects ("open my console", "where is my dashboard"): project_list carries `surfaces`, the kanban (live and editable) and any snapshot this person published; cloud projects open in the Console the Project State connector lists.'
     ] : [
       "project-state substrates held in MongoDB. Start with project_list: each project says your access (viewer or editor) and its home.",
       'Read: due_between for "what is due", list_entities to browse a kind, get_entity to read one file, the view_* tools for whole screens. Cite paths; report as_of when freshness matters.',
       'Write (editor access, and only projects whose home is "server"; mirrors of local projects are read-only): screen actions (queue_action, milestone_update, kpi_reading, objective_status, inbox_action, meeting_save, wiki_save, person_note, document_pin) or, when a skill says to write a file, entity_put / entity_patch / entity_delete with the path it names, then log_append for the event it names. The server stamps who and when. Confirm with the user before changing anything.',
       `Harvest (this server reads nobody's mail): a person's own Claude reads their mail, calendar, Slack or GitHub with their own connectors and hands what concerns a project to deposit_inbox; harvest_context says what is in scope and where to start; harvest_lane chooses which projects their accounts feed. For "set up my harvest" in Claude Code, use the project-harvester skill; in chat, "harvest my email for <project> now" is harvest_context, then the reads, then deposit_inbox.`,
-      "Admin (org admins and superadmins): whoami, admin_overview, admin_member, admin_access, admin_org, admin_audit. People are identified by email."
+      "Admin (org admins and superadmins): whoami, admin_overview, admin_member, admin_access, admin_org, admin_audit. People are identified by email.",
+      'Where to open things ("open my console", "where is the admin"): whoami and project_list carry `surfaces`: each org\'s Claude pages (the Console, Today, \u2026; Admin and Runs for its admins), the connector and the web admin. Give or open those links; never guess one. An org with none set says so, and its admins set them with admin_org action "links".'
     ]).join("\n")
   });
   if (readOnly2) {
@@ -60678,12 +60729,13 @@ function buildServer(store2, { audit, control, principal: principal2, transfer, 
   };
   server2.registerTool("project_list", {
     title: "List projects",
-    description: "List the projects this server can read, with their current phase and when each copy was last mirrored.",
+    description: "List the projects this server can read, with their current phase and when each copy was last mirrored, and `surfaces`: where you open Project State (the Console and other Claude pages, the web admin, the kanban, snapshots).",
     inputSchema: {},
     annotations: READ
   }, wrap2("project_list", async () => {
-    const note = store2.note?.();
-    return { projects: await store2.projects(), ...note ? { note } : {} };
+    const note = store2.note?.(), projects = await store2.projects();
+    const where = surfaces ? await surfaces(projects).catch(() => null) : null;
+    return { projects, ...where ? { surfaces: where } : {}, ...note ? { note } : {} };
   }));
   server2.registerTool("project_overview", {
     title: "Project overview",
@@ -60744,20 +60796,20 @@ function buildServer(store2, { audit, control, principal: principal2, transfer, 
     annotations: READ
   }, wrap2("get_entity", async ({ project: ref, path: p, kind, id, since, offset = 0 }) => {
     const { project: project2, db } = store2.resolve(ref);
-    let path37 = p;
-    if (!path37) {
+    let path38 = p;
+    if (!path38) {
       if (!kind) throw new Error("give a path, or a kind and an id");
       const hit = await db.collection("entities").findOne({ project: project2, kind, ...id ? { "data.id": String(id) } : {} }, { projection: { path: 1 } });
-      path37 = hit?.path || pathForKind(kind, id);
+      path38 = hit?.path || pathForKind(kind, id);
     }
-    const e = await store2.entity(db, project2, path37);
-    if (!e) throw new Error(`no entity at ${path37}`);
+    const e = await store2.entity(db, project2, path38);
+    if (!e) throw new Error(`no entity at ${path38}`);
     if (e.kind === "log-stream") return logStream(ref, db, project2, e, since);
     const raw = e.raw ?? null, len = (raw || "").length;
     let end = Math.min(len, offset + MAX_RAW);
     if (end < len && end > offset && /[\uD800-\uDBFF]/.test(raw[end - 1])) end--;
     const truncated = end < len;
-    return { project: ref, path: path37, kind: e.kind, as_of: await store2.lastRun(db, project2), sha256: e.sha256 ?? null, raw: raw == null ? null : raw.slice(offset, end), truncated, ...truncated ? { next_offset: end, length: len } : {}, ...offset ? {} : { data: e.data ?? null }, parse_error: e.parse_error ?? null };
+    return { project: ref, path: path38, kind: e.kind, as_of: await store2.lastRun(db, project2), sha256: e.sha256 ?? null, raw: raw == null ? null : raw.slice(offset, end), truncated, ...truncated ? { next_offset: end, length: len } : {}, ...offset ? {} : { data: e.data ?? null }, parse_error: e.parse_error ?? null };
   }));
   async function logStream(ref, db, project2, e, since) {
     const segs = await db.collection("log_events").find({ project: project2, stream: e.path }).sort({ seq: 1 }).toArray();
@@ -60878,7 +60930,7 @@ function buildServer(store2, { audit, control, principal: principal2, transfer, 
   ];
   for (const [name, title, description, inputSchema, fn] of more) server2.registerTool(name, { title, description, inputSchema: { ...inputSchema, rev: REV }, annotations: READ }, wrap2(name, fn));
   registerWriteTools(server2, { store: store2, control, principal: principal2, wrap: wrap2 });
-  for (const reg of registrars) reg(server2, { control, principal: principal2, wrap: wrap2, transfer, store: store2 });
+  for (const reg of registrars) reg(server2, { control, principal: principal2, wrap: wrap2, transfer, store: store2, surfaces });
   return server2;
 }
 
@@ -61145,8 +61197,44 @@ var entitlementTools = ({ key } = {}) => (server2, { store: store2, control, pri
   }));
 };
 
+// services/state-mcp/src/surfaces.mjs
+import fs31 from "node:fs";
+import os6 from "node:os";
+import path36 from "node:path";
+var SNAPSHOT_DIR = path36.join(os6.homedir(), ".project-state", "snapshots");
+var SNAPSHOT_INDEX = path36.join(SNAPSHOT_DIR, "index.json");
+var KANBAN_URL = "http://localhost:3355";
+var readIndex = (file2) => {
+  try {
+    return JSON.parse(fs31.readFileSync(file2, "utf8"));
+  } catch {
+    return {};
+  }
+};
+var real2 = (p) => {
+  try {
+    return fs31.realpathSync(p);
+  } catch {
+    return p;
+  }
+};
+function localSurfaces(rows, { index = SNAPSHOT_INDEX } = {}) {
+  const ix = readIndex(index);
+  const snapshots = [];
+  for (const r of rows || []) {
+    const e = r.folder ? ix[real2(r.folder)] : null;
+    if (e?.url) snapshots.push({ project: r.project, url: e.url, taken: e.taken || null });
+  }
+  return {
+    kanban: { url: KANBAN_URL, start: "/project-kanban, or the Project State desktop app", note: "live and editable; it answers only while it is running" },
+    snapshots,
+    ...snapshots.length ? {} : { snapshot_note: "no snapshot published from this machine yet: /project-artifacts records one" },
+    cloud: "Cloud projects open in the Console: the Project State connector's whoami or project_list gives its link."
+  };
+}
+
 // services/state-mcp/src/local.mjs
-if (!process.env.PROJECT_STATE_CAPABILITIES_DIR && process.env.CLAUDE_PLUGIN_ROOT) process.env.PROJECT_STATE_CAPABILITIES_DIR = path36.join(process.env.CLAUDE_PLUGIN_ROOT, "capabilities");
+if (!process.env.PROJECT_STATE_CAPABILITIES_DIR && process.env.CLAUDE_PLUGIN_ROOT) process.env.PROJECT_STATE_CAPABILITIES_DIR = path37.join(process.env.CLAUDE_PLUGIN_ROOT, "capabilities");
 var argv = process.argv.slice(2);
 var i2 = argv.indexOf("--root");
 var store = await new FsStore(i2 >= 0 ? { root: argv[i2 + 1] } : {}).connect();
@@ -61155,7 +61243,7 @@ store.actor = actor;
 var readOnly = /^(1|true|yes)$/i.test(process.env.PROJECT_STATE_READ_ONLY || "");
 if (readOnly) store.readOnly = "this session is read-only (PROJECT_STATE_READ_ONLY): another session is this project's single writer, so propose the change there instead of making it";
 var principal = actor ? { email: actor.email, superadmin: false, orgs: { local: "admin" }, projects: {} } : null;
-var server = buildServer(store, { principal, readOnly, registrars: [registerPortfolioTools, entitlementTools()] });
+var server = buildServer(store, { principal, readOnly, surfaces: async (rows) => localSurfaces(rows), registrars: [registerPortfolioTools, entitlementTools()] });
 await server.connect(new StdioServerTransport());
 var others = store.others().length;
 console.error(`project-state MCP (local): ${store.root ? `serving ${store.ref()} from ${store.root}` : "no project-state/ folder yet; looking again on each call"}${others ? `, plus ${others} registry project(s) read-only` : ""}${readOnly ? ", read-only (PROJECT_STATE_READ_ONLY): no write tools" : actor ? `, writes signed as ${actor.email} (${actor.source})` : ", read-only (no actor)"}`);

@@ -124,6 +124,8 @@ prints each folder, its page title, the artifact URL and when it was last record
 
 ## Not this skill
 
+- **Finding where a project opens** ("open my console", "where's my dashboard"): `/project-console`,
+  which routes to this skill when a local project wants a page in Claude.
 - Live pages for **cloud** projects (read and edited through the Project State connector): the
   artifact pages in `artifacts/project-state-views/` are published once, with the connector
   declared, and read live.

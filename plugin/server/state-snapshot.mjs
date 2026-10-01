@@ -3269,8 +3269,8 @@ var require_utils = __commonJS({
       }
       return ind;
     }
-    function removeDotSegments(path2) {
-      let input = path2;
+    function removeDotSegments(path3) {
+      let input = path3;
       const output = [];
       let nextSlash = -1;
       let len = 0;
@@ -3679,8 +3679,8 @@ var require_schemes = __commonJS({
       }
       if (wsComponent.resourceName) {
         const queryIndex = wsComponent.resourceName.indexOf("?");
-        const path2 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
-        wsComponent.path = path2 && path2 !== "/" ? path2 : void 0;
+        const path3 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
+        wsComponent.path = path3 && path3 !== "/" ? path3 : void 0;
         wsComponent.query = queryIndex === -1 ? void 0 : wsComponent.resourceName.slice(queryIndex + 1);
         wsComponent.resourceName = void 0;
       }
@@ -7212,7 +7212,7 @@ var require_windows = __commonJS({
     module.exports = isexe;
     isexe.sync = sync;
     var fs2 = __require("fs");
-    function checkPathExt(path2, options) {
+    function checkPathExt(path3, options) {
       var pathext = options.pathExt !== void 0 ? options.pathExt : process.env.PATHEXT;
       if (!pathext) {
         return true;
@@ -7223,25 +7223,25 @@ var require_windows = __commonJS({
       }
       for (var i = 0; i < pathext.length; i++) {
         var p = pathext[i].toLowerCase();
-        if (p && path2.substr(-p.length).toLowerCase() === p) {
+        if (p && path3.substr(-p.length).toLowerCase() === p) {
           return true;
         }
       }
       return false;
     }
-    function checkStat(stat, path2, options) {
+    function checkStat(stat, path3, options) {
       if (!stat.isSymbolicLink() && !stat.isFile()) {
         return false;
       }
-      return checkPathExt(path2, options);
+      return checkPathExt(path3, options);
     }
-    function isexe(path2, options, cb) {
-      fs2.stat(path2, function(er, stat) {
-        cb(er, er ? false : checkStat(stat, path2, options));
+    function isexe(path3, options, cb) {
+      fs2.stat(path3, function(er, stat) {
+        cb(er, er ? false : checkStat(stat, path3, options));
       });
     }
-    function sync(path2, options) {
-      return checkStat(fs2.statSync(path2), path2, options);
+    function sync(path3, options) {
+      return checkStat(fs2.statSync(path3), path3, options);
     }
   }
 });
@@ -7252,13 +7252,13 @@ var require_mode = __commonJS({
     module.exports = isexe;
     isexe.sync = sync;
     var fs2 = __require("fs");
-    function isexe(path2, options, cb) {
-      fs2.stat(path2, function(er, stat) {
+    function isexe(path3, options, cb) {
+      fs2.stat(path3, function(er, stat) {
         cb(er, er ? false : checkStat(stat, options));
       });
     }
-    function sync(path2, options) {
-      return checkStat(fs2.statSync(path2), options);
+    function sync(path3, options) {
+      return checkStat(fs2.statSync(path3), options);
     }
     function checkStat(stat, options) {
       return stat.isFile() && checkMode(stat, options);
@@ -7291,7 +7291,7 @@ var require_isexe = __commonJS({
     }
     module.exports = isexe;
     isexe.sync = sync;
-    function isexe(path2, options, cb) {
+    function isexe(path3, options, cb) {
       if (typeof options === "function") {
         cb = options;
         options = {};
@@ -7301,7 +7301,7 @@ var require_isexe = __commonJS({
           throw new TypeError("callback not provided");
         }
         return new Promise(function(resolve, reject) {
-          isexe(path2, options || {}, function(er, is) {
+          isexe(path3, options || {}, function(er, is) {
             if (er) {
               reject(er);
             } else {
@@ -7310,7 +7310,7 @@ var require_isexe = __commonJS({
           });
         });
       }
-      core(path2, options || {}, function(er, is) {
+      core(path3, options || {}, function(er, is) {
         if (er) {
           if (er.code === "EACCES" || options && options.ignoreErrors) {
             er = null;
@@ -7320,9 +7320,9 @@ var require_isexe = __commonJS({
         cb(er, is);
       });
     }
-    function sync(path2, options) {
+    function sync(path3, options) {
       try {
-        return core.sync(path2, options || {});
+        return core.sync(path3, options || {});
       } catch (er) {
         if (options && options.ignoreErrors || er.code === "EACCES") {
           return false;
@@ -7338,7 +7338,7 @@ var require_isexe = __commonJS({
 var require_which = __commonJS({
   "services/state-mcp/node_modules/which/which.js"(exports, module) {
     var isWindows = process.platform === "win32" || process.env.OSTYPE === "cygwin" || process.env.OSTYPE === "msys";
-    var path2 = __require("path");
+    var path3 = __require("path");
     var COLON = isWindows ? ";" : ":";
     var isexe = require_isexe();
     var getNotFoundError = (cmd) => Object.assign(new Error(`not found: ${cmd}`), { code: "ENOENT" });
@@ -7376,7 +7376,7 @@ var require_which = __commonJS({
           return opt.all && found2.length ? resolve(found2) : reject(getNotFoundError(cmd));
         const ppRaw = pathEnv[i];
         const pathPart = /^".*"$/.test(ppRaw) ? ppRaw.slice(1, -1) : ppRaw;
-        const pCmd = path2.join(pathPart, cmd);
+        const pCmd = path3.join(pathPart, cmd);
         const p = !pathPart && /^\.[\\\/]/.test(cmd) ? cmd.slice(0, 2) + pCmd : pCmd;
         resolve(subStep(p, i, 0));
       });
@@ -7403,7 +7403,7 @@ var require_which = __commonJS({
       for (let i = 0; i < pathEnv.length; i++) {
         const ppRaw = pathEnv[i];
         const pathPart = /^".*"$/.test(ppRaw) ? ppRaw.slice(1, -1) : ppRaw;
-        const pCmd = path2.join(pathPart, cmd);
+        const pCmd = path3.join(pathPart, cmd);
         const p = !pathPart && /^\.[\\\/]/.test(cmd) ? cmd.slice(0, 2) + pCmd : pCmd;
         for (let j = 0; j < pathExt.length; j++) {
           const cur = p + pathExt[j];
@@ -7451,7 +7451,7 @@ var require_path_key = __commonJS({
 var require_resolveCommand = __commonJS({
   "services/state-mcp/node_modules/cross-spawn/lib/util/resolveCommand.js"(exports, module) {
     "use strict";
-    var path2 = __require("path");
+    var path3 = __require("path");
     var which = require_which();
     var getPathKey = require_path_key();
     function resolveCommandAttempt(parsed, withoutPathExt) {
@@ -7469,7 +7469,7 @@ var require_resolveCommand = __commonJS({
       try {
         resolved = which.sync(parsed.command, {
           path: env[getPathKey({ env })],
-          pathExt: withoutPathExt ? path2.delimiter : void 0
+          pathExt: withoutPathExt ? path3.delimiter : void 0
         });
       } catch (e) {
       } finally {
@@ -7478,7 +7478,7 @@ var require_resolveCommand = __commonJS({
         }
       }
       if (resolved) {
-        resolved = path2.resolve(hasCustomCwd ? parsed.options.cwd : "", resolved);
+        resolved = path3.resolve(hasCustomCwd ? parsed.options.cwd : "", resolved);
       }
       return resolved;
     }
@@ -7532,8 +7532,8 @@ var require_shebang_command = __commonJS({
       if (!match) {
         return null;
       }
-      const [path2, argument] = match[0].replace(/#! ?/, "").split(" ");
-      const binary = path2.split("/").pop();
+      const [path3, argument] = match[0].replace(/#! ?/, "").split(" ");
+      const binary = path3.split("/").pop();
       if (binary === "env") {
         return argument;
       }
@@ -7568,7 +7568,7 @@ var require_readShebang = __commonJS({
 var require_parse = __commonJS({
   "services/state-mcp/node_modules/cross-spawn/lib/parse.js"(exports, module) {
     "use strict";
-    var path2 = __require("path");
+    var path3 = __require("path");
     var resolveCommand = require_resolveCommand();
     var escape2 = require_escape();
     var readShebang = require_readShebang();
@@ -7593,7 +7593,7 @@ var require_parse = __commonJS({
       const needsShell = !isExecutableRegExp.test(commandFile);
       if (parsed.options.forceShell || needsShell) {
         const needsDoubleEscapeMetaChars = isCmdShimRegExp.test(commandFile);
-        parsed.command = path2.normalize(parsed.command);
+        parsed.command = path3.normalize(parsed.command);
         parsed.command = escape2.command(parsed.command);
         parsed.args = parsed.args.map((arg) => escape2.argument(arg, needsDoubleEscapeMetaChars));
         const shellCommand = [parsed.command].concat(parsed.args).join(" ");
@@ -7705,8 +7705,8 @@ var require_cross_spawn = __commonJS({
 
 // services/state-mcp/src/snapshot.mjs
 import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
+import os2 from "node:os";
+import path2 from "node:path";
 import { fileURLToPath } from "node:url";
 
 // services/state-mcp/node_modules/zod/v4/core/util.js
@@ -7945,10 +7945,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema) {
   return mergeDefs(schema._zod.def);
 }
-function getElementAtPath(obj, path2) {
-  if (!path2)
+function getElementAtPath(obj, path3) {
+  if (!path3)
     return obj;
-  return path2.reduce((acc, key) => acc?.[key], obj);
+  return path3.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -8288,11 +8288,11 @@ function explicitlyAborted(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path2, issues) {
+function prefixIssues(path3, issues) {
   return issues.map((iss) => {
     var _a3;
     (_a3 = iss).path ?? (_a3.path = []);
-    iss.path.unshift(path2);
+    iss.path.unshift(path3);
     return iss;
   });
 }
@@ -8738,16 +8738,16 @@ function flattenError(error2, mapper = (issue2) => issue2.message) {
 }
 function formatError(error2, mapper = (issue2) => issue2.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error3, path2 = []) => {
+  const processError = (error3, path3 = []) => {
     for (const issue2 of error3.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path2, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path3, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path2, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path3, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path2, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path3, ...issue2.path]);
       } else {
-        const fullpath = [...path2, ...issue2.path];
+        const fullpath = [...path3, ...issue2.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue2));
         } else {
@@ -17620,8 +17620,14 @@ var StdioClientTransport = class {
   }
 };
 
+// services/state-mcp/src/surfaces.mjs
+import os from "node:os";
+import path from "node:path";
+var SNAPSHOT_DIR = path.join(os.homedir(), ".project-state", "snapshots");
+var SNAPSHOT_INDEX = path.join(SNAPSHOT_DIR, "index.json");
+
 // services/state-mcp/src/snapshot.mjs
-var HERE = path.dirname(fileURLToPath(import.meta.url));
+var HERE = path2.dirname(fileURLToPath(import.meta.url));
 var argv = process.argv.slice(2);
 var flag = (n, d) => {
   const i = argv.indexOf(n);
@@ -17631,10 +17637,10 @@ var die = (m) => {
   console.error(`snapshot: ${m}`);
   process.exit(1);
 };
-var tilde = (p) => p.replace(os.homedir(), "~");
+var tilde = (p) => p.replace(os2.homedir(), "~");
 var LIMIT = 15.5 * 1048576;
-var HOME = path.join(os.homedir(), ".project-state", "snapshots");
-var INDEX = path.join(HOME, "index.json");
+var HOME = SNAPSHOT_DIR;
+var INDEX = SNAPSHOT_INDEX;
 var readIndex = () => {
   try {
     return JSON.parse(fs.readFileSync(INDEX, "utf8"));
@@ -17650,7 +17656,7 @@ var writeIndex = (ix2) => {
 if (argv.includes("--list")) {
   const ix2 = readIndex();
   if (!Object.keys(ix2).length) console.log("no snapshots recorded yet");
-  for (const [root2, e] of Object.entries(ix2)) console.log(`${e.title || path.basename(path.dirname(root2))}
+  for (const [root2, e] of Object.entries(ix2)) console.log(`${e.title || path2.basename(path2.dirname(root2))}
   folder:   ${tilde(root2)}
   artifact: ${e.url || "not published yet"}
   taken:    ${e.taken || "?"}`);
@@ -17658,15 +17664,15 @@ if (argv.includes("--list")) {
 }
 function findRoot() {
   const given = flag("--root") || process.env.PROJECT_STATE_DIR;
-  if (given) return path.resolve(given);
-  for (let d = process.cwd(); ; d = path.dirname(d)) {
-    if (fs.existsSync(path.join(d, "project-state", "manifest.yaml"))) return path.join(d, "project-state");
-    if (path.basename(d) === "project-state" && fs.existsSync(path.join(d, "manifest.yaml"))) return d;
-    if (path.dirname(d) === d) return null;
+  if (given) return path2.resolve(given);
+  for (let d = process.cwd(); ; d = path2.dirname(d)) {
+    if (fs.existsSync(path2.join(d, "project-state", "manifest.yaml"))) return path2.join(d, "project-state");
+    if (path2.basename(d) === "project-state" && fs.existsSync(path2.join(d, "manifest.yaml"))) return d;
+    if (path2.dirname(d) === d) return null;
   }
 }
 var found = findRoot();
-if (!found || !fs.existsSync(path.join(found, "manifest.yaml"))) die(`no project-state folder ${found ? `at ${found}` : "here or above"}; pass --root <the folder holding manifest.yaml>`);
+if (!found || !fs.existsSync(path2.join(found, "manifest.yaml"))) die(`no project-state folder ${found ? `at ${found}` : "here or above"}; pass --root <the folder holding manifest.yaml>`);
 var root = fs.realpathSync(found);
 if (flag("--remember")) {
   const url = flag("--remember");
@@ -17678,15 +17684,15 @@ if (flag("--remember")) {
   process.exit(0);
 }
 var first = (...ps) => ps.find((p) => p && fs.existsSync(p));
-var server = flag("--server") ? path.resolve(flag("--server")) : first(path.join(HERE, "state-mcp-local.mjs"), path.join(HERE, "local.mjs"));
+var server = flag("--server") ? path2.resolve(flag("--server")) : first(path2.join(HERE, "state-mcp-local.mjs"), path2.join(HERE, "local.mjs"));
 if (!server) die("no local server beside the recorder; pass --server <state-mcp-local.mjs>");
-var template = flag("--template") ? path.resolve(flag("--template")) : first(path.join(HERE, "artifacts", "project-state.html"), path.resolve(HERE, "..", "..", "..", "artifacts", "project-state-views", "dist", "project-state.html"));
+var template = flag("--template") ? path2.resolve(flag("--template")) : first(path2.join(HERE, "artifacts", "project-state.html"), path2.resolve(HERE, "..", "..", "..", "artifacts", "project-state-views", "dist", "project-state.html"));
 if (!template || !fs.existsSync(template)) die("no page to fill; pass --template <a page built by artifacts/project-state-views/build.mjs>");
 var pageHtml = fs.readFileSync(template, "utf8");
 if (!pageHtml.includes("<script>\n") || !/<title>/.test(pageHtml)) die(`${tilde(template)} is not a page this recorder can fill`);
 var pluginVersion = (() => {
   try {
-    return `plugin ${JSON.parse(fs.readFileSync(path.join(path.dirname(server), "..", ".claude-plugin", "plugin.json"), "utf8")).version}`;
+    return `plugin ${JSON.parse(fs.readFileSync(path2.join(path2.dirname(server), "..", ".claude-plugin", "plugin.json"), "utf8")).version}`;
   } catch {
     return "source";
   }
@@ -17730,7 +17736,8 @@ if (!list?.projects?.length) {
   await c.close();
   die(`the server found no project in ${root}`);
 }
-calls[callKey("project_list", {})] = { ...list, projects: list.projects.map((p) => ({ ...p, can_write: false })) };
+var { surfaces: _where, ...listed } = list;
+calls[callKey("project_list", {})] = { ...listed, projects: list.projects.map((p) => ({ ...p, can_write: false })) };
 var iso = (d) => d.toISOString().slice(0, 10);
 var VIEWS = ["view_today", "view_dashboard", "view_board", "view_risks", "view_goals", "view_matrix", "view_substrate", "view_feedback", "view_gaps", "view_queue", "view_costs", "view_team", "view_wiki", "view_tech_reports", "view_documents", "view_inputs", "view_meetings", "view_outputs", "view_jobs", "view_automation", "view_changes", "view_capabilities"];
 for (const p of list.projects) {
@@ -17784,8 +17791,8 @@ if (Buffer.byteLength(html) > LIMIT) {
   if (Buffer.byteLength(html) > LIMIT) die(`the page is ${(Buffer.byteLength(html) / 1048576).toFixed(1)} MB even without the file drawer; the artifact limit is 16 MB`);
 }
 var slug = name.replace(/[^a-z0-9-]+/gi, "-").replace(/^-|-$/g, "").toLowerCase() || "project";
-var out = path.resolve(flag("--out", path.join(HOME, `${slug}.html`)));
-fs.mkdirSync(path.dirname(out), { recursive: true });
+var out = path2.resolve(flag("--out", path2.join(HOME, `${slug}.html`)));
+fs.mkdirSync(path2.dirname(out), { recursive: true });
 fs.writeFileSync(out, html);
 var reads = Object.keys(calls).length - dropped;
 var ix = readIndex();
