@@ -1,6 +1,6 @@
 ---
 name: project-harvester
-description: "Harvest project signals from Slack, Gmail, Google Docs, Jira, Confluence, Linear, GitHub into the project inbox — 'harvest', 'pull in what happened', 'check Slack and email for the project'."
+description: "Harvest project signals from Slack, Gmail, Google Docs, Jira, Confluence, Linear, GitHub into the project inbox — 'harvest', 'pull in what happened', 'check Slack and email for the project', 'set up my harvest' (cloud projects)."
 map:
   tier: P3
   stage: ingest
@@ -133,9 +133,76 @@ The skill persists through five verbs — `read-context`, `seen?`/`mark-seen`, `
 - **File binding (default).** Root = `$PROJECT_STATE_DIR`, else `./project-state`. All verbs are the file operations described in this document. This is what a local-only user AND the appliance's own headless runner use. **No cloud config → this binding, byte-identical behavior — never ask about cloud setup.**
 - **Deposit binding.** Active only when `$PS_ENDPOINT` and a personal `ksm_` token (`$PS_TOKEN` or `~/.config/project-state/token`) are both set. `read-context` = `GET {PS_ENDPOINT}/api/harvest/context?project={id}`; `write-doc` + `advance-cursor` + dedup + activity = one `POST {PS_ENDPOINT}/api/harvest/deposit` batch at the end of each surface. The server dedups and advances cursors only for docs it accepted — retries are idempotent, so a failed POST means: keep the batch, retry once, then stop and report. **Never fall back to writing local files when the endpoint is unreachable** — a project has one canonical substrate; queue and retry, don't fork it.
 
+- **Cloud binding (projects whose home is the cloud).** The cloud server reads nobody's mail: it holds no Google,
+  Microsoft, Slack or GitHub keys (decision `2026-09-30-person-side-harvest-no-provider-keys`). The person's own Claude
+  reads their accounts with their own connectors and deposits through the Project State connector:
+  `read-context` = `harvest_context`; `write-doc` + `advance-cursor` + dedup + activity = one `deposit_inbox` call per
+  project and surface. The server keys each item by its own identity (an email's `Message-ID`, a calendar event's own
+  id), so teammates' copies land once. A person chooses which projects their accounts feed with `harvest_lane`
+  (editors only). Unattended, this runs as the person's own claude.ai routine — see **Mode: set up my harvest** below.
+
 **Harvester identity** (used for cursor ownership and provenance): `$PS_USER_EMAIL`, else `git config user.email`, else `local`. On the deposit binding the server ignores the claimed identity and uses the token's email.
 
 ---
+
+## Mode: set up my harvest (cloud projects)
+
+Triggers: "set up my harvest", "set up my harvest for pharmalign", "connect my email to the project", "harvest my
+calendar into <project> automatically", an admin's request ("Jen asked you to connect your mail").
+
+It sets up the person's **own claude.ai routine**: hourly in their working hours, reading their accounts with their own
+connectors, each limited to read-only tools, and depositing into the cloud projects they choose. Run it in **Claude
+Code**: it needs the `RemoteTrigger` tool. Without it (claude.ai chat), point the person to the Console's *Set up my
+harvest* page, or offer to harvest once now (below). Everything the routine is made of — its prompt, which connectors
+to attach with which tools, its schedule — comes from the server (`harvest_context` with `setup: true`). **Never write
+the recipe or the tool list from memory, and never add a tool to a pin.**
+
+The person's routine, lanes and bookmarks are theirs. Confirm the plan with them before any change, and change only
+their own routine (named `project-state harvest (<their email>)`).
+
+1. **Who and where.** With the Project State connector (the cloud one, not this plugin's local server): `project_list`
+   → the projects whose home is `server` and where their access is `editor` (viewers cannot harvest). Then
+   `harvest_lane` `list` → the lanes they already have and any open request from an admin. If they named a project,
+   start there; if an admin asked, start from the request.
+2. **Agree the lanes.** For each project, which of their surfaces feed it: `gmail`, `gcal`, `gdocs`, `jira`, `slack`,
+   `github` (`outlook`, `outlook-calendar` once tested). A Google Doc or Jira issue that changes arrives again as a new
+   revision, replacing the one still waiting in the inbox. Say plainly what that means: *"Your routine reads your Gmail for mail
+   about pharmalign (keywords: …) and copies it into that project's inbox, where your team can see it."* Show the scope
+   from `harvest_context` for that project; if a surface comes back with `skip` (no keywords, no channel), say why and
+   leave it out rather than guessing a scope — the manifest is the team's, not this skill's, to change.
+3. **Open the lanes** with `harvest_lane` `open` (project, surfaces), one call per project. Surfaces replace the
+   lane's list, so pass the whole list.
+4. **Get the routine's parts:** `harvest_context` with `setup: true` and `tz` = the person's IANA time zone (ask if you
+   do not know it; `date +%Z` on their machine is a hint, not an answer). It returns `routine_name`, `recipe`,
+   `connectors` (each with `host` and `permitted_tools`), `not_attached`, `builtin_tools`, `model` and `schedule`
+   (`cron`, the local hours it covers, and any hour it had to drop).
+5. **Find their connectors.** `RemoteTrigger` `list`; if a routine named `routine_name` exists, `get` it and reuse it.
+   Otherwise `create` it switched off (`enabled: false`, the `schedule.cron`, the `recipe` as its one user event,
+   `session_context: {model, sources: [], allowed_tools: builtin_tools}`) **without** `mcp_connections`: the response
+   lists every claude.ai connector the person has, with its `connector_uuid`, `name` and `url`.
+6. **Attach only what the lanes need.** `RemoteTrigger` `update` with `mcp_connections` = for each entry of
+   `connectors`, the person's connector whose `url` host equals its `host`, with `permitted_tools` exactly as given.
+   Attach nothing else. If a needed connector is missing, stop for that surface and send them to
+   https://claude.ai/customize/connectors to connect it, then carry on. Name each `not_attached` surface and why
+   (GitHub and Microsoft 365 are not pinned yet: attached without pins a routine could send and delete).
+   Always pass `allowed_tools: builtin_tools` — with none named a routine gets every built-in tool.
+7. **Run it once:** `RemoteTrigger` `run`, wait about two minutes, then `get_run_log` for that session. Read its
+   `HARVEST-RESULT` block and tell them what arrived per project and surface, and anything it skipped. A run log quotes
+   their mail: summarise it, never paste it.
+8. **Switch it on** only when the run succeeded and they agree: `update` with `enabled: true`. Tell them the schedule in
+   their own time (`schedule.local`), how many runs a weekday, any dropped hour, that it counts against their Claude
+   plan (about 30–60 seconds a run), that the runs move by an hour when their clocks change (set it up again then), and
+   that they can pause or delete it at https://claude.ai/code/routines.
+9. **Log it:** nothing to write — `harvest_lane` already recorded the lanes in the org's audit, and each deposit logs
+   `harvest.deposited` in the project.
+
+**Changing it later:** "add Slack to my harvest", "stop harvesting into pharmalign" — adjust the lane (`open` with the
+new list, or `close`), then repeat steps 4–7: the routine covers every lane the person has, so its connectors can
+change when a lane does.
+
+**Harvest once, now (any Claude, no routine):** `harvest_context` for the project, read the surfaces with the person's
+connectors exactly as the recipe says, then `deposit_inbox` per surface. This is also how someone without routines keeps
+a project fed.
 
 ## Cursor management
 

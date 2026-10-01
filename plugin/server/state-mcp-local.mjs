@@ -44589,6 +44589,83 @@ async function viewFeedback(store2, ref) {
   return { project: ref, as_of, total: items.length, by_status: tally("status"), by_severity: tally("severity"), by_component: tally("component"), by_type: tally("type"), items };
 }
 
+// services/state-mcp/src/harvest.mjs
+var LIMITS = { items: 100, body_bytes: 256 * 1024, request_bytes: 1024 * 1024 };
+var FRESH_HOURS = 26;
+var STALE_HOURS = 74;
+function laneFreshness(lane, now = /* @__PURE__ */ new Date()) {
+  const age = (iso3) => (now.getTime() - Date.parse(iso3)) / 36e5;
+  if (!lane?.last_deposit_at) return { state: lane?.opened_at && age(lane.opened_at) <= FRESH_HOURS ? "waiting" : "never", hours: null };
+  const hours = Math.round(age(lane.last_deposit_at) * 10) / 10;
+  return { state: hours <= FRESH_HOURS ? "fresh" : hours <= STALE_HOURS ? "aging" : "stale", hours };
+}
+var PERSON_SURFACES = [["gmail", "Gmail", "gmail"], ["gcal", "Google Calendar", "google_calendar"], ["gdocs", "Google Docs", "gdocs"], ["slack", "Slack", "slack"], ["github", "GitHub", "github"], ["jira", "Jira", "jira"], ["outlook", "Outlook", "outlook"], ["outlook-calendar", "Outlook Calendar", "outlook_calendar"]];
+var COMPUTER_ONLY = [["scsiwyg", "scsiwyg blog", "blog"], ["confluence", "Confluence", "confluence"], ["linear", "Linear", "linear"]];
+var OLD_NAME = { calendar: "gcal", google_calendar: "gcal", blog: "scsiwyg" };
+var RANK = { fresh: 0, aging: 1, waiting: 2, stale: 3, never: 4 };
+var ATTENTION = /* @__PURE__ */ new Set(["pending", "stale", "never"]);
+function personSideInputs(snap, { manifest = {}, lanes = [], now = /* @__PURE__ */ new Date() } = {}) {
+  const s = manifest.surfaces || {};
+  const on = (key) => {
+    const v3 = s[key];
+    return !!v3 && v3.enabled !== false;
+  };
+  const old = /* @__PURE__ */ new Map();
+  for (const i3 of snap.inputs || []) if (i3.kind === "harvest") old.set(OLD_NAME[i3.name] || i3.name, i3);
+  const rows = [];
+  for (const [id, name, key] of PERSON_SURFACES) {
+    const feeders = lanes.filter((l) => (l.surfaces || []).includes(id)).map((l) => {
+      const last2 = l.surface_last?.[id] || null;
+      const fr = laneFreshness({ opened_at: l.opened_at, last_deposit_at: last2 }, now);
+      return { person: l.email, last_deposit_at: last2, freshness: fr.state, hours_since: fr.hours };
+    }).sort((a, b) => RANK[a.freshness] - RANK[b.freshness]);
+    if (!feeders.length && !on(key) && !old.has(id)) continue;
+    const best = feeders[0], last = feeders.map((f) => f.last_deposit_at).filter(Boolean).sort().at(-1) || null;
+    const who = feeders.map((f) => f.person.split("@")[0]).join(", ");
+    rows.push({
+      id: `harvest:${id}`,
+      kind: "harvest",
+      name,
+      managed: "person",
+      location: feeders.length ? `harvested by ${who}` : "nobody harvests this yet",
+      status: { freshness: best ? best.freshness : "unfed", ...last ? { last_changed: last } : {}, stale: best?.freshness === "stale", update_pending: false, detail: feeders.length ? last ? "from their own accounts" : "waiting for the first delivery" : "set up your harvest to feed it" },
+      harvested_by: feeders,
+      checkCost: "none",
+      canCheck: false,
+      canIngest: false,
+      canDeep: false,
+      canRemove: false
+    });
+  }
+  for (const [id, name, key] of COMPUTER_ONLY) {
+    const was = old.get(id);
+    if (!on(key) && !on(id) && !was) continue;
+    const at = was?.status?.last_checked || null;
+    rows.push({
+      id: `harvest:${id}`,
+      kind: "harvest",
+      name,
+      managed: "computer",
+      location: "harvested only on a computer",
+      status: { freshness: "not-in-cloud", stale: false, update_pending: false, ...at ? { last_changed: at } : {}, detail: at ? `last harvested on a computer ${String(at).slice(0, 10)}` : "no person-side harvest for it yet" },
+      harvested_by: [],
+      checkCost: "none",
+      canCheck: false,
+      canIngest: false,
+      canDeep: false,
+      canRemove: false
+    });
+  }
+  const inputs = [...(snap.inputs || []).filter((i3) => i3.kind !== "harvest"), ...rows];
+  return {
+    ...snap,
+    inputs,
+    counts: { ...snap.counts || {}, harvest: rows.length },
+    pending: inputs.filter((i3) => i3.status?.freshness === "pending").length,
+    attention: inputs.filter((i3) => ATTENTION.has(i3.status?.freshness)).length
+  };
+}
+
 // services/state-mcp/src/kanban.mjs
 import fs25 from "node:fs";
 import path29 from "node:path";
@@ -49029,8 +49106,8 @@ AFTER: update state.json harvest_cursors.calendar to the current ISO timestamp; 
 };
 var system_map_generated_default = {
   schema_version: 1,
-  generated_at: "2026-09-30T03:30:38Z",
-  plugin_version: "5.5.0",
+  generated_at: "2026-10-01T00:20:51Z",
+  plugin_version: "5.6.0",
   columns: [
     {
       id: "sources",
@@ -49658,7 +49735,7 @@ var system_map_generated_default = {
       kind: "skill",
       column: "ingest",
       label: "project-harvester",
-      desc: "Harvest project signals from Slack, Gmail, Google Docs, Jira, Confluence, Linear, GitHub into the project inbox \u2014 'harvest', 'pull in what happened', 'check Slack and email for the project'.",
+      desc: "Harvest project signals from Slack, Gmail, Google Docs, Jira, Confluence, Linear, GitHub into the project inbox \u2014 'harvest', 'pull in what happened', 'check Slack and email for the project', 'set up my harvest' (cloud projects).",
       path: "skills/project-harvester",
       tier: "P3",
       capability: null,
@@ -60338,6 +60415,7 @@ function buildServer(store2, { audit, control, principal: principal2, transfer, 
       "project-state substrates held in MongoDB. Start with project_list: each project says your access (viewer or editor) and its home.",
       'Read: due_between for "what is due", list_entities to browse a kind, get_entity to read one file, the view_* tools for whole screens. Cite paths; report as_of when freshness matters.',
       'Write (editor access, and only projects whose home is "server"; mirrors of local projects are read-only): screen actions (queue_action, milestone_update, kpi_reading, objective_status, inbox_action, meeting_save, wiki_save, person_note, document_pin) or, when a skill says to write a file, entity_put / entity_patch / entity_delete with the path it names, then log_append for the event it names. The server stamps who and when. Confirm with the user before changing anything.',
+      `Harvest (this server reads nobody's mail): a person's own Claude reads their mail, calendar, Slack or GitHub with their own connectors and hands what concerns a project to deposit_inbox; harvest_context says what is in scope and where to start; harvest_lane chooses which projects their accounts feed. For "set up my harvest" in Claude Code, use the project-harvester skill; in chat, "harvest my email for <project> now" is harvest_context, then the reads, then deposit_inbox.`,
       "Admin (org admins and superadmins): whoami, admin_overview, admin_member, admin_access, admin_org, admin_audit. People are identified by email."
     ]).join("\n")
   });
@@ -60349,7 +60427,7 @@ function buildServer(store2, { audit, control, principal: principal2, transfer, 
     const allowed = new Set(onlyTools), register = server2.registerTool.bind(server2);
     server2.registerTool = (name, def, fn) => allowed.has(name) ? register(name, def, fn) : void 0;
   }
-  const brief = (args) => Object.fromEntries(Object.entries(args || {}).map(([k, v3]) => [k, typeof v3 === "string" && v3.length > 200 ? `(${v3.length} chars)` : v3]));
+  const brief = (args) => Object.fromEntries(Object.entries(args || {}).map(([k, v3]) => [k, typeof v3 === "string" && v3.length > 200 ? `(${v3.length} chars)` : Array.isArray(v3) && v3.some((x) => x && typeof x === "object") ? `(${v3.length} items)` : v3]));
   const wrap2 = (name, fn) => async (args, extra) => {
     args = args || {};
     const t0 = Date.now();
@@ -60518,7 +60596,14 @@ function buildServer(store2, { audit, control, principal: principal2, transfer, 
     ["view_substrate", "Substrate", "Every file in the substrate with kind, size and date, grouped by top-level folder.", P, ({ project: project2 }) => viewSubstrate(store2, project2)],
     ["view_feedback", "Feedback", "The feedback register: every FB item with type, component, severity, status and resolution, plus tallies.", P, ({ project: project2 }) => viewFeedback(store2, project2)],
     ["view_capabilities", "Capabilities", "Which capability plugins are enabled on the project, what each holds, and which are available.", P, ({ project: project2 }) => viewCapabilities(store2, project2)],
-    ["view_inputs", "Inputs", "Where the project's information comes from: sources (git, drive, url, harvest, connectors) with freshness and what is waiting, plus the inbox files waiting to be accepted.", P, ({ project: project2 }) => viewInputs(store2, project2)],
+    ["view_inputs", "Inputs", "Where the project's information comes from: sources (git, drive, url, harvest, connectors) with freshness and what is waiting, plus the inbox files waiting to be accepted. On a cloud project each harvested surface says who feeds it from their own account and how fresh that is: the cloud harvests nothing itself.", P, async ({ project: project2 }) => {
+      const out = await viewInputs(store2, project2);
+      if (store2.driver === "fs" || !control) return out;
+      const r = store2.resolve(project2);
+      if ((await store2.fence(r.db, r.project)).home !== "server") return out;
+      const [lanes, manifest] = await Promise.all([control.col("harvest_lanes").find({ kind: "lane", org: r.org, project: r.project }).toArray(), store2.entity(r.db, r.project, "manifest.yaml")]);
+      return { ...out, inputs: personSideInputs(out.inputs, { manifest: manifest?.data || {}, lanes }) };
+    }],
     ["view_meetings", "Meetings", "Meetings on the project calendar (events/): date, time, attendees, location, notes.", P, ({ project: project2 }) => viewMeetings(store2, project2)],
     ["view_automation", "Automation", "Scheduled automation tasks and the reporting-matrix entries they run, with cadence and whether each is enabled.", P, ({ project: project2 }) => viewAutomation(store2, project2)],
     ["view_outputs", "Outputs", "Everything the project has produced: reports, drafts and job outputs by status and surface, and dated report bundles.", P, ({ project: project2 }) => viewOutputs(store2, project2)],

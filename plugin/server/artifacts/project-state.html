@@ -446,7 +446,7 @@ PS.icon = (name, size = 16) => { const s = document.createElementNS('http://www.
 PS.NAV = [
   { id: 'top', items: [['today', true], ['dashboard']] },
   { id: 'plan', label: 'Plan', icon: 'columns', tagline: 'what are we doing?', items: [['board'], ['capabilities'], ['calendar'], ['goals'], ['milestones']] },
-  { id: 'know', label: 'Know', icon: 'book', tagline: 'what do we know?', items: [['inputs'], ['decisions'], ['risks'], ['changes'], ['lessons'], ['documents'], ['team'], ['feedback']] },
+  { id: 'know', label: 'Know', icon: 'book', tagline: 'what do we know?', items: [['inputs'], ['harvest'], ['decisions'], ['risks'], ['changes'], ['lessons'], ['documents'], ['team'], ['feedback']] },
   { id: 'report', label: 'Report', icon: 'chart', tagline: 'what goes out?', items: [['matrix'], ['outputs'], ['tech'], ['queue'], ['gaps']] },
   { id: 'run', label: 'Run', icon: 'bolt', tagline: 'how does the machine run?', items: [['processing'], ['automation'], ['costing'], ['substrate'], ['activity']] },
   { id: 'learn', label: 'Learn', icon: 'info', tagline: 'how does it all work?', items: [['scoreboard'], ['wiki']] },
@@ -2334,7 +2334,13 @@ PS.views.inputs = {
     let picked = new Set()
     watch(wrap, 'view_inputs', { project }, function render(v) {
       const snap = v.inputs, sources = snap.inputs.filter((i) => i.kind !== 'inbox'), inbox = v.inbox
-      const fresh = (s) => s?.freshness === 'fresh' ? PS.chip('fresh', 'good') : s?.freshness === 'stale' ? PS.chip('stale', 'warn') : s?.freshness === 'never' ? PS.chip('never checked', 'warn') : s?.freshness ? PS.chip(fmt.label(s.freshness)) : null
+      const fresh = (s) => s?.freshness === 'fresh' ? PS.chip('fresh', 'good') : s?.freshness === 'stale' ? PS.chip('stale', 'warn') : s?.freshness === 'never' ? PS.chip('never checked', 'warn')
+        : s?.freshness === 'waiting' ? PS.chip('first run due', 'accent') : s?.freshness === 'unfed' ? PS.chip('nobody yet') : s?.freshness === 'not-in-cloud' ? PS.chip('computer only') : s?.freshness ? PS.chip(fmt.label(s.freshness)) : null
+      // a cloud project's harvested surfaces (server: personSideInputs): who feeds each from their own account
+      const sub = (i) => i.managed === 'person' || i.managed === 'computer'
+        ? [i.location, i.status?.last_changed ? (i.managed === 'person' ? `last delivery ${fmt.ago(i.status.last_changed)}` : i.status.detail) : i.status?.detail].filter(Boolean).join(' · ')
+        : [i.location, i.status?.detail, i.status?.last_changed ? `changed ${fmt.ago(i.status.last_changed)}` : null].filter(Boolean).join(' · ')
+      const setup = (i) => i.managed === 'person' && PS.has('harvest') ? PS.actBtn(i.status?.freshness === 'unfed' ? 'Set up my harvest' : 'My harvest', () => PS.go('harvest'), { cls: 'ghost' }) : null
       const bulk = (action) => {
         const files = [...picked]
         if (!files.length) return
@@ -2343,8 +2349,9 @@ PS.views.inputs = {
       const canW = PS.canWrite()
       wrap.replaceChildren(
         PS.head({ section: 'Inputs', title: h('span', {}, `${snap.waiting} `, h('em', {}, 'waiting'), ' for action'), lede: 'Sources feed the project; files dropped or harvested land in the inbox until someone accepts them into working documents.', stats: [[sources.length, 'sources'], [inbox.length, 'in the inbox', inbox.length > 20], [snap.attention, 'need attention', snap.attention > 0], [v.ingested.length, 'accepted recently']] }),
+        PS.has('harvest') && PS.current()?.home === 'server' ? h('div', { class: 'callout', style: 'font-size:12.5px' }, h('b', {}, 'The cloud doesn\'t read your mail or calendar. Each person\'s own Claude does, and sends the project what it finds. '), 'Each source below says who feeds it. ', PS.actBtn('Set up my harvest', () => PS.go('harvest'))) : null,
         sources.length ? (() => { const s = PS.section('Sources', h('span', { class: 'sub' }, Object.entries(snap.counts).filter(([k, n]) => n && k !== 'inbox').map(([k, n]) => `${n} ${k}`).join(' · '))); s.body.replaceChildren(h('ul', { class: 'rows' }, sources.map((i) => h('li', { class: 'row' },
-          h('span', { class: 'when' }, PS.chip(i.kind)), h('span', { class: 'what' }, h('div', { class: 'title' }, i.name), h('div', { class: 'sub' }, [i.location, i.status?.detail, i.status?.last_changed ? `changed ${fmt.ago(i.status.last_changed)}` : null].filter(Boolean).join(' · '))), fresh(i.status))))); return s.el })() : null,
+          h('span', { class: 'when' }, PS.chip(i.kind)), h('span', { class: 'what' }, h('div', { class: 'title' }, i.name), h('div', { class: 'sub' }, sub(i))), h('span', { class: 'acts' }, setup(i), fresh(i.status)))))); return s.el })() : null,
         (() => {
           const s = PS.section('Inbox', canW && inbox.length ? h('span', { class: 'acts' }, h('span', { class: 'sub' }, `${picked.size} selected`), PS.actBtn('Accept', () => bulk('accept'), { cls: 'good', title: 'Move the selected files to documents/working' }), PS.actBtn('Delete', () => bulk('delete'), { cls: 'danger' })) : h('span', { class: 'sub' }, `${inbox.length}`))
           s.body.replaceChildren(inbox.length ? h('ul', { class: 'rows' }, inbox.slice().sort((a, b) => String(b.mtime).localeCompare(String(a.mtime))).map((f) => h('li', { class: 'row clickable', onclick: (e) => { if (e.target.tagName !== 'INPUT') PS.openEntity(`documents/inbox/${f.name}`, f.name) } },
@@ -2353,6 +2360,106 @@ PS.views.inputs = {
           return s.el
         })(),
         v.ingested.length ? (() => { const s = PS.section('Accepted recently'); s.body.replaceChildren(h('ul', { class: 'rows' }, v.ingested.slice(0, 15).map((d) => h('li', { class: 'row clickable', onclick: () => PS.openEntity(d.path, d.title) }, h('span', { class: 'when' }, fmt.short(d.ingested_at)), h('span', { class: 'what' }, h('div', { class: 'title' }, d.title), h('div', { class: 'sub mono' }, d.path)))))); return s.el })() : null)
+    })
+  },
+}
+
+// Set up my harvest (M52 PH.5; docs/PERSON-SIDE-HARVEST-PLAN.md §5). The cloud reads nobody's mail: a person's own
+// claude.ai routine does, with their connectors. This page chooses which cloud projects their accounts feed
+// (harvest_lane), shows how to build the routine by hand from what the server serves (harvest_context, setup: true),
+// and shows each lane's last deposit. An artifact cannot create a routine; in Claude Code the project-harvester skill
+// ("set up my harvest") does all of it, with the tools pinned for the person.
+PS.views.harvest = {
+  tab: 'My harvest', title: 'Set up my harvest', icon: 'inbox', desc: 'Let your own Claude feed your projects from your mail, calendar, documents and Slack', tools: ['harvest_lane', 'harvest_context', 'whoami'],
+  mount(el, { project, watch }) {
+    const { h, fmt } = PS
+    const SURF = [['gmail', 'Gmail'], ['gcal', 'Google Calendar'], ['gdocs', 'Google Docs'], ['slack', 'Slack'], ['github', 'GitHub'], ['jira', 'Jira']]
+    const label = (s) => (SURF.find(([k]) => k === s) || [s, s])[1]
+    const tz = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone } catch { return null } })()
+    const cloud = PS.projects.filter((p) => p.home === 'server'), mine = cloud.filter((p) => p.access === 'editor')
+    const name = (ref) => PS.projects.find((p) => p.project === ref)?.name || ref.split('/')[1]
+    const hours = (iso) => (Date.now() - Date.parse(iso)) / 36e5
+    const status = (lane) => !lane ? PS.chip('not connected')
+      : !lane.last_deposit_at ? PS.chip('waiting for the first run', 'accent')
+      : hours(lane.last_deposit_at) <= 26 ? PS.chip(`last run ${fmt.ago(lane.last_deposit_at)}`, 'good')
+      : hours(lane.last_deposit_at) <= 74 ? PS.chip(`last run ${fmt.ago(lane.last_deposit_at)}`)
+      : PS.chip(`no run for ${Math.round(hours(lane.last_deposit_at) / 24)} days`, 'warn')
+    const lanesBox = h('div'), setupBox = h('div'), adminBox = h('div')
+    const wrap = h('div', { class: 'page' },
+      PS.head({ section: 'Inputs', title: h('span', {}, 'Set up ', h('em', {}, 'my harvest')),
+        lede: 'The cloud does not read your mail or calendar. Your own Claude does, with your own connectors, and sends each project only what concerns it. Choose the projects here, then build your routine once.' }),
+      lanesBox, setupBox, adminBox)
+    el.append(wrap)
+
+    const save = (ref, surfaces) => surfaces.length
+      ? PS.act('harvest_lane', { action: 'open', project: ref, surfaces }, { confirm: `Your routine will read your ${surfaces.map(label).join(', ')} for what concerns ${name(ref)} and copy it into that project, where your team can see it. Nothing is sent from your accounts.`, done: `${name(ref)}: ${surfaces.map(label).join(', ')}` })
+      : PS.act('harvest_lane', { action: 'close', project: ref }, { confirm: `Stop harvesting into ${name(ref)}? What is already there stays.`, done: `${name(ref)}: harvest stopped` })
+
+    watch(lanesBox, 'harvest_lane', { action: 'list' }, (v) => {
+      const byRef = new Map((v.lanes || []).map((l) => [`${l.org}/${l.project}`, l]))
+      const s = PS.section('Your projects', h('span', { class: 'sub' }, `${byRef.size} of ${mine.length} fed by your accounts`))
+      const row = (p) => {
+        const lane = byRef.get(p.project), sel = new Set(lane?.surfaces || [])
+        const saveBtn = PS.actBtn('Save', () => save(p.project, SURF.map(([k]) => k).filter((k) => sel.has(k))), { title: 'Save the surfaces for this project' })
+        saveBtn.hidden = true
+        const same = () => (lane?.surfaces || []).slice().sort().join() === [...sel].sort().join()
+        const toggle = (k, b) => { sel.has(k) ? sel.delete(k) : sel.add(k); b.className = `chip${sel.has(k) ? ' accent' : ''}`; b.setAttribute('aria-pressed', String(sel.has(k))); saveBtn.hidden = same() }
+        const chips = SURF.map(([k, l]) => { const b = h('button', { type: 'button', class: `chip${sel.has(k) ? ' accent' : ''}`, 'aria-pressed': String(sel.has(k)), title: lane?.surface_last?.[k] ? `last deposit ${fmt.ago(lane.surface_last[k])}` : null }, l); b.onclick = () => toggle(k, b); return b })
+        return h('li', { class: 'row' }, h('span', { class: 'what' }, h('div', { class: 'title' }, p.name || p.project), h('div', { class: 'chips', style: 'margin-top:6px' }, chips)), h('span', { class: 'acts' }, status(lane), saveBtn))
+      }
+      s.body.replaceChildren(
+        ...(v.requests || []).map((r) => h('div', { class: 'callout', style: 'margin:12px 16px 0' }, h('b', {}, `${fmt.person(r.by)} asked you to connect `), `${r.surfaces.map(label).join(', ')} for ${name(`${r.org}/${r.project}`)}`, r.note ? ` — “${r.note}”` : '', '. ',
+          PS.actBtn('Connect', () => save(`${r.org}/${r.project}`, [...new Set([...(byRef.get(`${r.org}/${r.project}`)?.surfaces || []), ...r.surfaces])])))),
+        mine.length ? h('ul', { class: 'rows' }, mine.map(row)) : PS.empty('You edit no project whose home is the cloud. A project on a computer is harvested on that computer.'),
+        cloud.length > mine.length ? h('p', { class: 'muted', style: 'padding:0 16px 12px;font-size:12.5px' }, `You can view ${cloud.length - mine.length} more cloud project${cloud.length - mine.length === 1 ? '' : 's'}; harvesting into one needs editor access.`) : null)
+      lanesBox.replaceChildren(s.el)
+    })
+
+    watch(setupBox, 'harvest_context', { setup: true, ...(tz ? { tz } : {}) }, (v) => {
+      const su = v.setup, s = PS.section('Your routine', h('span', { class: 'sub' }, 'one routine covers all your projects'))
+      if (!v.projects?.length) { s.body.replaceChildren(PS.empty('Choose at least one project above, then build your routine here.')); setupBox.replaceChildren(s.el); return }
+      const skipped = v.projects.flatMap((p) => (p.blocked ? [`${name(p.project)}: ${p.blocked}`] : p.surfaces.filter((x) => x.skip).map((x) => `${name(p.project)} · ${label(x.surface)}: ${x.skip}`)))
+      const sch = su.schedule
+      const step = (title, ...body) => h('li', {}, h('div', { class: 'title', style: 'font-weight:600' }, title), ...body)
+      s.body.replaceChildren(h('div', { style: 'padding:14px 18px;display:grid;gap:14px' },
+        h('div', { class: 'callout good' }, h('b', {}, 'In Claude Code? '), 'Say “set up my harvest” and it does all of this for you, with each connector limited to its read-only tools.'),
+        h('ol', { style: 'display:grid;gap:14px;margin:0;padding-left:20px' },
+          step('Connect your accounts in claude.ai', h('p', { class: 'muted' }, su.connectors.filter((c) => c.id !== 'project-state').map((c) => c.label).join(', ') || 'Nothing beyond Project State.', ' — ', h('a', { href: 'https://claude.ai/customize/connectors', target: '_blank', rel: 'noopener' }, 'claude.ai/customize/connectors'))),
+          step('Create a routine', h('p', { class: 'muted' }, 'At ', h('a', { href: 'https://claude.ai/code/routines', target: '_blank', rel: 'noopener' }, 'claude.ai/code/routines'), `. Name it as below. It needs no repository. Model: ${su.model}.`), PS.copyBlock(su.routine_name, { rows: 1 })),
+          step('Schedule it', sch ? h('p', { class: 'muted' }, `Every hour ${sch.local}, ${sch.runs_per_weekday} runs a weekday, in ${sch.tz}. Routines use UTC, so enter this:`) : h('p', { class: 'muted' }, 'Hourly in your working hours, weekdays.'), sch ? PS.copyBlock(sch.cron, { rows: 1 }) : null,
+            sch?.dropped ? h('p', { class: 'muted', style: 'font-size:12px' }, `${sch.dropped.join(', ')} is left out: ${sch.dropped_why}.`) : null, sch ? h('p', { class: 'muted', style: 'font-size:12px' }, sch.note) : null),
+          step('Attach only these connectors, and allow only these tools', h('div', { class: 'scroll-x' }, h('table', { class: 't' }, h('thead', {}, h('tr', {}, h('th', {}, 'Connector'), h('th', {}, 'Allow only'))),
+            h('tbody', {}, su.connectors.map((c) => h('tr', {}, h('td', {}, c.label), h('td', { class: 'mono' }, c.permitted_tools.join(', '))))))),
+            su.not_attached.length ? h('p', { class: 'muted', style: 'font-size:12px' }, `Not yet: ${su.not_attached.map((c) => `${c.label} (${c.why})`).join('; ')}.`) : null),
+          step('Built-in tools', h('p', { class: 'muted' }, `${su.builtin_tools.join(', ')} only. With none chosen, a routine gets every built-in tool.`)),
+          step('Paste this as its prompt', PS.copyBlock(su.recipe, { rows: 10 })),
+          step('Run it once', h('p', { class: 'muted' }, 'Then come back here: each project above shows its last run. Switch the routine on when the first run has landed.'))),
+        h('div', { class: 'callout warn', style: 'font-size:12.5px' }, 'We cannot see your routine’s settings. Keep each connector to the tools listed: a connector with no tools chosen lets the routine send, reply and delete.'),
+        skipped.length ? h('div', { class: 'callout', style: 'font-size:12.5px' }, h('b', {}, 'Not harvested yet: '), skipped.join(' · ')) : null))
+      setupBox.replaceChildren(s.el)
+    })
+
+    // admins: who in the team feeds the current project, and asking someone to connect
+    const cur = PS.current()
+    if (!cur || cur.home !== 'server') return
+    const org = cur.project.split('/')[0]
+    watch(adminBox, 'whoami', {}, (me) => {
+      if (!(me?.superadmin || me?.orgs?.some((o) => o.org === org && o.role === 'admin'))) { adminBox.replaceChildren(); return }
+      const inner = h('div'); adminBox.replaceChildren(inner)
+      watch(inner, 'harvest_lane', { action: 'coverage', project: cur.project }, (c) => {
+        const s = PS.section(`Who feeds ${cur.name || cur.project}`, h('span', { class: 'sub' }, 'org admins'))
+        const ask = async (email) => {
+          const v = await PS.dialog({ title: `Ask ${fmt.person(email) || email} to connect`, intro: 'They see the request on this page and in their Claude. Nothing is emailed, and nothing is connected until they do it.', fields: [{ name: 'surfaces', label: 'Surfaces', value: 'gmail, gcal', hint: 'any of gmail, gcal, slack, github' }, { name: 'note', label: 'Note', type: 'textarea', rows: 3 }], submit: 'Ask' })
+          if (v) PS.act('harvest_lane', { action: 'ask', project: cur.project, email, surfaces: String(v.surfaces).split(/[\s,]+/).filter(Boolean), ...(v.note ? { note: v.note } : {}) }, { done: `Asked ${email}` })
+        }
+        s.body.replaceChildren(h('ul', { class: 'rows' },
+          (c.lanes || []).map((l) => h('li', { class: 'row' }, h('span', { class: 'what' }, h('div', { class: 'title' }, l.email), h('div', { class: 'sub' }, l.surfaces.map(label).join(', '))), status(l))),
+          (c.requests || []).map((r) => h('li', { class: 'row' }, h('span', { class: 'what' }, h('div', { class: 'title' }, r.email), h('div', { class: 'sub' }, `asked for ${r.surfaces.map(label).join(', ')} by ${fmt.person(r.by)} ${fmt.ago(r.at)}`)), PS.chip('asked', 'warn'),
+            PS.actBtn('Withdraw', () => PS.act('harvest_lane', { action: 'withdraw', project: cur.project, email: r.email }, { done: 'Request withdrawn' }), { cls: 'ghost' }))),
+          (c.editors_without_lane || []).filter((e) => !(c.requests || []).some((r) => r.email === e)).map((e) => h('li', { class: 'row' }, h('span', { class: 'what' }, h('div', { class: 'title' }, e), h('div', { class: 'sub' }, 'edits this project; feeds nothing into it')), PS.actBtn('Ask to connect', () => ask(e))))))
+        if (!(c.lanes || []).length && !(c.requests || []).length && !(c.editors_without_lane || []).length) s.body.replaceChildren(PS.empty('Nobody edits this project yet.'))
+        inner.replaceChildren(s.el)
+      })
     })
   },
 }
@@ -2424,7 +2531,7 @@ PS.views.automation = {
         h('span', { class: 'when' }, PS.chip(t.target?.kind || 'task')), h('span', { class: 'what' }, h('div', { class: 'title' }, t.title || m?.report || t.target?.ref || t.id), h('div', { class: 'sub' }, [cad(t.cadence || m?.cadence), m?.generator, m?.surface].filter(Boolean).join(' · '))),
         t.status === 'proposed' ? PS.chip('proposed', 'warn') : t.enabled === false ? PS.chip('off') : PS.chip('on', 'good')) }
       wrap.replaceChildren(
-        PS.head({ section: 'Automation', title: h('span', {}, `${on.length} `, h('em', {}, 'scheduled'), ` · ${proposed.length} proposed`), lede: 'Tasks the scheduler runs, compiled from the reporting matrix plus holds proposed by the orchestrator. A project on a computer is run there; a cloud project is run by the cloud scheduler (Admin → Runs).', stats: [[v.matrix.length, 'matrix entries']] }),
+        PS.head({ section: 'Automation', title: h('span', {}, `${on.length} `, h('em', {}, 'scheduled'), ` · ${proposed.length} proposed`), lede: 'Tasks the scheduler runs, compiled from the reporting matrix plus holds proposed by the orchestrator. A project on a computer is run there; a cloud project is run by the cloud scheduler (Admin → Runs). The cloud doesn\'t read your mail or calendar. Each person\'s own Claude does, and sends the project what it finds.', stats: [[v.matrix.length, 'matrix entries']] }),
         (() => { const s = PS.section('Scheduled'); s.body.replaceChildren(on.length ? h('ul', { class: 'rows' }, on.map(row)) : PS.empty('Nothing scheduled.')); return s.el })(),
         proposed.length ? (() => { const s = PS.section('Proposed', h('span', { class: 'sub' }, 'waiting for someone to accept')); s.body.replaceChildren(h('ul', { class: 'rows' }, proposed.map(row))); return s.el })() : null)
     })
@@ -2537,8 +2644,9 @@ PS.views.runs = {
     const { h, fmt } = PS
     const wrap = h('div', { class: 'page' }); el.append(wrap)
     let org = PS.store.get('ps.runs.org') || PS.store.get('ps.admin.org')
-    const PHASES = [['harvest', 'Harvest'], ['tick', 'Tick'], ['digest', 'Digest']]
-    const COST = { harvest: 'model time', tick: 'about $0.50', digest: 'about $0.60' }
+    // no harvest phase: the cloud harvests nothing (M52 PH.7); people's own routines do, shown under Harvests by people
+    const PHASES = [['tick', 'Tick'], ['digest', 'Digest']]
+    const COST = { tick: 'about $0.50', digest: 'about $0.60' }
     const cls = (s) => ({ ok: 'good', quiet: '', failed: 'crit', running: 'accent', cancelled: 'warn', skipped: '', pending: 'accent', taken: 'accent', done: 'good', refused: 'warn' })[s] ?? ''
     const jobLabel = (j) => j.startsWith('phase:') ? j.slice(6).replace(/^./, (c) => c.toUpperCase()) : j === 'matrix:portfolio-weekly-collect' ? 'Weekly collect' : fmt.label(j.replace(/^matrix:/, ''))
     const act = (args, done, confirm) => PS.act('scheduler_admin', { org, ...args }, { done, confirm })
@@ -2558,10 +2666,10 @@ PS.views.runs = {
       const cap = b.daily_usd ?? null
       return [
         PS.head({ section: h('span', {}, 'Admin · ', pick), title: h('span', {}, o?.name || org, ' ', h('em', {}, 'cloud scheduler')),
-          lede: 'Automation for projects whose home is the cloud. The scheduler checks every two minutes; each job runs once per period and retries a failure up to three times. Harvest, tick and digest are model runs and cost money; a portfolio\'s weekly collect does not.',
+          lede: 'Automation for projects whose home is the cloud. The scheduler checks every two minutes; each job runs once per period and retries a failure up to three times. Tick and digest are model runs and cost money; a portfolio\'s weekly collect does not. The cloud doesn\'t read your mail or calendar. Each person\'s own Claude does, and sends the project what it finds.',
           stats: [[d.today.runs, 'runs today'], [d.today.failed, 'failed', d.today.failed > 0], [d.today.running, 'running now'], [`$${(b.spent_usd >= 0 ? b.spent_usd : d.today.cost_usd).toFixed(2)}`, cap != null ? `spent of $${cap}` : 'spent today'], [hb ? fmt.ago(hb.at) : 'never', 'last check-in', stale]] }),
         stale ? h('div', { class: 'callout warn', style: 'font-size:12.5px' }, hb ? `The scheduler has not checked in since ${fmt.stamp(hb.at)}. Nothing runs until it does; see deploy/cloud/README.md.` : 'The scheduler has never checked in for this org: it has no service token for it yet.') : null,
-        phases(d, hb), projects(d), queue(d), recent(d), tokens(d),
+        phases(d, hb), projects(d), harvests(d), queue(d), recent(d), tokens(d),
       ].filter(Boolean)
     }
 
@@ -2574,7 +2682,7 @@ PS.views.runs = {
       const s = PS.section('Phases', h('span', { class: 'sub' }, d.phases == null ? 'the host\'s default — change one to set them here' : `set by ${d.phases_by} ${fmt.ago(d.phases_at)}`))
       s.body.replaceChildren(h('ul', { class: 'rows' }, PHASES.map(([k, l]) => h('li', { class: 'row' },
         h('span', { class: 'when' }, on.has(k) ? PS.chip('on', 'good') : PS.chip('off')),
-        h('span', { class: 'what' }, h('div', { class: 'title' }, l), h('div', { class: 'sub' }, [`daily at ${times[k] || '—'} ${hb?.tz || ''}`, k === 'harvest' ? 'needs connectors on the server (not yet available)' : COST[k] + ' a project'].join(' · '))),
+        h('span', { class: 'what' }, h('div', { class: 'title' }, l), h('div', { class: 'sub' }, [`daily at ${times[k] || '—'} ${hb?.tz || ''}`, COST[k] + ' a project'].join(' · '))),
         h('span', { class: 'acts' }, PS.actBtn(on.has(k) ? 'Turn off' : 'Turn on', () => set(k), { cls: on.has(k) ? 'ghost' : '' }))))))
       return s.el
     }
@@ -2597,6 +2705,23 @@ PS.views.runs = {
         h('thead', {}, h('tr', {}, h('th', {}, 'Project'), cols.map((c) => h('th', {}, jobLabel(c))))),
         h('tbody', {}, cloud.map((p) => h('tr', {}, h('td', {}, h('div', { class: 'title' }, p.project)), cols.map((c) => cell(p, c))))))) : PS.empty(`${org} has no projects whose home is the cloud yet. Mirrors and checked-out projects are run where they live.`),
         ...(other.length ? [h('div', { class: 'faint', style: 'font-size:12px; padding:8px 18px' }, `Run where they live, not here: ${other.map((p) => `${p.project} (${p.home === 'mirror' ? 'mirror' : p.state})`).join(', ')}.`)] : []))
+      return s.el
+    }
+
+    // Harvests by people (M52 PH.6): the cloud harvests nothing; each person's own routine deposits, and this is how
+    // fresh each lane is. Freshness comes from the server (harvest.mjs laneFreshness), the same rule the digest uses.
+    function harvests(d) {
+      const hv = d.harvest || { lanes: [], requests: [] }
+      const LABEL = { gmail: 'Gmail', gcal: 'Google Calendar', gdocs: 'Google Docs', slack: 'Slack', github: 'GitHub', jira: 'Jira', outlook: 'Outlook', 'outlook-calendar': 'Outlook Calendar' }
+      const chip = (l) => ({ fresh: PS.chip(`last run ${fmt.ago(l.last_deposit_at)}`, 'good'), aging: PS.chip(`last run ${fmt.ago(l.last_deposit_at)}`), stale: PS.chip(`no run for ${Math.round(l.hours_since / 24)} days`, 'warn'), waiting: PS.chip('waiting for the first run', 'accent'), never: PS.chip('nothing has arrived', 'crit') })[l.freshness] || PS.chip(l.freshness)
+      const stale = hv.lanes.filter((l) => ['stale', 'never'].includes(l.freshness)).length
+      const s = PS.section('Harvests by people', h('span', { class: 'sub' }, `${hv.lanes.length} lane${hv.lanes.length === 1 ? '' : 's'}${stale ? ` · ${stale} need a look` : ''} · the cloud reads nobody's mail`))
+      s.body.replaceChildren(hv.lanes.length || hv.requests.length ? h('ul', { class: 'rows' },
+        hv.lanes.map((l) => h('li', { class: 'row' }, h('span', { class: 'when' }, l.project),
+          h('span', { class: 'what' }, h('div', { class: 'title' }, l.person), h('div', { class: 'sub' }, [l.surfaces.map((x) => LABEL[x] || x).join(', '), `${l.deposits} run${l.deposits === 1 ? '' : 's'}, ${l.items_added} item${l.items_added === 1 ? '' : 's'}`].join(' · '))), chip(l))),
+        hv.requests.map((r) => h('li', { class: 'row' }, h('span', { class: 'when' }, r.project),
+          h('span', { class: 'what' }, h('div', { class: 'title' }, r.person), h('div', { class: 'sub' }, `asked for ${r.surfaces.map((x) => LABEL[x] || x).join(', ')} by ${fmt.person(r.by)} ${fmt.ago(r.at)}`)), PS.chip('asked', 'warn'))))
+        : PS.empty(`Nobody in ${org} feeds a cloud project from their own accounts yet. Each person sets it up under Know → My harvest, or says "set up my harvest" in Claude Code.`))
       return s.el
     }
 
@@ -2650,5 +2775,5 @@ PS.views.runs = {
   },
 }
 
-PS.boot({ viewIds: ["today","dashboard","board","capabilities","calendar","goals","milestones","inputs","decisions","risks","changes","lessons","documents","team","feedback","matrix","outputs","tech","queue","gaps","processing","automation","costing","substrate","activity","scoreboard","wiki","admin","runs","cap-sred","cap-intel","cap-tender","cap-portfolio","cap-research"], single: false, title: "Project State Console" })
+PS.boot({ viewIds: ["today","dashboard","board","capabilities","calendar","goals","milestones","inputs","harvest","decisions","risks","changes","lessons","documents","team","feedback","matrix","outputs","tech","queue","gaps","processing","automation","costing","substrate","activity","scoreboard","wiki","admin","runs","cap-sred","cap-intel","cap-tender","cap-portfolio","cap-research"], single: false, title: "Project State Console" })
 </script>
