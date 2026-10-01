@@ -66,7 +66,9 @@ and derive freshness per claim now. Read the audience from `competitive.audience
 
 Write `intel/battlecards/<INT-E-NNN>[-<audience>].md` from `templates/battlecard.md`;
 record the content hash in `state/intel.json → projections`; log
-`intel.battlecard.generated` `{subject, audience, health}`. Re-render the Competitive report
+`intel.battlecard.generated` `{subject, audience, health}`. Re-render the Battlecards report
+(`python3 capabilities/intel/views/build-intel-battlecards.py <facility>/project-state` — every card drawn with its
+evidence ledger) and the Competitive report
 (`python3 capabilities/intel/views/build-intel-competitive.py <facility>/project-state`).
 Reply with the one-line positioning, the differentiator count (kept / cut), the avoid-saying
 count, health, and what the card does not know.

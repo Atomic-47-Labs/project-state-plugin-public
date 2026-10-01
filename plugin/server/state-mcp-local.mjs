@@ -33607,6 +33607,26 @@ var registry_default = {
       ],
       format: "any"
     },
+    "intel:intel/maps": {
+      source: "capability:intel",
+      capability: "intel",
+      entity: false,
+      common: [],
+      required: [],
+      enums: {},
+      strict_enums: false,
+      kind_aliases: [],
+      append_only: false,
+      append_only_log: false,
+      line_requires_one_of: null,
+      history_by_date: null,
+      derived: false,
+      doc: null,
+      patterns: [
+        "intel/maps/**"
+      ],
+      format: "any"
+    },
     "intel:agenda.yaml": {
       source: "capability:intel",
       capability: "intel",
@@ -35506,6 +35526,10 @@ var registry_default = {
     [
       "wiki/.index/**",
       "derived"
+    ],
+    [
+      "intel/maps/**",
+      "intel:intel/maps"
     ],
     [
       "onboarding/**",
@@ -49130,7 +49154,7 @@ AFTER: update state.json harvest_cursors.calendar to the current ISO timestamp; 
 };
 var system_map_generated_default = {
   schema_version: 1,
-  generated_at: "2026-10-01T13:08:27Z",
+  generated_at: "2026-10-01T13:27:11Z",
   plugin_version: "5.6.2",
   columns: [
     {
@@ -50067,6 +50091,18 @@ var system_map_generated_default = {
       role: null
     },
     {
+      id: "skill:intel-map",
+      kind: "skill",
+      column: "generate",
+      label: "intel-map",
+      desc: "Draw the Wardley map \u2014 'wardley map', 'map the value chain', 'where does value sit', 'what is commoditising'. Components declared, placed on the evolution axis from cited claims, players drawn, every move listed.",
+      path: "capabilities/intel/skills/intel-map",
+      tier: "capability",
+      capability: "intel",
+      profile_driven: false,
+      role: null
+    },
+    {
       id: "skill:intel-monitor",
       kind: "skill",
       column: "ingest",
@@ -50511,7 +50547,7 @@ var system_map_generated_default = {
       kind: "report",
       column: "reports",
       label: "Competitive projections",
-      desc: "The competitive layer's regenerable projections \u2014 competitor profiles, battlecards, deal briefs, the monthly brief, the comparison matrix, kept answers \u2014 every material line citing claim ids; the weekly claim refresh.",
+      desc: "The competitive layer's regenerable projections \u2014 competitor profiles, battlecards, deal briefs, the monthly brief, the comparison matrix, the Wardley maps, kept answers \u2014 every material line citing claim ids; the weekly claim refresh.",
       capability: "intel"
     },
     {
@@ -50661,7 +50697,7 @@ var system_map_generated_default = {
       column: "control",
       label: "intel capability",
       sub: "bundles intel-default",
-      desc: "Teaches a project to hold its competitive and ecosystem intelligence natively:\nentities (the players), append-only signals (the findings), and mandates\n(engagements with intel context) as first-class substrate kinds \u2014 harvested by\nresearch runs and inbox drains, surfaced through the one daily briefing, scheduled\nby the one reporting matrix. 1.1 adds the competitive layer \u2014 claims as the atom\n(epistemic status, derived freshness, supersession, surfaced conflicts) and the\nseller-facing projections: an implementation of Open Competitive Intelligence v0.1 at\nL1 Grounded (docs/INTEL-CI-SPEC.md). 1.2 adds the scheduled change monitor and win-loss\nanalysis (L2 Connected), the OCI \xA713 evaluation harness over a golden set (L3), and the\nmigration from a standalone intel-state facility. 1.2.1 adds the comparison matrix\n(intel-compare): every competitor and us on declared dimensions, each cell cited and scored\non a rubric, totals shown with the share of the weight the evidence covers\n(docs/INTEL-COMPARE-AND-MAP-SPEC.md). Replaces the standalone intel-state facility shape\nper decision 2026-08-28-intel-capability-only; the org's standing desk is a\nProject with this capability enabled.",
+      desc: "Teaches a project to hold its competitive and ecosystem intelligence natively:\nentities (the players), append-only signals (the findings), and mandates\n(engagements with intel context) as first-class substrate kinds \u2014 harvested by\nresearch runs and inbox drains, surfaced through the one daily briefing, scheduled\nby the one reporting matrix. 1.1 adds the competitive layer \u2014 claims as the atom\n(epistemic status, derived freshness, supersession, surfaced conflicts) and the\nseller-facing projections: an implementation of Open Competitive Intelligence v0.1 at\nL1 Grounded (docs/INTEL-CI-SPEC.md). 1.2 adds the scheduled change monitor and win-loss\nanalysis (L2 Connected), the OCI \xA713 evaluation harness over a golden set (L3), and the\nmigration from a standalone intel-state facility. 1.2.1 adds the comparison matrix\n(intel-compare): every competitor and us on declared dimensions, each cell cited and scored\non a rubric, totals shown with the share of the weight the evidence covers\n(docs/INTEL-COMPARE-AND-MAP-SPEC.md). 1.2.2 adds the Wardley map (intel-map: components\ndeclared, placed from cited claims, players drawn, every move listed) and draws every\nbattlecard as designed, with its evidence ledger \u2014 both as their own report tabs. Replaces the standalone intel-state facility shape\nper decision 2026-08-28-intel-capability-only; the org's standing desk is a\nProject with this capability enabled.",
       path: "capabilities/intel",
       capability: "intel"
     },
@@ -52463,6 +52499,36 @@ var system_map_generated_default = {
     },
     {
       kind: "harvest",
+      source: "source:operator",
+      target: "skill:intel-map"
+    },
+    {
+      kind: "rw",
+      source: "skill:intel-map",
+      target: "substrate:intel"
+    },
+    {
+      kind: "rw",
+      source: "skill:intel-map",
+      target: "substrate:manifest"
+    },
+    {
+      kind: "write",
+      source: "skill:intel-map",
+      target: "substrate:log"
+    },
+    {
+      kind: "call",
+      source: "skill:intel-map",
+      target: "skill:intel-harvester"
+    },
+    {
+      kind: "produce",
+      source: "skill:intel-map",
+      target: "report:intel-competitive"
+    },
+    {
+      kind: "harvest",
       source: "source:web",
       target: "skill:intel-monitor"
     },
@@ -53705,6 +53771,11 @@ var system_map_generated_default = {
       kind: "provide",
       source: "cap:intel",
       target: "skill:intel-compare"
+    },
+    {
+      kind: "provide",
+      source: "cap:intel",
+      target: "skill:intel-map"
     },
     {
       kind: "provide",
@@ -55004,6 +55075,18 @@ var system_map_generated_default = {
       family: "intel-competitive"
     },
     {
+      pack: "intel-default",
+      id: "intel-quarterly-map",
+      report: "intel-quarterly-map",
+      stakeholder: "internal",
+      cadence: "quarterly",
+      format: "markdown",
+      surface: "intel/maps/",
+      generator: "intel-map",
+      profile: null,
+      family: "intel-competitive"
+    },
+    {
       pack: "portfolio-default",
       id: "portfolio-weekly-collect",
       report: "portfolio-weekly-collect",
@@ -55380,6 +55463,22 @@ var system_map_generated_default = {
         binding: null
       },
       "intel-ingest": {
+        requires: [
+          "memory",
+          "python"
+        ],
+        targets: [
+          "local",
+          "runner"
+        ],
+        missing_for: {
+          "claude-ai": [
+            "python"
+          ]
+        },
+        binding: null
+      },
+      "intel-map": {
         requires: [
           "memory",
           "python"
@@ -56286,15 +56385,15 @@ var system_map_generated_default = {
     }
   },
   counts: {
-    skills: 69,
+    skills: 70,
     substrate: 25,
     reports: 28,
     surfaces: 11,
     sources: 14,
     packs: 21,
     capabilities: 5,
-    matrix_entries: 76,
-    edges: 622
+    matrix_entries: 77,
+    edges: 629
   },
   warnings: []
 };
@@ -59427,6 +59526,9 @@ var RUNNERS = {
   sred: { prefixes: ["manifest.yaml", "state/", "sred/", "milestones/"], cmd: (dir, asOf, out) => ["node", [builder("sred/views/build-sred-dashboard.mjs"), dir, "--as-of", asOf, "--out", path30.join(out, "x.html"), "--json", path30.join(out, "data.json")]] },
   intel: { prefixes: ["manifest.yaml", "state/", "intel/"], cmd: (dir, asOf, out) => ["python3", [builder("intel/views/build-intel-glance.py"), dir, "--as-of", asOf, "--out", path30.join(out, "x.html"), "--json", path30.join(out, "data.json")]] },
   "intel-competitive": { prefixes: ["manifest.yaml", "state/", "intel/"], cmd: (dir, asOf, out) => ["python3", [builder("intel/views/build-intel-competitive.py"), dir, "--as-of", asOf, "--out", path30.join(out, "x.html"), "--json", path30.join(out, "data.json")]] },
+  // intel 1.2.2: every battlecard drawn with its evidence ledger, and the Wardley maps (docs/INTEL-COMPARE-AND-MAP-SPEC.md)
+  "intel-battlecards": { prefixes: ["manifest.yaml", "state/", "intel/"], cmd: (dir, asOf, out) => ["python3", [builder("intel/views/build-intel-battlecards.py"), dir, "--as-of", asOf, "--out", path30.join(out, "x.html"), "--json", path30.join(out, "data.json")]] },
+  "intel-map": { prefixes: ["manifest.yaml", "state/", "intel/"], cmd: (dir, asOf, out) => ["python3", [builder("intel/views/build-intel-map.py"), dir, "--as-of", asOf, "--out", path30.join(out, "x.html"), "--json", path30.join(out, "data.json")]] },
   // research reads its records, its runtime state, the research.* slice of the log and the curator's registry (spec §10)
   research: { prefixes: ["manifest.yaml", "state/", "research/", "logs/activity.ndjson", "documents/index.yaml"], cmd: (dir, asOf, out) => ["python3", [builder("research/views/build-research-glance.py"), dir, "--as-of", asOf, "--out", path30.join(out, "x.html"), "--json", path30.join(out, "data.json")]] },
   tender: { prefixes: ["manifest.yaml", "state/", "tenders/"], cmd: (dir, asOf, out) => ["python3", [builder("tender/views/build-tender-glance.py"), dir, "--as-of", asOf, "--out", path30.join(out, "x.html"), "--json", path30.join(out, "data.json")]] }
@@ -59455,7 +59557,7 @@ async function capabilityGlance(store2, ref, cap, today = (/* @__PURE__ */ new D
   const { project: project2, db } = store2.resolve(ref);
   const as_of = await store2.lastRun(db, project2);
   const manifest = (await store2.entity(db, project2, "manifest.yaml"))?.data || {};
-  const base = cap.replace(/-competitive$/, "");
+  const base = cap.startsWith("intel-") ? "intel" : cap;
   if (!enabledCapabilities(manifest).some((c) => c.id === base)) throw new Error(`the ${base} capability is not enabled on ${ref}`);
   const key = `${ref}|${cap}|${as_of}|${today}`;
   const hit = CACHE.get(key);
@@ -59565,7 +59667,7 @@ async function viewCapabilities(store2, ref) {
   for (const c of enabled) {
     const counts = {};
     for (const [k, prefix] of Object.entries(KIND_DIRS[c.id] || {})) counts[k] = await db.collection("entities").countDocuments({ project: project2, path: { $regex: "^" + prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ".*\\.ya?ml$" } });
-    out.push({ ...c, label: LABEL[c.id] || c.id, about: ABOUT[c.id] || null, counts, glances: c.id === "intel" ? ["intel", "intel-competitive"] : [c.id] });
+    out.push({ ...c, label: LABEL[c.id] || c.id, about: ABOUT[c.id] || null, counts, glances: c.id === "intel" ? ["intel", "intel-competitive", "intel-battlecards", "intel-map"] : [c.id] });
   }
   return { project: ref, as_of: await store2.lastRun(db, project2), capabilities: out, available: Object.keys(LABEL).filter((k) => !enabled.some((c) => c.id === k)).map((k) => ({ id: k, label: LABEL[k], about: ABOUT[k] })) };
 }
@@ -60772,7 +60874,7 @@ function buildServer(store2, { audit, control, principal: principal2, transfer, 
       }
       return { project: ref, path: p, as_of: await store2.lastRun(db, project2), exists: !!e, last_modified: e?.data?.last_modified ?? null, last_modified_by: e?.data?.last_modified_by ?? null, revisions, events };
     }],
-    ["view_capability", "Capability glance", "A capability's at-a-glance data, computed by the capability's own builder: sred, intel, intel-competitive, tender, portfolio or research.", { project: PROJECT2, capability: external_exports.enum(["sred", "intel", "intel-competitive", "tender", "portfolio", "research"]), today: TODAY }, ({ project: project2, capability, today }) => capabilityGlance(store2, project2, capability, today)]
+    ["view_capability", "Capability glance", "A capability's at-a-glance data, computed by the capability's own builder: sred, intel, intel-competitive, intel-battlecards, intel-map, tender, portfolio or research.", { project: PROJECT2, capability: external_exports.enum(["sred", "intel", "intel-competitive", "intel-battlecards", "intel-map", "tender", "portfolio", "research"]), today: TODAY }, ({ project: project2, capability, today }) => capabilityGlance(store2, project2, capability, today)]
   ];
   for (const [name, title, description, inputSchema, fn] of more) server2.registerTool(name, { title, description, inputSchema: { ...inputSchema, rev: REV }, annotations: READ }, wrap2(name, fn));
   registerWriteTools(server2, { store: store2, control, principal: principal2, wrap: wrap2 });

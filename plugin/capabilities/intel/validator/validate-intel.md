@@ -87,4 +87,10 @@ Report findings plainly; fix nothing silently.
     scale, never on an unknown, no-claim or descriptive cell; `versus`, `totals` and `health` equal
     what the script computes; frontmatter `claims:` equals the ids cited; a hash that differs from
     `state/intel.json` is a fork. Fail on any of these.
-
+23. **Wardley maps.** `python3 scripts/wardley.py <facility> check` passes: the declared map in
+    `competitive.maps` validates (ids unique, dependencies resolve, no cycle); every declared component is
+    placed exactly once and nothing undeclared is; positions sit inside their stage's band; every basis,
+    movement and player claim resolves and was current when the map was generated; each placement's
+    `epistemic_status` and `stale_basis` equal what its basis gives (two or more characteristics evidenced →
+    inferred, else hypothesis; never verified); players rest on product, feature or integration claims about
+    themselves; `health` equals what the script computes; a hash that differs from `state/intel.json` is a fork.

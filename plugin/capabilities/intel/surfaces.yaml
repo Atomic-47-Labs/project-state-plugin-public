@@ -214,6 +214,16 @@ reports:
   latest: intel/reports/competitive.html
   produced_by: intel-harvester          # python3 capabilities/intel/views/build-intel-competitive.py <facility> — also run by intel-battlecard, intel-deal-coach, intel-brief
   sample: samples/competitive.html      # fixture render — the template shown before any claim exists
+- id: battlecards
+  label: Battlecards
+  latest: intel/reports/battlecards.html
+  produced_by: intel-battlecard         # python3 capabilities/intel/views/build-intel-battlecards.py <facility> — every card, drawn, with its evidence ledger
+  sample: samples/battlecards.html
+- id: map
+  label: Wardley map
+  latest: intel/reports/map.html
+  produced_by: intel-map                # python3 capabilities/intel/views/build-intel-map.py <facility> — every declared map, placed from claims
+  sample: samples/map.html
 - id: at-a-glance
   label: At a glance
   latest: intel/reports/at-a-glance.html

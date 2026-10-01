@@ -29,3 +29,6 @@ events:
   - intel.winloss.analyzed       # payload: report path, sample size, divergence rate, segments
   # ── the comparison matrix (1.2.1) ─────────────────────────────────────────────
   - intel.matrix.generated       # payload: path, audience, health
+  # ── the Wardley map (1.2.2) ───────────────────────────────────────────────────
+  - intel.map.generated          # payload: path, health
+  - intel.map.moved              # payload: map, component, from, to, basis — one per move since the last generation

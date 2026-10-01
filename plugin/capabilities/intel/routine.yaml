@@ -126,6 +126,28 @@ checks:
     action: "Its 'Where the picture is thin' section names the intel-harvester run that fills each gap."
     handler: intel-harvester
 
+  # ── The Wardley map (1.2.2, docs/INTEL-COMPARE-AND-MAP-SPEC.md §2.8) ──────────────
+  - id: "intel.map-moved"
+    when: "the last generation of a map under intel/maps/ moved a component (an intel.map.moved event since the previous digest)"
+    severity: soon
+    message: "{component} moved from {from} to {to} on the {map} map."
+    action: "Read the move and the claims behind it on the map's report; a move is published, never held — this is the person who looks."
+    handler: intel-map
+
+  - id: "intel.map-basis-stale"
+    when: "a map placement whose basis claims are all stale or superseded (stale_basis: true)"
+    severity: ondeck
+    message: "{n} placement(s) on the {map} map rest only on stale evidence."
+    action: "Run /intel-map {map} after refreshing those categories (intel-harvester … --stale-only)."
+    handler: intel-map
+
+  - id: "intel.map-behind"
+    when: "a map whose generated_at predates the newest material claim in its categories"
+    severity: ondeck
+    message: "The {map} map is behind {n} newer material claim(s)."
+    action: "Run /intel-map {map} — maps are regenerated, never edited."
+    handler: intel-map
+
   # ── Monitor and win-loss (1.2, docs/INTEL-CI-SPEC.md §14) ────────────────────────
   - id: "intel.change-material"
     when: "any intel-change with significance material detected in the last 7 days whose affected teams have not been briefed (no intel-brief or deal brief generated since it)"

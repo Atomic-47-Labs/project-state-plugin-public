@@ -56,7 +56,10 @@ the latest brief first, coverage per competitor by freshness, the profiles, the 
 open unknowns, battlecard currency with each card readable in place, 30 days of change events.
 `samples/competitive.html` is its fixture render. From 1.2.1, `intel-compare` adds the comparison
 matrix (`intel/matrices/`): every competitor and us on declared dimensions, each cell cited and scored on a
-rubric, totals always shown with their coverage — derived by `scripts/compare.py`, never by the model.
+rubric, totals always shown with their coverage — derived by `scripts/compare.py`, never by the model. From 1.2.2, `intel-map` draws Wardley maps
+(`intel/maps/`): components declared in the manifest, placed on the evolution axis from cited claims (inferred or
+hypothesis, never verified), players drawn, every move listed — and the **Battlecards** and **Wardley map** report
+tabs draw every card (with its evidence ledger) and every map.
 
 ## Watch, learn, measure (1.2) — `docs/INTEL-CI-SPEC.md` §14
 

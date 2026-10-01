@@ -1789,12 +1789,12 @@ PS.views['cap-sred'] = {
 
 // ── Intel ────────────────────────────────────────────────────────────────────
 PS.views['cap-intel'] = {
-  tab: 'Intel', title: 'Intel', icon: 'target', desc: 'The intel desk and the competitive picture', tools: ['view_capability', 'get_entity'],
+  tab: 'Intel', title: 'Intel', icon: 'target', desc: 'The intel desk, the competitive picture, battlecards and the Wardley map', tools: ['view_capability', 'get_entity'],
   mount(el, { project, watch }) {
     const { h, fmt } = PS
     const wrap = h('div', { class: 'page' }), body = h('div', { class: 'page' })
     el.append(wrap)
-    let mode = 'intel', stop = null
+    let mode = ['intel', 'intel-competitive', 'intel-battlecards', 'intel-map'].includes(PS.store.get('ps.intel.mode')) ? PS.store.get('ps.intel.mode') : 'intel', stop = null
     const sec = (title, sub, content) => { const s = PS.section(title, sub ? h('span', { class: 'sub' }, sub) : null); s.body.replaceChildren(content); return s.el }
     const STATUS = { active_research: 'var(--terra)', active_engagement: 'var(--green)', watch: 'var(--amber)', inactive: 'var(--mid-2)' }
     function desk(d) {
@@ -1869,11 +1869,42 @@ PS.views['cap-intel'] = {
           : PS.empty('No win-loss records yet. Record one after each close with intel-winloss record.')),
       ]
     }
+    // intel 1.2.2: every battlecard drawn as designed (the Northline sample, 2026-09-28), and the Wardley maps. Both draw the
+    // builders' own markup (build-intel-battlecards.py, build-intel-map.py), so the Console and the local report never differ.
+    const TABS = { intel: ['Desk', 'desk', 'Who is on the map, what has been learned, which questions decide strategy.'],
+      'intel-competitive': ['Competitive', 'competitive picture', 'Claims with freshness from half-lives, open conflicts, unknowns, the comparison matrix and battlecard currency.'],
+      'intel-battlecards': ['Battlecards', 'battlecards', 'Every card, ninety seconds before a call: what to ask, what to expect, what not to say, with the evidence beside it.'],
+      'intel-map': ['Map', 'Wardley map', 'Where value sits and who plays where, placed from cited claims. Every placement is an inference; every move is listed.'] }
+    const style = (id, css) => { if (css && !document.getElementById(id)) document.head.append(h('style', { id }, css)) }
+    let card = PS.store.get('ps.intel.card')
+    function battlecards(d) {
+      style('bc-style', d.css)
+      if (!d.cards?.length) return [PS.empty('No battlecards yet. Run intel-battlecard on a competitor once its claims exist.')]
+      const cur = d.cards.find((c) => c.slug === card) || d.cards[0]
+      const pick = h('div', { class: 'chips' }, d.cards.map((c) => h('button', { class: 'filter', 'aria-pressed': String(c.slug === cur.slug), onclick: () => { card = c.slug; PS.store.set('ps.intel.card', c.slug); body.replaceChildren(...battlecards(d)) } },
+        `${c.name} · ${c.audience || 'general'}${c.behind ? ` · behind ${c.behind}` : ''}`)))
+      const view = h('div', { class: 'bc', html: cur.html })
+      view.addEventListener('click', (e) => {
+        const a = e.target.closest('a.cite')
+        if (!a) return
+        e.preventDefault()
+        const t = view.querySelector(`[id="${CSS.escape(a.getAttribute('href').slice(1))}"]`)
+        if (t) { t.scrollIntoView({ block: 'center', behavior: 'smooth' }); t.classList.add('hl'); setTimeout(() => t.classList.remove('hl'), 1600) }
+      })
+      return [pick, view, h('div', { style: 'display:flex;gap:8px' }, h('button', { class: 'btn ghost', onclick: () => PS.openEntity(cur.path, `${cur.name} · battlecard`) }, 'Open the card file'))]
+    }
+    function maps(d) {
+      style('wm-style', d.css)
+      if (!d.maps?.length) return [PS.empty(d.declared?.length ? `Declared: ${d.declared.join(', ')}. Run intel-map to place it from claims.` : 'No map yet. Declare one with intel-map draft "<need>".')]
+      return d.maps.flatMap((m) => [h('div', { class: 'wm-root', html: m.html }), h('div', {}, h('button', { class: 'btn ghost', onclick: () => PS.openEntity(m.path, `Wardley map · ${m.slug}`) }, 'Open the map file'))])
+    }
     function load() {
       try { stop?.() } catch {}
-      wrap.replaceChildren(PS.head({ section: 'Intel', title: h('span', {}, 'The intel ', h('em', {}, mode === 'intel' ? 'desk' : 'competitive picture')), lede: mode === 'intel' ? 'Who is on the map, what has been learned, which questions decide strategy.' : 'Claims with freshness from half-lives, open conflicts, unknowns and battlecard currency.' }),
-        h('div', { class: 'seg' }, [['intel', 'Desk'], ['intel-competitive', 'Competitive']].map(([k, l]) => h('button', { 'aria-pressed': String(mode === k), onclick: () => { mode = k; load() } }, l))), body)
-      stop = watch(body, 'view_capability', { project, capability: mode }, (res) => body.replaceChildren(...(mode === 'intel' ? desk(res.data) : competitive(res.data))))
+      const [, em, lede] = TABS[mode] || TABS.intel
+      wrap.replaceChildren(PS.head({ section: 'Intel', title: h('span', {}, 'The intel ', h('em', {}, em)), lede }),
+        h('div', { class: 'seg' }, Object.entries(TABS).map(([k, [l]]) => h('button', { 'aria-pressed': String(mode === k), onclick: () => { mode = k; PS.store.set('ps.intel.mode', k); load() } }, l))), body)
+      const draw = { intel: desk, 'intel-competitive': competitive, 'intel-battlecards': battlecards, 'intel-map': maps }[mode] || desk
+      stop = watch(body, 'view_capability', { project, capability: mode }, (res) => body.replaceChildren(...draw(res.data)))
     }
     load()
   },

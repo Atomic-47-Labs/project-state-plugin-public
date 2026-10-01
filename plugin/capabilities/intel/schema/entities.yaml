@@ -36,6 +36,9 @@ directories:
   # ── the comparison matrix (1.2.1, docs/INTEL-COMPARE-AND-MAP-SPEC.md §1) ──────────
   - path: "intel/matrices"
     kind: none            # projections — intel-compare assembles them through scripts/compare.py, never edited
+  # ── the Wardley map (1.2.2, docs/INTEL-COMPARE-AND-MAP-SPEC.md §2) ───────────────
+  - path: "intel/maps"
+    kind: none            # projections — intel-map assembles them through scripts/wardley.py; what is ON a map is declared in the manifest
 
 files:
   - path: "intel/agenda.yaml"

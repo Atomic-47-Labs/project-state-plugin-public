@@ -72,3 +72,12 @@ entries:
     surface: "intel/matrices/comparison-{date}.md"
     producer: intel-compare
     review: PL                 # scores travel; a person reads the rubric and the coverage before a matrix leaves the Project
+  # ── the Wardley map (1.2.2, docs/INTEL-COMPARE-AND-MAP-SPEC.md §2.8) ──────────────
+  - id: intel-quarterly-map
+    stakeholder: internal
+    report: "Wardley map — every declared map re-placed from claims; what moved since last quarter, and why"
+    cadence: quarterly
+    format: markdown
+    surface: "intel/maps/"
+    producer: intel-map
+    review: PL                 # a map is judgment; a person reads the moves before it leaves the Project
