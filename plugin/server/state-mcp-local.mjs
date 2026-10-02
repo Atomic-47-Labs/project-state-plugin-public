@@ -49154,8 +49154,8 @@ AFTER: update state.json harvest_cursors.calendar to the current ISO timestamp; 
 };
 var system_map_generated_default = {
   schema_version: 1,
-  generated_at: "2026-10-02T03:28:10Z",
-  plugin_version: "5.6.7",
+  generated_at: "2026-10-02T04:07:39Z",
+  plugin_version: "5.6.8",
   columns: [
     {
       id: "sources",

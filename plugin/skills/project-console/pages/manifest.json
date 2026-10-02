@@ -94,7 +94,7 @@
       "history",
       "entity_put"
     ],
-    "bytes": 306298
+    "bytes": 306793
   },
   {
     "key": "today",
@@ -111,7 +111,7 @@
       "history",
       "entity_put"
     ],
-    "bytes": 305809
+    "bytes": 306304
   },
   {
     "key": "overview",
@@ -128,7 +128,7 @@
       "history",
       "entity_put"
     ],
-    "bytes": 305805
+    "bytes": 306300
   },
   {
     "key": "milestones",
@@ -146,7 +146,7 @@
       "history",
       "entity_put"
     ],
-    "bytes": 305806
+    "bytes": 306301
   },
   {
     "key": "calendar",
@@ -165,7 +165,7 @@
       "history",
       "entity_put"
     ],
-    "bytes": 305823
+    "bytes": 306318
   },
   {
     "key": "risks",
@@ -183,7 +183,7 @@
       "history",
       "entity_put"
     ],
-    "bytes": 305805
+    "bytes": 306300
   },
   {
     "key": "goals",
@@ -202,7 +202,7 @@
       "history",
       "entity_put"
     ],
-    "bytes": 305785
+    "bytes": 306280
   },
   {
     "key": "reporting",
@@ -216,7 +216,7 @@
       "project_list",
       "view_matrix"
     ],
-    "bytes": 305826
+    "bytes": 306321
   },
   {
     "key": "sred",
@@ -233,7 +233,7 @@
       "history",
       "entity_put"
     ],
-    "bytes": 305852
+    "bytes": 306347
   },
   {
     "key": "research",
@@ -250,7 +250,7 @@
       "history",
       "entity_put"
     ],
-    "bytes": 305926
+    "bytes": 306421
   },
   {
     "key": "intel",
@@ -267,7 +267,7 @@
       "history",
       "entity_put"
     ],
-    "bytes": 305861
+    "bytes": 306356
   },
   {
     "key": "queue",
@@ -285,7 +285,7 @@
       "history",
       "entity_put"
     ],
-    "bytes": 305811
+    "bytes": 306306
   },
   {
     "key": "gaps",
@@ -302,7 +302,7 @@
       "history",
       "entity_put"
     ],
-    "bytes": 305798
+    "bytes": 306293
   },
   {
     "key": "scoreboard",
@@ -316,7 +316,7 @@
       "project_list",
       "view_scoreboard"
     ],
-    "bytes": 305837
+    "bytes": 306332
   },
   {
     "key": "admin",
@@ -335,7 +335,7 @@
       "admin_audit",
       "project_transfer"
     ],
-    "bytes": 305856
+    "bytes": 306351
   },
   {
     "key": "runs",
@@ -352,7 +352,7 @@
       "admin_token",
       "whoami"
     ],
-    "bytes": 305909
+    "bytes": 306404
   },
   {
     "key": "harvest",
@@ -368,7 +368,7 @@
       "harvest_context",
       "whoami"
     ],
-    "bytes": 305928
+    "bytes": 306423
   },
   {
     "key": "inputs",
@@ -386,6 +386,6 @@
       "history",
       "entity_put"
     ],
-    "bytes": 305816
+    "bytes": 306311
   }
 ]

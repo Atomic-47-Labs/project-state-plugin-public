@@ -137,7 +137,7 @@ only their own routine.
    `builtin_tools`, `model` and `schedule` (`cron`, `local`, any dropped hour).
 5. **Find their connectors.** If Step 0 found the routine, reuse it. Otherwise `RemoteTrigger`
    `create` it switched off (`enabled: false`, `schedule.cron`, the `recipe` as its one user event,
-   `session_context: {model, sources: [], allowed_tools: builtin_tools}`) **without**
+   `session_context: {model, sources: <setup.sources>, allowed_tools: builtin_tools}`) **without**
    `mcp_connections`: the response lists every claude.ai connector the person has, with
    `connector_uuid`, `name` and `url`. Two things the API needs that the server does not hand you
    (both learned setting up the first routine, 2026-10-01):
@@ -151,7 +151,9 @@ only their own routine.
      else; then `get` it and check `mcp_connections` lists only the pinned set.
 6. **Attach only what the lanes need.** `RemoteTrigger` `update` with `mcp_connections` = for each
    entry of `connectors`, the person's connector whose `url` host equals its `host`, with
-   `permitted_tools` exactly as given. Attach nothing else. A needed connector missing → stop for
+   `permitted_tools` exactly as given. Attach nothing else. GitHub is not a connector here: a GitHub lane's
+   repositories come back as `sources`, attached to `session_context.sources` with read access, for commits only
+   (`limited` says so; tell the person). Never give the routine push access. A needed connector missing → stop for
    that surface and send them to https://claude.ai/customize/connectors, then carry on. Name each
    `not_attached` surface and why. Always pass `allowed_tools: builtin_tools` — with none named a
    routine gets every built-in tool.
@@ -214,7 +216,8 @@ feeds it until a lane opens: offer the cloud setup for it. Moved back → close 
 - **Only the person's own.** Their lanes, their routine (named `project-state harvest (<email>)`).
   An admin's `ask` is a request, never an opened lane.
 - **The server's recipe, the server's pins.** Never compose the routine's prompt, schedule or tool
-  list; never widen a pin; never attach an unpinned connector (GitHub, Microsoft 365 today).
+  list; never widen a pin; never attach an unpinned connector (Microsoft 365 today), and never give a routine push access to a
+  repository (GitHub is commits only, from a read-only clone).
 - **Never cross homes** (see *The rule*). Never deposit into a mirror; never harvest into a local
   copy of a cloud project.
 - **Mail stays summarised.** Run logs and deposits quote people's mail; report counts and subjects
