@@ -2029,6 +2029,8 @@ PS.views['cap-research'] = {
     const addDays = (d, n) => { const x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10) }
     const tierBar = (tiers, total, w = 120) => h('span', { class: 'rs-tb', style: `width:${w}px` }, ['primary', 'secondary', 'tertiary', 'speculative'].map((t) => tiers?.[t] ? h('i', { style: `background:${TIER[t]};width:0`, 'data-grow': `${(100 * tiers[t]) / Math.max(1, total)}%`, title: `${tiers[t]} ${t}` }) : null))
     const tip = h('div', { class: 'rs-tip', role: 'tooltip' })
+    // html is set as markup: every value from the project in it goes through esc() (decision 2026-10-01-web-console-at-app;
+    // the Console also runs on our own origin at /app, outside claude.ai's sandbox)
     const hover = (node, html) => { node.addEventListener('mouseenter', (e) => { tip.innerHTML = html; tip.style.opacity = 1; move(e) }); node.addEventListener('mousemove', move); node.addEventListener('mouseleave', () => { tip.style.opacity = 0 }) }
     function move(e) { const r = body.getBoundingClientRect(); tip.style.left = `${Math.min(e.clientX - r.left + 14, r.width - 300)}px`; tip.style.top = `${e.clientY - r.top + 14}px` }
     const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
@@ -2086,7 +2088,7 @@ PS.views['cap-research'] = {
           if (!n) continue
           const hh = (H - 6) * n / max
           const r = sv('rect', { x: i * bw + 1, y: y - hh, width: bw - 2, height: hh, fill: FAM[f], rx: 1, class: 'rs-grow', style: `animation-delay:${i * 8}ms` })
-          hover(r, `<b>${day}</b><br>${n} × ${esc(d.families.find((x) => x.id === f).label)}`)
+          hover(r, `<b>${esc(day)}</b><br>${esc(n)} × ${esc(d.families.find((x) => x.id === f).label)}`)
           s.append(r)
           y -= hh
         }
@@ -2156,17 +2158,17 @@ PS.views['cap-research'] = {
         g.append(lab, sv('text', { x: 8, y: y + 31, class: 'rs-sub' }, `${m.status}${m.cadence ? ' · ' + m.cadence : ''}`), sv('text', { x: 8, y: y + 45, class: 'rs-sub' }, `${m.established} est · ${m.provisional} prov`))
         hover(lab, `<b>${esc(m.id)}</b> ${esc(m.status)}<br>${esc(m.headline)}`)
         for (const sp of m.lifecycle) {
-          if (['complete', 'closed-negative', 'killed'].includes(sp.phase)) { const xe = X(sp.from); const f = sv('path', { d: `M${xe},${y + 4} v18 M${xe},${y + 4} l11,5 l-11,5`, fill: PHASE[sp.phase], stroke: PHASE[sp.phase], 'stroke-width': 2 }); hover(f, `<b>${sp.phase}</b> on ${sp.from}`); g.append(f); continue }
+          if (['complete', 'closed-negative', 'killed'].includes(sp.phase)) { const xe = X(sp.from); const f = sv('path', { d: `M${xe},${y + 4} v18 M${xe},${y + 4} l11,5 l-11,5`, fill: PHASE[sp.phase], stroke: PHASE[sp.phase], 'stroke-width': 2 }); hover(f, `<b>${esc(sp.phase)}</b> on ${esc(sp.from)}`); g.append(f); continue }
           const a = sp.from < from ? from : sp.from, b = sp.to || today
           if (b < from) continue
           const r = sv('rect', { x: X(a), y: y + 6, width: Math.max(3, X(b) - X(a)), height: 13, rx: 3, fill: PHASE[sp.phase] })
-          hover(r, `<b>${sp.phase}</b><br>${sp.from} → ${sp.to || 'today'}`)
+          hover(r, `<b>${esc(sp.phase)}</b><br>${esc(sp.from)} → ${esc(sp.to || 'today')}`)
           g.append(r)
           if (X(b) - X(a) > 70) g.append(sv('text', { x: X(a) + 5, y: y + 16, class: 'rs-ph' }, sp.phase))
         }
         for (const st of d.steps.filter((z) => z.mandate === m.id && z.started >= from)) {
           const r = sv('rect', { x: X(st.started) - 3, y: y + 25, width: 6, height: 9, rx: 1, fill: st.barren ? 'none' : 'var(--rs-step)', stroke: st.barren ? 'var(--amber)' : 'var(--rs-step)', 'stroke-width': 1.5 })
-          hover(r, `<b>${st.id}</b> · ${st.mode} · ${st.started}<br>${esc(st.description)}<br>${st.barren ? '<i>barren: found nothing</i>' : st.findings + ' finding(s)'}`)
+          hover(r, `<b>${esc(st.id)}</b> · ${esc(st.mode)} · ${esc(st.started)}<br>${esc(st.description)}<br>${st.barren ? '<i>barren: found nothing</i>' : esc(st.findings) + ' finding(s)'}`)
           g.append(r)
         }
         const placed = {}, xy = {}
@@ -2175,7 +2177,7 @@ PS.views['cap-research'] = {
           const cy = y + 44 + (dy % 4) * 8
           xy[f.id] = [x, cy]
           const c = sv('circle', { cx: x, cy, r: 4, fill: f.status === 'established' ? TIER[f.tier] : 'var(--raised)', stroke: TIER[f.tier], 'stroke-width': 1.6, opacity: f.live ? 1 : 0.35, class: 'rs-dotf' })
-          hover(c, `<b>${f.id}</b> · ${f.tier} · ${f.confidence} · ${f.epistemic}<br>${esc(f.claim)}<br><span class="rs-tipm">${f.status} · ${f.freshness}${f.superseded_by ? ' · superseded by ' + f.superseded_by : ''} · stale ${f.stale_on || '—'}</span>`)
+          hover(c, `<b>${esc(f.id)}</b> · ${esc(f.tier)} · ${esc(f.confidence)} · ${esc(f.epistemic)}<br>${esc(f.claim)}<br><span class="rs-tipm">${esc(f.status)} · ${esc(f.freshness)}${f.superseded_by ? ' · superseded by ' + esc(f.superseded_by) : ''} · stale ${esc(f.stale_on || '—')}</span>`)
           c.addEventListener('click', () => openF(f.id))
           g.append(c)
         }
@@ -2188,19 +2190,19 @@ PS.views['cap-research'] = {
           if (e < from) return
           const yy = y + LH - 12 - (j % 3) * 4
           const l = sv('line', { x1: X(a), y1: yy, x2: Math.max(X(e), X(a) + 4), y2: yy, stroke: c.severity === 'blocking' ? 'var(--rose-deep)' : c.status === 'open' ? 'var(--rose)' : 'var(--mid-2)', 'stroke-width': c.severity === 'blocking' ? 3.5 : 2, 'stroke-linecap': 'round', class: 'rs-chl' })
-          hover(l, `<b>${c.id}</b> · ${c.kind} · ${c.severity} · ${c.status}<br>${esc(c.argument)}${c.proposed ? '<br><i>proposed: ' + esc(c.proposed) + '</i>' : ''}`)
+          hover(l, `<b>${esc(c.id)}</b> · ${esc(c.kind)} · ${esc(c.severity)} · ${esc(c.status)}<br>${esc(c.argument)}${c.proposed ? '<br><i>proposed: ' + esc(c.proposed) + '</i>' : ''}`)
           l.addEventListener('click', () => openC(c.id))
           g.append(l)
         })
         for (const x of d.changes.filter((z) => z.mandate === m.id && z.significance !== 'noise' && z.detected_at >= from)) {
           const r = x.significance === 'material' ? 6 : 4, cx = X(x.detected_at)
           const dm = sv('rect', { x: cx - r, y: y + 29 - r, width: 2 * r, height: 2 * r, transform: `rotate(45 ${cx} ${y + 29})`, fill: 'var(--rs-change)' })
-          hover(dm, `<b>${x.id}</b> · ${x.significance} · ${x.detected_at}<br>${esc(x.summary)}<br>${x.before.join(', ') || '—'} → ${x.after.join(', ')}`)
+          hover(dm, `<b>${esc(x.id)}</b> · ${esc(x.significance)} · ${esc(x.detected_at)}<br>${esc(x.summary)}<br>${esc(x.before.join(', ') || '—')} → ${esc(x.after.join(', '))}`)
           g.append(dm)
         }
         if (state.horizon) for (const q of m.questions) if (q.stale_on && q.stale_on > today && q.stale_on <= addDays(today, horizon)) {
           const t = sv('g', {}, sv('line', { x1: X(q.stale_on), y1: y + 22, x2: X(q.stale_on), y2: y + 40, stroke: 'var(--amber)', 'stroke-width': 2 }), sv('text', { x: X(q.stale_on) + 3, y: y + 38, class: 'rs-qst' }, q.id))
-          hover(t, `<b>${q.id}</b> goes stale on ${q.stale_on}<br>${esc(q.text)}`)
+          hover(t, `<b>${esc(q.id)}</b> goes stale on ${esc(q.stale_on)}<br>${esc(q.text)}`)
           g.append(t)
         }
         s.append(g)

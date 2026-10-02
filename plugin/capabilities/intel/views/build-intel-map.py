@@ -32,6 +32,12 @@ def esc(s) -> str:
     return html.escape("" if s is None else str(s), quote=True)
 
 
+def ident(s) -> str:
+    """A value used inside CSS selectors, ids and class names: letters, digits, _ and - only. Escaping is not enough
+    there (a slug or player id with "</style>" in it once broke out of the map's <style> block), so anything else becomes -."""
+    return re.sub(r"[^A-Za-z0-9_-]", "-", "" if s is None else str(s))
+
+
 def chip(f: Facility, cid, on):
     c = f.claims.get(cid)
     fr = "unknown" if not c or c.get("epistemic_status") == "unknown" else f.freshness(c, on)
@@ -57,22 +63,23 @@ def render_map(f: Facility, path: Path):
     places = {p["component"]: p for p in fm.get("placements") or []}
     players = fm.get("players") or []
     h = fm.get("health") or {}
-    pid = lambda e: f"{slug}-p-{e}"  # noqa: E731
+    slug = ident(slug)
+    pid = lambda e: f"{slug}-p-{ident(e)}"  # noqa: E731
     radios = (f'<input type="radio" name="{esc(slug)}-who" id="{esc(slug)}-p-all" checked><label for="{esc(slug)}-p-all">everyone</label>'
               + "".join(f'<input type="radio" name="{esc(slug)}-who" id="{esc(pid(p["entity"]))}"><label for="{esc(pid(p["entity"]))}">{"us · " if p.get("self") else ""}{esc(p["name"])}</label>' for p in players))
-    css = "".join(f'.wmap#{slug}:has(#{pid(p["entity"])}:checked) .wm-c:not([data-players~="{p["entity"]}"]){{opacity:.22}}'
-                  f'.wmap#{slug}:has(#{pid(p["entity"])}:checked) .wm-c[data-players~="{p["entity"]}"] .wm-dot{{stroke-width:3.5}}' for p in players)
+    css = "".join(f'.wmap#{slug}:has(#{pid(p["entity"])}:checked) .wm-c:not([data-players~="{ident(p["entity"])}"]){{opacity:.22}}'
+                  f'.wmap#{slug}:has(#{pid(p["entity"])}:checked) .wm-c[data-players~="{ident(p["entity"])}"] .wm-dot{{stroke-width:3.5}}' for p in players)
     rows = []
     for c in fm.get("components") or []:
         p = places.get(c["id"])
         if not p:
             continue
-        basis = "".join(f'<div class="wb"><b>{k}</b>{" ".join(chip(f, i, on) for i in ids) or "<span class=none>no claim</span>"}</div>' for k, ids in (p.get("basis") or {}).items())
+        basis = "".join(f'<div class="wb"><b>{esc(k)}</b>{" ".join(chip(f, i, on) for i in ids) or "<span class=none>no claim</span>"}</div>' for k, ids in (p.get("basis") or {}).items())
         mv = p.get("moving")
         who = ", ".join(("us" if pl.get("self") else pl["name"]) for pl in players if c["id"] in (pl.get("components") or []))
-        rows.append(f'<tr><td class="wn"><b>{esc(names[c["id"]])}</b><span>depth {c.get("depth")}</span></td>'
-                    f'<td><span class="wst wst-{esc(p["stage"])}">{esc(wardley.STAGE_LABEL.get(p["stage"], p["stage"]))}</span><span class="wpos">{p["position"]}</span></td>'
-                    f'<td><span class="wes wes-{esc(p["epistemic_status"])}">{esc(p["epistemic_status"])}</span>{"<span class=wes-stale>stale basis</span>" if p.get("stale_basis") else ""}</td>'
+        rows.append(f'<tr><td class="wn"><b>{esc(names[c["id"]])}</b><span>depth {esc(c.get("depth"))}</span></td>'
+                    f'<td><span class="wst wst-{ident(p["stage"])}">{esc(wardley.STAGE_LABEL.get(p["stage"], p["stage"]))}</span><span class="wpos">{esc(p["position"])}</span></td>'
+                    f'<td><span class="wes wes-{ident(p["epistemic_status"])}">{esc(p["epistemic_status"])}</span>{"<span class=wes-stale>stale basis</span>" if p.get("stale_basis") else ""}</td>'
                     f'<td class="wbasis">{basis}{("<p class=wr>" + esc(p["rationale"]) + "</p>") if p.get("rationale") else ""}</td>'
                     f'<td>{("→ " + esc(mv["toward"]) + " " + " ".join(chip(f, i, on) for i in mv.get("basis") or [])) if mv else "—"}</td><td class="wwho">{esc(who) or "—"}</td></tr>')
     notes = []
@@ -86,9 +93,9 @@ def render_map(f: Facility, path: Path):
     notes_html = re.sub(r"(<li>.*?</li>)+", lambda m: "<ul>" + m.group(0) + "</ul>", "".join(notes))
     fragment = (f'<section class="wmap" id="{esc(slug)}"><style>{css}</style>'
                 f'<header class="wh"><div><div class="eyebrow">Wardley map · {esc(slug)} · intel/maps/{esc(path.name)}</div>'
-                f'<h2>{esc(fm.get("need"))}</h2><p class="wuser">for <b>{esc(fm.get("user"))}</b> · generated {on}</p></div>'
-                f'<div class="whealth"><span><b>{h.get("placed", 0)}</b> placed</span><span><b>{h.get("inferred", 0)}</b> inferred</span><span><b>{h.get("hypothesis", 0)}</b> hypothesis</span>'
-                f'<span><b>{h.get("moving", 0)}</b> moving</span><span><b>{h.get("moves", 0)}</b> moved since last</span><span><b>{h.get("stale_basis", 0)}</b> stale basis</span></div></header>'
+                f'<h2>{esc(fm.get("need"))}</h2><p class="wuser">for <b>{esc(fm.get("user"))}</b> · generated {esc(on)}</p></div>'
+                f'<div class="whealth"><span><b>{esc(h.get("placed", 0))}</b> placed</span><span><b>{esc(h.get("inferred", 0))}</b> inferred</span><span><b>{esc(h.get("hypothesis", 0))}</b> hypothesis</span>'
+                f'<span><b>{esc(h.get("moving", 0))}</b> moving</span><span><b>{esc(h.get("moves", 0))}</b> moved since last</span><span><b>{esc(h.get("stale_basis", 0))}</b> stale basis</span></div></header>'
                 f'<div class="wfilter"><span class="eyebrow">who plays where</span>{radios}</div>'
                 f'<div class="wdraw">{wardley.svg(fm)}</div>'
                 '<div class="wlegend"><span><i class="lg-inf"></i>inferred · two or more characteristics evidenced</span><span><i class="lg-hyp"></i>hypothesis · one or none</span>'

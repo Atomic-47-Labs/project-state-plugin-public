@@ -324,6 +324,8 @@ def svg(fm: dict, width=980) -> str:
     X = lambda pos: L + (W - L - R) * float(pos)  # noqa: E731
     Y = lambda d: T + (d - 0.5) * row  # noqa: E731
     e = lambda s: html.escape(str(s), quote=True)  # noqa: E731
+    # inside class names and the players list a CSS selector matches (build-intel-map.py's ident): no escaping is enough there
+    ident = lambda s: re.sub(r"[^A-Za-z0-9_-]", "-", str(s))  # noqa: E731
     who = {}
     for pl in fm.get("players") or []:
         for c in pl.get("components") or []:
@@ -359,7 +361,7 @@ def svg(fm: dict, width=980) -> str:
         if not p:
             continue
         x, y = X(p["position"]), Y(c.get("depth") or 1)
-        g = [f'<g class="wm-c wm-{p["epistemic_status"]}{" wm-stale" if p.get("stale_basis") else ""}" data-component="{e(c["id"])}" data-players="{e(" ".join(who.get(c["id"], [])))}">']
+        g = [f'<g class="wm-c wm-{ident(p["epistemic_status"])}{" wm-stale" if p.get("stale_basis") else ""}" data-component="{e(c["id"])}" data-players="{e(" ".join(ident(w) for w in who.get(c["id"], [])))}">']
         mv = moved.get(c["id"])
         if mv and mv.get("from_position") is not None:
             ox = X(mv["from_position"])
@@ -372,8 +374,8 @@ def svg(fm: dict, width=980) -> str:
         if p.get("stale_basis"):
             g.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="8" fill="url(#wm-hatch)"/>')
         g.append(f'<text x="{x + 12:.1f}" y="{y - 10:.1f}" class="wm-label">{e(c["name"])}</text>')
-        g.append(f'<title>{e(c["name"])} · {e(p["stage"])} ({p["position"]}) · {e(p["epistemic_status"])} · basis: '
-                 + "; ".join(f"{k} {', '.join(v)}" for k, v in p["basis"].items() if v) + "</title></g>")
+        g.append(f'<title>{e(c["name"])} · {e(p["stage"])} ({e(p["position"])}) · {e(p["epistemic_status"])} · basis: '
+                 + "; ".join(f"{e(k)} {e(', '.join(str(x) for x in v))}" for k, v in p["basis"].items() if v) + "</title></g>")
         out.append("".join(g))
     out.append("</svg>")
     return "".join(out)

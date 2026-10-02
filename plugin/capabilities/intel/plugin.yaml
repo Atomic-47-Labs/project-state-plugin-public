@@ -1,7 +1,7 @@
 plugin:
   id: "intel"
   name: "Intel — ecosystem intelligence capability"
-  version: "1.2.2"
+  version: "1.2.3"
   type: capability
   description: |
     Teaches a project to hold its competitive and ecosystem intelligence natively:
@@ -18,7 +18,8 @@ plugin:
     on a rubric, totals shown with the share of the weight the evidence covers
     (docs/INTEL-COMPARE-AND-MAP-SPEC.md). 1.2.2 adds the Wardley map (intel-map: components
     declared, placed from cited claims, players drawn, every move listed) and draws every
-    battlecard as designed, with its evidence ledger — both as their own report tabs. Replaces the standalone intel-state facility shape
+    battlecard as designed, with its evidence ledger — both as their own report tabs. 1.2.3 escapes
+    every map value the builder puts into HTML. Replaces the standalone intel-state facility shape
     per decision 2026-08-28-intel-capability-only; the org's standing desk is a
     Project with this capability enabled.
   authors:
