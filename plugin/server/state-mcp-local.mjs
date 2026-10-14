@@ -49154,8 +49154,8 @@ AFTER: update state.json harvest_cursors.calendar to the current ISO timestamp; 
 };
 var system_map_generated_default = {
   schema_version: 1,
-  generated_at: "2026-10-02T04:07:39Z",
-  plugin_version: "5.6.8",
+  generated_at: "2026-10-14T23:44:34Z",
+  plugin_version: "5.6.9",
   columns: [
     {
       id: "sources",
@@ -59966,35 +59966,99 @@ function attribute(workDir, beforeDir, email3) {
 }
 var WriteRefused = class extends Error {
 };
-function commitToDisk(root, workDir, changes, before, after, { result: result2, warnings }) {
-  const conflicts = [];
-  for (const c of changes) {
-    const abs = path33.join(root, c.rel), b = before.get(c.rel);
-    let st = null;
-    try {
-      st = fs28.statSync(abs);
-    } catch {
+var LOCK_TTL_S = 300;
+var LOCK_WAIT_MS = 5e3;
+var LOCK_POLL_MS = 50;
+var FOLDER_LOCK = ".state-mcp-write";
+var FOLDER_LOCK_TTL_S = 120;
+var FOLDER_LOCK_WAIT_MS = 3e4;
+async function lockFiles(root, rels, actor2, { ttl = LOCK_TTL_S, wait = LOCK_WAIT_MS } = {}) {
+  const held = [];
+  try {
+    for (const rel of [...rels].sort()) {
+      const lp = path33.join(root, rel) + ".lock", deadline = Date.now() + wait;
+      fs28.mkdirSync(path33.dirname(lp), { recursive: true });
+      for (; ; ) {
+        try {
+          const fd = fs28.openSync(lp, "wx");
+          fs28.writeSync(fd, JSON.stringify({ actor: actor2, acquired: (/* @__PURE__ */ new Date()).toISOString(), ttl_seconds: ttl }));
+          fs28.closeSync(fd);
+          held.push(lp);
+          break;
+        } catch (err) {
+          if (err.code !== "EEXIST") throw err;
+          let info = null;
+          try {
+            info = JSON.parse(fs28.readFileSync(lp, "utf8"));
+          } catch {
+          }
+          const at = Date.parse(info?.acquired);
+          if (info && (Number.isNaN(at) || at + (info.ttl_seconds || LOCK_TTL_S) * 1e3 < Date.now())) {
+            fs28.rmSync(lp, { force: true });
+            continue;
+          }
+          if (Date.now() >= deadline) throw new WriteRefused(`refused: ${rel === FOLDER_LOCK ? "the project" : rel} is being written by ${info?.actor || "another writer"}; try again in a moment`);
+          await new Promise((r) => setTimeout(r, LOCK_POLL_MS));
+        }
+      }
     }
-    if (b ? !st || st.size !== b.size || Math.floor(st.mtimeMs) !== Math.floor(b.mtimeMs) : !!st) conflicts.push(c.rel);
+  } catch (err) {
+    unlockFiles(held);
+    throw err;
   }
-  if (conflicts.length) {
+  return held;
+}
+var unlockFiles = (held) => {
+  for (const lp of held) fs28.rmSync(lp, { force: true });
+};
+async function commitToDisk(root, workDir, changes, before, after, { result: result2, warnings, email: email3 }) {
+  let held = [];
+  try {
+    held = await lockFiles(root, changes.map((c) => c.rel), email3);
+    const conflicts = [], merged = /* @__PURE__ */ new Map();
+    for (const c of changes) {
+      const abs = path33.join(root, c.rel), b = before.get(c.rel);
+      let st = null;
+      try {
+        st = fs28.statSync(abs);
+      } catch {
+      }
+      if (b ? st && st.size === b.size && Math.floor(st.mtimeMs) === Math.floor(b.mtimeMs) : !st) continue;
+      if (!b) {
+        conflicts.push(`${c.rel} already exists (another write created it)`);
+        continue;
+      }
+      if (c.op === "touch") continue;
+      if (st && c.op === "change" && c.rel.endsWith(".ndjson")) {
+        const cur = fs28.readFileSync(abs), mine = fs28.readFileSync(after.get(c.rel).abs), n = b.size;
+        if (mine.length >= cur.length && mine.subarray(0, cur.length).equals(cur)) continue;
+        const atLine = n === 0 || mine[n - 1] === 10 && (cur.length === 0 || cur[cur.length - 1] === 10);
+        if (atLine && cur.length >= n && mine.length >= n && cur.subarray(0, n).equals(mine.subarray(0, n))) {
+          merged.set(c.rel, Buffer.concat([cur, mine.subarray(n)]));
+          continue;
+        }
+      }
+      conflicts.push(`${c.rel} changed on disk`);
+    }
+    if (conflicts.length) throw new WriteRefused(`refused: ${conflicts.join(", ")} while this change was being made; read it again and retry`);
+    for (const c of changes) {
+      const abs = path33.join(root, c.rel);
+      if (c.op === "remove") {
+        fs28.rmSync(abs, { force: true });
+        continue;
+      }
+      const f = after.get(c.rel), t = new Date(f.mtimeMs);
+      if (merged.has(c.rel)) fs28.writeFileSync(abs, merged.get(c.rel));
+      else if (c.op !== "touch") {
+        fs28.mkdirSync(path33.dirname(abs), { recursive: true });
+        fs28.copyFileSync(f.abs, abs);
+      }
+      fs28.utimesSync(abs, t, t);
+    }
+  } finally {
+    unlockFiles(held);
     fs28.rmSync(path33.dirname(workDir), { recursive: true, force: true });
-    throw new WriteRefused(`refused: ${conflicts.join(", ")} changed on disk while this change was being made; read it again and retry`);
   }
-  for (const c of changes) {
-    const abs = path33.join(root, c.rel);
-    if (c.op === "remove") {
-      fs28.rmSync(abs, { force: true });
-      continue;
-    }
-    const f = after.get(c.rel), t = new Date(f.mtimeMs);
-    if (c.op !== "touch") {
-      fs28.mkdirSync(path33.dirname(abs), { recursive: true });
-      fs28.copyFileSync(f.abs, abs);
-    }
-    fs28.utimesSync(abs, t, t);
-  }
-  fs28.rmSync(path33.dirname(workDir), { recursive: true, force: true });
   return { result: result2, as_of: (/* @__PURE__ */ new Date()).toISOString(), changed: changes.map((c) => ({ path: c.rel, op: c.op })), ...warnings.length ? { warnings: warnings.slice(0, 20) } : {} };
 }
 var DROP = /^documents\/inbox\/portfolio-proposal-[A-Za-z0-9-]+\.md$/;
@@ -60013,19 +60077,24 @@ async function write(store2, ref, { email: email3, control, label, L, drop, outs
   const ctx = { store: store2, ref, org, project: project2, db, local, root, email: email3, control, label, drop };
   if (outsideLock && !local) return writeOutsideLock(ctx, { L }, fn);
   return serialize(async () => {
-    const baseDir = local ? root : await substrateDir(store2, ref);
-    const workDir = local ? path33.join(tmpRoot(), "project-state") : path33.join(cacheBase(ref), `.write-${process.pid}-${Date.now()}`, "project-state");
-    privateCopy(baseDir, workDir);
-    const before = walk2(baseDir);
-    let result2;
+    const folder = local ? await lockFiles(root, [FOLDER_LOCK], email3, { ttl: FOLDER_LOCK_TTL_S, wait: FOLDER_LOCK_WAIT_MS }) : [];
     try {
-      result2 = L ? await L.substrateStorage.run(workDir, () => fn(workDir)) : await fn(workDir);
-      attribute(workDir, baseDir, email3);
-    } catch (err) {
-      fs28.rmSync(path33.dirname(workDir), { recursive: true, force: true });
-      throw err;
+      const baseDir = local ? root : await substrateDir(store2, ref);
+      const workDir = local ? path33.join(tmpRoot(), "project-state") : path33.join(cacheBase(ref), `.write-${process.pid}-${Date.now()}`, "project-state");
+      const before = walk2(baseDir);
+      privateCopy(baseDir, workDir);
+      let result2;
+      try {
+        result2 = L ? await L.substrateStorage.run(workDir, () => fn(workDir)) : await fn(workDir);
+        attribute(workDir, baseDir, email3);
+      } catch (err) {
+        fs28.rmSync(path33.dirname(workDir), { recursive: true, force: true });
+        throw err;
+      }
+      return await commit(ctx, { baseDir, workDir, before, result: result2 });
+    } finally {
+      unlockFiles(folder);
     }
-    return commit(ctx, { baseDir, workDir, before, result: result2 });
   });
 }
 function privateCopy(from, to) {
@@ -60120,7 +60189,7 @@ async function commit({ store: store2, ref, org, project: project2, db, local, r
 - ${checked.errors.slice(0, 12).join("\n- ")}${checked.errors.length > 12 ? `
 (and ${checked.errors.length - 12} more)` : ""}`);
     }
-    if (local) return commitToDisk(root, workDir, changes, before, after, { result: result2, warnings: checked.warnings });
+    if (local) return commitToDisk(root, workDir, changes, before, after, { result: result2, warnings: checked.warnings, email: email3 });
     let storage = null;
     if (control?.storageCheck) {
       let adding = 0;
@@ -60146,13 +60215,42 @@ async function commit({ store: store2, ref, org, project: project2, db, local, r
     const entities = db.collection("entities"), logs = db.collection("log_events"), revisions = db.collection("revisions");
     const bucket = new GridFSBucket(db, { bucketName: "blobs" });
     const session = store2.client.startSession();
+    const uploaded = /* @__PURE__ */ new Map();
+    let baseAsOf = "";
+    try {
+      baseAsOf = fs28.readFileSync(path33.join(baseDir, ".complete"), "utf8").trim().replace(/^none$/, "");
+    } catch {
+    }
+    let interleaved = false;
     try {
       await session.withTransaction(async () => {
         const o = { session };
+        const fence = await db.collection("fences").findOne({ _id: project2 }, o);
+        interleaved = !!fence?.last_write_at && fence.last_write_at > baseAsOf;
         for (const c of changes) {
           const id = `${project2}:${c.rel}`;
           const prev = await entities.findOne({ _id: id }, o);
-          const prevBlob = prev ? null : await db.collection("blobs.files").findOne({ "metadata.project": project2, "metadata.path": c.rel }, o);
+          const found = prev ? null : await db.collection("blobs.files").findOne({ "metadata.project": project2, "metadata.path": c.rel }, o);
+          const prevBlob = found && !uploaded.has(String(found._id)) ? found : null;
+          if (c.op === "add" && (prev || prevBlob)) throw new WriteRefused(`refused: ${c.rel} already exists; another write created it while this one was being made \u2014 read it and retry`);
+          if (found && !prevBlob) await bucket.delete(found._id);
+          let merged = null, current = null;
+          if (c.op !== "add") {
+            const baseBuf = fs28.readFileSync(before.get(c.rel).abs), baseSha = sha256(baseBuf);
+            let same3 = prevBlob ? prevBlob.metadata?.sha256 === baseSha : prev?.kind === "log-stream" ? prev.sha256 === baseSha : prev ? sha256(Buffer.from(prev.raw ?? "")) === baseSha : false;
+            if (!same3 && prev?.kind === "log-stream") {
+              current = (await logs.find({ project: project2, stream: c.rel }, o).sort({ seq: 1 }).project({ raw: 1, _id: 0 }).toArray()).map((x) => x.raw).join("\n");
+              same3 = current === baseBuf.toString("utf8");
+            }
+            if (!same3) {
+              interleaved = true;
+              if (c.op === "touch") continue;
+              const was = baseBuf.toString("utf8"), mine = c.op === "change" ? decodeText(fs28.readFileSync(after.get(c.rel).abs)) : null;
+              const appendOnly = current !== null && mine !== null && (was === "" || was.endsWith("\n")) && mine.startsWith(was) && current.startsWith(was) && (current === "" || current.endsWith("\n"));
+              if (!appendOnly) throw new WriteRefused(`refused: ${c.rel} ${prev || prevBlob ? "changed" : "was removed"} while this write was being made (another write got there first); read it again and retry`);
+              merged = current + mine.slice(was.length);
+            }
+          }
           if ((prev || prevBlob) && c.op !== "touch") {
             await revisions.insertOne({ project: project2, path: c.rel, at, by: email3, op: c.op, label, prev_sha256: prev?.sha256 ?? prevBlob?.metadata?.sha256 ?? null, prev_raw: prev && prev.kind !== "log-stream" && (prev.raw || "").length < 1e6 ? prev.raw : void 0 }, o);
           }
@@ -60162,7 +60260,7 @@ async function commit({ store: store2, ref, org, project: project2, db, local, r
             if (prevBlob) await bucket.delete(prevBlob._id);
             continue;
           }
-          const f = after.get(c.rel), buf = fs28.readFileSync(f.abs), mtime = new Date(f.mtimeMs);
+          const f = after.get(c.rel), buf = merged !== null ? Buffer.from(merged) : fs28.readFileSync(f.abs), mtime = new Date(f.mtimeMs);
           if (c.op === "touch") {
             if (prev) await entities.updateOne({ _id: id }, { $set: { mtime } }, o);
             else if (prevBlob) await db.collection("blobs.files").updateOne({ _id: prevBlob._id }, { $set: { "metadata.mtime": mtime } }, o);
@@ -60173,7 +60271,7 @@ async function commit({ store: store2, ref, org, project: project2, db, local, r
             const segs = text.split("\n");
             let from = 0;
             if (prev?.kind === "log-stream") {
-              const old = before.has(c.rel) ? fs28.readFileSync(before.get(c.rel).abs, "utf8").split("\n") : [];
+              const old = merged !== null ? current.split("\n") : before.has(c.rel) ? fs28.readFileSync(before.get(c.rel).abs, "utf8").split("\n") : [];
               while (from < old.length && from < segs.length && old[from] === segs[from]) from++;
               if (from < old.length) await logs.deleteMany({ project: project2, stream: c.rel, seq: { $gte: from } }, o);
             }
@@ -60186,18 +60284,22 @@ async function commit({ store: store2, ref, org, project: project2, db, local, r
           } else {
             if (prev) await entities.deleteOne({ _id: id }, o);
             if (prevBlob) await bucket.delete(prevBlob._id);
-            await new Promise((resolve, reject) => bucket.openUploadStream(c.rel, { metadata: { project: project2, path: c.rel, sha256: sha256(buf), bytes: buf.length, mtime } }).on("finish", resolve).on("error", reject).end(buf));
+            const up = bucket.openUploadStream(c.rel, { metadata: { project: project2, path: c.rel, sha256: sha256(buf), bytes: buf.length, mtime } });
+            uploaded.set(String(up.id), up.id);
+            await new Promise((resolve, reject) => up.on("finish", resolve).on("error", reject).end(buf));
           }
         }
         await db.collection("fences").updateOne({ _id: project2 }, { $set: { last_write_at: at, last_write_by: email3 } }, o);
       });
     } catch (err) {
       fs28.rmSync(path33.dirname(workDir), { recursive: true, force: true });
+      for (const id of uploaded.values()) await bucket.delete(id).catch(() => {
+      });
       throw err;
     } finally {
       await session.endSession();
     }
-    adoptWorkingCopy(ref, at, workDir, baseDir);
+    if (!interleaved) adoptWorkingCopy(ref, at, workDir, baseDir);
     fs28.rmSync(path33.dirname(workDir), { recursive: true, force: true });
     const changed = changes.map((c) => ({ path: c.rel, op: c.op }));
     await control?.audit(email3, "substrate.write", { org, project: project2, detail: { label, changed: changed.slice(0, 50) } });
