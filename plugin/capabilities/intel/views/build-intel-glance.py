@@ -163,7 +163,7 @@ def main(argv=None) -> int:
     ss = ['<svg viewBox="0 0 960 150" role="img" aria-label="Signals over the last 30 days">']
     for k in (0, 7, 14, 21, 30):
         d = today - dt.timedelta(days=30 - k); xx = sx0 + k * spx
-        ss.append(f'<line class="grid" x1="{xx:.0f}" y1="30" x2="{xx:.0f}" y2="120"/><text x="{xx:.0f}" y="138" class="mono" text-anchor="middle">{d.strftime("%b %-d")}</text>')
+        ss.append(f'<line class="grid" x1="{xx:.0f}" y1="30" x2="{xx:.0f}" y2="120"/><text x="{xx:.0f}" y="138" class="mono" text-anchor="middle">{(d.strftime("%b") + " " + str(d.day))}</text>')
     ss.append(f'<line class="today" x1="{sx1}" y1="30" x2="{sx1}" y2="120"/>')
     lanes_y = {"high": 50, "medium": 78, "low": 106}
     for v, yy in lanes_y.items():

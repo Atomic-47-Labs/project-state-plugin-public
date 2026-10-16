@@ -145,7 +145,7 @@ def main(argv=None) -> int:
         return x0 + max(0, min(window, (d - today).days)) * px
     h = top + lane_h * len(LANES) + 16
     svg = [f'<svg viewBox="0 0 960 {h}" role="img" aria-label="Tender pipeline by stage over the next {window} days">']
-    svg.append(f'<line class="rule" x1="{x0}" y1="44" x2="{x1}" y2="44"/><text x="{x0}" y="30" class="mono">{today.strftime("%b %-d")} · today</text>')
+    svg.append(f'<line class="rule" x1="{x0}" y1="44" x2="{x1}" y2="44"/><text x="{x0}" y="30" class="mono">{(today.strftime("%b") + " " + str(today.day))} · today</text>')
     for k in (7, 14, 30, 45, 60):
         d = today + dt.timedelta(days=k)
         svg.append(f'<text x="{X(d):.0f}" y="30" class="mono" text-anchor="middle">+{k} d</text><line class="grid" x1="{X(d):.0f}" y1="44" x2="{X(d):.0f}" y2="{h-16}"/>')
@@ -222,7 +222,7 @@ def main(argv=None) -> int:
     recent = sorted(events, key=lambda e: e["_ts"], reverse=True)[:6]
     parts = []
     for e in recent:
-        line = '<li><span class="mono tiny">' + e["_ts"].strftime("%b %-d") + "</span> " + esc(str(e.get("event", "")).replace("tender.", "")) + ' · <span class="lbl">' + esc(e.get("id")) + "</span>"
+        line = '<li><span class="mono tiny">' + e["_ts"].strftime("%b") + " " + str(e["_ts"].day) + "</span> " + esc(str(e.get("event", "")).replace("tender.", "")) + ' · <span class="lbl">' + esc(e.get("id")) + "</span>"
         if e.get("new_value"):
             line += " — " + esc(e.get("new_value"))
         if e.get("shortened"):

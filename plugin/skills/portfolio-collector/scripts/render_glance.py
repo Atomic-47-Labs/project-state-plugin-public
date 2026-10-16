@@ -58,7 +58,7 @@ class Glance:
         rows = self.active
         h = top + lane_h * max(1, len(rows)) + 20
         out = [f'<svg viewBox="0 0 960 {h}" role="img" aria-label="Member lanes over the next {days} days">']
-        out.append(f'<line class="rule" x1="{x0}" y1="44" x2="{x1}" y2="44"/><text x="{x0}" y="30" class="mono">{self.today.strftime("%b %-d")} · today</text>')
+        out.append(f'<line class="rule" x1="{x0}" y1="44" x2="{x1}" y2="44"/><text x="{x0}" y="30" class="mono">{(self.today.strftime("%b") + " " + str(self.today.day))} · today</text>')
         # month ticks
         d = self.today.replace(day=1)
         while True:

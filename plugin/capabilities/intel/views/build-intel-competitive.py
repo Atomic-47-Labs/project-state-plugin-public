@@ -401,7 +401,7 @@ def main(argv=None) -> int:
     ss = ['<svg viewBox="0 0 960 130" role="img" aria-label="Change events over the last 30 days">']
     for k in (0, 7, 14, 21, 30):
         d = today - dt.timedelta(days=30 - k); xx = sx0 + k * spx
-        ss.append(f'<line class="grid" x1="{xx:.0f}" y1="24" x2="{xx:.0f}" y2="100"/><text x="{xx:.0f}" y="118" class="mono" text-anchor="middle">{d.strftime("%b %-d")}</text>')
+        ss.append(f'<line class="grid" x1="{xx:.0f}" y1="24" x2="{xx:.0f}" y2="100"/><text x="{xx:.0f}" y="118" class="mono" text-anchor="middle">{(d.strftime("%b") + " " + str(d.day))}</text>')
     ss.append(f'<line class="today" x1="{sx1}" y1="24" x2="{sx1}" y2="100"/>')
     lanes = {"material": 48, "notable": 80}
     for k, yy in lanes.items():

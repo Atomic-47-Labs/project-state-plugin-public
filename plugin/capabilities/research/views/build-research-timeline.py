@@ -82,7 +82,7 @@ def main(argv=None) -> int:
     if span <= 100:   # a short history: a tick a week
         d = t0 + dt.timedelta(days=(7 - t0.weekday()) % 7)
         while d < today:
-            marks.append((d, d.strftime("%b %-d")))
+            marks.append((d, d.strftime("%b") + " " + str(d.day)))
             d += dt.timedelta(days=7)
     d = dt.date(t0.year, t0.month, 1)
     while d <= t1:
