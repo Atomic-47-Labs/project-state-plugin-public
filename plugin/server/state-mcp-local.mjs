@@ -34,9 +34,9 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
   mod
 ));
 
-// services/state-mcp/node_modules/ajv/dist/compile/codegen/code.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/compile/codegen/code.js
 var require_code = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/compile/codegen/code.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/compile/codegen/code.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.regexpCode = exports.getEsmExportName = exports.getProperty = exports.safeStringify = exports.stringify = exports.strConcat = exports.addCodeArg = exports.str = exports._ = exports.nil = exports._Code = exports.Name = exports.IDENTIFIER = exports._CodeOrName = void 0;
@@ -188,9 +188,9 @@ var require_code = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/compile/codegen/scope.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/compile/codegen/scope.js
 var require_scope = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/compile/codegen/scope.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/compile/codegen/scope.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.ValueScope = exports.ValueScopeName = exports.Scope = exports.varKinds = exports.UsedValueState = void 0;
@@ -333,9 +333,9 @@ var require_scope = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/compile/codegen/index.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/compile/codegen/index.js
 var require_codegen = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/compile/codegen/index.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/compile/codegen/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.or = exports.and = exports.not = exports.CodeGen = exports.operators = exports.varKinds = exports.ValueScopeName = exports.ValueScope = exports.Scope = exports.Name = exports.regexpCode = exports.stringify = exports.getProperty = exports.nil = exports.strConcat = exports.str = exports._ = void 0;
@@ -1053,9 +1053,9 @@ var require_codegen = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/compile/util.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/compile/util.js
 var require_util = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/compile/util.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/compile/util.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.checkStrictMode = exports.getErrorPath = exports.Type = exports.useFunc = exports.setEvaluated = exports.evaluatedPropsToName = exports.mergeEvaluated = exports.eachItem = exports.unescapeJsonPointer = exports.escapeJsonPointer = exports.escapeFragment = exports.unescapeFragment = exports.schemaRefOrVal = exports.schemaHasRulesButRef = exports.schemaHasRules = exports.checkUnknownRules = exports.alwaysValidSchema = exports.toHash = void 0;
@@ -1220,9 +1220,9 @@ var require_util = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/compile/names.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/compile/names.js
 var require_names = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/compile/names.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/compile/names.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -1259,9 +1259,9 @@ var require_names = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/compile/errors.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/compile/errors.js
 var require_errors = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/compile/errors.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/compile/errors.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.extendErrors = exports.resetErrorsCount = exports.reportExtraError = exports.reportError = exports.keyword$DataError = exports.keywordError = void 0;
@@ -1381,9 +1381,9 @@ var require_errors = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/compile/validate/boolSchema.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/compile/validate/boolSchema.js
 var require_boolSchema = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/compile/validate/boolSchema.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/compile/validate/boolSchema.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.boolOrEmptySchema = exports.topBoolOrEmptySchema = void 0;
@@ -1432,9 +1432,9 @@ var require_boolSchema = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/compile/rules.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/compile/rules.js
 var require_rules = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/compile/rules.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/compile/rules.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.getRules = exports.isJSONType = void 0;
@@ -1463,9 +1463,9 @@ var require_rules = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/compile/validate/applicability.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/compile/validate/applicability.js
 var require_applicability = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/compile/validate/applicability.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/compile/validate/applicability.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.shouldUseRule = exports.shouldUseGroup = exports.schemaHasRulesForType = void 0;
@@ -1486,9 +1486,9 @@ var require_applicability = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/compile/validate/dataType.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/compile/validate/dataType.js
 var require_dataType = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/compile/validate/dataType.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/compile/validate/dataType.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.reportTypeError = exports.checkDataTypes = exports.checkDataType = exports.coerceAndCheckDataType = exports.getJSONTypes = exports.getSchemaTypes = exports.DataType = void 0;
@@ -1670,9 +1670,9 @@ var require_dataType = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/compile/validate/defaults.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/compile/validate/defaults.js
 var require_defaults = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/compile/validate/defaults.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/compile/validate/defaults.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.assignDefaults = void 0;
@@ -1707,9 +1707,9 @@ var require_defaults = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/vocabularies/code.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/code.js
 var require_code2 = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/vocabularies/code.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/code.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.validateUnion = exports.validateArray = exports.usePattern = exports.callValidateCode = exports.schemaProperties = exports.allSchemaProperties = exports.noPropertyInData = exports.propertyInData = exports.isOwnProperty = exports.hasPropFunc = exports.reportMissingProp = exports.checkMissingProp = exports.checkReportMissingProp = void 0;
@@ -1840,9 +1840,9 @@ var require_code2 = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/compile/validate/keyword.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/compile/validate/keyword.js
 var require_keyword = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/compile/validate/keyword.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/compile/validate/keyword.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.validateKeywordUsage = exports.validSchemaType = exports.funcKeywordCode = exports.macroKeywordCode = void 0;
@@ -1958,9 +1958,9 @@ var require_keyword = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/compile/validate/subschema.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/compile/validate/subschema.js
 var require_subschema = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/compile/validate/subschema.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/compile/validate/subschema.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.extendSubschemaMode = exports.extendSubschemaData = exports.getSubschema = void 0;
@@ -2041,9 +2041,9 @@ var require_subschema = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/fast-deep-equal/index.js
+// ../project-state/services/state-mcp/node_modules/fast-deep-equal/index.js
 var require_fast_deep_equal = __commonJS({
-  "services/state-mcp/node_modules/fast-deep-equal/index.js"(exports, module) {
+  "../project-state/services/state-mcp/node_modules/fast-deep-equal/index.js"(exports, module) {
     "use strict";
     module.exports = function equal(a, b) {
       if (a === b) return true;
@@ -2076,9 +2076,9 @@ var require_fast_deep_equal = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/json-schema-traverse/index.js
+// ../project-state/services/state-mcp/node_modules/json-schema-traverse/index.js
 var require_json_schema_traverse = __commonJS({
-  "services/state-mcp/node_modules/json-schema-traverse/index.js"(exports, module) {
+  "../project-state/services/state-mcp/node_modules/json-schema-traverse/index.js"(exports, module) {
     "use strict";
     var traverse = module.exports = function(schema3, opts, cb) {
       if (typeof opts == "function") {
@@ -2164,9 +2164,9 @@ var require_json_schema_traverse = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/compile/resolve.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/compile/resolve.js
 var require_resolve = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/compile/resolve.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/compile/resolve.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.getSchemaRefs = exports.resolveUrl = exports.normalizeId = exports._getFullPath = exports.getFullPath = exports.inlineRef = void 0;
@@ -2320,9 +2320,9 @@ var require_resolve = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/compile/validate/index.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/compile/validate/index.js
 var require_validate = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/compile/validate/index.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/compile/validate/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.getData = exports.KeywordCxt = exports.validateFunctionCode = void 0;
@@ -2828,9 +2828,9 @@ var require_validate = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/runtime/validation_error.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/runtime/validation_error.js
 var require_validation_error = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/runtime/validation_error.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/runtime/validation_error.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var ValidationError = class extends Error {
@@ -2844,9 +2844,9 @@ var require_validation_error = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/compile/ref_error.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/compile/ref_error.js
 var require_ref_error = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/compile/ref_error.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/compile/ref_error.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var resolve_1 = require_resolve();
@@ -2861,9 +2861,9 @@ var require_ref_error = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/compile/index.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/compile/index.js
 var require_compile = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/compile/index.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/compile/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.resolveSchema = exports.getCompilingSchema = exports.resolveRef = exports.compileSchema = exports.SchemaEnv = void 0;
@@ -3085,9 +3085,9 @@ var require_compile = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/refs/data.json
+// ../project-state/services/state-mcp/node_modules/ajv/dist/refs/data.json
 var require_data = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/refs/data.json"(exports, module) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/refs/data.json"(exports, module) {
     module.exports = {
       $id: "https://raw.githubusercontent.com/ajv-validator/ajv/master/lib/refs/data.json#",
       description: "Meta-schema for $data reference (JSON AnySchema extension proposal)",
@@ -3104,9 +3104,9 @@ var require_data = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/fast-uri/lib/utils.js
+// ../project-state/services/state-mcp/node_modules/fast-uri/lib/utils.js
 var require_utils = __commonJS({
-  "services/state-mcp/node_modules/fast-uri/lib/utils.js"(exports, module) {
+  "../project-state/services/state-mcp/node_modules/fast-uri/lib/utils.js"(exports, module) {
     "use strict";
     var isUUID = RegExp.prototype.test.bind(/^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/iu);
     var isIPv4 = RegExp.prototype.test.bind(/^(?:(?:25[0-5]|2[0-4]\d|1\d{2}|[1-9]\d|\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d{2}|[1-9]\d|\d)$/u);
@@ -3606,9 +3606,9 @@ var require_utils = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/fast-uri/lib/schemes.js
+// ../project-state/services/state-mcp/node_modules/fast-uri/lib/schemes.js
 var require_schemes = __commonJS({
-  "services/state-mcp/node_modules/fast-uri/lib/schemes.js"(exports, module) {
+  "../project-state/services/state-mcp/node_modules/fast-uri/lib/schemes.js"(exports, module) {
     "use strict";
     var { isUUID } = require_utils();
     var URN_REG = /^([\da-z][\d\-a-z]{0,31}):((?:[\w!$'()*+,\-./:;=@]|%[\da-f]{2})+)$/iu;
@@ -3817,9 +3817,9 @@ var require_schemes = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/fast-uri/index.js
+// ../project-state/services/state-mcp/node_modules/fast-uri/index.js
 var require_fast_uri = __commonJS({
-  "services/state-mcp/node_modules/fast-uri/index.js"(exports, module) {
+  "../project-state/services/state-mcp/node_modules/fast-uri/index.js"(exports, module) {
     "use strict";
     var { normalizeIPv6, removeDotSegments, recomposeAuthority, normalizePercentEncoding, normalizePathEncoding, serializePathEncoding, normalizeQueryFragmentEncoding, encodeQuery, encodeFragment, reescapeHostDelimiters, isIPv4, nonSimpleDomain } = require_utils();
     var { SCHEMES, getSchemeHandler } = require_schemes();
@@ -4223,9 +4223,9 @@ var require_fast_uri = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/runtime/uri.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/runtime/uri.js
 var require_uri = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/runtime/uri.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/runtime/uri.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var uri = require_fast_uri();
@@ -4234,9 +4234,9 @@ var require_uri = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/core.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/core.js
 var require_core = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/core.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/core.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.CodeGen = exports.Name = exports.nil = exports.stringify = exports.str = exports._ = exports.KeywordCxt = void 0;
@@ -4845,9 +4845,9 @@ var require_core = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/vocabularies/core/id.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/core/id.js
 var require_id = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/vocabularies/core/id.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/core/id.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var def = {
@@ -4860,9 +4860,9 @@ var require_id = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/vocabularies/core/ref.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/core/ref.js
 var require_ref = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/vocabularies/core/ref.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/core/ref.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.callRef = exports.getValidate = void 0;
@@ -4982,9 +4982,9 @@ var require_ref = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/vocabularies/core/index.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/core/index.js
 var require_core2 = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/vocabularies/core/index.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/core/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var id_1 = require_id();
@@ -5003,9 +5003,9 @@ var require_core2 = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/vocabularies/validation/limitNumber.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/validation/limitNumber.js
 var require_limitNumber = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/vocabularies/validation/limitNumber.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/validation/limitNumber.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5035,9 +5035,9 @@ var require_limitNumber = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/vocabularies/validation/multipleOf.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/validation/multipleOf.js
 var require_multipleOf = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/vocabularies/validation/multipleOf.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/validation/multipleOf.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5063,9 +5063,9 @@ var require_multipleOf = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/runtime/ucs2length.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/runtime/ucs2length.js
 var require_ucs2length = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/runtime/ucs2length.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/runtime/ucs2length.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     function ucs2length(str4) {
@@ -5089,9 +5089,9 @@ var require_ucs2length = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/vocabularies/validation/limitLength.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/validation/limitLength.js
 var require_limitLength = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/vocabularies/validation/limitLength.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/validation/limitLength.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5121,9 +5121,9 @@ var require_limitLength = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/vocabularies/validation/pattern.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/validation/pattern.js
 var require_pattern = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/vocabularies/validation/pattern.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/validation/pattern.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var code_1 = require_code2();
@@ -5158,9 +5158,9 @@ var require_pattern = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/vocabularies/validation/limitProperties.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/validation/limitProperties.js
 var require_limitProperties = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/vocabularies/validation/limitProperties.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/validation/limitProperties.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5187,9 +5187,9 @@ var require_limitProperties = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/vocabularies/validation/required.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/validation/required.js
 var require_required = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/vocabularies/validation/required.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/validation/required.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var code_1 = require_code2();
@@ -5269,9 +5269,9 @@ var require_required = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/vocabularies/validation/limitItems.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/validation/limitItems.js
 var require_limitItems = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/vocabularies/validation/limitItems.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/validation/limitItems.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5298,9 +5298,9 @@ var require_limitItems = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/runtime/equal.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/runtime/equal.js
 var require_equal = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/runtime/equal.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/runtime/equal.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var equal = require_fast_deep_equal();
@@ -5309,9 +5309,9 @@ var require_equal = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/vocabularies/validation/uniqueItems.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/validation/uniqueItems.js
 var require_uniqueItems = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/vocabularies/validation/uniqueItems.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/validation/uniqueItems.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var dataType_1 = require_dataType();
@@ -5376,9 +5376,9 @@ var require_uniqueItems = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/vocabularies/validation/const.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/validation/const.js
 var require_const = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/vocabularies/validation/const.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/validation/const.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5405,9 +5405,9 @@ var require_const = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/vocabularies/validation/enum.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/validation/enum.js
 var require_enum = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/vocabularies/validation/enum.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/validation/enum.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5454,9 +5454,9 @@ var require_enum = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/vocabularies/validation/index.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/validation/index.js
 var require_validation = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/vocabularies/validation/index.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/validation/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var limitNumber_1 = require_limitNumber();
@@ -5492,9 +5492,9 @@ var require_validation = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/additionalItems.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/additionalItems.js
 var require_additionalItems = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/additionalItems.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/additionalItems.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.validateAdditionalItems = void 0;
@@ -5545,9 +5545,9 @@ var require_additionalItems = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/items.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/items.js
 var require_items = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/items.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/items.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.validateTuple = void 0;
@@ -5602,9 +5602,9 @@ var require_items = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/prefixItems.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/prefixItems.js
 var require_prefixItems = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/prefixItems.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/prefixItems.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var items_1 = require_items();
@@ -5619,9 +5619,9 @@ var require_prefixItems = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/items2020.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/items2020.js
 var require_items2020 = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/items2020.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/items2020.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5654,9 +5654,9 @@ var require_items2020 = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/contains.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/contains.js
 var require_contains = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/contains.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/contains.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5748,9 +5748,9 @@ var require_contains = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/dependencies.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/dependencies.js
 var require_dependencies = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/dependencies.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/dependencies.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.validateSchemaDeps = exports.validatePropertyDeps = exports.error = void 0;
@@ -5842,9 +5842,9 @@ var require_dependencies = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/propertyNames.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/propertyNames.js
 var require_propertyNames = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/propertyNames.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/propertyNames.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5885,9 +5885,9 @@ var require_propertyNames = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/additionalProperties.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/additionalProperties.js
 var require_additionalProperties = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/additionalProperties.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/additionalProperties.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var code_1 = require_code2();
@@ -5991,9 +5991,9 @@ var require_additionalProperties = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/properties.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/properties.js
 var require_properties = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/properties.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/properties.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var validate_1 = require_validate();
@@ -6049,9 +6049,9 @@ var require_properties = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/patternProperties.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/patternProperties.js
 var require_patternProperties = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/patternProperties.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/patternProperties.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var code_1 = require_code2();
@@ -6123,9 +6123,9 @@ var require_patternProperties = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/not.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/not.js
 var require_not = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/not.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/not.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var util_1 = require_util();
@@ -6154,9 +6154,9 @@ var require_not = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/anyOf.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/anyOf.js
 var require_anyOf = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/anyOf.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/anyOf.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var code_1 = require_code2();
@@ -6171,9 +6171,9 @@ var require_anyOf = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/oneOf.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/oneOf.js
 var require_oneOf = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/oneOf.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/oneOf.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -6229,9 +6229,9 @@ var require_oneOf = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/allOf.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/allOf.js
 var require_allOf = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/allOf.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/allOf.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var util_1 = require_util();
@@ -6256,9 +6256,9 @@ var require_allOf = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/if.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/if.js
 var require_if = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/if.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/if.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -6325,9 +6325,9 @@ var require_if = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/thenElse.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/thenElse.js
 var require_thenElse = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/thenElse.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/thenElse.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var util_1 = require_util();
@@ -6343,9 +6343,9 @@ var require_thenElse = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/index.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/index.js
 var require_applicator = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/index.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/applicator/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var additionalItems_1 = require_additionalItems();
@@ -6391,9 +6391,9 @@ var require_applicator = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/vocabularies/format/format.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/format/format.js
 var require_format = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/vocabularies/format/format.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/format/format.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -6481,9 +6481,9 @@ var require_format = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/vocabularies/format/index.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/format/index.js
 var require_format2 = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/vocabularies/format/index.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/format/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var format_1 = require_format();
@@ -6492,9 +6492,9 @@ var require_format2 = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/vocabularies/metadata.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/metadata.js
 var require_metadata = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/vocabularies/metadata.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/metadata.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.contentVocabulary = exports.metadataVocabulary = void 0;
@@ -6515,9 +6515,9 @@ var require_metadata = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/vocabularies/draft7.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/draft7.js
 var require_draft7 = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/vocabularies/draft7.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/draft7.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var core_1 = require_core2();
@@ -6537,9 +6537,9 @@ var require_draft7 = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/vocabularies/discriminator/types.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/discriminator/types.js
 var require_types = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/vocabularies/discriminator/types.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/discriminator/types.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.DiscrError = void 0;
@@ -6551,9 +6551,9 @@ var require_types = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/vocabularies/discriminator/index.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/discriminator/index.js
 var require_discriminator = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/vocabularies/discriminator/index.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/vocabularies/discriminator/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -6656,9 +6656,9 @@ var require_discriminator = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/refs/json-schema-draft-07.json
+// ../project-state/services/state-mcp/node_modules/ajv/dist/refs/json-schema-draft-07.json
 var require_json_schema_draft_07 = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/refs/json-schema-draft-07.json"(exports, module) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/refs/json-schema-draft-07.json"(exports, module) {
     module.exports = {
       $schema: "http://json-schema.org/draft-07/schema#",
       $id: "http://json-schema.org/draft-07/schema#",
@@ -6813,9 +6813,9 @@ var require_json_schema_draft_07 = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv/dist/ajv.js
+// ../project-state/services/state-mcp/node_modules/ajv/dist/ajv.js
 var require_ajv = __commonJS({
-  "services/state-mcp/node_modules/ajv/dist/ajv.js"(exports, module) {
+  "../project-state/services/state-mcp/node_modules/ajv/dist/ajv.js"(exports, module) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.MissingRefError = exports.ValidationError = exports.CodeGen = exports.Name = exports.nil = exports.stringify = exports.str = exports._ = exports.KeywordCxt = exports.Ajv = void 0;
@@ -6883,9 +6883,9 @@ var require_ajv = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv-formats/dist/formats.js
+// ../project-state/services/state-mcp/node_modules/ajv-formats/dist/formats.js
 var require_formats = __commonJS({
-  "services/state-mcp/node_modules/ajv-formats/dist/formats.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv-formats/dist/formats.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.formatNames = exports.fastFormats = exports.fullFormats = void 0;
@@ -7086,9 +7086,9 @@ var require_formats = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv-formats/dist/limit.js
+// ../project-state/services/state-mcp/node_modules/ajv-formats/dist/limit.js
 var require_limit = __commonJS({
-  "services/state-mcp/node_modules/ajv-formats/dist/limit.js"(exports) {
+  "../project-state/services/state-mcp/node_modules/ajv-formats/dist/limit.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.formatLimitDefinition = void 0;
@@ -7158,9 +7158,9 @@ var require_limit = __commonJS({
   }
 });
 
-// services/state-mcp/node_modules/ajv-formats/dist/index.js
+// ../project-state/services/state-mcp/node_modules/ajv-formats/dist/index.js
 var require_dist = __commonJS({
-  "services/state-mcp/node_modules/ajv-formats/dist/index.js"(exports, module) {
+  "../project-state/services/state-mcp/node_modules/ajv-formats/dist/index.js"(exports, module) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var formats_1 = require_formats();
@@ -7200,13 +7200,13 @@ var require_dist = __commonJS({
   }
 });
 
-// services/state-mcp/src/local.mjs
+// ../project-state/services/state-mcp/src/local.mjs
 import path38 from "node:path";
 
-// services/state-mcp/node_modules/@modelcontextprotocol/sdk/dist/esm/server/stdio.js
+// ../project-state/services/state-mcp/node_modules/@modelcontextprotocol/sdk/dist/esm/server/stdio.js
 import process2 from "node:process";
 
-// services/state-mcp/node_modules/zod/v4/classic/external.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/classic/external.js
 var external_exports = {};
 __export(external_exports, {
   $brand: () => $brand,
@@ -7469,7 +7469,7 @@ __export(external_exports, {
   xor: () => xor
 });
 
-// services/state-mcp/node_modules/zod/v4/core/index.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/core/index.js
 var core_exports2 = {};
 __export(core_exports2, {
   $ZodAny: () => $ZodAny,
@@ -7786,7 +7786,7 @@ __export(core_exports2, {
   withParser: () => withParser
 });
 
-// services/state-mcp/node_modules/zod/v4/core/util.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/core/util.js
 var util_exports = {};
 __export(util_exports, {
   BIGINT_FORMAT_RANGES: () => BIGINT_FORMAT_RANGES,
@@ -8629,7 +8629,7 @@ function constantCatch(value) {
   return fn;
 }
 
-// services/state-mcp/node_modules/zod/v4/core/core.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/core/core.js
 var _a;
 var NEVER = /* @__PURE__ */ Object.freeze({
   status: "aborted"
@@ -8751,7 +8751,7 @@ function config(newConfig) {
   return globalConfig;
 }
 
-// services/state-mcp/node_modules/zod/v4/core/errors.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/core/errors.js
 function _getMessage() {
   const internals = this._zod;
   internals.message ?? (internals.message = JSON.stringify(internals.def, jsonStringifyReplacer, 2));
@@ -8943,7 +8943,7 @@ function prettifyError(error62) {
   return lines.join("\n");
 }
 
-// services/state-mcp/node_modules/zod/v4/core/parse.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/core/parse.js
 function finalizeParams(callee, params) {
   return { callee: params?.callee ?? callee, Err: params?.Err };
 }
@@ -9103,7 +9103,7 @@ var _safeDecodeAsync = (_Err) => async (schema3, value, _ctx) => {
 };
 var safeDecodeAsync = /* @__PURE__ */ _safeDecodeAsync($ZodRealError);
 
-// services/state-mcp/node_modules/zod/v4/core/regexes.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/core/regexes.js
 var regexes_exports = {};
 __export(regexes_exports, {
   anyString: () => anyString,
@@ -9275,7 +9275,7 @@ var sha512_hex = /^[0-9a-fA-F]{128}$/;
 var sha512_base64 = /* @__PURE__ */ fixedBase64(86, "==");
 var sha512_base64url = /* @__PURE__ */ fixedBase64url(86);
 
-// services/state-mcp/node_modules/zod/v4/core/checks.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/core/checks.js
 var $ZodCheck = /* @__PURE__ */ $constructor("$ZodCheck", (inst, def) => {
   var _a3;
   inst._zod ?? (inst._zod = {});
@@ -9751,7 +9751,7 @@ var $ZodCheckOverwrite = /* @__PURE__ */ $constructor("$ZodCheckOverwrite", (ins
   };
 });
 
-// services/state-mcp/node_modules/zod/v4/core/doc.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/core/doc.js
 var Doc = class {
   constructor(args = [], closed = {}) {
     this.content = [];
@@ -9792,14 +9792,14 @@ ${content.join("\n")}
   }
 };
 
-// services/state-mcp/node_modules/zod/v4/core/versions.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/core/versions.js
 var version = {
   major: 4,
   minor: 6,
   patch: 5
 };
 
-// services/state-mcp/node_modules/zod/v4/core/schemas.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/core/schemas.js
 var $ZodType = /* @__PURE__ */ $constructor("$ZodType", (inst, def) => {
   var _a3;
   inst ?? (inst = {});
@@ -12213,7 +12213,7 @@ function handleRefineResult(result2, payload, input2, inst) {
   }
 }
 
-// services/state-mcp/node_modules/zod/v4/core/memoizer.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/core/memoizer.js
 var $ZodCyclicError = class extends Error {
   constructor() {
     super(`Cannot parse a reference cycle that closes through a transform`);
@@ -12490,7 +12490,7 @@ function isBackEdge(ctx, value) {
   return backEdges !== void 0 && isRef(value) && backEdges.has(value);
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/index.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/index.js
 var locales_exports = {};
 __export(locales_exports, {
   ar: () => ar_default,
@@ -12558,7 +12558,7 @@ __export(locales_exports, {
   zhTW: () => zh_TW_default
 });
 
-// services/state-mcp/node_modules/zod/v4/locales/ar.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/ar.js
 var error = () => {
   const Sizable = {
     string: { unit: "\u062D\u0631\u0641", verb: "\u0623\u0646 \u064A\u062D\u0648\u064A" },
@@ -12670,7 +12670,7 @@ function ar_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/az.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/az.js
 var error2 = () => {
   const Sizable = {
     string: { unit: "simvol", verb: "olmal\u0131d\u0131r" },
@@ -12781,7 +12781,7 @@ function az_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/be.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/be.js
 function getBelarusianPlural(count, one, few, many) {
   const absCount = Math.abs(count);
   const lastDigit = absCount % 10;
@@ -12950,7 +12950,7 @@ function be_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/bg.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/bg.js
 var error4 = () => {
   const Sizable = {
     string: { unit: "\u0441\u0438\u043C\u0432\u043E\u043B\u0430", verb: "\u0434\u0430 \u0441\u044A\u0434\u044A\u0440\u0436\u0430" },
@@ -13076,7 +13076,7 @@ function bg_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/bn.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/bn.js
 var error5 = () => {
   const Sizable = {
     string: { unit: "\u0985\u0995\u09CD\u09B7\u09B0", verb: "\u09A5\u09BE\u0995\u09A4\u09C7 \u09B9\u09AC\u09C7" },
@@ -13190,7 +13190,7 @@ function bn_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/ca.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/ca.js
 var error6 = () => {
   const Sizable = {
     string: { unit: "car\xE0cters", verb: "contenir" },
@@ -13304,7 +13304,7 @@ function ca_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/ckb.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/ckb.js
 var error7 = () => {
   const Sizable = {
     string: { unit: "\u067E\u06CC\u062A", verb: "\u0628\u06CE\u062A" },
@@ -13437,7 +13437,7 @@ function ckb_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/cs.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/cs.js
 var error8 = () => {
   const Sizable = {
     string: { unit: "znak\u016F", verb: "m\xEDt" },
@@ -13554,7 +13554,7 @@ function cs_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/da.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/da.js
 var error9 = () => {
   const Sizable = {
     string: { unit: "tegn", verb: "havde" },
@@ -13675,7 +13675,7 @@ function da_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/de.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/de.js
 var error10 = () => {
   const Sizable = {
     string: { unit: "Zeichen", verb: "zu haben" },
@@ -13789,7 +13789,7 @@ function de_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/el.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/el.js
 var error11 = () => {
   const Sizable = {
     string: { unit: "\u03C7\u03B1\u03C1\u03B1\u03BA\u03C4\u03AE\u03C1\u03B5\u03C2", verb: "\u03BD\u03B1 \u03AD\u03C7\u03B5\u03B9" },
@@ -13902,7 +13902,7 @@ function el_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/en.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/en.js
 var error12 = () => {
   const Sizable = {
     string: { unit: "characters", verb: "to have" },
@@ -14027,7 +14027,7 @@ function en_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/eo.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/eo.js
 var error13 = () => {
   const Sizable = {
     string: { unit: "karaktrojn", verb: "havi" },
@@ -14142,7 +14142,7 @@ function eo_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/es.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/es.js
 var error14 = () => {
   const Sizable = {
     string: { unit: "caracteres", verb: "tener" },
@@ -14279,7 +14279,7 @@ function es_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/fa.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/fa.js
 var error15 = () => {
   const Sizable = {
     string: { unit: "\u06A9\u0627\u0631\u0627\u06A9\u062A\u0631", verb: "\u062F\u0627\u0634\u062A\u0647 \u0628\u0627\u0634\u062F" },
@@ -14399,7 +14399,7 @@ function fa_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/fi.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/fi.js
 var error16 = () => {
   const Sizable = {
     string: { unit: "merkki\xE4", subject: "merkkijonon" },
@@ -14517,7 +14517,7 @@ function fi_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/fr.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/fr.js
 var error17 = () => {
   const Sizable = {
     string: { unit: "caract\xE8res", verb: "avoir" },
@@ -14647,7 +14647,7 @@ function fr_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/fr-CA.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/fr-CA.js
 var error18 = () => {
   const Sizable = {
     string: { unit: "caract\xE8res", verb: "avoir" },
@@ -14760,7 +14760,7 @@ function fr_CA_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/gu.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/gu.js
 var error19 = () => {
   const Sizable = {
     string: { unit: "\u0A85\u0A95\u0ACD\u0AB7\u0AB0", verb: "\u0AB9\u0ACB\u0AB5\u0ABE \u0A9C\u0ACB\u0A88\u0A8F" },
@@ -14874,7 +14874,7 @@ function gu_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/he.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/he.js
 var error20 = () => {
   const TypeNames = {
     string: { label: "\u05DE\u05D7\u05E8\u05D5\u05D6\u05EA", gender: "f" },
@@ -15076,7 +15076,7 @@ function he_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/hi.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/hi.js
 var error21 = () => {
   const Sizable = {
     string: { unit: "\u0905\u0915\u094D\u0937\u0930", verb: "\u0930\u0916\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F" },
@@ -15188,7 +15188,7 @@ function hi_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/hr.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/hr.js
 var error22 = () => {
   const Sizable = {
     string: { unit: "znakova", verb: "imati" },
@@ -15315,7 +15315,7 @@ function hr_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/hu.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/hu.js
 var error23 = () => {
   const Sizable = {
     string: { unit: "karakter", verb: "legyen" },
@@ -15429,7 +15429,7 @@ function hu_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/hy.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/hy.js
 function getArmenianPlural(count, one, many) {
   return Math.abs(count) === 1 ? one : many;
 }
@@ -15588,7 +15588,7 @@ function hy_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/id.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/id.js
 var error25 = () => {
   const Sizable = {
     string: { unit: "karakter", verb: "memiliki" },
@@ -15700,7 +15700,7 @@ function id_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/is.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/is.js
 var error26 = () => {
   const Sizable = {
     string: { unit: "stafi", verb: "a\xF0 hafa" },
@@ -15815,7 +15815,7 @@ function is_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/it.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/it.js
 var error27 = () => {
   const Sizable = {
     string: { unit: "caratteri", verb: "avere" },
@@ -15929,7 +15929,7 @@ function it_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/ja.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/ja.js
 var error28 = () => {
   const Sizable = {
     string: { unit: "\u6587\u5B57", verb: "\u3067\u3042\u308B" },
@@ -16042,7 +16042,7 @@ function ja_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/ka.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/ka.js
 var error29 = () => {
   const Sizable = {
     string: { unit: "\u10E1\u10D8\u10DB\u10D1\u10DD\u10DA\u10DD", verb: "\u10E3\u10DC\u10D3\u10D0 \u10E8\u10D4\u10D8\u10EA\u10D0\u10D5\u10D3\u10D4\u10E1" },
@@ -16160,7 +16160,7 @@ function ka_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/km.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/km.js
 var error30 = () => {
   const Sizable = {
     string: { unit: "\u178F\u17BD\u17A2\u1780\u17D2\u179F\u179A", verb: "\u1782\u17BD\u179A\u1798\u17B6\u1793" },
@@ -16276,12 +16276,12 @@ function km_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/kh.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/kh.js
 function kh_default() {
   return km_default();
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/kn.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/kn.js
 var error31 = () => {
   const Sizable = {
     string: { unit: "\u0C85\u0C95\u0CCD\u0CB7\u0CB0\u0C97\u0CB3\u0CC1", verb: "\u0CB9\u0CCA\u0C82\u0CA6\u0CB2\u0CC1" },
@@ -16397,7 +16397,7 @@ function kn_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/ko.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/ko.js
 var error32 = () => {
   const Sizable = {
     string: { unit: "\uBB38\uC790", verb: "to have" },
@@ -16514,7 +16514,7 @@ function ko_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/lt.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/lt.js
 var capitalizeFirstCharacter = (text) => {
   return text.charAt(0).toUpperCase() + text.slice(1);
 };
@@ -16722,7 +16722,7 @@ function lt_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/mk.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/mk.js
 var error34 = () => {
   const Sizable = {
     string: { unit: "\u0437\u043D\u0430\u0446\u0438", verb: "\u0434\u0430 \u0438\u043C\u0430\u0430\u0442" },
@@ -16837,7 +16837,7 @@ function mk_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/ms.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/ms.js
 var error35 = () => {
   const Sizable = {
     string: { unit: "aksara", verb: "mempunyai" },
@@ -16950,7 +16950,7 @@ function ms_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/ne.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/ne.js
 var error36 = () => {
   const Sizable = {
     string: { unit: "\u0905\u0915\u094D\u0937\u0930", verb: "\u0939\u0941\u0928\u0941\u092A\u0930\u094D\u091B" },
@@ -17062,7 +17062,7 @@ function ne_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/nl.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/nl.js
 var error37 = () => {
   const Sizable = {
     string: { unit: "tekens", verb: "heeft" },
@@ -17178,7 +17178,7 @@ function nl_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/nn.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/nn.js
 var error38 = () => {
   const Sizable = {
     string: { unit: "teikn", verb: "\xE5 ha" },
@@ -17292,7 +17292,7 @@ function nn_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/no.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/no.js
 var error39 = () => {
   const Sizable = {
     string: { unit: "tegn", verb: "\xE5 ha" },
@@ -17406,7 +17406,7 @@ function no_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/ota.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/ota.js
 var error40 = () => {
   const Sizable = {
     string: { unit: "harf", verb: "olmal\u0131d\u0131r" },
@@ -17521,7 +17521,7 @@ function ota_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/ps.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/ps.js
 var error41 = () => {
   const Sizable = {
     string: { unit: "\u062A\u0648\u06A9\u064A", verb: "\u0648\u0644\u0631\u064A" },
@@ -17641,7 +17641,7 @@ function ps_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/pl.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/pl.js
 var error42 = () => {
   const Sizable = {
     string: { unit: "znak\xF3w", verb: "mie\u0107" },
@@ -17756,7 +17756,7 @@ function pl_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/pt.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/pt.js
 var error43 = () => {
   const Sizable = {
     string: { unit: "caracteres" },
@@ -17900,7 +17900,7 @@ function pt_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/pt-BR.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/pt-BR.js
 var error44 = () => {
   const Sizable = {
     string: { unit: "caracteres" },
@@ -18045,7 +18045,7 @@ function pt_BR_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/ro.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/ro.js
 var error45 = () => {
   const Sizable = {
     string: { unit: "caractere", verb: "s\u0103 aib\u0103" },
@@ -18168,7 +18168,7 @@ function ro_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/ru.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/ru.js
 function getRussianPlural(count, one, few, many) {
   const absCount = Math.abs(count);
   const lastDigit = absCount % 10;
@@ -18337,7 +18337,7 @@ function ru_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/sk.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/sk.js
 var error47 = () => {
   const Sizable = {
     string: { unit: "znakov", verb: "ma\u0165" },
@@ -18454,7 +18454,7 @@ function sk_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/sl.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/sl.js
 var error48 = () => {
   const Sizable = {
     string: { unit: "znakov", verb: "imeti" },
@@ -18569,7 +18569,7 @@ function sl_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/sv.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/sv.js
 var error49 = () => {
   const Sizable = {
     string: { unit: "tecken", verb: "att ha" },
@@ -18685,7 +18685,7 @@ function sv_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/ta.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/ta.js
 var error50 = () => {
   const Sizable = {
     string: { unit: "\u0B8E\u0BB4\u0BC1\u0BA4\u0BCD\u0BA4\u0BC1\u0B95\u0BCD\u0B95\u0BB3\u0BCD", verb: "\u0B95\u0BCA\u0BA3\u0BCD\u0B9F\u0BBF\u0BB0\u0BC1\u0B95\u0BCD\u0B95 \u0BB5\u0BC7\u0BA3\u0BCD\u0B9F\u0BC1\u0BAE\u0BCD" },
@@ -18801,7 +18801,7 @@ function ta_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/tg.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/tg.js
 var error51 = () => {
   const Sizable = {
     string: { unit: "\u0430\u043B\u043E\u043C\u0430\u0442", verb: "\u0434\u043E\u0448\u0442\u0430 \u0431\u043E\u0448\u0430\u0434" },
@@ -18918,7 +18918,7 @@ function tg_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/th.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/th.js
 var error52 = () => {
   const Sizable = {
     string: { unit: "\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23", verb: "\u0E04\u0E27\u0E23\u0E21\u0E35" },
@@ -19034,7 +19034,7 @@ function th_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/tk.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/tk.js
 var error53 = () => {
   const Sizable = {
     string: { unit: "simwol", verb: "bolmaly" },
@@ -19142,7 +19142,7 @@ function tk_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/tr.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/tr.js
 var error54 = () => {
   const Sizable = {
     string: { unit: "karakter", verb: "olmal\u0131" },
@@ -19253,7 +19253,7 @@ function tr_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/uk.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/uk.js
 var error55 = () => {
   const Sizable = {
     string: { unit: "\u0441\u0438\u043C\u0432\u043E\u043B\u0456\u0432", verb: "\u043C\u0430\u0442\u0438\u043C\u0435" },
@@ -19367,12 +19367,12 @@ function uk_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/ua.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/ua.js
 function ua_default() {
   return uk_default();
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/ur.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/ur.js
 var error56 = () => {
   const Sizable = {
     string: { unit: "\u062D\u0631\u0648\u0641", verb: "\u06C1\u0648\u0646\u0627" },
@@ -19488,7 +19488,7 @@ function ur_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/uz.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/uz.js
 var error57 = () => {
   const Sizable = {
     string: { unit: "belgi", verb: "bo\u2018lishi kerak" },
@@ -19602,7 +19602,7 @@ function uz_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/vi.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/vi.js
 var error58 = () => {
   const Sizable = {
     string: { unit: "k\xFD t\u1EF1", verb: "c\xF3" },
@@ -19716,7 +19716,7 @@ function vi_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/zh-CN.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/zh-CN.js
 var error59 = () => {
   const Sizable = {
     string: { unit: "\u5B57\u7B26", verb: "\u5305\u542B" },
@@ -19831,7 +19831,7 @@ function zh_CN_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/zh-TW.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/zh-TW.js
 var error60 = () => {
   const Sizable = {
     string: { unit: "\u5B57\u5143", verb: "\u64C1\u6709" },
@@ -19944,7 +19944,7 @@ function zh_TW_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/locales/yo.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/locales/yo.js
 var error61 = () => {
   const Sizable = {
     string: { unit: "\xE0mi", verb: "n\xED" },
@@ -20057,7 +20057,7 @@ function yo_default() {
   };
 }
 
-// services/state-mcp/node_modules/zod/v4/core/registries.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/core/registries.js
 var _a2;
 var $output = /* @__PURE__ */ Symbol("ZodOutput");
 var $input = /* @__PURE__ */ Symbol("ZodInput");
@@ -20107,7 +20107,7 @@ function registry() {
 (_a2 = globalThis).__zod_globalRegistry ?? (_a2.__zod_globalRegistry = registry());
 var globalRegistry = globalThis.__zod_globalRegistry;
 
-// services/state-mcp/node_modules/zod/v4/core/compile.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/core/compile.js
 var INVALID = /* @__PURE__ */ Symbol.for("zod.compile.invalid");
 var FALLBACK_FLAG = /* @__PURE__ */ Symbol.for("zod.compile.fallback");
 var ZodCompileAsyncError = class extends Error {
@@ -21709,7 +21709,7 @@ function generateTransformCheck(doc, ctx, schema3, accessor) {
   return accessor;
 }
 
-// services/state-mcp/node_modules/zod/v4/core/api.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/core/api.js
 function snapshotChecks(def) {
   if (def.checks)
     def.checks = [...def.checks];
@@ -22768,7 +22768,7 @@ function _stringFormat(Class2, format, fnOrRegex, _params = {}) {
   return inst;
 }
 
-// services/state-mcp/node_modules/zod/v4/core/to-json-schema.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/core/to-json-schema.js
 function assignProps(target, ...sources) {
   for (const source of sources) {
     for (const key of Reflect.ownKeys(source)) {
@@ -23298,7 +23298,7 @@ var createStandardJSONSchemaMethod = (schema3, io, processors = {}) => (params) 
   return finalize(ctx, schema3);
 };
 
-// services/state-mcp/node_modules/zod/v4/core/json-schema-processors.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/core/json-schema-processors.js
 var narrowMin = (agg, key, value) => {
   if (agg[key] === void 0 || value > agg[key])
     agg[key] = value;
@@ -24046,7 +24046,7 @@ function toJSONSchema(input2, params) {
   return finalize(ctx, input2);
 }
 
-// services/state-mcp/node_modules/zod/v4/core/json-schema-generator.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/core/json-schema-generator.js
 var JSONSchemaGenerator = class {
   /** @deprecated Access via ctx instead */
   get metadataRegistry() {
@@ -24124,10 +24124,10 @@ var JSONSchemaGenerator = class {
   }
 };
 
-// services/state-mcp/node_modules/zod/v4/core/json-schema.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/core/json-schema.js
 var json_schema_exports = {};
 
-// services/state-mcp/node_modules/zod/v4/classic/schemas.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/classic/schemas.js
 var schemas_exports2 = {};
 __export(schemas_exports2, {
   ZodAny: () => ZodAny,
@@ -24308,7 +24308,7 @@ __export(schemas_exports2, {
   xor: () => xor
 });
 
-// services/state-mcp/node_modules/zod/v4/classic/checks.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/classic/checks.js
 var checks_exports2 = {};
 __export(checks_exports2, {
   endsWith: () => _endsWith,
@@ -24343,7 +24343,7 @@ __export(checks_exports2, {
   uppercase: () => _uppercase
 });
 
-// services/state-mcp/node_modules/zod/v4/classic/errors.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/classic/errors.js
 var _installedErrorProtos = /* @__PURE__ */ new WeakSet([Object.prototype, Error.prototype]);
 function _lazyMethod(proto, key, make) {
   Object.defineProperty(proto, key, {
@@ -24389,7 +24389,7 @@ var ZodRealError = /* @__PURE__ */ $constructor("ZodError", initializer2, void 0
   Parent: Error
 });
 
-// services/state-mcp/node_modules/zod/v4/classic/parse.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/classic/parse.js
 var parse2 = /* @__PURE__ */ _parse(ZodRealError);
 var parseAsync2 = /* @__PURE__ */ _parseAsync(ZodRealError);
 var safeParse2 = /* @__PURE__ */ _safeParse(ZodRealError);
@@ -24403,7 +24403,7 @@ var safeDecode2 = /* @__PURE__ */ _safeDecode(ZodRealError);
 var safeEncodeAsync2 = /* @__PURE__ */ _safeEncodeAsync(ZodRealError);
 var safeDecodeAsync2 = /* @__PURE__ */ _safeDecodeAsync(ZodRealError);
 
-// services/state-mcp/node_modules/zod/v4/classic/schemas.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/classic/schemas.js
 function _ensureDefaultLocale() {
   if (!globalConfig.localeError)
     config(en_default());
@@ -25868,7 +25868,7 @@ function preprocess(fn, schema3) {
   });
 }
 
-// services/state-mcp/node_modules/zod/v4/classic/compat.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/classic/compat.js
 var ZodIssueCode = {
   invalid_type: "invalid_type",
   too_big: "too_big",
@@ -25894,7 +25894,7 @@ var ZodFirstPartyTypeKind;
 /* @__PURE__ */ (function(ZodFirstPartyTypeKind3) {
 })(ZodFirstPartyTypeKind || (ZodFirstPartyTypeKind = {}));
 
-// services/state-mcp/node_modules/zod/v4/classic/iso.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/classic/iso.js
 var iso_exports = {};
 __export(iso_exports, {
   ZodISODate: () => ZodISODate,
@@ -25919,7 +25919,7 @@ function duration2(params) {
   return _isoDuration(ZodISODuration, params);
 }
 
-// services/state-mcp/node_modules/zod/v4/classic/from-json-schema.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/classic/from-json-schema.js
 var z = {
   ...schemas_exports2,
   ...checks_exports2,
@@ -26652,7 +26652,7 @@ function fromJSONSchema(schema3, params) {
   return convertSchema(normalized, ctx);
 }
 
-// services/state-mcp/node_modules/zod/v4/core/visit.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/core/visit.js
 var RESOLVING = /* @__PURE__ */ Symbol("z.visit/resolving");
 function visit(schema3, fnOrHandlers) {
   const fn = typeof fnOrHandlers === "function" ? fnOrHandlers : (node2, rewritten) => {
@@ -26807,7 +26807,7 @@ function visit(schema3, fnOrHandlers) {
   return run2(schema3);
 }
 
-// services/state-mcp/node_modules/zod/v4/classic/deep-partial.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/classic/deep-partial.js
 function deepPartial(schema3) {
   return visit(schema3, {
     object: (s) => s.partial(),
@@ -26819,7 +26819,7 @@ function deepPartial(schema3) {
   });
 }
 
-// services/state-mcp/node_modules/zod/v4/classic/in-out.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/classic/in-out.js
 function withChecks(side, checks) {
   if (!checks?.length)
     return side;
@@ -26849,7 +26849,7 @@ function output(schema3) {
   });
 }
 
-// services/state-mcp/node_modules/zod/v4/classic/coerce.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/classic/coerce.js
 var coerce_exports = {};
 __export(coerce_exports, {
   bigint: () => bigint3,
@@ -26874,7 +26874,7 @@ function date4(params) {
   return _coercedDate(ZodDate, params);
 }
 
-// services/state-mcp/node_modules/@modelcontextprotocol/sdk/dist/esm/types.js
+// ../project-state/services/state-mcp/node_modules/@modelcontextprotocol/sdk/dist/esm/types.js
 var LATEST_PROTOCOL_VERSION = "2025-11-25";
 var SUPPORTED_PROTOCOL_VERSIONS = [LATEST_PROTOCOL_VERSION, "2025-06-18", "2025-03-26", "2024-11-05", "2024-10-07"];
 var RELATED_TASK_META_KEY = "io.modelcontextprotocol/related-task";
@@ -28405,7 +28405,7 @@ var UrlElicitationRequiredError = class extends McpError {
   }
 };
 
-// services/state-mcp/node_modules/@modelcontextprotocol/sdk/dist/esm/shared/stdio.js
+// ../project-state/services/state-mcp/node_modules/@modelcontextprotocol/sdk/dist/esm/shared/stdio.js
 var STDIO_DEFAULT_MAX_BUFFER_SIZE = 10 * 1024 * 1024;
 var ReadBuffer = class {
   constructor(options) {
@@ -28442,7 +28442,7 @@ function serializeMessage(message) {
   return JSON.stringify(message) + "\n";
 }
 
-// services/state-mcp/node_modules/@modelcontextprotocol/sdk/dist/esm/server/stdio.js
+// ../project-state/services/state-mcp/node_modules/@modelcontextprotocol/sdk/dist/esm/server/stdio.js
 var StdioServerTransport = class {
   constructor(_stdin = process2.stdin, _stdout = process2.stdout, options) {
     this._stdin = _stdin;
@@ -28509,13 +28509,13 @@ var StdioServerTransport = class {
   }
 };
 
-// services/state-mcp/src/fs-store.mjs
+// ../project-state/services/state-mcp/src/fs-store.mjs
 import fs2 from "node:fs";
 import path3 from "node:path";
 import os from "node:os";
 import { execFileSync } from "node:child_process";
 
-// services/state-mcp/node_modules/js-yaml/dist/js-yaml.mjs
+// ../project-state/services/state-mcp/node_modules/js-yaml/dist/js-yaml.mjs
 function getDefaultExportFromCjs(x) {
   return x && x.__esModule && Object.prototype.hasOwnProperty.call(x, "default") ? x["default"] : x;
 }
@@ -31581,12 +31581,12 @@ var {
   safeDump
 } = yaml;
 
-// services/state-mcp/vendor/substrate-core/docs.mjs
+// ../project-state/services/state-mcp/vendor/substrate-core/docs.mjs
 import fs from "node:fs";
 import path2 from "node:path";
 import crypto from "node:crypto";
 
-// services/state-mcp/vendor/substrate-core/validate.mjs
+// ../project-state/services/state-mcp/vendor/substrate-core/validate.mjs
 import path from "node:path";
 function patternToRegex(p) {
   let out = "";
@@ -31770,7 +31770,7 @@ function validateChange(reg, { rel, op, text, prevText, enabledCapabilities: ena
   return { kind: name, errors, warnings };
 }
 
-// services/state-mcp/vendor/substrate-core/registry.json
+// ../project-state/services/state-mcp/vendor/substrate-core/registry.json
 var registry_default = {
   schema_version: 1,
   generated_by: "packages/substrate-core/build-registry.mjs",
@@ -32404,6 +32404,28 @@ var registry_default = {
       field_aliases: {},
       derived: false,
       doc: "Increment",
+      kind_aliases: [],
+      listed: false
+    },
+    workload: {
+      source: "core",
+      patterns: [
+        "workloads/W-NN.yaml"
+      ],
+      format: "yaml",
+      entity: false,
+      common: [],
+      id_from: "filename",
+      required: [],
+      enums: {},
+      strict_enums: false,
+      append_only: false,
+      append_only_log: false,
+      line_requires_one_of: null,
+      history_by_date: null,
+      field_aliases: {},
+      derived: false,
+      doc: "Workload record",
       kind_aliases: [],
       listed: false
     },
@@ -35290,6 +35312,10 @@ var registry_default = {
       "tender:tender.json"
     ],
     [
+      "workloads/W-NN.yaml",
+      "workload"
+    ],
+    [
       "documents/inbox/<id>",
       "inbox-document"
     ],
@@ -35608,7 +35634,7 @@ var registry_default = {
   ]
 };
 
-// services/state-mcp/vendor/substrate-core/docs.mjs
+// ../project-state/services/state-mcp/vendor/substrate-core/docs.mjs
 var EXCLUDE_DIRS = /* @__PURE__ */ new Set(["kanban", "website", "node_modules", ".git", ".next", ".vercel"]);
 var isNoise = (name) => name === ".DS_Store" || name.endsWith(".lock") || name === ".complete";
 var TEXT_MAX_BYTES = 8 * 1024 * 1024;
@@ -35696,7 +35722,7 @@ function walk(root) {
   return { files, skipped };
 }
 
-// services/state-mcp/vendor/substrate-core/emit.mjs
+// ../project-state/services/state-mcp/vendor/substrate-core/emit.mjs
 var HEAD = ["id", "kind"];
 var TAIL = ["phase", "created", "created_by", "last_modified", "last_modified_by"];
 function normalise(v3) {
@@ -35742,7 +35768,7 @@ function emitFor(rel, data, body) {
   return ext.endsWith(".md") ? emitMarkdown(kind, data, body) : ext.endsWith(".json") ? emitJson(kind, data) : emitYaml(kind, data);
 }
 
-// services/state-mcp/src/fs-store.mjs
+// ../project-state/services/state-mcp/src/fs-store.mjs
 var get2 = (o, dotted) => dotted.split(".").reduce((v3, k) => v3 == null ? void 0 : v3[k], o);
 function matchValue(v3, cond) {
   if (cond && typeof cond === "object" && !(cond instanceof RegExp) && !(cond instanceof Date) && !Array.isArray(cond)) {
@@ -36160,7 +36186,7 @@ var FsStore = class {
 };
 var tmpRoot = () => fs2.mkdtempSync(path3.join(os.tmpdir(), "ps-local-"));
 
-// services/state-mcp/node_modules/zod/v3/helpers/util.js
+// ../project-state/services/state-mcp/node_modules/zod/v3/helpers/util.js
 var util;
 (function(util2) {
   util2.assertEqual = (_) => {
@@ -36294,7 +36320,7 @@ var getParsedType2 = (data) => {
   }
 };
 
-// services/state-mcp/node_modules/zod/v3/ZodError.js
+// ../project-state/services/state-mcp/node_modules/zod/v3/ZodError.js
 var ZodIssueCode2 = util.arrayToEnum([
   "invalid_type",
   "invalid_literal",
@@ -36423,7 +36449,7 @@ ZodError2.create = (issues) => {
   return error62;
 };
 
-// services/state-mcp/node_modules/zod/v3/locales/en.js
+// ../project-state/services/state-mcp/node_modules/zod/v3/locales/en.js
 var errorMap = (issue2, _ctx) => {
   let message;
   switch (issue2.code) {
@@ -36526,13 +36552,13 @@ var errorMap = (issue2, _ctx) => {
 };
 var en_default2 = errorMap;
 
-// services/state-mcp/node_modules/zod/v3/errors.js
+// ../project-state/services/state-mcp/node_modules/zod/v3/errors.js
 var overrideErrorMap = en_default2;
 function getErrorMap2() {
   return overrideErrorMap;
 }
 
-// services/state-mcp/node_modules/zod/v3/helpers/parseUtil.js
+// ../project-state/services/state-mcp/node_modules/zod/v3/helpers/parseUtil.js
 var makeIssue = (params) => {
   const { data, path: path39, errorMaps, issueData } = params;
   const fullPath = [...path39, ...issueData.path || []];
@@ -36641,14 +36667,14 @@ var isDirty = (x) => x.status === "dirty";
 var isValid = (x) => x.status === "valid";
 var isAsync = (x) => typeof Promise !== "undefined" && x instanceof Promise;
 
-// services/state-mcp/node_modules/zod/v3/helpers/errorUtil.js
+// ../project-state/services/state-mcp/node_modules/zod/v3/helpers/errorUtil.js
 var errorUtil;
 (function(errorUtil2) {
   errorUtil2.errToObj = (message) => typeof message === "string" ? { message } : message || {};
   errorUtil2.toString = (message) => typeof message === "string" ? message : message?.message;
 })(errorUtil || (errorUtil = {}));
 
-// services/state-mcp/node_modules/zod/v3/types.js
+// ../project-state/services/state-mcp/node_modules/zod/v3/types.js
 var ParseInputLazyPath = class {
   constructor(parent, value, path39, key) {
     this._cachedPath = [];
@@ -40055,7 +40081,7 @@ var nullableType = ZodNullable2.create;
 var preprocessType = ZodEffects.createWithPreprocess;
 var pipelineType = ZodPipeline.create;
 
-// services/state-mcp/node_modules/zod/v4/mini/schemas.js
+// ../project-state/services/state-mcp/node_modules/zod/v4/mini/schemas.js
 var ZodMiniType = /* @__PURE__ */ $constructor("ZodMiniType", (inst, def) => {
   if (!inst._zod)
     throw new Error("Uninitialized schema in ZodMiniType.");
@@ -40121,7 +40147,7 @@ function object2(shape, params) {
   return new ZodMiniObject(def);
 }
 
-// services/state-mcp/node_modules/@modelcontextprotocol/sdk/dist/esm/server/zod-compat.js
+// ../project-state/services/state-mcp/node_modules/@modelcontextprotocol/sdk/dist/esm/server/zod-compat.js
 function isZ4Schema(s) {
   const schema3 = s;
   return !!schema3._zod;
@@ -40281,12 +40307,12 @@ function getLiteralValue(schema3) {
   return void 0;
 }
 
-// services/state-mcp/node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/interfaces.js
+// ../project-state/services/state-mcp/node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/interfaces.js
 function isTerminal(status) {
   return status === "completed" || status === "failed" || status === "cancelled";
 }
 
-// services/state-mcp/node_modules/zod-to-json-schema/dist/esm/Options.js
+// ../project-state/services/state-mcp/node_modules/zod-to-json-schema/dist/esm/Options.js
 var ignoreOverride = /* @__PURE__ */ Symbol("Let zodToJsonSchema decide on which parser to use");
 var defaultOptions = {
   name: void 0,
@@ -40320,7 +40346,7 @@ var getDefaultOptions = (options) => typeof options === "string" ? {
   ...options
 };
 
-// services/state-mcp/node_modules/zod-to-json-schema/dist/esm/Refs.js
+// ../project-state/services/state-mcp/node_modules/zod-to-json-schema/dist/esm/Refs.js
 var getRefs = (options) => {
   const _options = getDefaultOptions(options);
   const currentPath = _options.name !== void 0 ? [..._options.basePath, _options.definitionPath, _options.name] : _options.basePath;
@@ -40341,7 +40367,7 @@ var getRefs = (options) => {
   };
 };
 
-// services/state-mcp/node_modules/zod-to-json-schema/dist/esm/errorMessages.js
+// ../project-state/services/state-mcp/node_modules/zod-to-json-schema/dist/esm/errorMessages.js
 function addErrorMessage(res, key, errorMessage, refs) {
   if (!refs?.errorMessages)
     return;
@@ -40357,7 +40383,7 @@ function setResponseValueAndErrors(res, key, value, errorMessage, refs) {
   addErrorMessage(res, key, errorMessage, refs);
 }
 
-// services/state-mcp/node_modules/zod-to-json-schema/dist/esm/getRelativePath.js
+// ../project-state/services/state-mcp/node_modules/zod-to-json-schema/dist/esm/getRelativePath.js
 var getRelativePath = (pathA, pathB) => {
   let i3 = 0;
   for (; i3 < pathA.length && i3 < pathB.length; i3++) {
@@ -40367,7 +40393,7 @@ var getRelativePath = (pathA, pathB) => {
   return [(pathA.length - i3).toString(), ...pathB.slice(i3)].join("/");
 };
 
-// services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/any.js
+// ../project-state/services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/any.js
 function parseAnyDef(refs) {
   if (refs.target !== "openAi") {
     return {};
@@ -40383,7 +40409,7 @@ function parseAnyDef(refs) {
   };
 }
 
-// services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/array.js
+// ../project-state/services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/array.js
 function parseArrayDef(def, refs) {
   const res = {
     type: "array"
@@ -40407,7 +40433,7 @@ function parseArrayDef(def, refs) {
   return res;
 }
 
-// services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/bigint.js
+// ../project-state/services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/bigint.js
 function parseBigintDef(def, refs) {
   const res = {
     type: "integer",
@@ -40453,24 +40479,24 @@ function parseBigintDef(def, refs) {
   return res;
 }
 
-// services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/boolean.js
+// ../project-state/services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/boolean.js
 function parseBooleanDef() {
   return {
     type: "boolean"
   };
 }
 
-// services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/branded.js
+// ../project-state/services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/branded.js
 function parseBrandedDef(_def, refs) {
   return parseDef(_def.type._def, refs);
 }
 
-// services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/catch.js
+// ../project-state/services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/catch.js
 var parseCatchDef = (def, refs) => {
   return parseDef(def.innerType._def, refs);
 };
 
-// services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/date.js
+// ../project-state/services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/date.js
 function parseDateDef(def, refs, overrideDateStrategy) {
   const strategy = overrideDateStrategy ?? refs.dateStrategy;
   if (Array.isArray(strategy)) {
@@ -40529,7 +40555,7 @@ var integerDateParser = (def, refs) => {
   return res;
 };
 
-// services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/default.js
+// ../project-state/services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/default.js
 function parseDefaultDef(_def, refs) {
   return {
     ...parseDef(_def.innerType._def, refs),
@@ -40537,12 +40563,12 @@ function parseDefaultDef(_def, refs) {
   };
 }
 
-// services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/effects.js
+// ../project-state/services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/effects.js
 function parseEffectsDef(_def, refs) {
   return refs.effectStrategy === "input" ? parseDef(_def.schema._def, refs) : parseAnyDef(refs);
 }
 
-// services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/enum.js
+// ../project-state/services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/enum.js
 function parseEnumDef(def) {
   return {
     type: "string",
@@ -40550,7 +40576,7 @@ function parseEnumDef(def) {
   };
 }
 
-// services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/intersection.js
+// ../project-state/services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/intersection.js
 var isJsonSchema7AllOfType = (type3) => {
   if ("type" in type3 && type3.type === "string")
     return false;
@@ -40592,7 +40618,7 @@ function parseIntersectionDef(def, refs) {
   } : void 0;
 }
 
-// services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/literal.js
+// ../project-state/services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/literal.js
 function parseLiteralDef(def, refs) {
   const parsedType2 = typeof def.value;
   if (parsedType2 !== "bigint" && parsedType2 !== "number" && parsedType2 !== "boolean" && parsedType2 !== "string") {
@@ -40612,7 +40638,7 @@ function parseLiteralDef(def, refs) {
   };
 }
 
-// services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/string.js
+// ../project-state/services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/string.js
 var emojiRegex2 = void 0;
 var zodPatterns = {
   /**
@@ -40937,7 +40963,7 @@ function stringifyRegExpWithFlags(regex, refs) {
   return pattern;
 }
 
-// services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/record.js
+// ../project-state/services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/record.js
 function parseRecordDef(def, refs) {
   if (refs.target === "openAi") {
     console.warn("Warning: OpenAI may not support records in schemas! Try an array of key-value pairs instead.");
@@ -40989,7 +41015,7 @@ function parseRecordDef(def, refs) {
   return schema3;
 }
 
-// services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/map.js
+// ../project-state/services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/map.js
 function parseMapDef(def, refs) {
   if (refs.mapStrategy === "record") {
     return parseRecordDef(def, refs);
@@ -41014,7 +41040,7 @@ function parseMapDef(def, refs) {
   };
 }
 
-// services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/nativeEnum.js
+// ../project-state/services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/nativeEnum.js
 function parseNativeEnumDef(def) {
   const object3 = def.values;
   const actualKeys = Object.keys(def.values).filter((key) => {
@@ -41028,7 +41054,7 @@ function parseNativeEnumDef(def) {
   };
 }
 
-// services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/never.js
+// ../project-state/services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/never.js
 function parseNeverDef(refs) {
   return refs.target === "openAi" ? void 0 : {
     not: parseAnyDef({
@@ -41038,7 +41064,7 @@ function parseNeverDef(refs) {
   };
 }
 
-// services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/null.js
+// ../project-state/services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/null.js
 function parseNullDef(refs) {
   return refs.target === "openApi3" ? {
     enum: ["null"],
@@ -41048,7 +41074,7 @@ function parseNullDef(refs) {
   };
 }
 
-// services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/union.js
+// ../project-state/services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/union.js
 var primitiveMappings = {
   ZodString: "string",
   ZodNumber: "number",
@@ -41116,7 +41142,7 @@ var asAnyOf = (def, refs) => {
   return anyOf.length ? { anyOf } : void 0;
 };
 
-// services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/nullable.js
+// ../project-state/services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/nullable.js
 function parseNullableDef(def, refs) {
   if (["ZodString", "ZodNumber", "ZodBigInt", "ZodBoolean", "ZodNull"].includes(def.innerType._def.typeName) && (!def.innerType._def.checks || !def.innerType._def.checks.length)) {
     if (refs.target === "openApi3") {
@@ -41148,7 +41174,7 @@ function parseNullableDef(def, refs) {
   return base && { anyOf: [base, { type: "null" }] };
 }
 
-// services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/number.js
+// ../project-state/services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/number.js
 function parseNumberDef(def, refs) {
   const res = {
     type: "number"
@@ -41197,7 +41223,7 @@ function parseNumberDef(def, refs) {
   return res;
 }
 
-// services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/object.js
+// ../project-state/services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/object.js
 function parseObjectDef(def, refs) {
   const forceOptionalIntoNullable = refs.target === "openAi";
   const result2 = {
@@ -41267,7 +41293,7 @@ function safeIsOptional(schema3) {
   }
 }
 
-// services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/optional.js
+// ../project-state/services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/optional.js
 var parseOptionalDef = (def, refs) => {
   if (refs.currentPath.toString() === refs.propertyPath?.toString()) {
     return parseDef(def.innerType._def, refs);
@@ -41286,7 +41312,7 @@ var parseOptionalDef = (def, refs) => {
   } : parseAnyDef(refs);
 };
 
-// services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/pipeline.js
+// ../project-state/services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/pipeline.js
 var parsePipelineDef = (def, refs) => {
   if (refs.pipeStrategy === "input") {
     return parseDef(def.in._def, refs);
@@ -41306,12 +41332,12 @@ var parsePipelineDef = (def, refs) => {
   };
 };
 
-// services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/promise.js
+// ../project-state/services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/promise.js
 function parsePromiseDef(def, refs) {
   return parseDef(def.type._def, refs);
 }
 
-// services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/set.js
+// ../project-state/services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/set.js
 function parseSetDef(def, refs) {
   const items = parseDef(def.valueType._def, {
     ...refs,
@@ -41331,7 +41357,7 @@ function parseSetDef(def, refs) {
   return schema3;
 }
 
-// services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/tuple.js
+// ../project-state/services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/tuple.js
 function parseTupleDef(def, refs) {
   if (def.rest) {
     return {
@@ -41359,24 +41385,24 @@ function parseTupleDef(def, refs) {
   }
 }
 
-// services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/undefined.js
+// ../project-state/services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/undefined.js
 function parseUndefinedDef(refs) {
   return {
     not: parseAnyDef(refs)
   };
 }
 
-// services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/unknown.js
+// ../project-state/services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/unknown.js
 function parseUnknownDef(refs) {
   return parseAnyDef(refs);
 }
 
-// services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/readonly.js
+// ../project-state/services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parsers/readonly.js
 var parseReadonlyDef = (def, refs) => {
   return parseDef(def.innerType._def, refs);
 };
 
-// services/state-mcp/node_modules/zod-to-json-schema/dist/esm/selectParser.js
+// ../project-state/services/state-mcp/node_modules/zod-to-json-schema/dist/esm/selectParser.js
 var selectParser = (def, typeName, refs) => {
   switch (typeName) {
     case ZodFirstPartyTypeKind2.ZodString:
@@ -41452,7 +41478,7 @@ var selectParser = (def, typeName, refs) => {
   }
 };
 
-// services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parseDef.js
+// ../project-state/services/state-mcp/node_modules/zod-to-json-schema/dist/esm/parseDef.js
 function parseDef(def, refs, forceResolution = false) {
   const seenItem = refs.seen.get(def);
   if (refs.override) {
@@ -41508,7 +41534,7 @@ var addMeta = (def, refs, jsonSchema) => {
   return jsonSchema;
 };
 
-// services/state-mcp/node_modules/zod-to-json-schema/dist/esm/zodToJsonSchema.js
+// ../project-state/services/state-mcp/node_modules/zod-to-json-schema/dist/esm/zodToJsonSchema.js
 var zodToJsonSchema = (schema3, options) => {
   const refs = getRefs(options);
   let definitions = typeof options === "object" && options.definitions ? Object.entries(options.definitions).reduce((acc, [name2, schema4]) => ({
@@ -41570,7 +41596,7 @@ var zodToJsonSchema = (schema3, options) => {
   return combined;
 };
 
-// services/state-mcp/node_modules/@modelcontextprotocol/sdk/dist/esm/server/zod-json-schema-compat.js
+// ../project-state/services/state-mcp/node_modules/@modelcontextprotocol/sdk/dist/esm/server/zod-json-schema-compat.js
 function mapMiniTarget(t) {
   if (!t)
     return "draft-7";
@@ -41612,7 +41638,7 @@ function parseWithCompat(schema3, data) {
   return result2.data;
 }
 
-// services/state-mcp/node_modules/@modelcontextprotocol/sdk/dist/esm/shared/protocol.js
+// ../project-state/services/state-mcp/node_modules/@modelcontextprotocol/sdk/dist/esm/shared/protocol.js
 var DEFAULT_REQUEST_TIMEOUT_MSEC = 6e4;
 var Protocol = class {
   constructor(_options) {
@@ -42566,7 +42592,7 @@ function mergeCapabilities(base, additional) {
   return result2;
 }
 
-// services/state-mcp/node_modules/@modelcontextprotocol/sdk/dist/esm/validation/ajv-provider.js
+// ../project-state/services/state-mcp/node_modules/@modelcontextprotocol/sdk/dist/esm/validation/ajv-provider.js
 var import_ajv = __toESM(require_ajv(), 1);
 var import_ajv_formats = __toESM(require_dist(), 1);
 function createDefaultAjvInstance() {
@@ -42634,7 +42660,7 @@ var AjvJsonSchemaValidator = class {
   }
 };
 
-// services/state-mcp/node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/server.js
+// ../project-state/services/state-mcp/node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/server.js
 var ExperimentalServerTasks = class {
   constructor(_server) {
     this._server = _server;
@@ -42847,7 +42873,7 @@ var ExperimentalServerTasks = class {
   }
 };
 
-// services/state-mcp/node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/helpers.js
+// ../project-state/services/state-mcp/node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/helpers.js
 function assertToolsCallTaskCapability(requests, method, entityName) {
   if (!requests) {
     throw new Error(`${entityName} does not support task creation (required for ${method})`);
@@ -42882,7 +42908,7 @@ function assertClientRequestTaskCapability(requests, method, entityName) {
   }
 }
 
-// services/state-mcp/node_modules/@modelcontextprotocol/sdk/dist/esm/server/index.js
+// ../project-state/services/state-mcp/node_modules/@modelcontextprotocol/sdk/dist/esm/server/index.js
 var Server = class extends Protocol {
   /**
    * Initializes this server with the given name and version information.
@@ -43253,7 +43279,7 @@ var Server = class extends Protocol {
   }
 };
 
-// services/state-mcp/node_modules/@modelcontextprotocol/sdk/dist/esm/server/completable.js
+// ../project-state/services/state-mcp/node_modules/@modelcontextprotocol/sdk/dist/esm/server/completable.js
 var COMPLETABLE_SYMBOL = /* @__PURE__ */ Symbol.for("mcp.completable");
 function isCompletable(schema3) {
   return !!schema3 && typeof schema3 === "object" && COMPLETABLE_SYMBOL in schema3;
@@ -43267,7 +43293,7 @@ var McpZodTypeKind;
   McpZodTypeKind2["Completable"] = "McpCompletable";
 })(McpZodTypeKind || (McpZodTypeKind = {}));
 
-// services/state-mcp/node_modules/@modelcontextprotocol/sdk/dist/esm/shared/toolNameValidation.js
+// ../project-state/services/state-mcp/node_modules/@modelcontextprotocol/sdk/dist/esm/shared/toolNameValidation.js
 var TOOL_NAME_REGEX = /^[A-Za-z0-9._-]{1,128}$/;
 function validateToolName(name) {
   const warnings = [];
@@ -43325,7 +43351,7 @@ function validateAndWarnToolName(name) {
   return result2.isValid;
 }
 
-// services/state-mcp/node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/mcp-server.js
+// ../project-state/services/state-mcp/node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/mcp-server.js
 var ExperimentalMcpServerTasks = class {
   constructor(_mcpServer) {
     this._mcpServer = _mcpServer;
@@ -43340,7 +43366,7 @@ var ExperimentalMcpServerTasks = class {
   }
 };
 
-// services/state-mcp/node_modules/@modelcontextprotocol/sdk/dist/esm/server/mcp.js
+// ../project-state/services/state-mcp/node_modules/@modelcontextprotocol/sdk/dist/esm/server/mcp.js
 var McpServer = class {
   constructor(serverInfo, options) {
     this._registeredResources = {};
@@ -44132,14 +44158,14 @@ var EMPTY_COMPLETION_RESULT = {
   }
 };
 
-// services/state-mcp/src/store.mjs
+// ../project-state/services/state-mcp/src/store.mjs
 function day2(v3) {
   if (v3 instanceof Date && !isNaN(v3)) return v3.toISOString().slice(0, 10);
   if (typeof v3 === "string" && /^\d{4}-\d{2}-\d{2}/.test(v3)) return v3.slice(0, 10);
   return null;
 }
 
-// services/state-mcp/src/due.mjs
+// ../project-state/services/state-mcp/src/due.mjs
 var DONE = /* @__PURE__ */ new Set(["complete", "completed", "delivered", "accepted", "cancelled", "canceled", "closed", "done"]);
 var WEEKDAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
 var inWin = (d, a, b) => d && d >= a && d <= b;
@@ -44264,7 +44290,7 @@ async function dueBetween(store2, ref, start, end) {
   };
 }
 
-// services/state-mcp/src/views.mjs
+// ../project-state/services/state-mcp/src/views.mjs
 var DONE2 = /* @__PURE__ */ new Set(["complete", "completed", "delivered", "accepted", "done", "closed"]);
 var CANCELLED = /* @__PURE__ */ new Set(["cancelled", "canceled", "dropped"]);
 var COLUMNS = [
@@ -44647,7 +44673,7 @@ async function viewFeedback(store2, ref) {
   return { project: ref, as_of, total: items.length, by_status: tally("status"), by_severity: tally("severity"), by_component: tally("component"), by_type: tally("type"), items };
 }
 
-// services/state-mcp/src/harvest.mjs
+// ../project-state/services/state-mcp/src/harvest.mjs
 var LIMITS = { items: 100, body_bytes: 256 * 1024, request_bytes: 1024 * 1024 };
 var FRESH_HOURS = 26;
 var STALE_HOURS = 74;
@@ -44724,11 +44750,11 @@ function personSideInputs(snap, { manifest = {}, lanes = [], now = /* @__PURE__ 
   };
 }
 
-// services/state-mcp/src/kanban.mjs
+// ../project-state/services/state-mcp/src/kanban.mjs
 import fs25 from "node:fs";
 import path29 from "node:path";
 
-// services/state-mcp/vendor/kanban-lib.mjs
+// ../project-state/services/state-mcp/vendor/kanban-lib.mjs
 var kanban_lib_exports = {};
 __export(kanban_lib_exports, {
   addReading: () => addReading,
@@ -44867,7 +44893,7 @@ function readRunSettings() {
 var APP_CONFIG;
 var DEFAULT_WORKSPACE;
 var init_registry = __esm({
-  "project-state/kanban/src/lib/registry.ts"() {
+  "../project-state/project-state/kanban/src/lib/registry.ts"() {
     "use strict";
     APP_CONFIG = path20.join(os2.homedir(), ".project-state", "config.json");
     DEFAULT_WORKSPACE = path20.join(os2.homedir(), "Documents", "project-state");
@@ -49164,8 +49190,8 @@ AFTER: update state.json harvest_cursors.calendar to the current ISO timestamp; 
 };
 var system_map_generated_default = {
   schema_version: 1,
-  generated_at: "2026-10-16T04:52:49Z",
-  plugin_version: "5.7.0",
+  generated_at: "2026-10-16T17:41:05Z",
+  plugin_version: "5.7.2",
   columns: [
     {
       id: "sources",
@@ -49566,7 +49592,7 @@ var system_map_generated_default = {
       column: "ingest",
       label: "grant-ingestor",
       desc: "Process grant documents dropped in grant-state/documents/inbox/ \u2014 program guides, RFPs, eligibility docs \u2014 'ingest the program guide', 'are we eligible', 'map requirements'. Produces an eligibility verdict.",
-      path: "skills\\grant-ingestor",
+      path: "skills/grant-ingestor",
       tier: "grant",
       capability: "grant",
       profile_driven: false,
@@ -49578,7 +49604,7 @@ var system_map_generated_default = {
       column: "ingest",
       label: "grant-scaffolder",
       desc: "Start a new grant application workspace (grant-state/) \u2014 'start a grant application', 'we're applying to NSERC/IRAP/SIF/Mitacs', 'set up a grant submission'. Matches 19 Canadian programs.",
-      path: "skills\\grant-scaffolder",
+      path: "skills/grant-scaffolder",
       tier: "grant",
       capability: "grant",
       profile_driven: false,
@@ -49590,7 +49616,7 @@ var system_map_generated_default = {
       column: "keep",
       label: "grant-state",
       desc: "Read or write a grant application's state (grant-state/) \u2014 sections, compliance gates, letters, budget, review findings \u2014 'grant status', 'update the budget section', 'what's left for the application'.",
-      path: "skills\\grant-state",
+      path: "skills/grant-state",
       tier: "grant",
       capability: "grant",
       profile_driven: false,
@@ -49602,7 +49628,7 @@ var system_map_generated_default = {
       column: "keep",
       label: "mindmap-vibe",
       desc: "Turn an idea into a mindmap and open it in MindMap Studio \u2014 'mindmap this', 'make a mind map of', 'map out my idea'. Writes the JSON and opens the studio or a share link.",
-      path: "skills\\mindmap-vibe",
+      path: "skills/mindmap-vibe",
       tier: "P3",
       capability: null,
       profile_driven: false,
@@ -49614,7 +49640,7 @@ var system_map_generated_default = {
       column: "keep",
       label: "project-admin",
       desc: "Create, pull or list project-state projects in the local-first + GitHub-hub model \u2014 'create a new project repo', 'pull project X', 'list our projects', 'register this project'.",
-      path: "skills\\project-admin",
+      path: "skills/project-admin",
       tier: "P3",
       capability: null,
       profile_driven: false,
@@ -49626,7 +49652,7 @@ var system_map_generated_default = {
       column: "generate",
       label: "project-archive",
       desc: "Close out and archive a project \u2014 'close the project', 'archive this project', 'final report', 'closeout checklist'. Assembles final reports and lessons, freezes the audit trail; funder specifics come from the pack.",
-      path: "skills\\project-archive",
+      path: "skills/project-archive",
       tier: "P3",
       capability: null,
       profile_driven: true,
@@ -49638,7 +49664,7 @@ var system_map_generated_default = {
       column: "generate",
       label: "project-artifacts",
       desc: "Show a project as a Claude artifact \u2014 'make me a snapshot of the project', 'refresh my snapshot', 'publish the project as an artifact'. Records a read-only page from the local folder; publishes it privately.",
-      path: "skills\\project-artifacts",
+      path: "skills/project-artifacts",
       tier: "P2",
       capability: null,
       profile_driven: false,
@@ -49650,7 +49676,7 @@ var system_map_generated_default = {
       column: "control",
       label: "project-automator",
       desc: "Compile the reporting matrix into the automation schedule (automation/tasks.yaml) \u2014 'generate the schedule', 'update automation', 'why isn't this report scheduled', 'automation status'.",
-      path: "skills\\project-automator",
+      path: "skills/project-automator",
       tier: "P2",
       capability: null,
       profile_driven: false,
@@ -49662,7 +49688,7 @@ var system_map_generated_default = {
       column: "generate",
       label: "project-blog-publisher",
       desc: "Draft blog posts from project progress for the scsiwyg blog \u2014 'write a progress post', 'blog about M03', 'monthly update post'. Respects any publication-review window before anything goes public.",
-      path: "skills\\project-blog-publisher",
+      path: "skills/project-blog-publisher",
       tier: "P2",
       capability: null,
       profile_driven: false,
@@ -49674,7 +49700,7 @@ var system_map_generated_default = {
       column: "keep",
       label: "project-change-register",
       desc: "Log and classify a project change \u2014 'log a change', 'we need to change the scope', 'swap X for Y', 'is this a change order'. Separates material changes (change orders) from change-log entries.",
-      path: "skills\\project-change-register",
+      path: "skills/project-change-register",
       tier: "P2",
       capability: null,
       profile_driven: false,
@@ -49686,7 +49712,7 @@ var system_map_generated_default = {
       column: "generate",
       label: "project-console",
       desc: "Open Project State where it lives \u2014 'open my console', 'open the admin', 'show me Runs'. Cloud: the Console pages; local: the kanban or a snapshot. Org admins: 'publish our console' puts the org's own pages in their account.",
-      path: "skills\\project-console",
+      path: "skills/project-console",
       tier: "P2",
       capability: null,
       profile_driven: false,
@@ -49698,7 +49724,7 @@ var system_map_generated_default = {
       column: "generate",
       label: "project-doc-suite",
       desc: "Generate the project documentation suite (governance docs plus software docs) from project-state/ and the codebase \u2014 'generate the doc suite', 'regenerate the documentation', 'build the baseline reports'.",
-      path: "skills\\project-doc-suite",
+      path: "skills/project-doc-suite",
       tier: "P2",
       capability: null,
       profile_driven: false,
@@ -49710,7 +49736,7 @@ var system_map_generated_default = {
       column: "ingest",
       label: "project-document-curator",
       desc: "File, classify and index project documents \u2014 'file this document', 'where's the signed agreement', 'index the documents', 'add this to the project docs'. Keeps documents/index.yaml current.",
-      path: "skills\\project-document-curator",
+      path: "skills/project-document-curator",
       tier: "P1",
       capability: null,
       profile_driven: false,
@@ -49722,7 +49748,7 @@ var system_map_generated_default = {
       column: "keep",
       label: "project-educator",
       desc: "Explain project management through this project's own state \u2014 'explain what a risk register is here', 'what's working and what's broken', 'teach me', 'why does this matter'. Plain language, for newcomers.",
-      path: "skills\\project-educator",
+      path: "skills/project-educator",
       tier: "P2",
       capability: null,
       profile_driven: false,
@@ -49734,7 +49760,7 @@ var system_map_generated_default = {
       column: "generate",
       label: "project-external-comms",
       desc: "Review outgoing publications, talks, press releases or posts before they go public \u2014 'can we publish this', 'review this press release', 'publication review'. Review windows come from the pack.",
-      path: "skills\\project-external-comms",
+      path: "skills/project-external-comms",
       tier: "P3",
       capability: null,
       profile_driven: true,
@@ -49746,7 +49772,7 @@ var system_map_generated_default = {
       column: "control",
       label: "project-fanout",
       desc: "Operate the nightly/morning routines that serve every project on this machine \u2014 'did everything run last night', 'morning digest', 're-run the tick for X', 'fan-out status'.",
-      path: "skills\\project-fanout",
+      path: "skills/project-fanout",
       tier: "P2",
       capability: null,
       profile_driven: false,
@@ -49758,7 +49784,7 @@ var system_map_generated_default = {
       column: "keep",
       label: "project-feedback",
       desc: "Report a bug or request against project-state itself \u2014 'file feedback', 'this skill got it wrong', 'feature request for project-state'. Records FB-NNN entries.",
-      path: "skills\\project-feedback",
+      path: "skills/project-feedback",
       tier: "P3",
       capability: null,
       profile_driven: false,
@@ -49770,7 +49796,7 @@ var system_map_generated_default = {
       column: "generate",
       label: "project-funder-reporting",
       desc: "Draft reports for whoever the project answers to \u2014 funder claims, sponsor updates, customer invoices \u2014 'draft the quarterly claim', 'sponsor update', 'funder report'. Format comes from the pack's profile.",
-      path: "skills\\project-funder-reporting",
+      path: "skills/project-funder-reporting",
       tier: "P2",
       capability: null,
       profile_driven: true,
@@ -49782,7 +49808,7 @@ var system_map_generated_default = {
       column: "keep",
       label: "project-git",
       desc: "Checkpoint, push or sync a project-state substrate with git \u2014 'checkpoint', 'push the project state', 'sync with the team', 'commit the project changes'. Writes commit messages from the activity log.",
-      path: "skills\\project-git",
+      path: "skills/project-git",
       tier: "P3",
       capability: null,
       profile_driven: false,
@@ -49794,7 +49820,7 @@ var system_map_generated_default = {
       column: "keep",
       label: "project-goal-tracker",
       desc: "Set and track objectives and KPIs \u2014 'set a goal', 'add a KPI', 'record this month's numbers', 'are we on track', 'what should we measure'. Offers the work type's common KPIs; always asks for baseline and target.",
-      path: "skills\\project-goal-tracker",
+      path: "skills/project-goal-tracker",
       tier: "P1",
       capability: null,
       profile_driven: false,
@@ -49806,7 +49832,7 @@ var system_map_generated_default = {
       column: "control",
       label: "project-harvest-setup",
       desc: "Set up and manage who harvests what \u2014 'set up my harvest', 'what's harvesting my projects', 'add Slack to my harvest', 'why didn't X harvest'. Cloud projects: lanes + your claude.ai routine; local: the Desktop nightly harvest.",
-      path: "skills\\project-harvest-setup",
+      path: "skills/project-harvest-setup",
       tier: "P2",
       capability: null,
       profile_driven: false,
@@ -49818,7 +49844,7 @@ var system_map_generated_default = {
       column: "ingest",
       label: "project-harvester",
       desc: "Harvest project signals from Slack, Gmail, Google Docs, Jira, Confluence, Linear, GitHub into the project inbox \u2014 'harvest', 'pull in what happened', 'check Slack and email for the project', 'harvest my email for <project> now'.",
-      path: "skills\\project-harvester",
+      path: "skills/project-harvester",
       tier: "P3",
       capability: null,
       profile_driven: false,
@@ -49830,7 +49856,7 @@ var system_map_generated_default = {
       column: "ingest",
       label: "project-inbox",
       desc: "Triage the project inbox \u2014 'triage the inbox', 'what's in the inbox', 'what did we just receive', 'sort these documents'. Use instead of reading project-state/documents/inbox/ yourself; classifies, indexes and logs each file.",
-      path: "skills\\project-inbox",
+      path: "skills/project-inbox",
       tier: "P1",
       capability: null,
       profile_driven: false,
@@ -49842,7 +49868,7 @@ var system_map_generated_default = {
       column: "keep",
       label: "project-ip-tracker",
       desc: "Track intellectual property from a project \u2014 'log an invention', 'IP disclosure', 'is this foreground IP', 'annual IP report'. Recipient and registry come from the pack.",
-      path: "skills\\project-ip-tracker",
+      path: "skills/project-ip-tracker",
       tier: "P3",
       capability: null,
       profile_driven: true,
@@ -49854,7 +49880,7 @@ var system_map_generated_default = {
       column: "generate",
       label: "project-jira-publisher",
       desc: "Publish milestones, risks, decisions, objectives and KPIs to Jira \u2014 'push to Jira', 'sync milestones to Jira', 'create Jira issues for the risks'. Idempotent; writes jira_key back.",
-      path: "skills\\project-jira-publisher",
+      path: "skills/project-jira-publisher",
       tier: "P2",
       capability: null,
       profile_driven: false,
@@ -49866,7 +49892,7 @@ var system_map_generated_default = {
       column: "keep",
       label: "project-lessons",
       desc: "Capture a lesson learned, or summarise lessons at close \u2014 'capture a lesson', 'lesson learned', 'retro note', 'what did we learn'. Continuous capture, summarised at closeout.",
-      path: "skills\\project-lessons",
+      path: "skills/project-lessons",
       tier: "P3",
       capability: null,
       profile_driven: false,
@@ -49878,7 +49904,7 @@ var system_map_generated_default = {
       column: "keep",
       label: "project-milestone-manager",
       desc: "Create or update milestones \u2014 'update M03', 'M02 is 60% done', 'mark M01 complete', 'what's at risk', 'the event moved'. Progress narratives accumulate; re-anchors seeded plans when dates slip.",
-      path: "skills\\project-milestone-manager",
+      path: "skills/project-milestone-manager",
       tier: "P1",
       capability: null,
       profile_driven: false,
@@ -49890,7 +49916,7 @@ var system_map_generated_default = {
       column: "generate",
       label: "project-notifier",
       desc: "Send a project artifact to the right surface \u2014 'post this to Slack', 'draft an email to the funder', 'put a hold in the calendar'. Gmail is always a draft; calendar events are proposed holds.",
-      path: "skills\\project-notifier",
+      path: "skills/project-notifier",
       tier: "P2",
       capability: null,
       profile_driven: true,
@@ -49902,7 +49928,7 @@ var system_map_generated_default = {
       column: "keep",
       label: "project-onboarder",
       desc: "Brief a new teammate on the project \u2014 'onboard Sam', 'new teammate joining', 'get Priya up to speed', 'brief for the new PM'. Personalised, grounded in project-state/.",
-      path: "skills\\project-onboarder",
+      path: "skills/project-onboarder",
       tier: "P3",
       capability: null,
       profile_driven: false,
@@ -49914,7 +49940,7 @@ var system_map_generated_default = {
       column: "ingest",
       label: "project-onboarding",
       desc: "Set up or re-orient a project \u2014 'set up project-state', 'onboard this project', 'start the setup'. Asks what the work is, who hears about it and how it moves, then seeds a starting plan.",
-      path: "skills\\project-onboarding",
+      path: "skills/project-onboarding",
       tier: "P0",
       capability: null,
       profile_driven: false,
@@ -49926,7 +49952,7 @@ var system_map_generated_default = {
       column: "generate",
       label: "project-onepager",
       desc: "Write an audience-framed document from project state \u2014 'one-pager for the board', 'brief for investors', 'write a whitepaper about the project'. Stored recipes, regenerable, with provenance.",
-      path: "skills\\project-onepager",
+      path: "skills/project-onepager",
       tier: "P2",
       capability: null,
       profile_driven: true,
@@ -49938,7 +49964,7 @@ var system_map_generated_default = {
       column: "control",
       label: "project-orchestrator",
       desc: "Answer 'what should we do today / this week / next' for a project \u2014 'what's pending', 'what needs attention', 'morning briefing', 'any deadlines'. Use instead of reading project-state/ yourself; ranks and routes, waits for approval.",
-      path: "skills\\project-orchestrator",
+      path: "skills/project-orchestrator",
       tier: "P2",
       capability: null,
       profile_driven: false,
@@ -49950,7 +49976,7 @@ var system_map_generated_default = {
       column: "keep",
       label: "project-phase-gate",
       desc: "Check or move the project's phase \u2014 'what phase are we in', 'can we move to the next phase', 'what's blocking the gate', 'gate checklist'. Refuses to transition while gate criteria are unmet.",
-      path: "skills\\project-phase-gate",
+      path: "skills/project-phase-gate",
       tier: "P1",
       capability: null,
       profile_driven: true,
@@ -49962,7 +49988,7 @@ var system_map_generated_default = {
       column: "generate",
       label: "project-review-meeting",
       desc: "Run the recurring review meeting \u2014 steering committee, QBR, board, steering review, retro \u2014 'prepare the SC pack', 'agenda for the review', 'file the minutes'. Shape comes from the pack's profile.",
-      path: "skills\\project-review-meeting",
+      path: "skills/project-review-meeting",
       tier: "P2",
       capability: null,
       profile_driven: true,
@@ -49974,7 +50000,7 @@ var system_map_generated_default = {
       column: "ingest",
       label: "project-scaffolder",
       desc: "Create a new project-state/ facility \u2014 'set up a new project', 'scaffold a project', 'init project-state here'. Also seed-pack / adopt-seeds for a project's starting milestones and risks.",
-      path: "skills\\project-scaffolder",
+      path: "skills/project-scaffolder",
       tier: "P0",
       capability: null,
       profile_driven: false,
@@ -49986,7 +50012,7 @@ var system_map_generated_default = {
       column: "control",
       label: "project-scheduler",
       desc: "Change when things happen \u2014 'move the weekly report to Fridays', 'add a monthly review', 'what's scheduled this week'. Conversational edits to automation/tasks.yaml, proposed before applied.",
-      path: "skills\\project-scheduler",
+      path: "skills/project-scheduler",
       tier: "P2",
       capability: null,
       profile_driven: false,
@@ -49998,7 +50024,7 @@ var system_map_generated_default = {
       column: "keep",
       label: "project-state",
       desc: "Read or write the project's state \u2014 'what's the project state', 'record a decision', 'log a risk', 'who is on the team', 'validate the manifest', 'enable SR&ED'. The memory layer every project-* skill writes through.",
-      path: "skills\\project-state",
+      path: "skills/project-state",
       tier: "P0",
       capability: null,
       profile_driven: false,
@@ -50010,7 +50036,7 @@ var system_map_generated_default = {
       column: "generate",
       label: "project-status-reporter",
       desc: "Write a status report \u2014 'weekly report', 'status update', 'draft this week's report', 'Monday tracker email', 'dashboard snapshot'. Built from project-state/, drafted for review, never sent.",
-      path: "skills\\project-status-reporter",
+      path: "skills/project-status-reporter",
       tier: "P1",
       capability: null,
       profile_driven: false,
@@ -50022,7 +50048,7 @@ var system_map_generated_default = {
       column: "generate",
       label: "project-tech-reports",
       desc: "Generate the technical report suite about this codebase and project \u2014 'tech reports', 'technical specification', 'architecture report', 'security posture'. Eleven evidence-based reports.",
-      path: "skills\\project-tech-reports",
+      path: "skills/project-tech-reports",
       tier: "P2",
       capability: null,
       profile_driven: false,
@@ -50034,7 +50060,7 @@ var system_map_generated_default = {
       column: "generate",
       label: "project-website-publisher",
       desc: "Build and deploy the project website \u2014 'build the project site', 'publish the website', 'update the public dashboard'. Next.js on Vercel/Netlify, from project-state/.",
-      path: "skills\\project-website-publisher",
+      path: "skills/project-website-publisher",
       tier: "P2",
       capability: null,
       profile_driven: false,
@@ -50046,7 +50072,7 @@ var system_map_generated_default = {
       column: "generate",
       label: "intel-ask",
       desc: "Answer a competitive question from the intel evidence base, with citations \u2014 'what do we know about X', 'how do we compare on Y', 'ask intel'. Answers only from retrieved claims and signals, labelled; never from memory.",
-      path: "capabilities\\intel\\skills\\intel-ask",
+      path: "capabilities/intel/skills/intel-ask",
       tier: "capability",
       capability: "intel",
       profile_driven: false,
@@ -50058,7 +50084,7 @@ var system_map_generated_default = {
       column: "generate",
       label: "intel-battlecard",
       desc: "Build or refresh a competitor battlecard \u2014 'battlecard for X', 'how do we win against X', 'objection handling vs X'. Positioning, when they/we win, differentiators and traps, from cited claims.",
-      path: "capabilities\\intel\\skills\\intel-battlecard",
+      path: "capabilities/intel/skills/intel-battlecard",
       tier: "capability",
       capability: "intel",
       profile_driven: false,
@@ -50070,7 +50096,7 @@ var system_map_generated_default = {
       column: "generate",
       label: "intel-brief",
       desc: "Write the recurring competitive brief for an audience (exec, sales, product) \u2014 'competitive brief', 'what changed with competitors this month', 'intel digest'. Built from the period's change events and new claims.",
-      path: "capabilities\\intel\\skills\\intel-brief",
+      path: "capabilities/intel/skills/intel-brief",
       tier: "capability",
       capability: "intel",
       profile_driven: false,
@@ -50082,7 +50108,7 @@ var system_map_generated_default = {
       column: "generate",
       label: "intel-compare",
       desc: "Build the comparison matrix \u2014 'compare us with competitors', 'feature matrix', 'score the competitors', 'how do we stack up'. Every competitor and us on declared dimensions, each cell cited and scored; totals with coverage.",
-      path: "capabilities\\intel\\skills\\intel-compare",
+      path: "capabilities/intel/skills/intel-compare",
       tier: "capability",
       capability: "intel",
       profile_driven: false,
@@ -50094,7 +50120,7 @@ var system_map_generated_default = {
       column: "generate",
       label: "intel-deal-coach",
       desc: "Coach a live deal against competitors \u2014 'we're up against X on the Acme deal', 'how do we win this opportunity', 'deal coach'. Combines intel evidence with the deal's context into next moves.",
-      path: "capabilities\\intel\\skills\\intel-deal-coach",
+      path: "capabilities/intel/skills/intel-deal-coach",
       tier: "capability",
       capability: "intel",
       profile_driven: false,
@@ -50106,7 +50132,7 @@ var system_map_generated_default = {
       column: "ingest",
       label: "intel-harvester",
       desc: "Research competitors and the market on the web \u2014 'research X', 'harvest intel', 'refresh stale claims', 'what's new with our competitors'. Writes append-only signals and entity updates for the intel capability.",
-      path: "capabilities\\intel\\skills\\intel-harvester",
+      path: "capabilities/intel/skills/intel-harvester",
       tier: "capability",
       capability: "intel",
       profile_driven: false,
@@ -50118,7 +50144,7 @@ var system_map_generated_default = {
       column: "ingest",
       label: "intel-ingest",
       desc: "Pull intel from documents dropped in project-state/documents/inbox/ \u2014 'ingest this competitor PDF', 'process the intel docs', 'drain the inbox for intel'. Extracts findings into the intel evidence base.",
-      path: "capabilities\\intel\\skills\\intel-ingest",
+      path: "capabilities/intel/skills/intel-ingest",
       tier: "capability",
       capability: "intel",
       profile_driven: false,
@@ -50130,7 +50156,7 @@ var system_map_generated_default = {
       column: "generate",
       label: "intel-map",
       desc: "Draw the Wardley map \u2014 'wardley map', 'map the value chain', 'where does value sit', 'what is commoditising'. Components declared, placed on the evolution axis from cited claims, players drawn, every move listed.",
-      path: "capabilities\\intel\\skills\\intel-map",
+      path: "capabilities/intel/skills/intel-map",
       tier: "capability",
       capability: "intel",
       profile_driven: false,
@@ -50142,7 +50168,7 @@ var system_map_generated_default = {
       column: "ingest",
       label: "intel-monitor",
       desc: "Watch competitors for change \u2014 'run the monitor', 'what changed with our competitors', 'check the watch list', 'set up competitor monitoring'. Re-reads watched sources; writes claims and change events.",
-      path: "capabilities\\intel\\skills\\intel-monitor",
+      path: "capabilities/intel/skills/intel-monitor",
       tier: "capability",
       capability: "intel",
       profile_driven: false,
@@ -50154,7 +50180,7 @@ var system_map_generated_default = {
       column: "ingest",
       label: "intel-onboarding",
       desc: "Set up the intel (competitive intelligence) capability on a project \u2014 'enable intel', 'set up competitive intelligence', 'onboard intel'. Asks for the focus, entity types and staleness threshold.",
-      path: "capabilities\\intel\\skills\\intel-onboarding",
+      path: "capabilities/intel/skills/intel-onboarding",
       tier: "capability",
       capability: "intel",
       profile_driven: false,
@@ -50166,7 +50192,7 @@ var system_map_generated_default = {
       column: "generate",
       label: "intel-winloss",
       desc: "Learn from closed deals \u2014 'we lost the X deal', 'record a win', 'why do we lose to X', 'win-loss analysis'. Keeps the seller's and the buyer's reasons apart; every pattern with its sample size.",
-      path: "capabilities\\intel\\skills\\intel-winloss",
+      path: "capabilities/intel/skills/intel-winloss",
       tier: "capability",
       capability: "intel",
       profile_driven: false,
@@ -50178,7 +50204,7 @@ var system_map_generated_default = {
       column: "ingest",
       label: "portfolio-collector",
       desc: "Collect a portfolio's member projects into dated snapshots and a cross-project index \u2014 'collect the portfolio', 'snapshot the members', 'refresh the portfolio index'. Read-only toward members.",
-      path: "capabilities\\portfolio\\skills\\portfolio-collector",
+      path: "capabilities/portfolio/skills/portfolio-collector",
       tier: "capability",
       capability: "portfolio",
       profile_driven: false,
@@ -50190,7 +50216,7 @@ var system_map_generated_default = {
       column: "ingest",
       label: "portfolio-onboarding",
       desc: "Set up portfolio oversight on an org-level project \u2014 'set up the portfolio', 'enable portfolio', 'add member projects'. Asks for the workspace root and subject, then admits members one at a time.",
-      path: "capabilities\\portfolio\\skills\\portfolio-onboarding",
+      path: "capabilities/portfolio/skills/portfolio-onboarding",
       tier: "capability",
       capability: "portfolio",
       profile_driven: false,
@@ -50202,7 +50228,7 @@ var system_map_generated_default = {
       column: "generate",
       label: "portfolio-reviewer",
       desc: "Answer questions across a portfolio of projects from its compiled index, with citations \u2014 'how is the portfolio doing', 'which projects are at risk', 'summarise our portfolio'. Never from memory.",
-      path: "capabilities\\portfolio\\skills\\portfolio-reviewer",
+      path: "capabilities/portfolio/skills/portfolio-reviewer",
       tier: "capability",
       capability: "portfolio",
       profile_driven: false,
@@ -50214,7 +50240,7 @@ var system_map_generated_default = {
       column: "generate",
       label: "research-ask",
       desc: "Answer a question from the research findings, with citations \u2014 'what do we know about X', 'what did the research find', 'ask research'. Retrieved findings only, graded and dated; says so when there is no evidence.",
-      path: "capabilities\\research\\skills\\research-ask",
+      path: "capabilities/research/skills/research-ask",
       tier: "capability",
       capability: "research",
       profile_driven: false,
@@ -50226,7 +50252,7 @@ var system_map_generated_default = {
       column: "generate",
       label: "research-brief",
       desc: "Compose research results \u2014 'draft the report for RES-M-001', 'write an article on funding', 'weekly delta', 'ship the brief'. Studies, topic articles, deltas; refuses below the evidence gate or with a blocking challenge open.",
-      path: "capabilities\\research\\skills\\research-brief",
+      path: "capabilities/research/skills/research-brief",
       tier: "capability",
       capability: "research",
       profile_driven: false,
@@ -50238,7 +50264,7 @@ var system_map_generated_default = {
       column: "ingest",
       label: "research-deepweb",
       desc: "Investigate a mandate's questions across the web in waves \u2014 'deep-web RES-M-002', 'dig into Q3', 'search wider on this', 'recursive search'. One fetcher per query, merged, recursing to the mandate's depth cap.",
-      path: "capabilities\\research\\skills\\research-deepweb",
+      path: "capabilities/research/skills/research-deepweb",
       tier: "capability",
       capability: "research",
       profile_driven: false,
@@ -50250,7 +50276,7 @@ var system_map_generated_default = {
       column: "ingest",
       label: "research-ingest",
       desc: "Drain research documents from the house inbox \u2014 'ingest this report for research', 'process the research docs', 'drain the inbox for RES-M-001'. Registers each, extracts findings, scores relevance onto mandates.",
-      path: "capabilities\\research\\skills\\research-ingest",
+      path: "capabilities/research/skills/research-ingest",
       tier: "capability",
       capability: "research",
       profile_driven: false,
@@ -50262,7 +50288,7 @@ var system_map_generated_default = {
       column: "keep",
       label: "research-longlist",
       desc: "Build and score a longlist \u2014 'longlist providers for RES-M-001', 'score the candidates', 'rank the longlist', 'shortlist the top five', 'exclude RES-L-004'. Every score cites findings; weights must sum to 1.0.",
-      path: "capabilities\\research\\skills\\research-longlist",
+      path: "capabilities/research/skills/research-longlist",
       tier: "capability",
       capability: "research",
       profile_driven: false,
@@ -50274,7 +50300,7 @@ var system_map_generated_default = {
       column: "control",
       label: "research-mandate",
       desc: "Draft, lock or close a research question \u2014 'draft a mandate', 'lock RES-M-002', 'kill this mandate', 'close it negative', 'make it standing', 'promote RES-F-017 to intel'. Locking runs the checklist; a person decides.",
-      path: "capabilities\\research\\skills\\research-mandate",
+      path: "capabilities/research/skills/research-mandate",
       tier: "capability",
       capability: "research",
       profile_driven: false,
@@ -50286,7 +50312,7 @@ var system_map_generated_default = {
       column: "ingest",
       label: "research-onboarding",
       desc: "Set up the research capability on a project \u2014 'enable research', 'set up research here', 'start a research project', 'migrate our .research-state'. Enables, scaffolds, drafts 1\u20133 mandates to argue with; never locks.",
-      path: "capabilities\\research\\skills\\research-onboarding",
+      path: "capabilities/research/skills/research-onboarding",
       tier: "capability",
       capability: "research",
       profile_driven: false,
@@ -50298,7 +50324,7 @@ var system_map_generated_default = {
       column: "control",
       label: "research-redteam",
       desc: "Attack research findings before anything ships \u2014 'red team RES-M-002', 'sweep the standing mandates', 'rule on RES-C-003', 'reject this challenge'. Judges mechanical attacks into challenges; only a person rules.",
-      path: "capabilities\\research\\skills\\research-redteam",
+      path: "capabilities/research/skills/research-redteam",
       tier: "capability",
       capability: "research",
       profile_driven: false,
@@ -50310,7 +50336,7 @@ var system_map_generated_default = {
       column: "generate",
       label: "research-retro",
       desc: "Learn from a finished research mandate \u2014 'run the retro', 'research retrospective', 'what did RES-M-003 teach us'. Records query yield, domain tiers and calibration as data; proposes lessons for a person to keep.",
-      path: "capabilities\\research\\skills\\research-retro",
+      path: "capabilities/research/skills/research-retro",
       tier: "capability",
       capability: "research",
       profile_driven: false,
@@ -50322,7 +50348,7 @@ var system_map_generated_default = {
       column: "ingest",
       label: "research-step",
       desc: "Run one research action on a locked mandate \u2014 'run a step on RES-M-001', 'validate RES-F-012', 'compare the formats', 'extract prices from these pages', 'confirm RES-F-009'. Writes the step, then append-only findings.",
-      path: "capabilities\\research\\skills\\research-step",
+      path: "capabilities/research/skills/research-step",
       tier: "capability",
       capability: "research",
       profile_driven: false,
@@ -50334,7 +50360,7 @@ var system_map_generated_default = {
       column: "control",
       label: "research-walk",
       desc: "Run the unattended research walk \u2014 'run the research walk', 'nightly walk', 'replan the standing mandate', 're-render research at a glance'. Does only auto actions inside a budget; parks every decision for a person.",
-      path: "capabilities\\research\\skills\\research-walk",
+      path: "capabilities/research/skills/research-walk",
       tier: "capability",
       capability: "research",
       profile_driven: false,
@@ -50346,7 +50372,7 @@ var system_map_generated_default = {
       column: "keep",
       label: "project-sred-reviewer",
       desc: "Review and strengthen a Canadian SR&ED T661 narrative for audit resistance \u2014 'review the T661', 'is this SR&ED claim defensible', 'critique the narrative'. CRA-reviewer critique and traceability checks.",
-      path: "capabilities\\sred\\skills\\project-sred-reviewer",
+      path: "capabilities/sred/skills/project-sred-reviewer",
       tier: "capability",
       capability: "sred",
       profile_driven: false,
@@ -50358,7 +50384,7 @@ var system_map_generated_default = {
       column: "keep",
       label: "project-sred-tracker",
       desc: "Capture SR&ED work as it happens \u2014 'log an uncertainty', 'record this experiment', 'we learned X', 'SR&ED note'. Records uncertainties, experiments, advancements and evidence for the T661.",
-      path: "capabilities\\sred\\skills\\project-sred-tracker",
+      path: "capabilities/sred/skills/project-sred-tracker",
       tier: "capability",
       capability: "sred",
       profile_driven: false,
@@ -50370,7 +50396,7 @@ var system_map_generated_default = {
       column: "ingest",
       label: "sred-onboarding",
       desc: "Set up SR&ED (Canadian R&D tax credit) tracking on a project \u2014 'set up SR&ED', 'enable SR&ED', 'we might qualify for SR&ED'. Collects fiscal year end, claimant and advisor details first.",
-      path: "capabilities\\sred\\skills\\sred-onboarding",
+      path: "capabilities/sred/skills/sred-onboarding",
       tier: "capability",
       capability: "sred",
       profile_driven: false,
@@ -50382,7 +50408,7 @@ var system_map_generated_default = {
       column: "ingest",
       label: "tender-harvester",
       desc: "Harvest public-sector tenders (CanadaBuys, MERX, SaskTenders, bids&tenders) \u2014 'find tenders', 'harvest tenders', 'any new RFPs for us'. Collects opportunities for the tender pipeline.",
-      path: "capabilities\\tender\\skills\\tender-harvester",
+      path: "capabilities/tender/skills/tender-harvester",
       tier: "capability",
       capability: "tender",
       profile_driven: false,
@@ -50394,7 +50420,7 @@ var system_map_generated_default = {
       column: "ingest",
       label: "tender-monitor",
       desc: "Watch followed tenders for changes \u2014 'any amendments on the tenders we follow', 'check tender updates', 'did the closing date move'. Diffs sources and flags changes.",
-      path: "capabilities\\tender\\skills\\tender-monitor",
+      path: "capabilities/tender/skills/tender-monitor",
       tier: "capability",
       capability: "tender",
       profile_driven: false,
@@ -50406,7 +50432,7 @@ var system_map_generated_default = {
       column: "keep",
       label: "tender-pipeline",
       desc: "Move tenders through the pursuit pipeline \u2014 'show the tender pipeline', 'mark this tender pursue', 'bid/no-bid on X', 'what tenders are due'. Tracks status from discovered to submitted.",
-      path: "capabilities\\tender\\skills\\tender-pipeline",
+      path: "capabilities/tender/skills/tender-pipeline",
       tier: "capability",
       capability: "tender",
       profile_driven: false,
@@ -50418,7 +50444,7 @@ var system_map_generated_default = {
       column: "keep",
       label: "tender-qualifier",
       desc: "Score and qualify a tender against our capability profiles \u2014 'should we bid on this', 'qualify this RFP', 'check mandatory requirements'. Cited match and go/no-go evidence.",
-      path: "capabilities\\tender\\skills\\tender-qualifier",
+      path: "capabilities/tender/skills/tender-qualifier",
       tier: "capability",
       capability: "tender",
       profile_driven: false,
@@ -50732,7 +50758,7 @@ var system_map_generated_default = {
       label: "intel capability",
       sub: "bundles intel-default",
       desc: "Teaches a project to hold its competitive and ecosystem intelligence natively:\nentities (the players), append-only signals (the findings), and mandates\n(engagements with intel context) as first-class substrate kinds \u2014 harvested by\nresearch runs and inbox drains, surfaced through the one daily briefing, scheduled\nby the one reporting matrix. 1.1 adds the competitive layer \u2014 claims as the atom\n(epistemic status, derived freshness, supersession, surfaced conflicts) and the\nseller-facing projections: an implementation of Open Competitive Intelligence v0.1 at\nL1 Grounded (docs/INTEL-CI-SPEC.md). 1.2 adds the scheduled change monitor and win-loss\nanalysis (L2 Connected), the OCI \xA713 evaluation harness over a golden set (L3), and the\nmigration from a standalone intel-state facility. 1.2.1 adds the comparison matrix\n(intel-compare): every competitor and us on declared dimensions, each cell cited and scored\non a rubric, totals shown with the share of the weight the evidence covers\n(docs/INTEL-COMPARE-AND-MAP-SPEC.md). 1.2.2 adds the Wardley map (intel-map: components\ndeclared, placed from cited claims, players drawn, every move listed) and draws every\nbattlecard as designed, with its evidence ledger \u2014 both as their own report tabs. 1.2.3 escapes\nevery map value the builder puts into HTML. Replaces the standalone intel-state facility shape\nper decision 2026-08-28-intel-capability-only; the org's standing desk is a\nProject with this capability enabled.",
-      path: "capabilities\\intel",
+      path: "capabilities/intel",
       capability: "intel"
     },
     {
@@ -50742,7 +50768,7 @@ var system_map_generated_default = {
       label: "portfolio capability",
       sub: "bundles portfolio-default",
       desc: "Teaches an org-level Project to understand a set of member projects from their own\nsubstrates (a canonical registry, dated read-only snapshots, a compiled cross-member\nindex, one understanding page per member), to answer questions across them from the\nindex with citations rather than from memory, and to write down new intelligence as\nappend-only findings with evidence and lineage. Three cheap checks reach the daily\ndigest; everything else is asked for. The portfolio never writes into a member; its\nonly crossing is a proposal dropped into the member's documents/inbox/.",
-      path: "capabilities\\portfolio",
+      path: "capabilities/portfolio",
       capability: "portfolio"
     },
     {
@@ -50752,7 +50778,7 @@ var system_map_generated_default = {
       label: "research capability",
       sub: "bundles research-default",
       desc: "Teaches a project to hold research natively: mandates (the questions, and the contract\nfor answering them), steps, append-only findings graded on source tier, confidence,\nepistemic status and independence, challenges raised before anything ships, longlist\ncandidates, and change records. Bounded mandates answer and complete; standing mandates\nnever complete and report what changed each run. Pairs with the work-research pack.\nReplaces the standalone deep-research facility per decision\n2026-09-27-research-capability-only.",
-      path: "capabilities\\research",
+      path: "capabilities/research",
       capability: "research"
     },
     {
@@ -50762,7 +50788,7 @@ var system_map_generated_default = {
       label: "sred capability",
       sub: "bundles sred-canada",
       desc: "Teaches a project to capture SR&ED-eligible work as it happens \u2014 technological\nuncertainties (TU), experiments (EX), advancements (ADV), and a contemporaneous\nevidence log \u2014 so the annual CRA T661 claim package is a byproduct of normal work:\ndrafted from the entities, reviewed for audit risk, and handed to a human advisor.\nThe system drafts only; it never files and never asserts eligibility.",
-      path: "capabilities\\sred",
+      path: "capabilities/sred",
       capability: "sred"
     },
     {
@@ -50772,7 +50798,7 @@ var system_map_generated_default = {
       label: "tender capability",
       sub: "bundles tender-pursuit",
       desc: "Gives a project a continuously operating tender desk: watches Canadian public-sector\nprocurement portals (CanadaBuys, MERX, SaskTenders, GEM, bids&tenders), turns matching\nnotices into typed tender entities inside the enabling project's substrate, scores\nthem against the project's capability profiles, monitors amendments and deadline\nchanges as typed events, and moves each through a validated pursuit lifecycle ending\nin a bid/no-bid decision recorded as a facility decision. A won tender hands off to\nproject-scaffolder and becomes a delivery project; the pursuit record stays here.\nApp integration (boards, workspaces, guided setup, connector health) is declared in\nsurfaces.yaml \u2014 the reference implementation of capability-conditional views.",
-      path: "capabilities\\tender",
+      path: "capabilities/tender",
       capability: "tender"
     },
     {
@@ -50782,7 +50808,7 @@ var system_map_generated_default = {
       label: "agile-default",
       sub: "work",
       desc: "Pack for engineering teams running Scrum/Kanban with release trains. Configures\nsprint cadence, retro templates, release-phase model. Does not assume a funder\nor customer; pair with another pack for those.",
-      path: "packs\\agile-default",
+      path: "packs/agile-default",
       capability: null,
       profiles: [
         "review-meeting"
@@ -50803,7 +50829,7 @@ var system_map_generated_default = {
       label: "board-investor",
       sub: "accountability",
       desc: "Pack for PE/VC-backed startup projects. Configures the suite to handle board\nmeetings, monthly investor updates, KPI dashboard reporting, board pack\nassembly. Pairs naturally with another funder/customer pack.",
-      path: "packs\\board-investor",
+      path: "packs/board-investor",
       capability: null,
       profiles: [
         "review-meeting",
@@ -50822,7 +50848,7 @@ var system_map_generated_default = {
       label: "client-services",
       sub: "accountability",
       desc: "Pack for consulting/client-engagement projects. Configures the suite to handle\nStatements of Work, milestone-based customer billing, customer change orders\nagainst contract scope, customer-facing QBRs, customer signoff gates on\ndeliverables, monthly invoicing cadence, post-engagement support windows.",
-      path: "packs\\client-services",
+      path: "packs/client-services",
       capability: null,
       profiles: [
         "funder-reporting",
@@ -50840,7 +50866,7 @@ var system_map_generated_default = {
       label: "grant-canada",
       sub: "accountability",
       desc: "Canadian grant submission lifecycle for project-state. Adds a pre-award\ngrant-state/ facility kind and three skills (grant-state, grant-scaffolder,\ngrant-ingestor) covering 19 major Canadian programs: Tri-Council\n(NSERC/SSHRC/CIHR), IRAP, SIF, PIC, CFI JELF, Mitacs Accelerate,\nNGen, SCALE.AI, Genome Canada, regional development agencies (PacifiCan,\nFedDev, FedNor, CED, ACOA, CanNor), SR&ED, and an agnostic-core fallback.\n\nModels 12 Canada-specific compliance gates (OCAP, GBA+, bilingual, TTO\nrouting, stacking, IP declaration, Indigenous engagement, environmental,\ncost-share, ethics-REB, biosafety, data sovereignty) as first-class\nfacility entities.\n\nOn award: freezes the grant facility, spawns a sibling project-state/,\nand carries forward consortium people, IP rationale, gate snapshots,\nresearch facility, and re-baselined milestones.",
-      path: "packs\\grant-canada",
+      path: "packs/grant-canada",
       capability: null,
       profiles: [
         "phase-gate",
@@ -50860,7 +50886,7 @@ var system_map_generated_default = {
       label: "open-source-community",
       sub: "accountability",
       desc: "Pack for community-governed open-source projects. Configures the suite for\nRFC/governance pipeline, contributor recognition, public-by-default visibility,\nsunset/maintenance phase model.",
-      path: "packs\\open-source-community",
+      path: "packs/open-source-community",
       capability: null,
       profiles: [],
       axis: "accountability",
@@ -50875,7 +50901,7 @@ var system_map_generated_default = {
       label: "pic-pcais",
       sub: "accountability",
       desc: "Funder pack for Protein Industries Canada PCAIS-funded consortium projects.\nEncodes PIC PM Guide requirements: quarterly claim cadence (Apr/Jul/Oct/Jan 20),\nSteering Committee lifecycle per Appendix A, MPA-mandated 30/14-day publication\nreview, IP routing to PIC Director of Data and IP, six-phase project lifecycle\n(LOI \u2192 Approval \u2192 Planning \u2192 Execution \u2192 Closeout \u2192 Archive), final reporting\nworkflow with 90-day pre-close template distribution and 30-day post-close\nfinalization, FTE confirmation, holdback release tracking.",
-      path: "packs\\pic-pcais",
+      path: "packs/pic-pcais",
       capability: null,
       profiles: [
         "funder-reporting",
@@ -50898,7 +50924,7 @@ var system_map_generated_default = {
       label: "sponsor-internal",
       sub: "accountability",
       desc: "Pack for the most common accountability in general project management: a manager, executive\nor steering group inside your own organisation who commissioned the work and needs to know how\nit is going. Configures a weekly sponsor update (status, progress against milestones, decisions\nneeded, top risks) and a monthly steering review. The sponsor plays the funder role for\nproject-funder-reporting, the same pattern client-services uses for a customer.",
-      path: "packs\\sponsor-internal",
+      path: "packs/sponsor-internal",
       capability: null,
       profiles: [
         "funder-reporting",
@@ -50916,7 +50942,7 @@ var system_map_generated_default = {
       label: "work-campaign",
       sub: "work",
       desc: "Work type for a marketing campaign, a product or feature launch, or a fundraising drive:\nwork planned backwards from a launch date, then measured while it is in market. Gives the\nproject the countdown ladder anchored on the launch date, a dated milestone skeleton\n(brief \u2192 messaging \u2192 assets \u2192 launch \u2192 readout \u2192 results), campaign risks, KPI suggestions\n(reach, leads, conversion, cost per acquisition, spend vs plan), a weekly status, a launch\nreadiness check a week out, and a weekly performance report that runs only while live.",
-      path: "packs\\work-campaign",
+      path: "packs/work-campaign",
       capability: null,
       profiles: [],
       axis: "work",
@@ -50935,7 +50961,7 @@ var system_map_generated_default = {
       label: "work-content",
       sub: "work",
       desc: "Work type for making and publishing content: a report, a book, a course, a video series, a\nwebsite or documentation set. Countdown ladder anchored on the publish date: outline, draft, review,\nproduction, publish, then promotion and a results check.",
-      path: "packs\\work-content",
+      path: "packs/work-content",
       capability: null,
       profiles: [],
       axis: "work",
@@ -50954,7 +50980,7 @@ var system_map_generated_default = {
       label: "work-event",
       sub: "work",
       desc: "Work type for a conference, summit, offsite, gala, trade-show presence or launch party: work\nplanned backwards from a fixed event date. Gives the project the countdown ladder anchored on\nthe event date, a dated milestone skeleton (venue \u2192 programme \u2192 registration \u2192 run of show \u2192\nevent \u2192 survey \u2192 wrap), event risks, KPI suggestions (registrations, show rate, satisfaction,\ncost per attendee, sponsorship), a weekly countdown digest that becomes daily in the final\ncountdown, a run-of-show readiness brief a week out, and a post-event report.",
-      path: "packs\\work-event",
+      path: "packs/work-event",
       capability: null,
       profiles: [],
       axis: "work",
@@ -50973,7 +50999,7 @@ var system_map_generated_default = {
       label: "work-general",
       sub: "work",
       desc: "Work type for any project that is not better described by a more specific type: an office\nmove, a policy rollout, a vendor selection, a process improvement, a report. A legitimate\nchoice, not a failure path \u2014 it gives the project a stage-gate ladder, a dated milestone\nskeleton, starter risks and a weekly team update, so it runs from day one.",
-      path: "packs\\work-general",
+      path: "packs/work-general",
       capability: null,
       profiles: [],
       axis: "work",
@@ -50992,7 +51018,7 @@ var system_map_generated_default = {
       label: "work-ops-cycle",
       sub: "work",
       desc: "Work type for recurring operational work that never finishes but whose periods do: a month-end\nor quarter-end close, a budget cycle, a compliance calendar, a recurring reporting process.\nGives the project the cycle ladder (prepare \u2192 execute \u2192 review \u2192 close, then round again) with\none increment per period under the continuous lifecycle, set-up milestones, operational risks,\nKPI suggestions (days to close, on-time rate, adjustments, open reconciling items), a period\nchecklist ahead of each close and a period close report to the sponsor.",
-      path: "packs\\work-ops-cycle",
+      path: "packs/work-ops-cycle",
       capability: null,
       profiles: [],
       axis: "work",
@@ -51011,7 +51037,7 @@ var system_map_generated_default = {
       label: "work-org-change",
       sub: "work",
       desc: "Work type for change that lands on people: a reorganisation, a new process or system rollout,\na policy change, a hiring or onboarding wave. Stage-gate ladder read as case for change \u2192 plan and\ncommunications \u2192 pilot \u2192 rollout \u2192 adoption review, with adoption rather than delivery as the measure.",
-      path: "packs\\work-org-change",
+      path: "packs/work-org-change",
       capability: null,
       profiles: [],
       axis: "work",
@@ -51030,7 +51056,7 @@ var system_map_generated_default = {
       label: "work-partnership",
       sub: "work",
       desc: "Work type for establishing a partnership, alliance or cross-organisation collaboration: agree\nshared goals, sign the agreement, build a joint plan, deliver something together, then review.\nStage-gate ladder, with the partner relationship itself treated as the thing being built.",
-      path: "packs\\work-partnership",
+      path: "packs/work-partnership",
       capability: null,
       profiles: [],
       axis: "work",
@@ -51049,7 +51075,7 @@ var system_map_generated_default = {
       label: "work-research",
       sub: "work",
       desc: "Work type for a research project, study, evaluation or investigation that is not driven by a\nfunder's rules (pair it with a funder pack when it is). Stage-gate ladder read as questions \u2192\nmethod \u2192 data collection \u2192 analysis \u2192 findings, with ethics and data-quality risks seeded.",
-      path: "packs\\work-research",
+      path: "packs/work-research",
       capability: null,
       profiles: [],
       axis: "work",
@@ -51068,7 +51094,7 @@ var system_map_generated_default = {
       label: "work-sales-pursuit",
       sub: "work",
       desc: "Work type for pursuing one significant private deal or account: a strategic sale, an enterprise\ncontract, a renewal worth planning. Stage-gate ladder read as qualify \u2192 propose \u2192 negotiate \u2192\ndecision \u2192 handover, planned back from the expected decision date. Public tenders and RFP\npipelines belong to the tender capability instead \u2014 this is one deal, run as a project.",
-      path: "packs\\work-sales-pursuit",
+      path: "packs/work-sales-pursuit",
       capability: null,
       profiles: [],
       axis: "work",
@@ -51087,7 +51113,7 @@ var system_map_generated_default = {
       label: "intel-default",
       sub: "bundled",
       desc: "Bundled default pack of the `intel` capability. Carries the reporting-matrix defaults\nthat absorb the standalone suite's intel-runner scheduling \u2014 the overnight longlist and\nthe monthly landscape report as matrix entries compiled to the cadence registry by\nproject-automator \u2014 plus, from 1.1, the weekly claim refresh and the monthly competitive\nbrief of the competitive layer (OCI v0.1 at L1 Grounded), and from 1.2 the weekly change\nmonitor and the quarterly win-loss analysis (L2 Connected; L3 Operated where the evaluation\nharness passes, docs/INTEL-CI-SPEC.md \xA714).\n\nBehavior only. Entities, skills, templates and the validator ship with the `intel`\ncapability plugin (capabilities/intel/) \u2014 this pack contains no substrate extensions and\nno skills, per CAPABILITY-PLUGINS.md \xA76.\n\nSwappable per project like any pack; coexists with any active project pack, resolution\nbeing per-matrix-entry via the `profile:` field.",
-      path: "capabilities\\intel\\packs\\intel-default",
+      path: "capabilities/intel/packs/intel-default",
       capability: "intel",
       profiles: [],
       axis: "capability",
@@ -51102,7 +51128,7 @@ var system_map_generated_default = {
       label: "portfolio-default",
       sub: "bundled",
       desc: "Bundled default pack of the `portfolio` capability. Carries one reporting-matrix default \u2014\nthe weekly collect that snapshots members, compiles the cross-member index, regenerates the\nunderstanding pages and writes the weekly change note \u2014 compiled to the cadence registry by\nproject-automator.\n\nBehavior only. Entities, skills, templates and the validator ship with the `portfolio`\ncapability plugin (capabilities/portfolio/) \u2014 this pack contains no substrate extensions and\nno skills, per CAPABILITY-PLUGINS.md \xA76.\n\nEnabled on an org-level Project whose subject is a set of member projects; it reads each\nmember's own project-state/ and never writes into one. Swappable per portfolio like any\npack; resolution is per-matrix-entry via the `profile:` field.",
-      path: "capabilities\\portfolio\\packs\\portfolio-default",
+      path: "capabilities/portfolio/packs/portfolio-default",
       capability: "portfolio",
       profiles: [],
       axis: "capability",
@@ -51117,7 +51143,7 @@ var system_map_generated_default = {
       label: "research-default",
       sub: "bundled",
       desc: "Bundled default pack of the `research` capability (docs/RESEARCH-CAPABILITY-SPEC.md \xA79). Carries the\nreporting-matrix defaults that schedule the research: the unattended nightly walk, the weekly red-team sweep\nover standing mandates, the weekly delta brief for the steering audience, and the At a glance report after\neach walk \u2014 compiled to the cadence registry by project-automator like every other entry. Scheduling stays in\nthe matrix, never in the capability.\n\nBehaviour only. Kinds, skills, templates, the validator and the views ship with the `research` capability\nplugin (capabilities/research/) \u2014 this pack holds no substrate extensions and no skills.",
-      path: "capabilities\\research\\packs\\research-default",
+      path: "capabilities/research/packs/research-default",
       capability: "research",
       profiles: [],
       axis: "capability",
@@ -51132,7 +51158,7 @@ var system_map_generated_default = {
       label: "sred-canada",
       sub: "bundled",
       desc: "Default behavior pack for the `sred` capability plugin: Canadian projects claiming\nthe SR&ED tax incentive (CRA T661/T2SCH1). Configures the annual CRA claim chain\n(cost categorization \u2192 T661 narrative \u2192 audit-risk review \u2192 advisor handoff, all\nfiscal-year-anchored with the 18-month hard deadline), CRA-preferred language\nguidance, SR&ED readiness gate injections, publication coordination, and the\narchive tail (claims legitimately outlive project closeout).\n\nBehavior only. Entities, skills, templates, and the validator ship with the `sred`\ncapability plugin (capabilities/sred/) \u2014 this pack contains no substrate extensions\nand no skills, per CAPABILITY-PLUGINS.md \xA76.\n\nCoexists with any active project pack (pic-pcais, client-services, agile-default,\nboard-investor): resolution is per-matrix-entry via the `profile:` field.",
-      path: "capabilities\\sred\\packs\\sred-canada",
+      path: "capabilities/sred/packs/sred-canada",
       capability: "sred",
       profiles: [
         "funder-reporting",
@@ -51153,7 +51179,7 @@ var system_map_generated_default = {
       label: "tender-pursuit",
       sub: "bundled",
       desc: "Pack for facilities running the tender package. Configures the\nnotifier's alert thresholds and immediate-alert rules, a weekly pipeline\nreview meeting, and reporting-matrix lines for pipeline reporting. Pair with\nany other pack \u2014 tender pursuit composes with grant, client, or agile packs.",
-      path: "capabilities\\tender\\packs\\tender-pursuit",
+      path: "capabilities/tender/packs/tender-pursuit",
       capability: "tender",
       profiles: [
         "notifier",
@@ -55389,7 +55415,7 @@ var system_map_generated_default = {
     {
       id: "project-doc-suite-generator",
       superseded_by: "project-doc-suite",
-      path: "skills\\project-doc-suite-generator"
+      path: "skills/project-doc-suite-generator"
     }
   ],
   runtimes: {
@@ -59485,7 +59511,7 @@ function periodAnchor(cadence, now, opts) {
 }
 var LOG_READ_MAX = 512 * 1024;
 
-// services/state-mcp/src/kanban.mjs
+// ../project-state/services/state-mcp/src/kanban.mjs
 var CACHE_ROOT = null;
 var building = /* @__PURE__ */ new Map();
 var cacheBase = (ref) => path29.join(CACHE_ROOT, ref.replace("/", "__"));
@@ -59631,18 +59657,18 @@ var viewJobs = (store2, ref) => wrap(store2, ref, (dir) => {
   return { jobs: jobs.slice(0, 150), counts: { total: jobs.length, running: by("running"), queued: by("queued"), done: by("done"), failed: by("failed"), cancelled: by("cancelled") }, runner: "Jobs run on the machine that hosts the project; this view shows their records." };
 });
 
-// services/state-mcp/src/capabilities.mjs
+// ../project-state/services/state-mcp/src/capabilities.mjs
 import fs26 from "node:fs";
 import os3 from "node:os";
 import path30 from "node:path";
 import { execFile } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
-// services/state-mcp/src/python.mjs
+// ../project-state/services/state-mcp/src/python.mjs
 var PYTHON = process.env.PROJECT_STATE_PYTHON || (process.platform === "win32" ? "python" : "python3");
 var PYTHON_ENV = { PYTHONUTF8: "1" };
 
-// services/state-mcp/src/capabilities.mjs
+// ../project-state/services/state-mcp/src/capabilities.mjs
 var HERE = path30.dirname(fileURLToPath(import.meta.url));
 function builder(rel) {
   const dirs = [process.env.PROJECT_STATE_CAPABILITIES_DIR, path30.join(HERE, "..", "capabilities"), path30.join(HERE, "..", "vendor"), path30.join(HERE, "..", "..", "..", "capabilities")].filter(Boolean);
@@ -59804,15 +59830,15 @@ async function viewCapabilities(store2, ref) {
   return { project: ref, as_of: await store2.lastRun(db, project2), capabilities: out, available: Object.keys(LABEL).filter((k) => !enabled.some((c) => c.id === k)).map((k) => ({ id: k, label: LABEL[k], about: ABOUT[k] })) };
 }
 
-// services/state-mcp/src/tools-write.mjs
+// ../project-state/services/state-mcp/src/tools-write.mjs
 import fs30 from "node:fs";
 import path35 from "node:path";
 
-// services/state-mcp/src/writer.mjs
+// ../project-state/services/state-mcp/src/writer.mjs
 import fs28 from "node:fs";
 import path33 from "node:path";
 
-// services/state-mcp/src/entitlements.mjs
+// ../project-state/services/state-mcp/src/entitlements.mjs
 import fs27 from "node:fs";
 import os4 from "node:os";
 import path31 from "node:path";
@@ -59885,7 +59911,7 @@ function saveLocal(ent) {
   return f;
 }
 
-// services/state-mcp/src/writer.mjs
+// ../project-state/services/state-mcp/src/writer.mjs
 var REGISTRY = loadRegistry(registry_default);
 function validateAll(changes, before, after, workDir) {
   let caps = [];
@@ -60323,7 +60349,7 @@ async function commit({ store: store2, ref, org, project: project2, db, local, r
   }
 }
 
-// services/state-mcp/src/yaml-patch.mjs
+// ../project-state/services/state-mcp/src/yaml-patch.mjs
 var KEY = /^[A-Za-z_][A-Za-z0-9_.-]*$/;
 var render = (k, v3) => emitYaml(null, { [k]: v3 }).trimEnd();
 function span(lines, i3) {
@@ -60378,7 +60404,7 @@ ${fm}
 ` + text.slice(m[0].length);
 }
 
-// services/state-mcp/src/json-patch.mjs
+// ../project-state/services/state-mcp/src/json-patch.mjs
 var WS = /\s/;
 function members2(text) {
   let i3 = 0;
@@ -60476,7 +60502,7 @@ ${ind}${JSON.stringify(k)}: ${render2(v3, ind)}` + out.slice(last.valueEnd);
   return emitFor(rel, want);
 }
 
-// services/state-mcp/src/id-reserve.mjs
+// ../project-state/services/state-mcp/src/id-reserve.mjs
 import fs29 from "node:fs";
 import path34 from "node:path";
 import { execFile as execFile2 } from "node:child_process";
@@ -60615,7 +60641,7 @@ async function reserveForCreate(store2, ref, rel, actor2) {
   return reserve(root, rel, actor2);
 }
 
-// services/state-mcp/src/tools-write.mjs
+// ../project-state/services/state-mcp/src/tools-write.mjs
 var ACT = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false };
 var DESTRUCTIVE = { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false };
 var PROJECT = external_exports.string().describe('"org/project" \u2014 the project must live on the server and you need editor access');
@@ -60992,7 +61018,7 @@ function registerWriteTools(server2, { store: store2, control, principal: princi
   }));
 }
 
-// services/state-mcp/src/tools.mjs
+// ../project-state/services/state-mcp/src/tools.mjs
 var pathForKind = (kind, id) => pathFor(REGISTRY, kind, id);
 var READ = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 var PROJECT2 = external_exports.string().describe('Project id as "org/project", from project_list (e.g. "worksona/project-state")');
@@ -61013,7 +61039,7 @@ function summary(e) {
   return out;
 }
 function buildServer(store2, { audit, control, principal: principal2, transfer, registrars = [], readOnly: readOnly2 = false, onlyTools = null, surfaces = null } = {}) {
-  const server2 = new McpServer({ name: "project-state", version: "0.1.0" }, {
+  const server2 = new McpServer({ name: "project-state", version: "5.7.2" ? "5.7.2" : "0.1.0" }, {
     // The local server (the plugin's, over folders on this machine) and the cloud one share every tool but not their
     // rules: until 2026-09-28 the local one sent the cloud's text, telling Claude that only projects whose home is
     // "server" take writes, which is every project the local server does not serve.
@@ -61259,7 +61285,7 @@ function buildServer(store2, { audit, control, principal: principal2, transfer, 
   return server2;
 }
 
-// services/state-mcp/src/tools-portfolio.mjs
+// ../project-state/services/state-mcp/src/tools-portfolio.mjs
 import fs31 from "node:fs";
 import os5 from "node:os";
 import path36 from "node:path";
@@ -61467,7 +61493,7 @@ function registerPortfolioTools(server2, { store: store2, control, principal: pr
   }));
 }
 
-// services/state-mcp/src/tools-entitlements.mjs
+// ../project-state/services/state-mcp/src/tools-entitlements.mjs
 var READ2 = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 var ACT2 = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false };
 var CAP = external_exports.enum(CAPABILITIES);
@@ -61522,7 +61548,7 @@ var entitlementTools = ({ key } = {}) => (server2, { store: store2, control, pri
   }));
 };
 
-// services/state-mcp/src/surfaces.mjs
+// ../project-state/services/state-mcp/src/surfaces.mjs
 import fs33 from "node:fs";
 import os6 from "node:os";
 import path37 from "node:path";
@@ -61558,7 +61584,7 @@ function localSurfaces(rows, { index = SNAPSHOT_INDEX } = {}) {
   };
 }
 
-// services/state-mcp/src/local.mjs
+// ../project-state/services/state-mcp/src/local.mjs
 if (!process.env.PROJECT_STATE_CAPABILITIES_DIR && process.env.CLAUDE_PLUGIN_ROOT) process.env.PROJECT_STATE_CAPABILITIES_DIR = path38.join(process.env.CLAUDE_PLUGIN_ROOT, "capabilities");
 var argv = process.argv.slice(2);
 var i2 = argv.indexOf("--root");

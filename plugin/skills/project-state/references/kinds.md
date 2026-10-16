@@ -31,6 +31,7 @@ memory layer turns that into a place:
 | `publication` | `publications/YYYY-MM-DD-<slug>.yaml` | file name (or its prefix before a dash) | id, kind, created, created_by, last_modified, last_modified_by |  |
 | `ip-disclosure` | `ip/IP-NN-<slug>.yaml` | file name (or its prefix before a dash) | id, kind, created, created_by, last_modified, last_modified_by |  |
 | `increment` | `increments/INC-NN-<slug>/manifest.yaml` | folder name | id, kind, created, created_by, last_modified, last_modified_by, label, status, opened |  |
+| `workload` | `workloads/W-NN.yaml` | file name (or its prefix before a dash) | — |  |
 | `phase-manifest` | `phases/<id>/manifest.yaml` | folder name | id, label, status |  |
 | `manifest` | `manifest.yaml` | — | — |  |
 | `state` | `state.json` | — | current_phase |  |
