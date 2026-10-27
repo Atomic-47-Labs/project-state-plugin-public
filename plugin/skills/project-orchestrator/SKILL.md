@@ -181,9 +181,18 @@ authors nothing and sends nothing.
    exist, read the reporting matrix entries directly (skipping `enabled: false`)
    as in v2.0.
 2. For each remaining task, evaluate its `cadence` against today's date and the relevant
-   the state record's `pointers` (kind `state`; e.g. `last_weekly_report`):
-   - `weekly` (`day: <dow>`) → due if today is that weekday **and** no run is
-     recorded since the start of this week.
+   the state record's `pointers` (kind `state`; e.g. `last_weekly_report`).
+   **A task is due when its moment in the current period has passed and the period has no run
+   recorded** — the same rule the kanban's in-app scheduler applies (`periodAnchor` in
+   `lib/scheduler.ts`). A run is recorded when the activity log holds an `orchestrator.tick` entry
+   with this task's `id` at or after the period's moment (or the same `period`), or the generator's
+   own pointer falls inside the period; if the project also has the kanban app's own per-task run
+   stamps (its in-app scheduler keeps them beside the activity log), its stamp for the task counts too. This is what makes a late tick catch up and a repeated tick
+   harmless: a host that was asleep on Monday and fires on Tuesday still finds Monday's weekly due,
+   once; a second tick that week finds it run. Only the current period is caught up — periods that
+   passed entirely with no tick are not back-filled one by one.
+   - `weekly` (`day: <dow>`) → due from that weekday (at its `hour`) until the end of the week,
+     if no run is recorded for this week.
    - `monthly` → due on the configured day / last working day, once per month; with
      `lead_time_days`, due from that many days before it. **Before its window opens it is
      not due: leave it out of the briefing entirely**, even when a tool lists its next date
@@ -211,12 +220,20 @@ authors nothing and sends nothing.
 5. Surface the result to the user as the standard digest (🔴/🟡/🟢) noting which
    cards were just queued: "Queued 2 drafts for review → /queue."
 6. Append one `orchestrator.tick` event per dispatch to the activity log so the
-   Schedule view can show last-run.
+   Schedule view can show last-run, carrying the task's `id`, the `period` it ran for
+   (`2026-W43`, `2026-10`, `2026-Q4`, `FY2026`, a date for daily), the `generator`, and `host` —
+   what fired this tick (`desktop`, `routine`, `launchd`, `cron`, `task-scheduler`, `fanout`,
+   `kanban`, `cloud`, or `manual` when a person asked). **A tick that dispatches nothing appends
+   exactly one `orchestrator.tick` with `dispatched: false`** and its `host`. Those two rules are what
+   step 2's dedupe reads, and what `project-scheduler host` reads to say when tick last ran and
+   whether its host is alive; a silent quiet tick is indistinguishable from no tick at all.
 
 **Discipline for the tick:** it dispatches generators, never sends. If nothing is
 due, say so — a tick with an empty due-list is a healthy quiet day. Idempotent:
-re-running a tick on the same day must not double-queue (the per-period pointer /
-"already run this week" check prevents duplicates).
+re-running a tick in the same period must not double-queue (step 2's "run recorded for this
+period" check, against the step 6 entries, prevents duplicates). The check is read from the log,
+not a lock: two hosts firing in the same minute can both miss each other's entry, and the cost is a
+duplicate *draft* in the queue, never a duplicate send.
 
 **Dry run:** `tick --dry-run` prints the due-list without invoking generators —
 use it to preview what a scheduled run would do.
@@ -273,7 +290,9 @@ When the user signals end of day, end of session, or "wrapping up":
 
 ## Scheduling
 
-The orchestrator does not run itself. It is invoked:
+The orchestrator does not run itself. A plugin-only install ships nothing that fires it — set up
+a host for the project with `project-scheduler host setup` (one project, the person's own Desktop
+task, routine, launchd agent, crontab line or Task Scheduler task). It is invoked:
 - On user demand ("what should I do?")
 - By the `schedule` skill (a scheduled task calls `project-orchestrator daily` each morning)
 - By a cron firing **`project-orchestrator tick`** on the registry's natural cadence

@@ -32579,6 +32579,30 @@ var registry_default = {
       kind_aliases: [],
       listed: false
     },
+    "automation-hosts": {
+      source: "core",
+      patterns: [
+        "automation/hosts.json"
+      ],
+      format: "json",
+      entity: false,
+      common: [],
+      id_from: "none",
+      required: [
+        "hosts"
+      ],
+      enums: {},
+      strict_enums: false,
+      append_only: false,
+      append_only_log: false,
+      line_requires_one_of: null,
+      history_by_date: null,
+      field_aliases: {},
+      derived: false,
+      doc: null,
+      kind_aliases: [],
+      listed: false
+    },
     "document-index": {
       source: "core",
       patterns: [
@@ -35226,6 +35250,10 @@ var registry_default = {
     [
       "tenders/profiles/<id>.yaml",
       "tender-profile"
+    ],
+    [
+      "automation/hosts.json",
+      "automation-hosts"
     ],
     [
       "automation/tasks.yaml",
@@ -49214,8 +49242,8 @@ AFTER: update state.json harvest_cursors.calendar to the current ISO timestamp; 
 };
 var system_map_generated_default = {
   schema_version: 1,
-  generated_at: "2026-10-27T19:48:25Z",
-  plugin_version: "5.7.3",
+  generated_at: "2026-10-27T20:32:48Z",
+  plugin_version: "5.7.4",
   columns: [
     {
       id: "sources",
@@ -49316,6 +49344,13 @@ var system_map_generated_default = {
       column: "sources",
       label: "GitHub",
       desc: "Harvested for activity; also the private state hub each project syncs to."
+    },
+    {
+      id: "source:git",
+      kind: "source",
+      column: "sources",
+      label: "Local git clone",
+      desc: "A repository cloned on the person's machine (manifest surfaces.github.local_repos), read with plain git, read-only: commits digested per day, tags."
     },
     {
       id: "source:web",
@@ -49603,12 +49638,22 @@ var system_map_generated_default = {
       sink: false
     },
     {
+      id: "substrate:automation-hosts",
+      kind: "substrate",
+      column: "control",
+      label: "automation/hosts.json",
+      desc: "Which host fires this project's tick (Desktop task, routine, launchd, cron, Task Scheduler): what was installed, where, when, by whom. Written by project-scheduler host on a yes; read to say whether a host exists and is alive.",
+      path: "project-state/automation/hosts.json",
+      capability: null,
+      sink: false
+    },
+    {
       id: "control:scheduler",
       kind: "control",
       column: "control",
       label: "Scheduler host",
-      sub: "kanban \xB7 cron tick \xB7 Desktop fan-out \xB7 appliance",
-      desc: "Whatever fires the tick: the kanban in-app scheduler, the cron-curled /api/cron/tick, the three fan-out Claude Desktop scheduled tasks looping the workspace registry (operated by /project-fanout), or the keep-state appliance headless runner."
+      sub: "kanban \xB7 cron tick \xB7 Desktop fan-out \xB7 per-project host \xB7 cloud \xB7 appliance",
+      desc: "Whatever fires the tick: the kanban in-app scheduler, the cron-curled /api/cron/tick, the three fan-out Claude Desktop scheduled tasks looping the workspace registry (operated by /project-fanout), a plugin-only project's own host (Desktop task, routine, launchd, cron or Task Scheduler, set up by /project-scheduler host and recorded in automation/hosts.json), the cloud scheduler, or the keep-state appliance headless runner."
     },
     {
       id: "skill:grant-ingestor",
@@ -49867,7 +49912,7 @@ var system_map_generated_default = {
       kind: "skill",
       column: "ingest",
       label: "project-harvester",
-      desc: "Harvest project signals from Slack, Gmail, Google Docs, Jira, Confluence, Linear, GitHub into the project inbox \u2014 'harvest', 'pull in what happened', 'check Slack and email for the project', 'harvest my email for <project> now'.",
+      desc: "Harvest project signals from Slack, Gmail, Google Docs, Jira, Confluence, Linear, GitHub or a local clone into the project inbox \u2014 'harvest', 'pull in what happened', 'check Slack and email for the project', 'harvest my email for <project> now'.",
       path: "skills/project-harvester",
       tier: "P3",
       capability: null,
@@ -50035,7 +50080,7 @@ var system_map_generated_default = {
       kind: "skill",
       column: "control",
       label: "project-scheduler",
-      desc: "Change when things happen \u2014 'move the weekly report to Fridays', 'add a monthly review', 'what's scheduled this week'. Conversational edits to automation/tasks.yaml, proposed before applied.",
+      desc: "Change when things happen, or make them run on their own \u2014 'move the weekly report to Fridays', 'what's scheduled', 'make the tick run automatically', 'is anything firing'. Edits automation/tasks.yaml; installs a host only on a yes.",
       path: "skills/project-scheduler",
       tier: "P2",
       capability: null,
@@ -51222,6 +51267,11 @@ var system_map_generated_default = {
       target: "control:scheduler"
     },
     {
+      kind: "read",
+      source: "substrate:automation-hosts",
+      target: "control:scheduler"
+    },
+    {
       kind: "dispatch",
       source: "control:scheduler",
       target: "skill:project-orchestrator"
@@ -51812,6 +51862,11 @@ var system_map_generated_default = {
       target: "skill:project-harvester"
     },
     {
+      kind: "harvest",
+      source: "source:git",
+      target: "skill:project-harvester"
+    },
+    {
       kind: "read",
       source: "substrate:manifest",
       target: "skill:project-harvester"
@@ -52247,6 +52302,11 @@ var system_map_generated_default = {
       target: "substrate:log"
     },
     {
+      kind: "harvest",
+      source: "source:operator",
+      target: "skill:project-scheduler"
+    },
+    {
       kind: "read",
       source: "substrate:reporting-matrix",
       target: "skill:project-scheduler"
@@ -52262,9 +52322,24 @@ var system_map_generated_default = {
       target: "skill:project-scheduler"
     },
     {
+      kind: "read",
+      source: "substrate:log",
+      target: "skill:project-scheduler"
+    },
+    {
       kind: "rw",
       source: "skill:project-scheduler",
       target: "substrate:automation-tasks"
+    },
+    {
+      kind: "rw",
+      source: "skill:project-scheduler",
+      target: "substrate:automation-hosts"
+    },
+    {
+      kind: "deliver",
+      source: "skill:project-scheduler",
+      target: "surface:chat"
     },
     {
       kind: "rw",
@@ -56001,6 +56076,7 @@ var system_map_generated_default = {
         requires: [
           "memory",
           "python",
+          "git",
           "local-fs"
         ],
         targets: [
@@ -56008,6 +56084,7 @@ var system_map_generated_default = {
         ],
         missing_for: {
           "claude-ai": [
+            "git",
             "local-fs",
             "python"
           ],
@@ -56020,7 +56097,9 @@ var system_map_generated_default = {
       "project-harvester": {
         requires: [
           "memory",
+          "python",
           "shell",
+          "git",
           "connector:slack",
           "connector:gmail",
           "connector:gdocs",
@@ -56036,6 +56115,8 @@ var system_map_generated_default = {
         ],
         missing_for: {
           "claude-ai": [
+            "git",
+            "python",
             "shell"
           ]
         },
@@ -56215,14 +56296,22 @@ var system_map_generated_default = {
       },
       "project-scheduler": {
         requires: [
-          "memory"
+          "memory",
+          "python",
+          "local-fs"
         ],
         targets: [
-          "local",
-          "claude-ai",
-          "runner"
+          "local"
         ],
-        missing_for: {},
+        missing_for: {
+          "claude-ai": [
+            "local-fs",
+            "python"
+          ],
+          runner: [
+            "local-fs"
+          ]
+        },
         binding: null
       },
       "project-sred-reviewer": {
@@ -56562,14 +56651,14 @@ var system_map_generated_default = {
   },
   counts: {
     skills: 72,
-    substrate: 25,
+    substrate: 26,
     reports: 28,
     surfaces: 11,
-    sources: 14,
+    sources: 15,
     packs: 21,
     capabilities: 5,
     matrix_entries: 77,
-    edges: 641
+    edges: 647
   },
   warnings: []
 };
@@ -61063,7 +61152,7 @@ function summary(e) {
   return out;
 }
 function buildServer(store2, { audit, control, principal: principal2, transfer, registrars = [], readOnly: readOnly2 = false, exportOnly = false, onlyTools = null, surfaces = null } = {}) {
-  const server2 = new McpServer({ name: "project-state", version: "5.7.3" ? "5.7.3" : "0.1.0" }, {
+  const server2 = new McpServer({ name: "project-state", version: "5.7.4" ? "5.7.4" : "0.1.0" }, {
     // The local server (the plugin's, over folders on this machine) and the cloud one share every tool but not their
     // rules: until 2026-09-28 the local one sent the cloud's text, telling Claude that only projects whose home is
     // "server" take writes, which is every project the local server does not serve.

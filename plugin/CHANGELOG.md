@@ -1,5 +1,41 @@
 # Changelog
 
+## v5.7.4 - 2026-10-27
+
+A plugin-only project can run its daily tick on its own, SR&ED records can be checked by a script, and the harvester
+reads a git clone on your own machine. These close the last gaps from a pilot partner's first SR&ED run.
+
+### Added
+- **A host for the daily tick in a plugin-only install** (#109). `project-scheduler host setup` installs what runs
+  `project-orchestrator tick` for one project: a Claude Desktop scheduled task, a claude.ai routine (for a project the
+  cloud can reach), or the operating system's scheduler running Claude Code headless (launchd on macOS, cron on Linux,
+  Task Scheduler on Windows). It shows the exact artifact and installs nothing without a yes. Headless runs are limited
+  to a fixed tool list with no mail or chat connector and a per-run budget cap. What was installed is recorded in
+  `automation/hosts.json`, and `project-scheduler host` reports when tick last ran and from where.
+- **An executable SR&ED validator** (#117), `capabilities/sred/validator/scripts/check.py`, shipped with the
+  capability. It checks the spec's validator rules, the TU → EX → ADV links, the evidence log (back-fill flags,
+  excerpts for tier-2 records, `corrects:` targets), cost worksheets, `state/sred.json`, inbox proposals, and the
+  `revisions:` and `review_notes` shapes. Findings carry a severity and a rule id; `--json` for machines. Exit 0 with
+  no failures, 1 on any failure, 2 on a usage or input error. `gap_analysis`, `quarterly_review` and the SR&ED
+  reviewer run it. It needs PyYAML and writes nothing.
+- **Harvesting a local git clone** (#118). `surfaces.github.local_repos: [{path, name, branch}]` harvests commits
+  from a repository on disk, one digest per repository per day, with its own cursor (`git`) and dedup keys. A
+  read-only helper (`skills/project-harvester/scripts/git_digest.py`) runs only `git log`-style reads and never
+  fetches, pulls or writes. A clone has no pull requests, issues or CI results, so those are skipped; tags stand in
+  for releases. Local commits join the SR&ED tier-1 sweep, referenced as `<name>@<sha>`.
+
+### Changed
+- **`project-orchestrator tick` catches up the current period.** A task is due once its moment in the current period
+  has passed and the period has no recorded run, the same rule as the app's own scheduler. A tick that fires late —
+  a laptop asleep on Monday — now produces Monday's weekly report on Tuesday instead of skipping the week. Periods that
+  passed entirely with no tick are not back-filled.
+- **Every tick writes an `orchestrator.tick` entry**, with the task, period, generator and host, and one
+  `dispatched: false` entry when nothing was due, so a quiet tick can be told apart from no tick.
+
+### Fixed
+- **The SR&ED sample project** had an entry logged late without `backfilled: true` and a cluster proposal using
+  record types outside the vocabulary; the validator found both.
+
 ## v5.7.3 - 2026-10-27
 
 SR&ED evidence can be confirmed and costs rolled up, the SR&ED dashboard reads every record, and the plugin no

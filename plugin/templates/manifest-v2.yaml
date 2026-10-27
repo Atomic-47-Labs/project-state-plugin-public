@@ -115,6 +115,13 @@ surfaces:
       window_past_days: 90
       window_future_days: 180
       prune_out_of_scope: true  # remove previously imported gcal events that no longer match
+  github:                                # harvested by project-harvester (Steps 5e/5f)
+    enabled: false
+    repos: []                            # hosted "owner/repo", via the GitHub connector or gh
+    events: [commits, pulls, releases, issues]
+    branch: ~                            # hosted repos: null = default branch
+    local_repos: []                      # clones on this machine, read-only with plain git; commits + tags only
+                                         #   - {path: "~/code/myrepo", name: myrepo, branch: ~}   # branch ~ = HEAD's
   blog:
     enabled: false
     site_slug: ~

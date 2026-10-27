@@ -4,7 +4,7 @@ description: "Set up and manage who harvests what — 'set up my harvest', 'what
 map:
   tier: P2
   stage: control
-  requires: [memory, python, local-fs]
+  requires: [memory, python, git, local-fs]
   inputs: [operator]
   reads: [manifest, automation-tasks]
   calls: [project-fanout, project-harvester, project-state]
@@ -177,6 +177,15 @@ it eligible and making sure the host fires.
    skips it (*"manifest declares no surfaces"*). Propose the block (channel, Gmail keywords and
    contacts, Drive folder, repos — keys in `project-harvester`, *Manifest keys consumed*) and write
    it through `project-state` only after the person agrees.
+   **Harvest a local clone.** When the code lives in a repository cloned on this machine — no
+   GitHub connector, no `gh`, or a host that isn't GitHub — offer `surfaces.github.local_repos`
+   (`[{path: "~/code/<repo>", name: <repo>, branch: ~}]`, with `github.enabled: true`). Check the
+   path first, read-only: `python3 <project-harvester>/scripts/git_digest.py --repo <path> --since
+   <7 days ago>` must exit 0 (exit 2 names the problem: not a clone's root, unknown branch, not a
+   safe.directory). Say what it gives — commits digested per day, and tags in place of releases;
+   no pull requests, issues or CI results — and that the harvest never fetches or pulls: new
+   commits arrive once the person pulls. The clone must be on the machine that runs the nightly
+   harvest. This is for local projects only; a cloud project's routine reads its own clone.
 2. **Registry.** Not listed by `automation-fanout.py list` at all → `/project-fanout registry`.
    Paused or archived → `/project-fanout resume <id> harvest`, with their agreement.
 3. **The Desktop task.** `MISSING` → create it from `hosts/desktop/project-state-nightly-harvest.md`
@@ -184,7 +193,8 @@ it eligible and making sure the host fires.
    the body below its frontmatter), after confirming. `DRIFT` → `project-fanout check` owns the fix
    (the repo is the source, the task is the copy).
 4. **Connectors.** The Desktop session must have the surface's connector; a missing one is skipped
-   every night and its cursor never moves. Say which.
+   every night and its cursor never moves. Say which. Local clones need no connector, only
+   `git` and `python3` on the machine.
 5. **Prove it:** offer `/project-fanout run harvest <id>` — one project, exactly as the night would.
 
 ## Mode: change ("add Slack to my harvest", "stop harvesting into X")

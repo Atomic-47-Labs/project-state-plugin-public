@@ -38,6 +38,7 @@ memory layer turns that into a place:
 | `reporting-matrix` | `reporting-matrix.yaml` | — | — |  |
 | `branding` | `branding.yaml` | — | — |  |
 | `automation-tasks` | `automation/tasks.yaml` | — | — |  |
+| `automation-hosts` | `automation/hosts.json` | — | hosts |  |
 | `document-index` | `documents/index.yaml`<br>`documents/ingested.yaml` | — | — |  |
 | `event` | `events/<id>.yaml` | file name (or its prefix before a dash) | id, title, date |  |
 | `outbox-card` | `outbox/queue/<id>.meta.yaml`<br>`outbox/<lane>/<id>.meta.yaml` | — | — |  |

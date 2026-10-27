@@ -367,7 +367,19 @@ automation layer to compute, as for every FY (spec §6.1).
 
 ### `gap_analysis()`
 
-Scan all TU/EX/ADV records and evidence log for completeness gaps:
+Run the validator first and build on what it finds; do not re-derive by hand what it already
+checks:
+
+```bash
+python3 capabilities/sred/validator/scripts/check.py <facility>/project-state --json
+```
+
+(In an installed plugin: `<plugin>/capabilities/sred/validator/scripts/check.py`.) It reads only.
+Every `fail` goes into the gap list as High, every `warn` at the severity of the matching row
+below (Medium where no row matches), each with its rule id and file. If Python or PyYAML is
+missing it exits 2 — say so in the report and fall back to the table below by reading.
+
+Then scan all TU/EX/ADV records and evidence log for the judgement gaps the script cannot see:
 
 | Check | Risk if failed |
 |-------|---------------|
@@ -392,7 +404,8 @@ Return a prioritized gap list with recommended actions and deadlines.
 
 Run `gap_analysis()` and produce a structured quarterly review report:
 1. SR&ED substrate summary: TU count, EX count, ADV count, evidence log entry count
-2. Completeness gaps (from gap_analysis)
+2. Completeness gaps (from gap_analysis), opening with the validator's counts (`N fail(s),
+   M warning(s)`) and every `fail` listed by rule id, file and entity
 3. Cost allocation status: are people's time entries current?
 4. 18-month deadline status: days remaining per fiscal year
 5. Milestones completed since last review — any experimental work uncaptured?

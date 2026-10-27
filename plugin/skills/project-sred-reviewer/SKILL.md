@@ -118,7 +118,18 @@ For each ADV, verify:
 
 ### Step 5 — Cross-section traceability
 
-Build the chain: **uncertainty → experiment → result → advancement**
+In Mode A, run the validator first and include its findings in the review:
+
+```bash
+python3 capabilities/sred/validator/scripts/check.py <facility>/project-state --json
+```
+
+(In an installed plugin: `<plugin>/capabilities/sred/validator/scripts/check.py`; it reads only.)
+Its `trace.*`, `ref.*`, `evidence.*` and `ex.*` findings are the mechanical half of Steps 5 and 8:
+cite each by rule id, file and entity rather than re-deriving it, and put every `fail` among the
+biggest audit risks. If it cannot run (exit 2), say so and do this step by reading.
+
+Then build the chain: **uncertainty → experiment → result → advancement**
 
 For each TU:
 - Is there at least one EX? If not: flag as incomplete
@@ -262,6 +273,7 @@ Common CRA objections to simulate:
 11. Is any uncertainty framed company-relative ("new to us") rather than field-relative?
 12. Does any claim rest on work the project's own criteria (`sred/criteria.yaml`) declare routine?
 13. Is any experiment evidenced solely by tier-2 records (Slack, Docs, meeting notes)? Flag as weak — recommend tier-1 anchoring (Jira, Confluence version, commit, test output) while the records still exist.
+14. Does the validator (`validator/scripts/check.py`) report any `fail`? Each one is listed in the review with its rule id.
 
 ## Integration
 
