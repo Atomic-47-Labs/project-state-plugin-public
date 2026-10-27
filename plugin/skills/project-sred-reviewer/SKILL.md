@@ -74,7 +74,9 @@ For each TU, test whether it is:
 | "our team had never..." / "we didn't have a way to..." | **Company-relative framing — "new to us" is ineligible; the standard-practice test is field-level** | "No established method in the field existed for..." |
 
 **Check against the criteria layers** (when present): critique each TU against the company
-baseline and exemplars (pack `innovation-criteria.yaml`) and the project criteria
+baseline and exemplars (`sred/company-criteria.yaml`, else a forked pack's filled
+`innovation-criteria.yaml`; the shipped profile is a blank template — if only placeholders
+are found, say no company lens is declared and skip this half) and the project criteria
 (`sred/criteria.yaml`). Flag any TU built on work the criteria declare routine — either the
 claim or the criteria is wrong, and the discrepancy must be resolved on the record, not
 papered over. Flag any `standard_practice_gap` that reads company-relative per the Layer 0
@@ -265,7 +267,18 @@ Common CRA objections to simulate:
 
 - **project-sred-tracker** — primary input source (TU/EX/ADV entities + evidence log); this skill is called after tracker generates the T661 narrative draft
 - **project-funder-reporting** — reporting matrix `sred.t661-review` entry triggers this skill before the advisor handoff package is prepared
-- **project-state** — review findings can be written back to TU/EX/ADV records as `review_notes`
+- **project-state** — review findings can be written back to TU/EX/ADV records as `review_notes`, one structured item per finding (`docs/SRED-CAPABILITY-SPEC.md` §4.2, schema `review_note`):
+
+  ```yaml
+  review_notes:
+    - date: 2026-09-20
+      by: project-sred-reviewer
+      severity: high          # high | medium | low — audit risk to the record, never eligibility
+      finding: Section F cites a 0.5% drop rate with no build or test record behind it.
+      status: open            # open | resolved; a resolved note gains `resolution:`
+  ```
+
+  Append notes; never rewrite an earlier one. Plain-string notes from older reviews stay valid.
 - **project-notifier** — review verdict can be routed to SR&ED lead
 
 ## Reference

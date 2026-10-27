@@ -92,6 +92,7 @@ memory layer turns that into a place:
 | `sred:evidence-log` | `sred/evidence-log.ndjson` | — | — | append-only log |
 | `sred:sred.json` | `state/sred.json` | — | — |  |
 | `sred:criteria.yaml` | `sred/criteria.yaml` | — | — |  |
+| `sred:company-criteria.yaml` | `sred/company-criteria.yaml` | — | — |  |
 | `tender` | `tenders/t-YYYY-NNNN.yaml` | file name (or its prefix before a dash) | id, title, source, dates, workflow |  |
 | `tender-profile` | `tenders/profiles/<id>.yaml` | file name (or its prefix before a dash) | id, name, enabled |  |
 | `tender:events` | `tenders/events.ndjson` | — | — | append-only log |

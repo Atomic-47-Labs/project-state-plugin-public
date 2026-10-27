@@ -22,7 +22,7 @@ capability is enabled, and may only fail records in the `sred` namespace. Normat
 | 12 | Enabled `version:` in the manifest block ≠ installed plugin version | warn |
 | 13 | Evidence entry with `logged_at - date > 7 days` and no `backfilled: true` | fail |
 | 14 | `sred/inbox/` candidate stubs older than 90 days (capture discipline decaying) | warn |
-| 15 | `sred/criteria.yaml` parse + schema shape; an area listed in both `candidate_uncertainty_areas` and `declared_routine` | fail |
+| 15 | `sred/criteria.yaml` and `sred/company-criteria.yaml` parse + schema shape; an area listed in both `candidate_uncertainty_areas` and `declared_routine` | fail |
 | 16 | Criteria contradicting Layer 0 (`schema/eligibility-baseline.yaml`) — e.g. a candidate area matching `not_eligible_regardless_of_criteria` | fail |
 | 17 | Criteria `status: draft` older than 90 days, or `last_refreshed` older than 2 quarters | warn |
 | 18 | TU whose `linked_milestones` fall in a `declared_routine` area (criteria and capture disagree — one of them is wrong) | warn |

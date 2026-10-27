@@ -79,6 +79,7 @@ feedback:
   default_labels: ["bug"]
   label_map: { bug: [bug], enhancement: [enhancement], question: [question], docs: [documentation] }
   file_mode: direct          # direct until spec piece 5 (queue action) lands; then queue
+  data_risk_autofile: false  # true lets severity: data-risk records skip the confirmation pause
   auto_capture:
     curator_flag: true       # honor action_flags: [seed-issue]
     skill_errors: false      # opt-in; drains logs/feedback-candidates.ndjson
@@ -114,8 +115,14 @@ or `harvest`.
 Render the issue body (template below). In `file_mode: direct`: show the drafted issue to the
 user, get explicit confirmation, run `gh issue create`, write `github_issue` + `github_url`
 back, `status: filed`, log `feedback.filed`. A record that already has `github_issue` is
-**updated** (`gh issue edit` / comment), never re-created. `severity: data-risk` records may
-file without the confirmation pause — with a loud log line — per spec §9 proposal.
+**updated** (`gh issue edit` / comment), never re-created.
+
+`severity: data-risk` records pause for confirmation like any other. Only when the manifest sets
+`feedback.data_risk_autofile: true` may they file without the pause — and then with a loud log
+line (`feedback.filed` carrying `autofiled: true, reason: data-risk`) and a line in your reply
+naming the issue URL. The setting is absent or `false` by default: for a client org an
+unprompted outbound GitHub issue is a surprise, and an operator who wants the fast path turns
+it on deliberately (spec §9.2).
 
 When piece 5 lands, default switches to queueing an outbox card (`kind: github_issue`) and the
 queue's approve action performs the create.
@@ -158,8 +165,8 @@ _Registered from project-state feedback record FB-NNN._
   the record, it doesn't rewrite the report.
 - **Verify before filing when the code is readable.** Every claim in a filed issue carries a
   file:line citation or an explicit "unverified" marker.
-- **Filing is outward.** Direct mode requires explicit user confirmation per filing session
-  (data-risk severity excepted, loudly).
+- **Filing is outward.** Direct mode requires explicit user confirmation per filing session.
+  Data-risk severity skips it only under `feedback.data_risk_autofile: true`, and loudly.
 - **This is not a support desk.** Pilot support threads route per the P-SPP D6 decision; only
   product defects/requests become FB records.
 
