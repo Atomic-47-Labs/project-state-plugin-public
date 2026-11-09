@@ -17744,7 +17744,6 @@ for (const p of list.projects) {
   const project = p.project;
   for (const t of VIEWS) await rec(t, { project });
   for (const kind of ["milestones", "risks", "decisions", "lessons"]) await rec("view_intel", { project, kind });
-  for (const days of [30, 90, 180]) await rec("view_scoreboard", { project, days });
   const act = await rec("view_activity", { project, days: 60 });
   for (const f of act?.families || []) await rec("view_activity", { project, days: 60, family: f.id });
   for (const cap of p.capabilities || []) {

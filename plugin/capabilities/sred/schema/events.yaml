@@ -42,6 +42,9 @@ events:
   - id: "sred.claim.status-changed"
     emitted: "per-FY claim status transition (human-driven for filed/waived)"
     payload: [fy, from, to]
+  - id: "sred.fiscal-year.opened"
+    emitted: "a fiscal year added to state/sred.json with its computed target and hard deadline (at enable, or when fiscal_year_end is first set)"
+    payload: [fy, fy_end, target_date, hard_deadline]
   - id: "sred.deadline.warning"
     emitted: "escalation tier crossed (180d default)"
     payload: [fy, days_to_hard_deadline]

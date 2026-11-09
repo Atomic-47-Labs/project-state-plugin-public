@@ -6,7 +6,7 @@ map:
   stage: ingest
   requires: [memory, python, local-fs]
   inputs: [operator]
-  writes: [manifest, phases, reporting-matrix, milestones, risks, log]
+  writes: [manifest, state, phases, reporting-matrix, people, documents, milestones, risks, log]
 ---
 
 # Project Scaffolder
@@ -339,15 +339,23 @@ Then after each answer: `Got it. Next:`
 - Sub-section: **Consortium members** — repeating group:
   - Org name + role (member / partner / advisor) + contact email
   - "+ Add member" button
-- Sub-section: **Team sharing model** — 3 OptionCards:
+- Sub-section: **Team sharing model** — 3 OptionCards, or 4 when the cloud is offered (below):
 
   | Model | Description |
   |-------|-------------|
   | **Git** *(recommended)* | `project-state/` lives in a git repo. `project-git` handles checkpointing and sync. Append-only logs merge without conflicts. |
   | **Shared drive** | Dropbox / Google Drive / OneDrive. No git. Advisory lockfiles handle concurrency. |
   | **Single user** | One user, local only. No sharing needed. |
+  | **Cloud** | Lives on the Project State server from its first write. Nothing is written on this machine. The team opens it through the Project State connector and the Console. |
 
 - NavRow: ← Back | Continue →
+
+**When to offer *Cloud*.** Only when the Project State connector is present in the session and offers
+`admin_project`, and `whoami` shows the person as an admin of at least one org (or a superadmin). Creating a
+cloud project is an org-admin action (`docs/PROJECT-CREATE-SPEC.md` §2.2); a member who wants one scaffolds on
+disk and asks an admin to move it in. When the person picks *Cloud*, ask which org if they administer more than
+one (list them from `whoami`; never guess), and remember `org` for Steps 6 and 7. A project made in the wrong org
+is hard to move, which is why Step 6 shows it again.
 
 **Markdown output:**
 ```
@@ -362,6 +370,7 @@ Then after each answer: `Got it. Next:`
   | 1 | Git ✓         | project-state/ in a git repo — recommended       |
   | 2 | Shared drive  | Dropbox / GDrive / OneDrive, no git              |
   | 3 | Single user   | Local only                                       |
+  | 4 | Cloud         | On the Project State server (admins; only when the connector is present) |
 
 > Sharing model [default: 1]:
 ```
@@ -477,6 +486,7 @@ Review your configuration. Nothing is written until you confirm.
   Downloads:  [N under .cache/ | none | not asked]
   Sharing:    [model]
   Git:        [yes/no]
+  Target:     [org/project in the cloud — only for Cloud]
 
 ```mermaid
 graph TD
@@ -493,11 +503,58 @@ graph TD
 >
 ```
 
+**For *Cloud*, the confirmation names the target.** Replace the `Git` row with `Target: <org>/<project> in the
+cloud` and the first choice with `**1** Create <org>/<project> in the cloud`. Accept only that choice, after the
+person has seen the org; "yes" to a question that did not name the org is not consent. Drop `.gitattributes` and
+`.gitignore` from the preview: nothing is written on this machine.
+
 ---
 
 ### Step 7: Build Output (post-confirm)
 
 Triggered immediately after the user confirms in Step 6. Write all files now.
+
+**Never write the facility by hand.** Turn the answers into one intake record and hand it to the scaffold, which
+builds the manifest, `state.json`, the phase manifests, people, the document index, the log and the empty kind
+directories, then seeds the matrix and the draft cards — the same code on disk and in the cloud
+(`docs/PROJECT-CREATE-SPEC.md` §2.1). Hand-writing it made two runs of this wizard produce differently shaped
+facilities, and left `customer.{customer_id}` unfilled in the matrix.
+
+| Wizard answer | Intake record key |
+|---|---|
+| Step 1 work type / accountability / secondary packs | `work_pack`, `accountability_packs`, `secondary_work_packs` |
+| Step 2 preset, starting phase, anchor date, lifecycle | `phases: {preset, start, anchor_date, lifecycle}` |
+| Step 2 timezone | `timezone` (IANA; required) |
+| Step 2 pack questions (`asks:`) | `answers: {<dotted key>: <answer>}` |
+| Step 2/5 heavy downloads | `caches` |
+| Step 3 short name | the project name (`--name`, or `project` for the cloud) |
+| Step 3 long name, one-liner, dates | `project: {long_name, one_liner, start_date, end_date}` |
+| Step 3 funder / sponsor / customer org | `stakeholders: [{id: <group>.<slug>, organization, role, contacts}]` — a `customer.<slug>` for any client pack |
+| Step 3 Project Lead, Step 4 consortium contacts | `people: [{full_name, email, organization, role, stakeholder_group}]` |
+| Step 4 lead organization | `lead_org` |
+| Step 5 surfaces | `surfaces: {slack: {channels…}, gmail: {from_identity}, google_calendar: {calendar_id, harvest}}` |
+| Step 3 proposal / LOI and any documents named | `documents: [{title, type, status, location}]` — links only, nothing is fetched |
+
+Decisions and risks the person raised along the way are **not** part of the intake: write them straight after,
+through `project-state` (`entity_put` + `log_append` for a cloud project), so each goes through the kind registry.
+
+**Disk (Git, Shared drive, Single user).** Write the intake record to a scratch file outside the project (never inside
+`project-state/`), then:
+
+```
+python3 <plugin>/skills/project-scaffolder/scripts/seed_pack.py scaffold \
+  --state <project root>/project-state --intake <intake.json> --name <slug> --json
+```
+
+Exit 2 means the record was refused, with every reason in `errors` — say them, go back to the step that owns each,
+and run it again. Nothing is written on a refusal or a failure (the scaffold builds in a scratch directory beside
+`project-state/` and moves it into place only when it is complete). Then git (below), if the git model was chosen.
+
+**Cloud.** Call the connector's `admin_project` with `action: "create"`, the `org` confirmed in Step 6, `project`
+(the short name) and `intake`. A refusal returns `created: false` and `errors`: same handling as above. On success
+it returns the file count, what was seeded and `next`; show the result card with `<org>/<project>` instead of paths,
+skip Git initialization, and offer: review the seeded milestones and risks in the Queue, give people access
+(`admin_access`), open the Console. Nothing exists on this machine afterwards, and nothing needs cleaning up.
 
 **HTML artifact:**
 - Brief animated progress message: "Scaffolding your project..."
@@ -588,8 +645,11 @@ If shared-drive model: skip git entirely. Note in Step 7 output: "Git checkpoint
   the premise, not a mistake. Same rule and same word as capability `enable` step 5. A blanket abort
   broke `project-onboarding`'s re-orientation flow, which calls this skill in Chapter 8 against a
   facility that already exists (FB-001).
-- **Never overwrite existing files.**
-- **Atomic failure.** If scaffolding aborts mid-way, clean up anything partially created.
+- **Never overwrite existing files.** `seed_pack.py scaffold` refuses a `project-state/` that already holds
+  anything, so re-orientation of a live facility (the intake-record path below) never calls it: it adds only
+  the missing pieces, by hand, as before.
+- **Atomic failure.** The scaffold builds in a scratch directory and moves it into place only when complete; in
+  the cloud, `admin_project create` stages, verifies and swaps the same way. A refusal leaves nothing.
 - **Surface-aware.** Detect HTML vs. markdown mode before Step 1 and stay consistent throughout all steps.
 - **One step at a time.** Generate one artifact or one markdown step, wait for response, then generate the next. Do not bundle multiple steps.
 
@@ -608,6 +668,10 @@ intake record as structured input. Do not re-ask questions that have already bee
 mode the wizard does not run — every value it would have asked for is supplied — and an existing
 `project-state/` is **adopted** rather than refused, because onboarding also serves re-orientation of
 a live facility.
+
+When the intake record says the project should live in the cloud (sharing *Cloud*, with its org), Step 7's
+cloud path applies: confirm `<org>/<project>` with the person first, even though the other answers were
+captured upstream — that one question is never skipped.
 
 This contract existed and worked for months while documented only in the caller. It is written here
 because a callee that refuses its own documented caller is not discoverable from either side alone

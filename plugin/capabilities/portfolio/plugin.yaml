@@ -2,6 +2,8 @@ plugin:
   id: "portfolio"
   name: "Portfolio — cross-project understanding, query and synthesis"
   version: "1.0.0"
+  # one sentence for a buyer (Admin → Capabilities; admin_capability returns it as `pitch`)
+  pitch: "See every project you oversee in one place, and ask questions answered from each project's own record, with sources."
   type: capability
   description: |
     Teaches an org-level Project to understand a set of member projects from their own

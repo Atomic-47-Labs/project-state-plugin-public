@@ -1,4 +1,17 @@
 {
-  "note": "Root public keys that certify Project State directory and server keys (docs/DIRECTORY-AND-LICENCE-SPEC.md §4). Empty until the root ceremony: while it is empty nothing verifies, and a server given PS_DIRECTORY_URL refuses to start. The named Atomic 47 root holders add the production root key here at that ceremony, from the root-public.json that services/state-mcp/bin/root-sign.mjs keygen wrote on their offline machine, and it ships in the next release.",
-  "keys": []
+  "note": "Atomic 47 root keys: Fulvio Ciano (kid e1781a9adb3e5125) and David Olsson (kid 33ce2c12b863381a), root key ceremony 2026-10-29. Each holder keeps the private half offline on encrypted USB keys. Replace a key only by a new ceremony.",
+  "keys": [
+    {
+      "kid": "e1781a9adb3e5125",
+      "kty": "RSA",
+      "n": "nqFNxiG8GuteA5BF5DZB7pyz3jOanCzPUAbBbixulVogz2rn6UdE8E9RNmlhwfkqrFNOvKPfzb1YKshHUJaymPx6VGY8aLAnNgE7vONMUdVphlD8wR_BKRKIOMGBNHdf1UcPclYFP0DOmAqf_09gKJHzfwk_E6QbJmemIzb56u_PKhhUsoZXglgTDPq9Qcon8tGZ8znBjU0eFdWhXg1q13lVyd5o8uDsDsEa4H2cU74p6immHc9hbCu6EqZTMfX4d0FClSPEnU5EEsoI8J27GMi0UY-BW-w1mo8ppFwXqEF5VMrf3bZmsL0fUmT8j03uXlA-jPepInAfvZ3s5mMggZctRJqmQITLFQFmzpnh8iSVl9t6VQLS8-iaQHeGZQnsITd6foM9NHwtjTeagwUP1C6sWAXGg6NtnYXP1IJZchlbaHdNLL5BucfzbiBITjBjV8MZqf9ZuLn_2nRFNsloKb97QOGL0px21zlK8F4bXSHoiOomurrAtF5nLs9lVFbx",
+      "e": "AQAB"
+    },
+    {
+      "kid": "33ce2c12b863381a",
+      "kty": "RSA",
+      "n": "lgWthjQ27J_9P75BxWZsyi8oNAo3L-SUzOxnBGi_EhIBHNaV5naEDzJ-tEAXDcJI-pTUeT1XoaaPPiVQcmshl-yZGuA95qm7MGzIUxR_79qK5nIxEbnNbzYEHaMYGND8dkmIzWCNnUlibpE652S2mXIbqvZZUJ9LOroF5p5E07NNXbYH9pWgD1SfP0wlE2o2SE6N4WW1yZyrSqzuKaF1SlObcwCdgPEL-2iWTpYtm4fdDoq3eHvuMS6HVhp4g8Q_RUzRi2pyZACsThJ611xvUO_MjEQpqs9urOigunRMLP6Mb7wxOlvwDUMKMJKy4nGxkxkamycSkexbDOVAxQTVMk1PpTSE0pUFMw1UAlhTR16kFwcxbkdkOAY6d4hEjAEzjgyQOAeACv-OMrXP7nDsHcTWtY_xeRvN5XzIbthonWP7nqFgCRMpwwnIdrLvFET_7Q6tiScpvJ9kErxOUudK-TnqrHNBdc4N98PntCt5rhiVyQ8Ii8W7m2oZqAFS7SVJ",
+      "e": "AQAB"
+    }
+  ]
 }

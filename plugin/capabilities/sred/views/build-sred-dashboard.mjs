@@ -177,9 +177,10 @@ for (const ex of exs) {
       'Work recorded without a declared technological uncertainty behind it.',
       'Link an existing TU or record the uncertainty this work was investigating.');
   }
-  if (arr(ex.evidence_records).length === 0) {
-    finding('high', 'ex-no-evidence', 'Experiment with no evidence records', ex.id,
-      'No contemporaneous records cited. This is the first thing an audit asks for.',
+  // Spec §validator: warn only when the EX cites no records AND no evidence-log entry references it.
+  if (arr(ex.evidence_records).length === 0 && evidenceFor(s(ex.id), 'ex_id').length === 0) {
+    finding('medium', 'ex-no-evidence', 'Experiment with no evidence', ex.id,
+      'No records cited and no evidence-log entry references it. This is the first thing an audit asks for.',
       'Cite commits, test output, design docs or meeting notes dated at the time of the work.');
   }
   if (!s(ex.observations_and_results)) {
@@ -280,8 +281,9 @@ gate('SR&ED advisor engaged', capSred?.advisor?.engaged === true,
   capSred?.advisor?.engaged === true ? s(capSred.advisor.contact) || 'engaged' : 'No qualified advisor named in the manifest — nothing here is an eligibility determination');
 gate('Every uncertainty has an experiment', tus.length > 0 && tus.every((t) => exsForTu(t.id).length > 0),
   `${tus.filter((t) => exsForTu(t.id).length > 0).length} of ${tus.length} uncertainties have at least one linked experiment`);
-gate('Every experiment cites evidence', exs.length > 0 && exs.every((e) => arr(e.evidence_records).length > 0),
-  `${exs.filter((e) => arr(e.evidence_records).length > 0).length} of ${exs.length} experiments cite contemporaneous records`);
+const hasEvidence = (e) => arr(e.evidence_records).length > 0 || evidenceFor(s(e.id), 'ex_id').length > 0;
+gate('Every experiment has evidence', exs.length > 0 && exs.every(hasEvidence),
+  `${exs.filter(hasEvidence).length} of ${exs.length} experiments cite records or appear in the evidence log`);
 gate('Section G has a claim', advs.length > 0,
   advs.length ? `${advs.length} advancement${advs.length === 1 ? '' : 's'} recorded` : 'No advancement recorded — correct only while the core hypotheses stay untested');
 gate('Effort from prospective time records', !effortBasis,
@@ -500,7 +502,8 @@ const DATA = {
   criteria: criteria ? {
     status: s(criteria.status), reviewedBy: s(criteria.reviewed_by) || null, lastRefreshed: s(criteria?.review?.last_refreshed) || null,
     areas: arr(criteria.candidate_uncertainty_areas).map((a) => ({
-      id: s(a.id), label: s(a.label), tus: arr(a.linked_tus).map(s), milestones: arr(a.linked_milestones).map(s),
+      // `area` is the older name for `label`; the validator accepts either (check.py, criteria shape)
+      id: s(a.id), label: s(a.label) || s(a.area), tus: arr(a.linked_tus).map(s), milestones: arr(a.linked_milestones).map(s),
     })),
     routine: arr(criteria.declared_routine).map(s),
   } : null,

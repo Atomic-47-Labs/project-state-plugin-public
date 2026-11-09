@@ -2,6 +2,8 @@ plugin:
   id: "sred"
   name: "SR&ED — Scientific Research & Experimental Development capability"
   version: "1.0.0"
+  # one sentence for a buyer (Admin → Capabilities; admin_capability returns it as `pitch`)
+  pitch: "Capture SR&ED evidence as the work happens, so the annual claim is drafted from your records instead of rebuilt from memory."
   type: capability
   description: |
     Teaches a project to capture SR&ED-eligible work as it happens — technological

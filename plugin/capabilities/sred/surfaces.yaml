@@ -260,6 +260,9 @@ enablement:
   - sred/cost-tracking
   - sred/inbox
   - sred/evidence-log.ndjson
+  # Run after enable and after every setup field the app writes: computes the dated fields of
+  # state/sred.json (the fiscal year, its target and hard deadline) from fiscal_year_end.
+  state_script: views/sred-state.mjs
   state_init:
     schema_version: 1
     counters:

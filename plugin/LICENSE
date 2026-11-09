@@ -1,21 +1,31 @@
-MIT License
+Project State
+Copyright (c) 2026 Atomic47 Labs Inc. All rights reserved.
 
-Copyright (c) 2026 Atomic47 Labs Inc.
+PROPRIETARY AND CONFIDENTIAL
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+This software, including its source code, skills, packs, capability plugins, server, documentation and
+release archives (the "Software"), is the property of Atomic47 Labs Inc. ("Atomic 47") and is licensed,
+not sold.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+1. Licence by agreement only. You may install, run, copy or use the Software only under, and within the
+   scope of, a written agreement with Atomic 47 that grants you that right, such as a Master Services
+   Agreement and its Statement of Work, a pilot agreement or a subscription agreement (the "Agreement").
+   The Agreement governs the term, the permitted users, the number of servers, fees, support, and what
+   happens when it ends. Where this notice and the Agreement differ, the Agreement prevails.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+2. No other rights. Without Atomic 47's prior written consent you may not: copy, modify, translate or
+   create derivative works of the Software beyond what the Agreement permits; sell, sublicense, rent,
+   lend, publish, host for third parties or otherwise distribute it; remove or alter this notice or any
+   licence check, certificate or key that ships with it; or use it to build a competing product.
+
+3. Your data stays yours. Nothing in this notice gives Atomic 47 any right to the content, records or
+   project state you create or store with the Software. Export of that data is governed by the Agreement.
+
+4. Third-party components. The Software includes open-source components, each under its own licence,
+   listed in the package manifests that ship with it. This notice does not change those licences.
+
+5. No warranty outside the Agreement. Except as the Agreement expressly provides, the Software is
+   provided "as is", without warranty of any kind, and Atomic 47 is not liable for any damages arising
+   from its use.
+
+Without an Agreement in force, no licence is granted. For licensing, contact david@atomic47.co.

@@ -2,6 +2,8 @@ plugin:
   id: "tender"
   name: "Tender — public-sector tender discovery, qualification and pursuit"
   version: "1.0.0"
+  # one sentence for a buyer (Admin → Capabilities; admin_capability returns it as `pitch`)
+  pitch: "Find public tenders that fit, decide bid or no-bid on time, and never miss a close date."
   type: capability
   description: |
     Gives a project a continuously operating tender desk: watches Canadian public-sector

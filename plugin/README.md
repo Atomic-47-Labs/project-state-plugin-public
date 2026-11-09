@@ -68,4 +68,4 @@ draft for human review.
 
 ## License
 
-MIT — see [LICENSE](./LICENSE).
+Proprietary: licensed only under a written agreement with Atomic47 Labs Inc. See [LICENSE](./LICENSE).

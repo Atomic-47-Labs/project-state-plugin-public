@@ -8,6 +8,10 @@ dates are *date expressions* (`anchor-120d`, `end-1w`, `50%`). Resolving those i
 arithmetic done by prose drifts - the same reason check-pack-integrity.py exists. So the three
 mechanical steps live here, and project-scaffolder's `seed-pack` / `adopt-seeds` operations call it:
 
+  scaffold 0. a new facility from an intake record (answers, never a manifest): manifest, state.json,
+             one phase manifest per phase of the preset, people, document links, the activity log and
+             the empty kind directories, then step 1 and 2 below. The disk wizard and the cloud server's
+             admin_project create both run this (docs/PROJECT-CREATE-SPEC.md), so the two never drift.
   seed    1. merge every loaded pack's reporting-matrix-defaults into reporting-matrix.yaml
              (an id that already exists is left alone - an operator's edit outranks a pack default)
           2. queue one DRAFT card per pack per seed kind (milestones, risks) into outbox/queue/,
@@ -26,6 +30,8 @@ date, not the pack's.
 
 USAGE
 -----
+    seed_pack.py scaffold --state <new project-state dir> --intake <intake.yaml|json> [--name <slug>]
+                          [--home disk|server] [--dry-run]   (exit 2 and the reasons when the intake is refused)
     seed_pack.py seed  --state <project-state dir> [--today YYYY-MM-DD] [--dry-run] [--no-matrix | --no-seeds]
     seed_pack.py adopt --state <project-state dir> --card <card-id>
     seed_pack.py reanchor --state <project-state dir> [--dry-run]   (after start/end/anchor dates move)
@@ -181,7 +187,36 @@ ENTRY_KEYS = ["id", "stakeholder_group", "report", "cadence", "active_phases", "
               "generator", "profile", "description"]
 
 
-def merge_matrix(state, packs, dry_run):
+PLACEHOLDER = re.compile(r"\{([a-z]+)_id\}")
+
+
+def stakeholder_ids(manifest, group):
+    """The ids under one stakeholder group in the manifest, e.g. customer -> ['city-of-calgary']."""
+    out = []
+    for s in (manifest or {}).get("stakeholders") or []:
+        sid = str((s or {}).get("id") or "")
+        if sid.startswith(group + "."):
+            out.append(sid[len(group) + 1:])
+    return out
+
+
+def fill_group(group, manifest):
+    """Resolve `customer.{customer_id}` to the facility's own customer stakeholder.
+
+    Returns (group, None) or (None, why). A pack default addresses a stakeholder by placeholder because
+    the pack cannot know the customer's id; the facility's manifest does. Writing the placeholder
+    through left `customer.{customer_id}` in five client-services entries (PROJECT-CREATE-SPEC §1).
+    """
+    m = PLACEHOLDER.search(str(group or ""))
+    if not m:
+        return group, None
+    ids = stakeholder_ids(manifest, m.group(1))
+    if not ids:
+        return None, f"needs a {m.group(1)}.<id> stakeholder in the manifest"
+    return PLACEHOLDER.sub(ids[0], str(group)), None
+
+
+def merge_matrix(state, packs, dry_run, manifest=None, skipped=None):
     path = os.path.join(state, "reporting-matrix.yaml")
     text = io.open(path, encoding="utf-8").read() if os.path.exists(path) else MATRIX_HEADER
     existing = {str(e.get("id")) for e in ((yaml.safe_load(text) or {}).get("entries") or [])
@@ -192,10 +227,17 @@ def merge_matrix(state, packs, dry_run):
             eid = str(e.get("id") or slug(e.get("report") or ""))
             if not eid or eid in existing:
                 continue
+            group, why = fill_group(e.get("stakeholder_group"), manifest)
+            if why:
+                if skipped is not None:
+                    skipped.append(f"{pid} matrix entry {eid}: {why}")
+                continue
             entry = {"id": eid}
             for k in ENTRY_KEYS[1:]:
                 if e.get(k) is not None:
                     entry[k] = e[k]
+            if group is not None:
+                entry["stakeholder_group"] = group
             if e.get("skill") and "generator" not in entry:
                 entry["generator"] = e["skill"]
             # `optional: true` in a pack default means opt-in ("if the team wants it"): seed it
@@ -306,7 +348,7 @@ def seed(args):
             continue
         packs.append((pid, pdir, pm))
 
-    added = [] if args.no_matrix else merge_matrix(state, packs, args.dry_run)
+    added = [] if args.no_matrix else merge_matrix(state, packs, args.dry_run, manifest, skipped)
 
     ids, seeded = outbox_ids(state)
     cards = []
@@ -517,6 +559,348 @@ def _state_phase(state):
         return None
 
 
+# ── step 0: scaffold ──────────────────────────────────────────────────────────
+# A new facility from an intake record: answers, never a manifest (PROJECT-CREATE-SPEC §3). One
+# implementation for both homes: project-scaffolder runs it on disk, and the cloud server's
+# admin_project create runs it on a scratch directory and imports the result (§2.1).
+SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,62}$")
+STAKEHOLDER_RE = re.compile(r"^[a-z]+\.[a-z0-9][a-z0-9-]*$")
+SURFACES = ("slack", "gmail", "google_calendar", "gdocs", "github", "blog", "website")
+KIND_DIRS = ("automation", "changes/change-log", "changes/change-orders", "decisions", "documents/inbox",
+             "documents/working", "kpis", "lessons-learned", "milestones", "objectives", "outbox/queue",
+             "outbox/approved", "people", "risks", "wiki")
+COUNTERS = ("change_log_entries", "change_orders", "decisions", "kpis", "milestones", "objectives", "people",
+            "risks", "stops", "wiki_pages")
+DOC_KEYS = ("title", "type", "status", "location", "date", "author", "role", "note")
+PERSON_KEYS = ("full_name", "email", "organization", "role", "stakeholder_group")
+
+
+def _tz_ok(name):
+    try:
+        from zoneinfo import ZoneInfo
+        ZoneInfo(name)
+        return True
+    except ImportError:  # pragma: no cover - Python < 3.9
+        return bool(re.match(r"^[A-Za-z_]+(/[A-Za-z0-9_+-]+)+$|^UTC$", name))
+    except Exception:
+        return False
+
+
+def _set_dotted(d, key, value):
+    parts = key.split(".")
+    for p in parts[:-1]:
+        if not isinstance(d.get(p), dict):
+            d[p] = {}
+        d = d[p]
+    d[parts[-1]] = value
+
+
+def _get_dotted(d, key):
+    for p in key.split("."):
+        if not isinstance(d, dict) or p not in d:
+            return None
+        d = d[p]
+    return d
+
+
+def _pack_manifest(root, pid):
+    pdir = find_pack(root, pid)
+    return (pdir, ry(os.path.join(pdir, "manifest.yaml")) or {}) if pdir else (None, None)
+
+
+def plan_scaffold(intake, root, name):
+    """Check an intake record against the packs and presets; return (plan, errors).
+
+    Every refusal the wizard states in prose is enforced here, once: a capability pack offered as a
+    project pack, a missing or invalid timezone, a preset that needs anchor_date without one, a
+    stakeholder placeholder no stakeholder fills, a required pack question left unanswered.
+    """
+    errors = []
+    intake = intake or {}
+    proj = dict(intake.get("project") or {})
+    phases_in = dict(intake.get("phases") or {})
+    name = name or proj.get("name")
+    if not name or not SLUG_RE.match(str(name)):
+        errors.append("project name must be lowercase letters, digits and dashes (e.g. city-of-calgary-spares-mapping)")
+    if not proj.get("long_name"):
+        errors.append("project.long_name is required")
+    if not intake.get("lead_org"):
+        errors.append("lead_org is required")
+    start, end = as_date(proj.get("start_date")), as_date(proj.get("end_date"))
+    for k in ("start_date", "end_date"):
+        if proj.get(k) not in (None, "") and not as_date(proj.get(k)):
+            errors.append(f"project.{k} must be YYYY-MM-DD")
+    if start and end and end < start:
+        errors.append("project.end_date is before project.start_date")
+
+    # packs: one work pack, any accountability packs, optional secondary work packs; never a capability's
+    packs = []
+    want = [("work_pack", [intake.get("work_pack")] if intake.get("work_pack") else [], "work"),
+            ("accountability_packs", list(intake.get("accountability_packs") or []), "accountability"),
+            ("secondary_work_packs", list(intake.get("secondary_work_packs") or []), "work")]
+    if not intake.get("work_pack"):
+        errors.append("work_pack is required (one axis: work pack, e.g. work-general)")
+    for field, ids, axis in want:
+        for pid in ids:
+            pdir, pm = _pack_manifest(root, str(pid))
+            if not pdir:
+                errors.append(f"{field}: no pack {pid!r}")
+                continue
+            got = (pm.get("pack") or {}).get("axis")
+            if got == "capability":
+                errors.append(f"{field}: {pid} is a capability's bundled pack, not a project pack; create the "
+                              f"project, then enable the capability (e.g. /sred-onboarding)")
+            elif got != axis:
+                errors.append(f"{field}: {pid} is an axis: {got} pack, not {axis}")
+            else:
+                packs.append((str(pid), pdir, pm))
+    loaded = []
+    for pid, _, _ in packs:
+        if pid not in loaded:
+            loaded.append(pid)
+
+    # rhythm: the intake's preset, else the work pack's, else an accountability pack's
+    preset = phases_in.get("preset")
+    if not preset:
+        for pid, _, pm in packs:
+            preset = (pm.get("defaults") or {}).get("preset")
+            if preset:
+                break
+    if not preset:
+        errors.append("phases.preset is required: no loaded pack suggests one")
+    preset_doc = None
+    if preset:
+        ppath = os.path.join(root, "templates", "phase-presets", f"{preset}.yaml")
+        if preset == "custom" or not os.path.exists(ppath):
+            errors.append(f"phases.preset {preset!r} is not a shipped preset (a custom ladder is scaffolded on disk)")
+        else:
+            preset_doc = ry(ppath) or {}
+    ladder = [p for p in (preset_doc or {}).get("phases") or [] if isinstance(p, dict) and p.get("id")]
+    start_phase = phases_in.get("start") or (ladder[0]["id"] if ladder else None)
+    if ladder and start_phase not in [p["id"] for p in ladder]:
+        errors.append(f"phases.start {start_phase!r} is not a phase of {preset} "
+                      f"({', '.join(p['id'] for p in ladder)})")
+    anchor = phases_in.get("anchor_date")
+    if anchor not in (None, "") and not as_date(anchor):
+        errors.append("phases.anchor_date must be YYYY-MM-DD")
+
+    tz = intake.get("timezone") or (intake.get("automation") or {}).get("timezone")
+    if not tz:
+        errors.append("timezone is required (an IANA name such as America/Vancouver); it is the project's, "
+                      "not the machine's, and is never guessed")
+    elif not _tz_ok(str(tz)):
+        errors.append(f"timezone {tz!r} is not an IANA time zone name")
+
+    # lifecycle: the intake's, else terminal when any loaded pack declares it, else unset
+    lifecycle = phases_in.get("lifecycle")
+    if lifecycle not in (None, "terminal", "continuous"):
+        errors.append("phases.lifecycle must be terminal or continuous (or left out)")
+    if lifecycle is None and any((pm.get("defaults") or {}).get("lifecycle") == "terminal" for _, _, pm in packs):
+        lifecycle = "terminal"
+
+    # stakeholders: internal.team from the lead org, then the intake's own
+    stakeholders = [{"id": "internal.team", "organization": intake.get("lead_org"), "role": "Project Team"}]
+    seen = {"internal.team"}
+    for s in intake.get("stakeholders") or []:
+        s = dict(s or {})
+        sid = str(s.get("id") or "")
+        if not STAKEHOLDER_RE.match(sid):
+            errors.append(f"stakeholder id {sid!r} must be <group>.<slug>, e.g. customer.city-of-calgary")
+            continue
+        if sid == "internal.team":
+            stakeholders[0].update({k: v for k, v in s.items() if v is not None})
+            continue
+        if sid in seen:
+            errors.append(f"stakeholder {sid} is listed twice")
+            continue
+        seen.add(sid)
+        stakeholders.append(s)
+
+    people, pids = [], set()
+    for p in intake.get("people") or []:
+        p = dict(p or {})
+        if not p.get("full_name"):
+            errors.append(f"a person needs full_name: {p}")
+            continue
+        pid = slug(p["full_name"])
+        if pid in pids:
+            errors.append(f"two people would both be people/{pid}.yaml")
+            continue
+        if p.get("email") and "@" not in str(p["email"]):
+            errors.append(f"{p['full_name']}: email {p['email']!r} is not an address")
+        if p.get("stakeholder_group") and p["stakeholder_group"] not in seen:
+            errors.append(f"{p['full_name']}: stakeholder_group {p['stakeholder_group']} is not a stakeholder")
+        pids.add(pid)
+        people.append((pid, p))
+
+    docs = []
+    for d in intake.get("documents") or []:
+        d = dict(d or {})
+        if not d.get("title"):
+            errors.append(f"a document needs a title: {d}")
+            continue
+        docs.append({k: d[k] for k in DOC_KEYS if d.get(k) not in (None, "")})
+
+    surfaces = {k: {"enabled": False} for k in SURFACES}
+    for k, v in (intake.get("surfaces") or {}).items():
+        if k not in SURFACES:
+            errors.append(f"surfaces.{k} is not a surface ({', '.join(SURFACES)})")
+            continue
+        conf = dict(v or {})
+        conf.setdefault("enabled", True)
+        surfaces[k] = {"enabled": conf.pop("enabled"), **conf}
+    surfaces["gmail"]["always_draft"] = True  # never auto-send, whatever the intake says
+
+    manifest = {
+        "schema_version": 2,
+        "manifest_kind": "project",
+        "project": {"name": name, "long_name": proj.get("long_name"), "one_liner": proj.get("one_liner"),
+                    "kind": intake.get("work_pack"), "start_date": start.isoformat() if start else None,
+                    "end_date": end.isoformat() if end else None, "packs_loaded": loaded,
+                    "reporting_matrix_path": "reporting-matrix.yaml"},
+        "stakeholders": stakeholders,
+        "phases": {"preset": preset, "custom_path": None, "current_phase": start_phase,
+                   "anchor_date": as_date(anchor).isoformat() if as_date(anchor) else None},
+        "surfaces": surfaces,
+        "automation": {"enabled": True, "window": {"start": "23:00", "end": "05:00"}, "timezone": tz},
+        "caches": intake.get("caches"),
+    }
+    if lifecycle:
+        manifest["phases"]["lifecycle"] = lifecycle
+
+    # the packs' own questions (`asks:`): answers go to their dotted keys; a required one must be answered
+    asked = {}
+    for pid, _, pm in packs:
+        for a in pm.get("asks") or []:
+            if isinstance(a, dict) and a.get("key"):
+                asked.setdefault(a["key"], (pid, bool(a.get("required"))))
+    for key, value in (intake.get("answers") or {}).items():
+        if key not in asked:
+            errors.append(f"answers.{key}: no loaded pack asks it")
+        elif value not in (None, ""):
+            _set_dotted(manifest, key, value)
+    for key, (pid, required) in asked.items():
+        if required and _get_dotted(manifest, key) in (None, ""):
+            errors.append(f"{pid} asks {key} and it is required")
+    if (preset_doc or {}).get("requires") and "anchor_date" in preset_doc["requires"] \
+            and not manifest["phases"]["anchor_date"]:
+        errors.append(f"{preset} plans back from phases.anchor_date: give the launch or event date")
+
+    # a pack default that addresses customer.{customer_id} needs a customer stakeholder to address
+    for pid, pdir, _ in packs:
+        for e in matrix_defaults(pdir):
+            _, why = fill_group(e.get("stakeholder_group"), manifest)
+            if why:
+                errors.append(f"{pid}'s reporting defaults address {e.get('stakeholder_group')}: {why} "
+                              f"(stakeholders: [{{id: customer.<slug>, organization: …}}])")
+                break
+
+    plan = {"name": name, "manifest": manifest, "ladder": ladder, "start_phase": start_phase, "people": people,
+            "docs": docs, "packs": loaded}
+    return plan, errors
+
+
+def write_scaffold(dest, plan, actor, home, today):
+    """Write the facility into an empty directory `dest`. Returns the relative paths written."""
+    ts = now_iso()
+    written = []
+
+    def put(rel, text):
+        wtext(os.path.join(dest, rel), text)
+        written.append(rel)
+
+    m = plan["manifest"]
+    m["concurrency"] = ({"model": "server", "write_rules": "file-per-entity, frontmatter timestamps, append-only logs",
+                         "lock_ttl_seconds": 300} if home == "server" else
+                        {"model": "shared-drive", "write_rules": "file-per-entity, frontmatter timestamps, advisory "
+                         "lockfiles, append-only logs", "lock_ttl_seconds": 300})
+    m["meta"] = {"schema_version": 2, "created": ts, "created_by": actor, "last_modified": ts,
+                 "last_modified_by": actor}
+    put("manifest.yaml", dump(m))
+
+    state = {"current_phase": plan["start_phase"], "counters": {k: 0 for k in COUNTERS},
+             "last_modified": ts, "last_modified_by": actor}
+    state["counters"]["people"] = len(plan["people"])
+    if m["phases"].get("lifecycle"):
+        state["lifecycle"] = m["phases"]["lifecycle"]
+    put("state.json", json.dumps(state, indent=2) + "\n")
+
+    ids = [p["id"] for p in plan["ladder"]]
+    at = ids.index(plan["start_phase"]) if plan["start_phase"] in ids else 0
+    for i, p in enumerate(plan["ladder"]):
+        put(f"phases/{p['id']}/manifest.yaml", dump({
+            "id": p["id"], "label": p.get("label") or p["id"],
+            "status": "current" if i == at else ("complete" if i < at else "pending"),
+            "gate_in": p.get("gate_in"), "gate_out": p.get("gate_out"),
+            "required_artifacts": list(p.get("required_artifacts") or []),
+            "required_recurring": list(p.get("required_recurring") or []),
+            "entered": today.isoformat() if i == at else None}))
+
+    for pid, p in plan["people"]:
+        doc = {"id": pid, "kind": "person", "created": ts, "created_by": actor, "last_modified": ts,
+               "last_modified_by": actor}
+        doc.update({k: p[k] for k in PERSON_KEYS if p.get(k) not in (None, "")})
+        put(f"people/{pid}.yaml", dump(doc))
+
+    docs = [{"id": f"DOC-{i:03d}", **d, "phase": plan["start_phase"], "origin": "linked",
+             "provenance": {"method": "scaffold", "actor": actor, "at": ts}}
+            for i, d in enumerate(plan["docs"], 1)]
+    put("documents/index.yaml", dump({"schema_version": 2, "documents": docs, "last_modified": ts,
+                                      "last_modified_by": actor}))
+    put("reporting-matrix.yaml", MATRIX_HEADER)
+    for d in KIND_DIRS:
+        put(f"{d}/.gitkeep", "")
+
+    n = plan["name"]
+    log(dest, "project.scaffolded", actor, id=n, home=home,
+        summary=f"facility scaffolded at {plan['start_phase']} ({' + '.join(plan['packs'])}, "
+                f"{m['phases']['preset']}){'; created in the cloud' if home == 'server' else ''}")
+    if plan["people"]:
+        log(dest, "person.added", actor, id=plan["people"][0][0],
+            summary=f"{', '.join(p['full_name'] for _, p in plan['people'])} added")
+    if docs:
+        log(dest, "document.registered", actor, id=docs[0]["id"],
+            summary=f"{len(docs)} document link(s) registered ({docs[0]['id']}..{docs[-1]['id']})")
+    written.append("logs/activity.ndjson")
+    return written
+
+
+def scaffold(args):
+    """Validate the intake, write the facility to a scratch directory beside --state, seed it, then move
+    it into place. A refusal or a failure leaves nothing behind (SKILL.md, Discipline: atomic failure)."""
+    import shutil
+    import tempfile
+    state = os.path.abspath(args.state)
+    if os.path.exists(state) and os.listdir(state):
+        raise SystemExit(f"ERROR  {state} already exists and is not empty: scaffold never overwrites a facility")
+    intake = ry(args.intake) or {}
+    plan, errors = plan_scaffold(intake, args.packs_root, args.name)
+    if errors:
+        return {"ok": False, "errors": errors}
+    if args.dry_run:
+        return {"ok": True, "dry_run": True, "project": plan["name"], "manifest": plan["manifest"]}
+    today = as_date(args.today) or dt.date.today()
+    parent = os.path.dirname(state)
+    os.makedirs(parent, exist_ok=True)
+    tmp = tempfile.mkdtemp(prefix=".scaffold-", dir=parent)
+    try:
+        written = write_scaffold(tmp, plan, args.actor, args.home, today)
+        sargs = argparse.Namespace(state=tmp, packs_root=args.packs_root, actor=args.actor,
+                                   today=today.isoformat(), dry_run=False, no_matrix=False, no_seeds=False)
+        seeded = seed(sargs)
+        if os.path.exists(state):
+            os.rmdir(state)
+        os.rename(tmp, state)
+    except BaseException:
+        shutil.rmtree(tmp, ignore_errors=True)
+        raise
+    files = sorted(os.path.relpath(os.path.join(dp, f), state).replace(os.sep, "/")
+                   for dp, _, fs in os.walk(state) for f in fs)
+    return {"ok": True, "project": plan["name"], "state": state, "home": args.home, "files": files,
+            "seeded": {"matrix": len(seeded["matrix_added"]), "cards": len(seeded["cards"])},
+            "skipped": seeded["skipped"]}
+
+
 NOREPLY = re.compile(r"(^|[.@])no-?reply|users\.noreply\.github\.com$", re.I)
 
 
@@ -542,8 +926,12 @@ def resolve_actor(state):
 
 def main(argv):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("op", choices=["seed", "adopt", "reanchor"])
+    ap.add_argument("op", choices=["scaffold", "seed", "adopt", "reanchor"])
     ap.add_argument("--state", required=True, help="the facility's project-state/ directory")
+    ap.add_argument("--intake", help="scaffold: the intake record (YAML or JSON), PROJECT-CREATE-SPEC §3")
+    ap.add_argument("--name", help="scaffold: the project's short name; default the intake's project.name")
+    ap.add_argument("--home", choices=["disk", "server"], default="disk",
+                    help="scaffold: where the facility will live (sets concurrency.model)")
     ap.add_argument("--packs-root", default=os.environ.get("PROJECT_STATE_ROOT", DEFAULT_ROOT))
     ap.add_argument("--actor", default=None, help="who to record; default resolves per project-state")
     ap.add_argument("--today")
@@ -553,15 +941,33 @@ def main(argv):
     ap.add_argument("--no-seeds", action="store_true", help="skip step 2 (seed cards) - the old seed-matrix")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args(argv)
-    if not os.path.exists(os.path.join(args.state, "manifest.yaml")):
+    if args.op == "scaffold":
+        if not args.intake:
+            raise SystemExit("ERROR  scaffold needs --intake")
+    elif not os.path.exists(os.path.join(args.state, "manifest.yaml")):
         raise SystemExit(f"ERROR  no manifest.yaml in {args.state}")
     if not args.actor:
-        args.actor = resolve_actor(os.path.abspath(args.state))
+        here = os.path.abspath(args.state)
+        args.actor = resolve_actor(here if os.path.isdir(here) else os.path.dirname(here))
     if args.op == "adopt" and not args.card:
         raise SystemExit("ERROR  adopt needs --card")
-    res = {"seed": seed, "adopt": adopt, "reanchor": reanchor}[args.op](args)
+    res = {"scaffold": scaffold, "seed": seed, "adopt": adopt, "reanchor": reanchor}[args.op](args)
     if args.json:
-        print(json.dumps(res, indent=2))
+        print(json.dumps(res, indent=2, default=str))
+        return 0 if res.get("ok", True) else 2
+    elif args.op == "scaffold":
+        if not res["ok"]:
+            print("refused — the intake record needs:")
+            for e in res["errors"]:
+                print(f"  - {e}")
+            return 2
+        if res.get("dry_run"):
+            print(f"would scaffold {res['project']}: intake is valid")
+            return 0
+        print(f"scaffolded {res['project']} at {res['state']} ({len(res['files'])} files, home: {res['home']})")
+        print(f"seeded: {res['seeded']['matrix']} matrix entries, {res['seeded']['cards']} draft card(s)")
+        for s in res["skipped"]:
+            print(f"skipped: {s}")
     elif args.op == "seed":
         print(f"packs: {', '.join(res['packs']) or '(none)'}{'  [dry run]' if res['dry_run'] else ''}")
         print(f"matrix entries added: {len(res['matrix_added'])}  {', '.join(res['matrix_added'])}")

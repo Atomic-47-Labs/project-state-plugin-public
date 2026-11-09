@@ -8,7 +8,6 @@
       "today",
       "dashboard",
       "board",
-      "capabilities",
       "calendar",
       "goals",
       "milestones",
@@ -20,10 +19,8 @@
       "lessons",
       "documents",
       "team",
-      "feedback",
       "matrix",
       "outputs",
-      "tech",
       "queue",
       "gaps",
       "processing",
@@ -31,10 +28,10 @@
       "costing",
       "substrate",
       "activity",
-      "scoreboard",
       "wiki",
       "admin",
       "runs",
+      "server",
       "cap-sred",
       "cap-intel",
       "cap-tender",
@@ -48,7 +45,6 @@
       "view_dashboard",
       "view_board",
       "milestone_update",
-      "view_capabilities",
       "due_between",
       "view_meetings",
       "meeting_save",
@@ -67,10 +63,8 @@
       "document_pin",
       "view_team",
       "person_note",
-      "view_feedback",
       "view_matrix",
       "view_outputs",
-      "view_tech_reports",
       "view_queue",
       "queue_action",
       "view_gaps",
@@ -79,7 +73,6 @@
       "view_costs",
       "view_substrate",
       "view_activity",
-      "view_scoreboard",
       "view_wiki",
       "view_wiki_page",
       "wiki_save",
@@ -88,13 +81,24 @@
       "admin_access",
       "admin_audit",
       "project_transfer",
+      "server_status",
+      "admin_org",
+      "admin_chat",
+      "admin_web",
+      "admin_capability",
+      "admin_plan",
+      "capability_pick",
+      "admin_claude",
+      "admin_project",
       "scheduler_admin",
       "admin_token",
+      "server_usage",
       "view_capability",
+      "capability_request",
       "history",
       "entity_put"
     ],
-    "bytes": 306793
+    "bytes": 434730
   },
   {
     "key": "today",
@@ -109,9 +113,10 @@
       "view_today",
       "get_entity",
       "history",
-      "entity_put"
+      "entity_put",
+      "whoami"
     ],
-    "bytes": 306304
+    "bytes": 434278
   },
   {
     "key": "overview",
@@ -126,9 +131,10 @@
       "view_dashboard",
       "get_entity",
       "history",
-      "entity_put"
+      "entity_put",
+      "whoami"
     ],
-    "bytes": 306300
+    "bytes": 434274
   },
   {
     "key": "milestones",
@@ -144,9 +150,10 @@
       "get_entity",
       "milestone_update",
       "history",
-      "entity_put"
+      "entity_put",
+      "whoami"
     ],
-    "bytes": 306301
+    "bytes": 434275
   },
   {
     "key": "calendar",
@@ -163,9 +170,10 @@
       "view_meetings",
       "meeting_save",
       "history",
-      "entity_put"
+      "entity_put",
+      "whoami"
     ],
-    "bytes": 306318
+    "bytes": 434292
   },
   {
     "key": "risks",
@@ -181,9 +189,10 @@
       "view_intel",
       "get_entity",
       "history",
-      "entity_put"
+      "entity_put",
+      "whoami"
     ],
-    "bytes": 306300
+    "bytes": 434274
   },
   {
     "key": "goals",
@@ -200,9 +209,10 @@
       "kpi_reading",
       "objective_status",
       "history",
-      "entity_put"
+      "entity_put",
+      "whoami"
     ],
-    "bytes": 306280
+    "bytes": 434254
   },
   {
     "key": "reporting",
@@ -214,9 +224,10 @@
     ],
     "tools": [
       "project_list",
-      "view_matrix"
+      "view_matrix",
+      "whoami"
     ],
-    "bytes": 306321
+    "bytes": 434295
   },
   {
     "key": "sred",
@@ -230,10 +241,12 @@
       "project_list",
       "view_capability",
       "get_entity",
+      "capability_request",
+      "whoami",
       "history",
       "entity_put"
     ],
-    "bytes": 306347
+    "bytes": 434321
   },
   {
     "key": "research",
@@ -247,10 +260,12 @@
       "project_list",
       "view_capability",
       "get_entity",
+      "capability_request",
+      "whoami",
       "history",
       "entity_put"
     ],
-    "bytes": 306421
+    "bytes": 434395
   },
   {
     "key": "intel",
@@ -264,10 +279,12 @@
       "project_list",
       "view_capability",
       "get_entity",
+      "capability_request",
+      "whoami",
       "history",
       "entity_put"
     ],
-    "bytes": 306356
+    "bytes": 434330
   },
   {
     "key": "queue",
@@ -283,9 +300,10 @@
       "get_entity",
       "queue_action",
       "history",
-      "entity_put"
+      "entity_put",
+      "whoami"
     ],
-    "bytes": 306306
+    "bytes": 434280
   },
   {
     "key": "gaps",
@@ -300,31 +318,20 @@
       "view_gaps",
       "get_entity",
       "history",
-      "entity_put"
+      "entity_put",
+      "whoami"
     ],
-    "bytes": 306293
-  },
-  {
-    "key": "scoreboard",
-    "file": "ps-scoreboard.html",
-    "title": "Project State Scoreboard",
-    "description": "Whether the project keeps its five promises, measured from its own log, outbox and entities, live from the Project State connector.",
-    "views": [
-      "scoreboard"
-    ],
-    "tools": [
-      "project_list",
-      "view_scoreboard"
-    ],
-    "bytes": 306332
+    "bytes": 434267
   },
   {
     "key": "admin",
     "file": "ps-admin.html",
     "title": "Project State Admin",
-    "description": "Org admin in Claude: add people by email, set their role, give them viewer or editor access to projects, and read the audit log, through the Project State connector.",
+    "description": "The admin, in Claude and at /admin on the server: add people by email, set their role and project access, read the audit log, run the scheduler and its tokens, set the chat, and see the server and its licence, through the Project State connector.",
     "views": [
-      "admin"
+      "admin",
+      "runs",
+      "server"
     ],
     "tools": [
       "project_list",
@@ -333,9 +340,21 @@
       "admin_member",
       "admin_access",
       "admin_audit",
-      "project_transfer"
+      "project_transfer",
+      "server_status",
+      "admin_org",
+      "admin_chat",
+      "admin_web",
+      "admin_capability",
+      "admin_plan",
+      "capability_pick",
+      "admin_claude",
+      "admin_project",
+      "scheduler_admin",
+      "admin_token",
+      "server_usage"
     ],
-    "bytes": 306351
+    "bytes": 434423
   },
   {
     "key": "runs",
@@ -350,9 +369,10 @@
       "admin_overview",
       "scheduler_admin",
       "admin_token",
+      "server_usage",
       "whoami"
     ],
-    "bytes": 306404
+    "bytes": 434378
   },
   {
     "key": "harvest",
@@ -368,7 +388,7 @@
       "harvest_context",
       "whoami"
     ],
-    "bytes": 306423
+    "bytes": 434397
   },
   {
     "key": "inputs",
@@ -384,8 +404,9 @@
       "get_entity",
       "inbox_action",
       "history",
-      "entity_put"
+      "entity_put",
+      "whoami"
     ],
-    "bytes": 306311
+    "bytes": 434285
   }
 ]

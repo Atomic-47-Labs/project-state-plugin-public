@@ -102,7 +102,7 @@ var require_code = __commonJS({
     }
     exports._ = _;
     var plus = new _Code("+");
-    function str4(strs, ...args) {
+    function str3(strs, ...args) {
       const expr = [safeStringify(strs[0])];
       let i3 = 0;
       while (i3 < args.length) {
@@ -113,7 +113,7 @@ var require_code = __commonJS({
       optimize(expr);
       return new _Code(expr);
     }
-    exports.str = str4;
+    exports.str = str3;
     function addCodeArg(code, arg) {
       if (arg instanceof _Code)
         code.push(...arg._items);
@@ -156,7 +156,7 @@ var require_code = __commonJS({
       return;
     }
     function strConcat(c1, c2) {
-      return c2.emptyStr() ? c1 : c1.emptyStr() ? c2 : str4`${c1}${c2}`;
+      return c2.emptyStr() ? c1 : c1.emptyStr() ? c2 : str3`${c1}${c2}`;
     }
     exports.strConcat = strConcat;
     function interpolate(x) {
@@ -1118,22 +1118,22 @@ var require_util = __commonJS({
       return (0, codegen_1._)`${topSchemaRef}${schemaPath}${(0, codegen_1.getProperty)(keyword)}`;
     }
     exports.schemaRefOrVal = schemaRefOrVal;
-    function unescapeFragment(str4) {
-      return unescapeJsonPointer(decodeURIComponent(str4));
+    function unescapeFragment(str3) {
+      return unescapeJsonPointer(decodeURIComponent(str3));
     }
     exports.unescapeFragment = unescapeFragment;
-    function escapeFragment(str4) {
-      return encodeURIComponent(escapeJsonPointer(str4));
+    function escapeFragment(str3) {
+      return encodeURIComponent(escapeJsonPointer(str3));
     }
     exports.escapeFragment = escapeFragment;
-    function escapeJsonPointer(str4) {
-      if (typeof str4 == "number")
-        return `${str4}`;
-      return str4.replace(/~/g, "~0").replace(/\//g, "~1");
+    function escapeJsonPointer(str3) {
+      if (typeof str3 == "number")
+        return `${str3}`;
+      return str3.replace(/~/g, "~0").replace(/\//g, "~1");
     }
     exports.escapeJsonPointer = escapeJsonPointer;
-    function unescapeJsonPointer(str4) {
-      return str4.replace(/~1/g, "/").replace(/~0/g, "~");
+    function unescapeJsonPointer(str3) {
+      return str3.replace(/~1/g, "/").replace(/~0/g, "~");
     }
     exports.unescapeJsonPointer = unescapeJsonPointer;
     function eachItem(xs, f) {
@@ -2158,8 +2158,8 @@ var require_json_schema_traverse = __commonJS({
         post(schema3, jsonPtr, rootSchema, parentJsonPtr, parentKeyword, parentSchema, keyIndex);
       }
     }
-    function escapeJsonPtr(str4) {
-      return str4.replace(/~/g, "~0").replace(/\//g, "~1");
+    function escapeJsonPtr(str3) {
+      return str3.replace(/~/g, "~0").replace(/\//g, "~1");
     }
   }
 });
@@ -3256,15 +3256,15 @@ var require_utils = __commonJS({
         isIPV6: true
       };
     }
-    function findToken(str4, token) {
+    function findToken(str3, token) {
       let ind = 0;
-      for (let i3 = 0; i3 < str4.length; i3++) {
-        if (str4[i3] === token) ind++;
+      for (let i3 = 0; i3 < str3.length; i3++) {
+        if (str3[i3] === token) ind++;
       }
       return ind;
     }
-    function removeDotSegments(path39) {
-      let input2 = path39;
+    function removeDotSegments(path38) {
+      let input2 = path38;
       const output2 = [];
       let nextSlash = -1;
       let len = 0;
@@ -3673,8 +3673,8 @@ var require_schemes = __commonJS({
       }
       if (wsComponent.resourceName) {
         const queryIndex = wsComponent.resourceName.indexOf("?");
-        const path39 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
-        wsComponent.path = path39 && path39 !== "/" ? path39 : void 0;
+        const path38 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
+        wsComponent.path = path38 && path38 !== "/" ? path38 : void 0;
         wsComponent.query = queryIndex === -1 ? void 0 : wsComponent.resourceName.slice(queryIndex + 1);
         wsComponent.resourceName = void 0;
       }
@@ -4273,7 +4273,7 @@ var require_core = __commonJS({
     var util_1 = require_util();
     var $dataRefSchema = require_data();
     var uri_1 = require_uri();
-    var defaultRegExp = (str4, flags) => new RegExp(str4, flags);
+    var defaultRegExp = (str3, flags) => new RegExp(str3, flags);
     defaultRegExp.code = "new RegExp";
     var META_IGNORE_OPTIONS = ["removeAdditional", "useDefaults", "coerceTypes"];
     var EXT_SCOPE_NAMES = /* @__PURE__ */ new Set([
@@ -5068,16 +5068,16 @@ var require_ucs2length = __commonJS({
   "services/state-mcp/node_modules/ajv/dist/runtime/ucs2length.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
-    function ucs2length(str4) {
-      const len = str4.length;
+    function ucs2length(str3) {
+      const len = str3.length;
       let length = 0;
       let pos = 0;
       let value;
       while (pos < len) {
         length++;
-        value = str4.charCodeAt(pos++);
+        value = str3.charCodeAt(pos++);
         if (value >= 55296 && value <= 56319 && pos < len) {
-          value = str4.charCodeAt(pos);
+          value = str3.charCodeAt(pos);
           if ((value & 64512) === 56320)
             pos++;
         }
@@ -6960,8 +6960,8 @@ var require_formats = __commonJS({
     }
     var DATE2 = /^(\d\d\d\d)-(\d\d)-(\d\d)$/;
     var DAYS = [0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-    function date5(str4) {
-      const matches2 = DATE2.exec(str4);
+    function date5(str3) {
+      const matches2 = DATE2.exec(str3);
       if (!matches2)
         return false;
       const year = +matches2[1];
@@ -6980,8 +6980,8 @@ var require_formats = __commonJS({
     }
     var TIME = /^(\d\d):(\d\d):(\d\d(?:\.\d+)?)(z|([+-])(\d\d)(?::?(\d\d))?)?$/i;
     function getTime(strictTimeZone) {
-      return function time3(str4) {
-        const matches2 = TIME.exec(str4);
+      return function time3(str3) {
+        const matches2 = TIME.exec(str3);
         if (!matches2)
           return false;
         const hr = +matches2[1];
@@ -7027,8 +7027,8 @@ var require_formats = __commonJS({
     var DATE_TIME_SEPARATOR = /t|\s/i;
     function getDateTime(strictTimeZone) {
       const time3 = getTime(strictTimeZone);
-      return function date_time(str4) {
-        const dateTime = str4.split(DATE_TIME_SEPARATOR);
+      return function date_time(str3) {
+        const dateTime = str3.split(DATE_TIME_SEPARATOR);
         return dateTime.length === 2 && date5(dateTime[0]) && time3(dateTime[1]);
       };
     }
@@ -7053,13 +7053,13 @@ var require_formats = __commonJS({
     }
     var NOT_URI_FRAGMENT = /\/|:/;
     var URI = /^(?:[a-z][a-z0-9+\-.]*:)(?:\/?\/(?:(?:[a-z0-9\-._~!$&'()*+,;=:]|%[0-9a-f]{2})*@)?(?:\[(?:(?:(?:(?:[0-9a-f]{1,4}:){6}|::(?:[0-9a-f]{1,4}:){5}|(?:[0-9a-f]{1,4})?::(?:[0-9a-f]{1,4}:){4}|(?:(?:[0-9a-f]{1,4}:){0,1}[0-9a-f]{1,4})?::(?:[0-9a-f]{1,4}:){3}|(?:(?:[0-9a-f]{1,4}:){0,2}[0-9a-f]{1,4})?::(?:[0-9a-f]{1,4}:){2}|(?:(?:[0-9a-f]{1,4}:){0,3}[0-9a-f]{1,4})?::[0-9a-f]{1,4}:|(?:(?:[0-9a-f]{1,4}:){0,4}[0-9a-f]{1,4})?::)(?:[0-9a-f]{1,4}:[0-9a-f]{1,4}|(?:(?:25[0-5]|2[0-4]\d|[01]?\d\d?)\.){3}(?:25[0-5]|2[0-4]\d|[01]?\d\d?))|(?:(?:[0-9a-f]{1,4}:){0,5}[0-9a-f]{1,4})?::[0-9a-f]{1,4}|(?:(?:[0-9a-f]{1,4}:){0,6}[0-9a-f]{1,4})?::)|[Vv][0-9a-f]+\.[a-z0-9\-._~!$&'()*+,;=:]+)\]|(?:(?:25[0-5]|2[0-4]\d|[01]?\d\d?)\.){3}(?:25[0-5]|2[0-4]\d|[01]?\d\d?)|(?:[a-z0-9\-._~!$&'()*+,;=]|%[0-9a-f]{2})*)(?::\d*)?(?:\/(?:[a-z0-9\-._~!$&'()*+,;=:@]|%[0-9a-f]{2})*)*|\/(?:(?:[a-z0-9\-._~!$&'()*+,;=:@]|%[0-9a-f]{2})+(?:\/(?:[a-z0-9\-._~!$&'()*+,;=:@]|%[0-9a-f]{2})*)*)?|(?:[a-z0-9\-._~!$&'()*+,;=:@]|%[0-9a-f]{2})+(?:\/(?:[a-z0-9\-._~!$&'()*+,;=:@]|%[0-9a-f]{2})*)*)(?:\?(?:[a-z0-9\-._~!$&'()*+,;=:@/?]|%[0-9a-f]{2})*)?(?:#(?:[a-z0-9\-._~!$&'()*+,;=:@/?]|%[0-9a-f]{2})*)?$/i;
-    function uri(str4) {
-      return NOT_URI_FRAGMENT.test(str4) && URI.test(str4);
+    function uri(str3) {
+      return NOT_URI_FRAGMENT.test(str3) && URI.test(str3);
     }
     var BYTE = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/gm;
-    function byte(str4) {
+    function byte(str3) {
       BYTE.lastIndex = 0;
-      return BYTE.test(str4);
+      return BYTE.test(str3);
     }
     var MIN_INT32 = -(2 ** 31);
     var MAX_INT32 = 2 ** 31 - 1;
@@ -7073,11 +7073,11 @@ var require_formats = __commonJS({
       return true;
     }
     var Z_ANCHOR = /[^\\]\\Z/;
-    function regex(str4) {
-      if (Z_ANCHOR.test(str4))
+    function regex(str3) {
+      if (Z_ANCHOR.test(str3))
         return false;
       try {
-        new RegExp(str4);
+        new RegExp(str3);
         return true;
       } catch (e) {
         return false;
@@ -7201,7 +7201,7 @@ var require_dist = __commonJS({
 });
 
 // services/state-mcp/src/local.mjs
-import path38 from "node:path";
+import path37 from "node:path";
 
 // services/state-mcp/node_modules/@modelcontextprotocol/sdk/dist/esm/server/stdio.js
 import process2 from "node:process";
@@ -8022,10 +8022,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema3) {
   return mergeDefs(schema3._zod.def);
 }
-function getElementAtPath(obj, path39) {
-  if (!path39)
+function getElementAtPath(obj, path38) {
+  if (!path38)
     return obj;
-  return path39.reduce((acc, key) => acc?.[key], obj);
+  return path38.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -8040,14 +8040,14 @@ function promiseAllObject(promisesObj) {
 }
 function randomString(length = 10) {
   const chars = "abcdefghijklmnopqrstuvwxyz";
-  let str4 = "";
+  let str3 = "";
   for (let i3 = 0; i3 < length; i3++) {
-    str4 += chars[Math.floor(Math.random() * chars.length)];
+    str3 += chars[Math.floor(Math.random() * chars.length)];
   }
-  return str4;
+  return str3;
 }
-function esc(str4) {
-  return JSON.stringify(str4);
+function esc(str3) {
+  return JSON.stringify(str3);
 }
 function slugify(input2) {
   return input2.toLowerCase().trim().replace(/[^\w\s-]/g, "").replace(/[\s_-]+/g, "-").replace(/^-+|-+$/g, "");
@@ -8161,8 +8161,8 @@ var primitiveTypes = /* @__PURE__ */ new Set([
   "symbol",
   "undefined"
 ]);
-function escapeRegex(str4) {
-  return str4.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+function escapeRegex(str3) {
+  return str3.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 function clone(inst, def, params) {
   const cl = new inst._zod.constr(def ?? inst._zod.def);
@@ -8365,11 +8365,11 @@ function explicitlyAborted(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path39, issues) {
+function prefixIssues(path38, issues) {
   return issues.map((iss) => {
     var _a3;
     (_a3 = iss).path ?? (_a3.path = []);
-    iss.path.unshift(path39);
+    iss.path.unshift(path38);
     return iss;
   });
 }
@@ -8416,13 +8416,13 @@ function getSizableOrigin(input2) {
   return "unknown";
 }
 var highSurrogate = /[\uD800-\uDBFF]/;
-function codePointLength(str4) {
-  const units = str4.length;
-  if (!highSurrogate.test(str4))
+function codePointLength(str3) {
+  const units = str3.length;
+  if (!highSurrogate.test(str3))
     return units;
   let count = units;
   for (let i3 = 0; i3 < units - 1; i3++) {
-    if ((str4.charCodeAt(i3) & 64512) === 55296 && (str4.charCodeAt(i3 + 1) & 64512) === 56320) {
+    if ((str3.charCodeAt(i3) & 64512) === 55296 && (str3.charCodeAt(i3 + 1) & 64512) === 56320) {
       count--;
       i3++;
     }
@@ -8819,16 +8819,16 @@ function flattenError(error62, mapper = (issue2) => issue2.message) {
 }
 function formatError(error62, mapper = (issue2) => issue2.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error63, path39 = []) => {
+  const processError = (error63, path38 = []) => {
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path39, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path38, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path39, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path38, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path39, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path38, ...issue2.path]);
       } else {
-        const fullpath = [...path39, ...issue2.path];
+        const fullpath = [...path38, ...issue2.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue2));
         } else {
@@ -8867,17 +8867,17 @@ function formatError(error62, mapper = (issue2) => issue2.message) {
 }
 function treeifyError(error62, mapper = (issue2) => issue2.message) {
   const result2 = { errors: [] };
-  const processError = (error63, path39 = []) => {
+  const processError = (error63, path38 = []) => {
     var _a3;
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path39, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path38, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path39, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path38, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path39, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path38, ...issue2.path]);
       } else {
-        const fullpath = [...path39, ...issue2.path];
+        const fullpath = [...path38, ...issue2.path];
         if (fullpath.length === 0) {
           result2.errors.push(mapper(issue2));
           continue;
@@ -8916,8 +8916,8 @@ function treeifyError(error62, mapper = (issue2) => issue2.message) {
 }
 function toDotPath(_path) {
   const segs = [];
-  const path39 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path39) {
+  const path38 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+  for (const seg of path38) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -12233,9 +12233,9 @@ var NONE = 0;
 var ASSUMED = 1;
 var PROVEN = 2;
 function isRecursive(inst, stack, resolve) {
-  const cached2 = recursive.get(inst);
-  if (cached2 !== void 0)
-    return cached2 ? PROVEN : NONE;
+  const cached3 = recursive.get(inst);
+  if (cached3 !== void 0)
+    return cached3 ? PROVEN : NONE;
   if (stack.has(inst))
     return PROVEN;
   stack.add(inst);
@@ -26019,13 +26019,13 @@ function resolveRef(ref, ctx) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
-  const path39 = ref.slice(1).split("/").filter(Boolean);
-  if (path39.length === 0) {
+  const path38 = ref.slice(1).split("/").filter(Boolean);
+  if (path38.length === 0) {
     return ctx.rootSchema;
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
-  if (path39[0] === defsKey) {
-    const key = path39[1] === void 0 ? void 0 : decodeJSONPointerSegment(path39[1]);
+  if (path38[0] === defsKey) {
+    const key = path38[1] === void 0 ? void 0 : decodeJSONPointerSegment(path38[1]);
     if (!key || !ctx.defs[key]) {
       throw new Error(`Reference not found: ${ref}`);
     }
@@ -26661,15 +26661,15 @@ function visit(schema3, fnOrHandlers) {
   };
   const cache = /* @__PURE__ */ new Map();
   function run2(s) {
-    const cached2 = cache.get(s);
-    if (cached2 === RESOLVING) {
+    const cached3 = cache.get(s);
+    if (cached3 === RESOLVING) {
       return new $ZodLazy({
         type: "lazy",
         getter: () => cache.get(s)
       });
     }
-    if (cached2 !== void 0)
-      return cached2;
+    if (cached3 !== void 0)
+      return cached3;
     cache.set(s, RESOLVING);
     const inner = mapInner(s);
     const mapped = fn(inner, inner !== s);
@@ -36238,6 +36238,30 @@ var FsStore = class {
 };
 var tmpRoot = () => fs2.mkdtempSync(path3.join(os.tmpdir(), "ps-local-"));
 
+// services/state-mcp/src/console-build.mjs
+import fs3 from "node:fs";
+import path4 from "node:path";
+import { fileURLToPath } from "node:url";
+var HERE = path4.dirname(fileURLToPath(import.meta.url));
+var STAMP = /\nPS\.BUILD = "([0-9a-f]{6,64})"\n/;
+var cached2;
+function consoleBuild() {
+  if (cached2 !== void 0) return cached2;
+  const candidates = [path4.join(HERE, "..", "vendor", "app", "console.html"), path4.join(HERE, "..", "..", "..", "skills", "project-console", "pages", "console.html"), path4.join(HERE, "artifacts", "project-state.html")];
+  cached2 = null;
+  for (const f of candidates) {
+    try {
+      const m = fs3.readFileSync(f, "utf8").match(STAMP);
+      if (m) {
+        cached2 = m[1];
+        break;
+      }
+    } catch {
+    }
+  }
+  return cached2;
+}
+
 // services/state-mcp/node_modules/zod/v3/helpers/util.js
 var util;
 (function(util2) {
@@ -36612,8 +36636,8 @@ function getErrorMap2() {
 
 // services/state-mcp/node_modules/zod/v3/helpers/parseUtil.js
 var makeIssue = (params) => {
-  const { data, path: path39, errorMaps, issueData } = params;
-  const fullPath = [...path39, ...issueData.path || []];
+  const { data, path: path38, errorMaps, issueData } = params;
+  const fullPath = [...path38, ...issueData.path || []];
   const fullIssue = {
     ...issueData,
     path: fullPath
@@ -36728,11 +36752,11 @@ var errorUtil;
 
 // services/state-mcp/node_modules/zod/v3/types.js
 var ParseInputLazyPath = class {
-  constructor(parent, value, path39, key) {
+  constructor(parent, value, path38, key) {
     this._cachedPath = [];
     this.parent = parent;
     this.data = value;
-    this._path = path39;
+    this._path = path38;
     this._key = key;
   }
   get path() {
@@ -40283,11 +40307,11 @@ function normalizeObjectSchema(schema3) {
   }
   return void 0;
 }
-function getDotPath(path39) {
-  if (path39.length === 0) {
+function getDotPath(path38) {
+  if (path38.length === 0) {
     return "object root";
   }
-  return path39.reduce((acc, seg, index) => {
+  return path38.reduce((acc, seg, index) => {
     if (index === 0) {
       return String(seg);
     }
@@ -44454,7 +44478,7 @@ async function viewDashboard(store2, ref, today = todayUTC()) {
     risks: { open: risks.length, by_level: riskCounts },
     decisions: { open: openDecisions.length, total: decisions.length },
     objectives: { total: objectives.length, by_status: objByStatus },
-    gantt: { start: dates[0] ?? null, end: dates.at(-1) ?? null, rows: gantt.map(({ id, title, status, planned_start, planned_end, actual_end, done: done2, overdue: overdue2, path: path39 }) => ({ id, title, status, planned_start, planned_end, actual_end, done: done2, overdue: overdue2, path: path39 })) }
+    gantt: { start: dates[0] ?? null, end: dates.at(-1) ?? null, rows: gantt.map(({ id, title, status, planned_start, planned_end, actual_end, done: done2, overdue: overdue2, path: path38 }) => ({ id, title, status, planned_start, planned_end, actual_end, done: done2, overdue: overdue2, path: path38 })) }
   };
 }
 async function viewRisks(store2, ref, today = todayUTC()) {
@@ -44564,9 +44588,9 @@ var CADENCE_TEXT = (c) => {
   if (k === "event-driven" || k === "ad-hoc" || k === "on-publish") return `On event: ${c.trigger || c.on_event || k}`;
   return k || null;
 };
-function anchorDate(manifest, path39) {
+function anchorDate(manifest, path38) {
   let v3 = manifest;
-  for (const p of String(path39 || "").split(".")) v3 = v3?.[p];
+  for (const p of String(path38 || "").split(".")) v3 = v3?.[p];
   return day2(v3) || (typeof v3 === "string" && /^\d{2}-\d{2}$/.test(v3) ? v3 : null);
 }
 function nextDeadline(c, manifest, today) {
@@ -44575,8 +44599,8 @@ function nextDeadline(c, manifest, today) {
   const [mm, dd] = a.length === 5 ? a.split("-") : a.slice(5).split("-");
   for (let y = Number(today.slice(0, 4)) - 2; y <= Number(today.slice(0, 4)) + 3; y++) {
     const t = new Date(Date.UTC(y, Number(mm) - 1 + Number(c.offset_months || 0), Number(dd)));
-    const iso3 = t.toISOString().slice(0, 10);
-    if (iso3 >= today) return iso3;
+    const iso2 = t.toISOString().slice(0, 10);
+    if (iso2 >= today) return iso2;
   }
   return null;
 }
@@ -44650,9 +44674,13 @@ var FAMILY = (ev) => String(ev || "").split(".")[0] || "other";
 async function viewActivity(store2, ref, { days: days2 = 60, family = null, limit = 300 } = {}, today = todayUTC()) {
   const { project: project2, db, as_of } = await context(store2, ref);
   const from = addDays(today, -days2);
-  const segs = await db.collection("log_events").find({ project: project2, stream: "logs/activity.ndjson" }).sort({ seq: -1 }).toArray();
+  const LATE = 200;
+  const stream = { project: project2, stream: "logs/activity.ndjson" };
+  const total_lines = await db.collection("log_events").countDocuments(stream);
+  const cursor = db.collection("log_events").find(stream, { projection: { raw: 1, _id: 0 }, batchSize: 250 }).sort({ seq: -1 });
   const events = [], byDay = {}, families = {}, actors = {};
-  for (const sg of segs) {
+  let older = 0;
+  for await (const sg of cursor) {
     if (!sg.raw) continue;
     let e;
     try {
@@ -44661,7 +44689,11 @@ async function viewActivity(store2, ref, { days: days2 = 60, family = null, limi
       continue;
     }
     const ts = e.ts || e.timestamp || "";
-    if (ts.slice(0, 10) < from) continue;
+    if (ts.slice(0, 10) < from) {
+      if (++older >= LATE) break;
+      continue;
+    }
+    older = 0;
     const fam = FAMILY(e.event ?? e.action);
     families[fam] = (families[fam] || 0) + 1;
     const who = String(e.actor || e.skill || "unknown");
@@ -44678,7 +44710,7 @@ async function viewActivity(store2, ref, { days: days2 = 60, family = null, limi
     today,
     window_days: days2,
     family,
-    total_lines: segs.length,
+    total_lines,
     events,
     by_day: daysList,
     families: Object.entries(families).sort((a, b) => b[1] - a[1]).map(([id, n]) => ({ id, n })),
@@ -44730,7 +44762,7 @@ var LIMITS = { items: 100, body_bytes: 256 * 1024, request_bytes: 1024 * 1024 };
 var FRESH_HOURS = 26;
 var STALE_HOURS = 74;
 function laneFreshness(lane, now = /* @__PURE__ */ new Date()) {
-  const age = (iso3) => (now.getTime() - Date.parse(iso3)) / 36e5;
+  const age = (iso2) => (now.getTime() - Date.parse(iso2)) / 36e5;
   if (!lane?.last_deposit_at) return { state: lane?.opened_at && age(lane.opened_at) <= FRESH_HOURS ? "waiting" : "never", hours: null };
   const hours = Math.round(age(lane.last_deposit_at) * 10) / 10;
   return { state: hours <= FRESH_HOURS ? "fresh" : hours <= STALE_HOURS ? "aging" : "stale", hours };
@@ -44804,7 +44836,7 @@ function personSideInputs(snap, { manifest = {}, lanes = [], now = /* @__PURE__ 
 
 // services/state-mcp/src/kanban.mjs
 import fs25 from "node:fs";
-import path29 from "node:path";
+import path28 from "node:path";
 
 // services/state-mcp/vendor/kanban-lib.mjs
 var kanban_lib_exports = {};
@@ -44814,7 +44846,6 @@ __export(kanban_lib_exports, {
   appendActivity: () => appendActivity,
   backlinksFor: () => backlinksFor,
   buildIndex: () => buildIndex,
-  buildScoreboard: () => buildScoreboard,
   createEvent: () => createEvent,
   deleteEvent: () => deleteEvent,
   deleteFiles: () => deleteFiles,
@@ -44822,14 +44853,17 @@ __export(kanban_lib_exports, {
   deleteObjective: () => deleteObjective,
   deletePage: () => deletePage,
   editArtifact: () => editArtifact,
+  enableCapability: () => enableCapability,
   enrichPerson: () => enrichPerson,
   ingestFiles: () => ingestFiles,
   listCustomReports: () => listCustomReports,
   listInbox: () => listInbox,
   listIngested: () => listIngested,
+  listInstalledCapabilities: () => listInstalledCapabilities,
   listOutbox: () => listOutbox,
   listOutputs: () => listOutputs,
   listReportFiles: () => listReportFiles,
+  loadSurfaces: () => loadSurfaces,
   moveEvent: () => moveEvent,
   periodAnchor: () => periodAnchor,
   readArtifact: () => readArtifact,
@@ -44862,18 +44896,18 @@ __export(kanban_lib_exports, {
   writePage: () => writePage
 });
 import { createRequire as __cr } from "module";
-import fs17 from "fs";
-import path20 from "path";
+import fs16 from "fs";
+import path17 from "path";
 import os2 from "os";
-import fs3 from "fs";
-import path4 from "path";
+import fs4 from "fs";
+import path5 from "path";
 import { AsyncLocalStorage } from "async_hooks";
 import fs22 from "fs";
 import path22 from "path";
 import fs32 from "fs";
 import path32 from "path";
-import path5 from "path";
-import fs4 from "fs";
+import path52 from "path";
+import fs42 from "fs";
 import path42 from "path";
 import fs5 from "fs";
 import path6 from "path";
@@ -44882,40 +44916,40 @@ import path7 from "path";
 import fs7 from "fs";
 import path8 from "path";
 import fs8 from "fs";
-import path11 from "path";
 import path9 from "path";
-import path10 from "path";
 import fs9 from "fs";
-import path12 from "path";
+import path10 from "path";
 import fs10 from "fs";
-import path13 from "path";
+import path11 from "path";
 import fs11 from "fs";
-import path14 from "path";
+import path12 from "path";
 import fs12 from "fs";
-import path15 from "path";
-import fs13 from "fs";
-import path16 from "path";
-import fs20 from "fs";
-import path24 from "path";
+import path13 from "path";
 import fs19 from "fs";
-import path23 from "path";
-import fs14 from "fs";
-import path17 from "path";
-import fs15 from "fs";
-import path18 from "path";
-import fs16 from "fs";
-import path19 from "path";
-import fs18 from "fs";
-import path222 from "path";
 import path21 from "path";
+import fs18 from "fs";
+import path20 from "path";
+import fs13 from "fs";
+import path14 from "path";
+import fs14 from "fs";
+import path15 from "path";
+import fs15 from "fs";
+import path16 from "path";
+import fs17 from "fs";
+import path19 from "path";
+import path18 from "path";
+import fs20 from "fs";
+import path222 from "path";
+import path23 from "path";
 import fs21 from "fs";
-import path25 from "path";
+import path24 from "path";
 import fs222 from "fs";
-import path26 from "path";
+import path25 from "path";
 import fs23 from "fs";
-import path27 from "path";
+import path26 from "path";
 import fs24 from "fs";
-import path28 from "path";
+import { execFileSync as execFileSync2 } from "child_process";
+import path27 from "path";
 var require2 = __cr(import.meta.url);
 var __getOwnPropNames2 = Object.getOwnPropertyNames;
 var __esm = (fn, res, err) => function __init() {
@@ -44928,7 +44962,7 @@ var __esm = (fn, res, err) => function __init() {
 };
 function readAppConfig() {
   try {
-    return JSON.parse(fs17.readFileSync(APP_CONFIG, "utf-8"));
+    return JSON.parse(fs16.readFileSync(APP_CONFIG, "utf-8"));
   } catch {
     return {};
   }
@@ -44947,8 +44981,8 @@ var DEFAULT_WORKSPACE;
 var init_registry = __esm({
   "project-state/kanban/src/lib/registry.ts"() {
     "use strict";
-    APP_CONFIG = path20.join(os2.homedir(), ".project-state", "config.json");
-    DEFAULT_WORKSPACE = path20.join(os2.homedir(), "Documents", "project-state");
+    APP_CONFIG = path17.join(os2.homedir(), ".project-state", "config.json");
+    DEFAULT_WORKSPACE = path17.join(os2.homedir(), "Documents", "project-state");
   }
 });
 var substrateStorage = new AsyncLocalStorage();
@@ -44959,18 +44993,18 @@ function getStateDir() {
   let dir = process.cwd();
   for (let i22 = 0; i22 < 8; i22++) {
     for (const name of ["project-state", ".project-state"]) {
-      const candidate = path4.join(dir, name);
-      if (fs3.existsSync(candidate) && fs3.statSync(candidate).isDirectory()) {
+      const candidate = path5.join(dir, name);
+      if (fs4.existsSync(candidate) && fs4.statSync(candidate).isDirectory()) {
         return candidate;
       }
     }
-    const parent = path4.dirname(dir);
+    const parent = path5.dirname(dir);
     if (parent === dir) break;
     dir = parent;
   }
-  const preferred = path4.resolve(__dirname, "..", "..", "..", "..", "project-state");
-  if (fs3.existsSync(preferred)) return preferred;
-  return path4.resolve(__dirname, "..", "..", "..", "..", ".project-state");
+  const preferred = path5.resolve(__dirname, "..", "..", "..", "..", "project-state");
+  if (fs4.existsSync(preferred)) return preferred;
+  return path5.resolve(__dirname, "..", "..", "..", "..", ".project-state");
 }
 var DEFAULT_TTL_S = 300;
 var POLL_MS = 100;
@@ -47138,11 +47172,11 @@ function indentString(string4, spaces) {
 function generateNextLine(state, level) {
   return "\n" + common2.repeat(" ", state.indent * level);
 }
-function testImplicitResolving(state, str4) {
+function testImplicitResolving(state, str3) {
   var index, length, type22;
   for (index = 0, length = state.implicitTypes.length; index < length; index += 1) {
     type22 = state.implicitTypes[index];
-    if (type22.resolve(str4)) {
+    if (type22.resolve(str3)) {
       return true;
     }
   }
@@ -47670,7 +47704,7 @@ var jsYaml2 = {
 };
 function loadYamlFile(file2, opts) {
   try {
-    return jsYaml2.load(fs4.readFileSync(file2, "utf-8"), opts) ?? null;
+    return jsYaml2.load(fs42.readFileSync(file2, "utf-8"), opts) ?? null;
   } catch {
     return null;
   }
@@ -47678,7 +47712,7 @@ function loadYamlFile(file2, opts) {
 function loadYamlDir(dir, opts) {
   let files;
   try {
-    files = fs4.readdirSync(dir).filter((f) => f.endsWith(".yaml") || f.endsWith(".yml")).sort();
+    files = fs42.readdirSync(dir).filter((f) => f.endsWith(".yaml") || f.endsWith(".yml")).sort();
   } catch {
     return [];
   }
@@ -47727,10 +47761,10 @@ function band(exposure) {
   return "clear";
 }
 function readYaml2(stateDir, file2) {
-  return loadYamlFile(path5.join(stateDir, file2)) ?? {};
+  return loadYamlFile(path52.join(stateDir, file2)) ?? {};
 }
 function readDir(stateDir, dir) {
-  return loadYamlDir(path5.join(stateDir, dir));
+  return loadYamlDir(path52.join(stateDir, dir));
 }
 function isoDate(v3) {
   if (v3 instanceof Date) return Number.isNaN(v3.getTime()) ? "" : v3.toISOString().slice(0, 10);
@@ -47757,7 +47791,7 @@ function readBlindspots(stateDir) {
   const decisions = readDir(stateDir, "decisions");
   const matrix = readYaml2(stateDir, "reporting-matrix.yaml").entries || [];
   const people = readDir(stateDir, "people");
-  const outbox = (stage) => readDir(stateDir, path5.join("outbox", stage)).filter((x) => x.name.endsWith(".meta.yaml")).map((x) => x.data);
+  const outbox = (stage) => readDir(stateDir, path52.join("outbox", stage)).filter((x) => x.name.endsWith(".meta.yaml")).map((x) => x.data);
   const sent = [...outbox("sent"), ...outbox("approved")];
   const queue = outbox("queue");
   const liveMs = milestones.map((m) => m.data).filter((m) => !["complete", "done", "cancelled"].includes(String(m.status)));
@@ -48017,7 +48051,7 @@ function readBlindspots(stateDir) {
         detail: `${q.status} ${Math.round(ageDays(q.produced_at || q.created))}d, not yet sent`,
         href: "/queue"
       });
-    const minutes = readDir(stateDir, path5.join("communications", "meeting-minutes"));
+    const minutes = readDir(stateDir, path52.join("communications", "meeting-minutes"));
     const hasMeetingCadence = matrix.some((e) => e.generator === "project-review-meeting");
     if (hasMeetingCadence && minutes.length === 0)
       f.push({
@@ -48047,7 +48081,7 @@ function readBlindspots(stateDir) {
   {
     const f = [];
     const materialNoCO = decisions.map((d) => d.data).filter((d) => d.material_change && !String(d.change_order_ref || "").trim());
-    const coDir = readDir(stateDir, path5.join("changes", "change-orders"));
+    const coDir = readDir(stateDir, path52.join("changes", "change-orders"));
     for (const d of materialNoCO)
       f.push({
         title: String(d.title || d.id),
@@ -48321,7 +48355,7 @@ function readMilestoneIntel(stateDir) {
   for (const m of readDir2(stateDir, "milestones")) {
     const status = String(m.status || "planned");
     const done = ["complete", "done", "cancelled"].includes(status);
-    const pct2 = Number(m.percent_complete) || 0;
+    const pct = Number(m.percent_complete) || 0;
     const dEnd = daysUntil2(m.planned_end);
     const overdue = !done && Number.isFinite(dEnd) && dEnd < 0;
     const dueSoon = !done && Number.isFinite(dEnd) && dEnd >= 0 && dEnd <= 14;
@@ -48337,7 +48371,7 @@ function readMilestoneIntel(stateDir) {
     if (!done) {
       if (overdue) exp += 42 + Math.min(30, Math.abs(dEnd) / 2);
       else if (dueSoon) exp += 24;
-      exp += (100 - pct2) * 0.2;
+      exp += (100 - pct) * 0.2;
       if (atRisk) exp += 22;
       if (delBlocked) exp += 14;
       if (stalled) exp += 12;
@@ -48351,7 +48385,7 @@ function readMilestoneIntel(stateDir) {
     const findings = [
       ...String(m.description || "").trim() ? [{ label: "What it is", detail: String(m.description).trim() }] : [],
       { label: "Status", detail: status.replace("_", " "), flag: atRisk },
-      { label: "Progress", detail: `${pct2}% complete`, flag: !done && pct2 < 25 },
+      { label: "Progress", detail: `${pct}% complete`, flag: !done && pct < 25 },
       {
         label: "Schedule",
         detail: `${isoDate2(m.planned_start) || "?"} \u2192 ${isoDate2(m.planned_end) || "?"} \xB7 ${sched}`,
@@ -48375,8 +48409,8 @@ ${delList}` : "none defined",
         flag: !hasProgress && status === "in_progress"
       }
     ];
-    const evaluation = done ? status === "cancelled" ? "Cancelled." : "Complete." : `${overdue ? `Overdue ${Math.round(Math.abs(dEnd))}d at ${pct2}%` : atRisk ? `At risk at ${pct2}%` : stalled ? `Stalled \u2014 no update in ${Math.round(updAge)}d` : dueSoon ? `Due soon at ${pct2}%` : `${status === "planned" ? "Planned" : "In progress"} at ${pct2}%`}${delBlocked ? `, ${delBlocked} blocked` : ""}.`;
-    const how = done ? "Complete \u2014 capture any lessons while they\u2019re fresh." : `${overdue || dueSoon ? "Update the date or the scope so the plan reflects reality. " : ""}${stalled ? "Post a progress note with what it\u2019s waiting on. " : ""}${overdue && pct2 < 25 ? "If it\u2019s no longer worth finishing, propose a stop. " : ""}Keep an owner and a current progress narrative on it.`;
+    const evaluation = done ? status === "cancelled" ? "Cancelled." : "Complete." : `${overdue ? `Overdue ${Math.round(Math.abs(dEnd))}d at ${pct}%` : atRisk ? `At risk at ${pct}%` : stalled ? `Stalled \u2014 no update in ${Math.round(updAge)}d` : dueSoon ? `Due soon at ${pct}%` : `${status === "planned" ? "Planned" : "In progress"} at ${pct}%`}${delBlocked ? `, ${delBlocked} blocked` : ""}.`;
+    const how = done ? "Complete \u2014 capture any lessons while they\u2019re fresh." : `${overdue || dueSoon ? "Update the date or the scope so the plan reflects reality. " : ""}${stalled ? "Post a progress note with what it\u2019s waiting on. " : ""}${overdue && pct < 25 ? "If it\u2019s no longer worth finishing, propose a stop. " : ""}Keep an owner and a current progress narrative on it.`;
     const actions = [];
     if (!done)
       actions.push({
@@ -48387,7 +48421,7 @@ ${delList}` : "none defined",
       });
     actions.push({ kind: "link", href: `/milestone/${m.id}`, label: "Open milestone" });
     if (!done) actions.push({ kind: "link", href: "/today", label: "Review in Today" });
-    if (overdue && pct2 < 25)
+    if (overdue && pct < 25)
       actions.push({
         kind: "intent",
         actionId: "propose-stop",
@@ -48775,6 +48809,100 @@ function aggregate(entries, ratings) {
     byDay: [...day3.entries()].map(([d, v3]) => ({ day: d, ...v3 })).sort((a, b) => a.day.localeCompare(b.day)).slice(-30)
   };
 }
+var v = (x) => x == null || x === "~" || x === "" ? void 0 : String(x);
+var safeId = (id) => id.replace(/[^a-z0-9._-]/gi, "");
+function readManifest(stateDir) {
+  const p = path9.join(stateDir, "manifest.yaml");
+  return loadYamlFile(p) ?? {};
+}
+function toLinks(d) {
+  const out = [];
+  if (Array.isArray(d.links))
+    for (const l of d.links) {
+      if (typeof l === "string") out.push({ label: l, url: l });
+      else if (l?.url)
+        out.push({ label: String(l.label || l.url), url: String(l.url), kind: l.kind });
+    }
+  return out;
+}
+function toNotes(d) {
+  if (!Array.isArray(d.notes)) return [];
+  return d.notes.map(
+    (n) => typeof n === "string" ? { text: n } : { text: String(n.text ?? ""), by: v(n.by), at: v(n.at) }
+  ).filter((n) => n.text);
+}
+function toPerson(d) {
+  return {
+    id: String(d.id),
+    full_name: String(d.full_name || d.id),
+    email: v(d.email),
+    organization: v(d.organization),
+    title: v(d.title),
+    role_on_project: v(d.role_on_project),
+    role: v(d.role || d.voting_status || d.membership),
+    bio: v(d.bio),
+    pronouns: v(d.pronouns),
+    location: v(d.location),
+    phone: v(d.phone),
+    avatar_url: v(d.avatar_url),
+    linkedin: v(d.linkedin),
+    links: toLinks(d),
+    notes: toNotes(d),
+    management_capacity: Array.isArray(d.management_capacity) ? d.management_capacity.map((m) => ({
+      label: String(m.label || m.dimension || ""),
+      detail: String(m.detail || m.description || "")
+    })).filter((m) => m.label || m.detail) : void 0,
+    created: v(d.created),
+    last_modified: v(d.last_modified)
+  };
+}
+function readTeam(stateDir) {
+  const dir = path9.join(stateDir, "people");
+  const people = [];
+  if (fs8.existsSync(dir)) {
+    for (const { data: d } of loadYamlDir(dir)) {
+      if (d?.id) people.push(toPerson(d));
+    }
+  }
+  const byOrg = /* @__PURE__ */ new Map();
+  for (const p of people) {
+    const org = p.organization || "Unaffiliated";
+    if (!byOrg.has(org)) byOrg.set(org, []);
+    byOrg.get(org).push(p);
+  }
+  const groups = [...byOrg.entries()].map(([org, ppl]) => ({
+    org,
+    people: ppl.sort((a, b) => a.full_name.localeCompare(b.full_name))
+  })).sort((a, b) => b.people.length - a.people.length || a.org.localeCompare(b.org));
+  const m = readManifest(stateDir);
+  return {
+    groups,
+    total: people.length,
+    project: m?.project?.short_name || m?.project?.name || "Project",
+    generated_at: (/* @__PURE__ */ new Date()).toISOString()
+  };
+}
+function enrichPerson(stateDir, id, op, payload, actor2) {
+  const file2 = path9.join(stateDir, "people", `${safeId(id)}.yaml`);
+  if (!fs8.existsSync(file2)) throw new Error(`No person ${id}`);
+  const d = loadYamlFile(file2) ?? {};
+  if (op === "note") {
+    const text = String(payload.text || "").trim();
+    if (!text) throw new Error("note text required");
+    d.notes = Array.isArray(d.notes) ? d.notes : [];
+    d.notes.push({ text, by: actor2, at: (/* @__PURE__ */ new Date()).toISOString() });
+  } else {
+    const url2 = String(payload.url || "").trim();
+    if (!url2) throw new Error("url required");
+    const kind = ["link", "article", "reference"].includes(String(payload.kind)) ? String(payload.kind) : "link";
+    d.links = Array.isArray(d.links) ? d.links : [];
+    d.links.push({ label: String(payload.label || url2).trim(), url: url2, kind });
+  }
+  d.last_modified = (/* @__PURE__ */ new Date()).toISOString();
+  d.last_modified_by = actor2;
+  fs8.writeFileSync(file2, jsYaml2.dump(d, { lineWidth: 100 }));
+  return toPerson(d);
+}
 function slugify2(s, opts = {}) {
   const { max = 60, fallback = "untitled" } = opts;
   return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, max) || fallback;
@@ -48783,35 +48911,924 @@ function titleFromSlug(s, opts = {}) {
   const id = opts.stripDatePrefix ? s.replace(/^\d{4}-\d{2}-\d{2}-/, "") : s;
   return id.replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 }
-function tasksPath(stateDir) {
-  return path9.join(stateDir, "automation", "tasks.yaml");
+var WIKI_DIR = "wiki";
+var INDEX_DIR = path10.join("wiki", ".index");
+var wikiDirAbs = (stateDir) => path10.join(stateDir, WIKI_DIR);
+var pagePath = (stateDir, slug) => {
+  const dir = path10.resolve(wikiDirAbs(stateDir));
+  const file2 = path10.resolve(dir, `${slug}.md`);
+  if (path10.dirname(file2) !== dir) throw new Error(`Invalid wiki slug: ${String(slug).slice(0, 40)}`);
+  return file2;
+};
+var v2 = (x) => x == null || x === "~" ? void 0 : String(x);
+var arr = (x) => Array.isArray(x) ? x.map(String) : v2(x) ? String(x).split(/[,\n]+/).map((s) => s.trim()).filter(Boolean) : [];
+function parsePage(file2, name) {
+  const { data: fm, body } = parseFrontmatter(fs9.readFileSync(file2, "utf-8"));
+  const id = v2(fm.id) || name.replace(/\.md$/, "");
+  const title = v2(fm.title) || titleFromSlug(id);
+  const links = Array.isArray(fm.links) ? fm.links.filter((l) => l && l.type && l.target).map((l) => ({ type: String(l.type), target: String(l.target) })) : [];
+  const sources = Array.isArray(fm.sources) ? fm.sources.map(
+    (s) => typeof s === "string" ? { title: s } : { title: v2(s.title), url: v2(s.url), collected: v2(s.collected) }
+  ) : [];
+  const vis = v2(fm.visibility);
+  const conf = v2(fm.confidence);
+  return {
+    id,
+    kind: "wiki-page",
+    title,
+    created: v2(fm.created),
+    created_by: v2(fm.created_by),
+    last_modified: v2(fm.last_modified || fm.updated),
+    last_modified_by: v2(fm.last_modified_by || fm.updated_by),
+    phase: v2(fm.phase),
+    aliases: arr(fm.aliases),
+    tags: arr(fm.tags),
+    parent: v2(fm.parent),
+    see_also: arr(fm.see_also),
+    links,
+    visibility: vis === "public" || vis === "consortium" || vis === "team" ? vis : "team",
+    confidence: conf === "low" || conf === "medium" || conf === "high" ? conf : void 0,
+    review_status: v2(fm.review_status),
+    sources,
+    owner: v2(fm.owner),
+    path: path10.join(WIKI_DIR, name),
+    body
+  };
 }
-function matrixPath(stateDir) {
-  return path9.join(stateDir, "reporting-matrix.yaml");
-}
-function readTasks(stateDir) {
+function readPages(stateDir) {
+  let files;
   try {
-    const f = loadYamlFile(tasksPath(stateDir));
-    return Array.isArray(f?.tasks) ? f.tasks.filter((t) => t && t.id && t.target?.ref) : [];
+    files = fs9.readdirSync(wikiDirAbs(stateDir)).filter((f) => f.endsWith(".md")).sort();
+  } catch {
+    return [];
+  }
+  const out = [];
+  for (const f of files) {
+    try {
+      out.push(parsePage(path10.join(wikiDirAbs(stateDir), f), f));
+    } catch {
+    }
+  }
+  return out;
+}
+function readPage(stateDir, slug) {
+  try {
+    return parsePage(pagePath(stateDir, slug), `${slug}.md`);
+  } catch {
+    return null;
+  }
+}
+function toFrontmatter(p) {
+  const fm = {
+    id: p.id,
+    kind: "wiki-page",
+    title: p.title,
+    created: p.created,
+    created_by: p.created_by,
+    last_modified: p.last_modified,
+    last_modified_by: p.last_modified_by,
+    phase: p.phase,
+    aliases: p.aliases?.length ? p.aliases : void 0,
+    tags: p.tags?.length ? p.tags : void 0,
+    parent: p.parent || void 0,
+    see_also: p.see_also?.length ? p.see_also : void 0,
+    links: p.links?.length ? p.links : void 0,
+    visibility: p.visibility,
+    confidence: p.confidence,
+    review_status: p.review_status,
+    sources: p.sources?.length ? p.sources : void 0,
+    owner: p.owner || void 0
+  };
+  for (const k of Object.keys(fm)) if (fm[k] === void 0) delete fm[k];
+  return jsYaml2.dump(fm, { lineWidth: 100 }).trimEnd();
+}
+async function writePage(stateDir, slug, input2, actor2) {
+  const id = (slug || slugify2(input2.title)).trim();
+  if (!id) throw new Error("A title is required");
+  const dir = wikiDirAbs(stateDir);
+  fs9.mkdirSync(dir, { recursive: true });
+  const file2 = pagePath(stateDir, id);
+  const existing = readPage(stateDir, id);
+  if (!slug && existing) throw new Error("A page with that title already exists");
+  const now = (/* @__PURE__ */ new Date()).toISOString();
+  const page = {
+    id,
+    kind: "wiki-page",
+    title: input2.title.trim() || id,
+    created: existing?.created || now,
+    created_by: existing?.created_by || actor2,
+    last_modified: now,
+    last_modified_by: actor2,
+    phase: existing?.phase,
+    aliases: input2.aliases ?? existing?.aliases ?? [],
+    tags: input2.tags ?? existing?.tags ?? [],
+    parent: input2.parent ?? existing?.parent,
+    see_also: input2.see_also ?? existing?.see_also ?? [],
+    links: input2.links ?? existing?.links ?? [],
+    visibility: input2.visibility ?? existing?.visibility ?? "team",
+    confidence: input2.confidence ?? existing?.confidence,
+    review_status: existing?.review_status ?? "n/a",
+    sources: existing?.sources ?? [],
+    owner: input2.owner ?? existing?.owner
+  };
+  await withLock(file2, actor2, () => {
+    fs9.writeFileSync(file2, `---
+${toFrontmatter(page)}
+---
+
+${input2.body.trim()}
+`);
+  });
+  appendWikiLog(stateDir, existing ? "wiki.page.updated" : "wiki.page.created", id, actor2);
+  return { id, created: !existing };
+}
+async function deletePage(stateDir, slug, actor2) {
+  const file2 = pagePath(stateDir, slug);
+  let ok = false;
+  await withLock(file2, actor2, () => {
+    try {
+      fs9.rmSync(file2);
+      ok = true;
+    } catch {
+    }
+  });
+  if (ok) appendWikiLog(stateDir, "wiki.page.deleted", slug, actor2);
+  return ok;
+}
+function appendWikiLog(stateDir, event, detail, actor2 = "project-kanban") {
+  try {
+    fs9.appendFileSync(
+      path10.join(stateDir, "logs", "activity.ndjson"),
+      JSON.stringify({ ts: (/* @__PURE__ */ new Date()).toISOString(), actor: actor2, event, detail }) + "\n"
+    );
+  } catch {
+  }
+}
+var RELATIONS = {
+  // base vocab
+  supersedes: "superseded-by",
+  "depends-on": "depended-on-by",
+  "part-of": "has-part",
+  "derived-from": "source-of",
+  contradicts: "contradicted-by",
+  related: "related",
+  mentions: "mentioned-by",
+  "child-of": "parent-of",
+  tagged: "tagged-with",
+  cites: "cited-by",
+  // project-state pack
+  documents: "documented-by",
+  explains: "explained-by",
+  mitigates: "mitigated-by",
+  "decided-in": "decision-of",
+  "arose-from": "gave-rise-to",
+  delivers: "delivered-by",
+  "owned-by": "owns",
+  references: "referenced-by"
+};
+var inverseOf = (t) => RELATIONS[t] || `${t}-of`;
+function validateRel(rel) {
+  const r = rel.trim().toLowerCase();
+  return RELATIONS[r] ? r : `x-${r}`;
+}
+var DOC_RELS = /* @__PURE__ */ new Set([
+  "documents",
+  "explains",
+  "mitigates",
+  "delivers",
+  "decided-in",
+  "references"
+]);
+var ENTITY_SPECS = [
+  { kind: "milestone", dir: "milestones", idRe: /^M\d+/i, href: (id) => `/milestone/${id}` },
+  { kind: "risk", dir: "risks", idRe: /^R-?\d+/i, href: () => "/risks" },
+  { kind: "change-order", dir: "changes/change-orders", idRe: /^CO-?\d+/i, href: () => "/history" },
+  { kind: "ip-disclosure", dir: "ip", idRe: /^IP-/i, href: () => "/history" },
+  { kind: "decision", dir: "decisions", idRe: /^\d{4}-\d{2}-\d{2}-/, href: () => "/decisions" },
+  { kind: "sc-meeting", dir: "reports/sc-meetings", idRe: /^\d{4}-Q\d/i, href: () => "/reporting" },
+  { kind: "publication", dir: "publications", href: () => "/history" },
+  { kind: "person", dir: "people", href: () => "/team" },
+  { kind: "objective", dir: "objectives", idRe: /^O\d+/, href: () => "/goals" },
+  { kind: "kpi", dir: "kpis", idRe: /^KPI-?\d+/i, href: () => "/goals" }
+];
+var INDEXED_KINDS = new Set(ENTITY_SPECS.map((s) => s.kind));
+var KIND_NS = {
+  milestone: "milestone",
+  risk: "risk",
+  decision: "decision",
+  person: "person",
+  sc: "sc-meeting",
+  ip: "ip-disclosure",
+  doc: "document",
+  "change-order": "change-order",
+  co: "change-order",
+  phase: "phase",
+  objective: "objective",
+  kpi: "kpi",
+  obj: "objective"
+};
+var COVERAGE_KINDS = /* @__PURE__ */ new Set(["milestone", "risk", "decision"]);
+function readEntities(stateDir) {
+  const recs = [];
+  for (const spec of ENTITY_SPECS) {
+    for (const { name, data } of loadYamlDir(path11.join(stateDir, spec.dir))) {
+      const stem = name.replace(/\.(ya?ml)$/, "");
+      const id = String(data.id ?? stem);
+      recs.push({
+        id,
+        stem,
+        kind: spec.kind,
+        href: spec.href(id),
+        title: data.title ? String(data.title) : void 0,
+        last_modified: data.last_modified ? String(data.last_modified) : void 0
+      });
+    }
+  }
+  return recs;
+}
+function buildIndexes(pages, entities) {
+  const slug = /* @__PURE__ */ new Map();
+  const alias = /* @__PURE__ */ new Map();
+  const title = /* @__PURE__ */ new Map();
+  for (const p of pages) {
+    slug.set(p.id, p);
+    title.set(p.title.toLowerCase(), p.id);
+    for (const a of p.aliases) alias.set(a.toLowerCase(), p.id);
+  }
+  const entityById = /* @__PURE__ */ new Map();
+  const entityByKind = /* @__PURE__ */ new Map();
+  for (const e of entities) {
+    entityById.set(e.id, e);
+    entityById.set(e.stem, e);
+    const list = entityByKind.get(e.kind) || [];
+    list.push(e);
+    entityByKind.set(e.kind, list);
+  }
+  return { slug, alias, title, entityById, entityByKind };
+}
+function entityCandidate(t) {
+  const ci = t.indexOf(":");
+  if (ci > 0) {
+    const ns = t.slice(0, ci).toLowerCase();
+    if (KIND_NS[ns]) return { kind: KIND_NS[ns], id: t.slice(ci + 1).trim() };
+  }
+  for (const spec of ENTITY_SPECS) {
+    if (spec.idRe && spec.idRe.test(t)) return { kind: spec.kind, id: t };
+  }
+  return null;
+}
+function findEntity(cand, idx) {
+  const direct = idx.entityById.get(cand.id);
+  if (direct && direct.kind === cand.kind) return direct;
+  const k = cand.id.toLowerCase();
+  return (idx.entityByKind.get(cand.kind) || []).find(
+    (e) => e.id === cand.id || e.stem === cand.id || e.id.toLowerCase().startsWith(k) || e.stem.toLowerCase().startsWith(k)
+  );
+}
+function makeResolver(idx) {
+  return function resolve(rawTarget, rel, display, origin) {
+    const target = rawTarget.replace(/#.*$/, "").trim();
+    const type22 = rel ? validateRel(rel) : "mentions";
+    const cand = entityCandidate(target);
+    if (cand) {
+      const hit = findEntity(cand, idx);
+      if (hit)
+        return {
+          target,
+          display,
+          state: "entity",
+          dst: hit.id,
+          dst_kind: hit.kind,
+          type: rel ? type22 : "mentions",
+          href: hit.href,
+          origin
+        };
+      if (INDEXED_KINDS.has(cand.kind))
+        return { target, display, state: "broken", dst: cand.id, dst_kind: cand.kind, type: type22, origin };
+      return {
+        target,
+        display,
+        state: "entity",
+        dst: cand.id,
+        dst_kind: cand.kind,
+        type: type22,
+        href: "#",
+        origin
+      };
+    }
+    const cf = target.toLowerCase();
+    const slugHit = idx.slug.has(target) ? target : idx.alias.get(cf) ?? (idx.slug.has(slugify2(target)) ? slugify2(target) : idx.title.get(cf));
+    if (slugHit)
+      return {
+        target,
+        display,
+        state: "wiki",
+        dst: slugHit,
+        dst_kind: "wiki-page",
+        type: type22,
+        href: `/wiki/${slugHit}`,
+        origin
+      };
+    return {
+      target,
+      display,
+      state: "wanted",
+      dst: slugify2(target),
+      dst_kind: "wiki-page",
+      type: type22,
+      href: `/wiki?new=${encodeURIComponent(slugify2(target))}`,
+      origin
+    };
+  };
+}
+function stripCode(body) {
+  return body.replace(/```[\s\S]*?```/g, "").replace(/`[^`]*`/g, "");
+}
+function scanWikilinks(body) {
+  const toks = [];
+  const re = /(!?)\[\[([^\]]+)\]\]/g;
+  let m;
+  while ((m = re.exec(body)) !== null) {
+    const transclude = m[1] === "!";
+    let inner = m[2].trim();
+    let display;
+    const bar = inner.indexOf("|");
+    if (bar >= 0) {
+      display = inner.slice(bar + 1).trim();
+      inner = inner.slice(0, bar).trim();
+    }
+    let rel;
+    const sep = inner.indexOf("::");
+    if (sep >= 0) {
+      rel = inner.slice(0, sep).trim();
+      inner = inner.slice(sep + 2).trim();
+    }
+    if (inner) toks.push({ rel, target: inner, display, transclude });
+  }
+  return toks;
+}
+function extract(page, resolve) {
+  const edges = [];
+  if (page.parent) edges.push(resolve(page.parent, "child-of", void 0, "structured"));
+  for (const s of page.see_also) edges.push(resolve(s, "related", void 0, "structured"));
+  for (const tag of page.tags)
+    edges.push({
+      target: tag,
+      state: "wiki",
+      dst: `tag:${tag}`,
+      dst_kind: "tag",
+      type: "tagged",
+      origin: "structured"
+    });
+  for (const src of page.sources)
+    if (src.url)
+      edges.push({
+        target: src.url,
+        display: src.title,
+        state: "external",
+        dst: src.url,
+        dst_kind: "external",
+        type: "cites",
+        href: src.url,
+        origin: "structured"
+      });
+  for (const l of page.links) edges.push(resolve(l.target, l.type, void 0, "structured"));
+  for (const tok of scanWikilinks(stripCode(page.body))) {
+    const r = resolve(tok.target, tok.rel, tok.display, "inline");
+    if (tok.transclude) r.state = r.state === "wiki" || r.state === "entity" ? r.state : r.state;
+    edges.push(r);
+  }
+  const seen = /* @__PURE__ */ new Set();
+  return edges.filter((e) => {
+    const k = `${e.dst}|${e.type}`;
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+}
+var idxAbs = (stateDir) => path11.join(stateDir, INDEX_DIR);
+var inMemory = /* @__PURE__ */ new Map();
+function buildIndex(stateDir, { persist = true } = {}) {
+  const pages = readPages(stateDir);
+  const entities = readEntities(stateDir);
+  const idx = buildIndexes(pages, entities);
+  const resolve = makeResolver(idx);
+  const allEdges = [];
+  for (const p of pages)
+    for (const e of extract(p, resolve)) allEdges.push({ ...e, src: p.id, src_title: p.title });
+  const backlinks = {};
+  for (const e of allEdges) {
+    if (!e.dst || e.state === "wanted" || e.state === "broken" || e.state === "external" || e.type === "tagged")
+      continue;
+    (backlinks[e.dst] ||= []).push({
+      src: e.src,
+      src_title: e.src_title,
+      type: e.type,
+      inverse: inverseOf(e.type),
+      display: e.display
+    });
+  }
+  const wantedCount = /* @__PURE__ */ new Map();
+  for (const e of allEdges)
+    if (e.state === "wanted") wantedCount.set(e.target, (wantedCount.get(e.target) || 0) + 1);
+  const wanted = [...wantedCount.entries()].map(([target, count]) => ({ target, count })).sort((a, b) => b.count - a.count);
+  const broken_refs = allEdges.filter((e) => e.state === "broken").map((e) => ({ src: e.src, target: e.target, kind: e.dst_kind }));
+  const govEntities = entities.filter((e) => COVERAGE_KINDS.has(e.kind));
+  const documented = govEntities.filter(
+    (e) => (backlinks[e.id] || []).some((b) => DOC_RELS.has(b.type))
+  );
+  const undocumented = govEntities.filter((e) => !documented.includes(e)).map((e) => e.id);
+  const inbound = new Set(Object.keys(backlinks));
+  const orphans = pages.filter((p) => !(backlinks[p.id] || []).some((b) => b.type !== "tagged")).map((p) => p.id);
+  const outbound = new Set(allEdges.filter((e) => e.dst).map((e) => e.src));
+  const dead_ends = pages.filter((p) => !outbound.has(p.id)).map((p) => p.id);
+  const entityById = idx.entityById;
+  const stale = [];
+  for (const e of allEdges) {
+    if (!e.dst || e.state !== "entity") continue;
+    const ent = entityById.get(e.dst);
+    const page = idx.slug.get(e.src);
+    if (ent?.last_modified && page?.last_modified && Date.parse(page.last_modified) < Date.parse(ent.last_modified)) {
+      stale.push({ page: e.src, entity: e.dst });
+    }
+  }
+  const health = {
+    generated_at: (/* @__PURE__ */ new Date()).toISOString(),
+    pages: pages.length,
+    coverage: {
+      documented: documented.length,
+      total: govEntities.length,
+      pct: govEntities.length ? Math.round(documented.length / govEntities.length * 100) : 100,
+      undocumented
+    },
+    orphans,
+    dead_ends,
+    wanted,
+    broken_refs,
+    stale: stale.filter(
+      (s, i22, a) => a.findIndex((x) => x.page === s.page && x.entity === s.entity) === i22
+    )
+  };
+  void inbound;
+  inMemory.set(stateDir, { health, backlinks });
+  if (!persist) return health;
+  const dir = idxAbs(stateDir);
+  fs10.mkdirSync(dir, { recursive: true });
+  fs10.writeFileSync(
+    path11.join(dir, "edges.ndjson"),
+    allEdges.map((e) => JSON.stringify(e)).join("\n") + (allEdges.length ? "\n" : "")
+  );
+  fs10.writeFileSync(
+    path11.join(dir, "aliases.yaml"),
+    jsYaml2.dump(Object.fromEntries(pages.flatMap((p) => p.aliases.map((a) => [a, p.id]))))
+  );
+  fs10.writeFileSync(path11.join(dir, "backlinks.json"), JSON.stringify(backlinks, null, 2));
+  fs10.writeFileSync(path11.join(dir, "wanted.json"), JSON.stringify(wanted, null, 2));
+  fs10.writeFileSync(path11.join(dir, "health.json"), JSON.stringify(health, null, 2));
+  appendWikiLog(stateDir, "wiki.graph.rebuilt", `${pages.length} pages, ${allEdges.length} edges`);
+  if (broken_refs.length)
+    for (const b of broken_refs)
+      appendWikiLog(stateDir, "wiki.link.broken", `${b.src} \u2192 ${b.target}`);
+  return health;
+}
+function readJson2(stateDir, file2) {
+  try {
+    return JSON.parse(fs10.readFileSync(path11.join(idxAbs(stateDir), file2), "utf-8"));
+  } catch {
+    return null;
+  }
+}
+function ensureIndex(stateDir, persist = true) {
+  if (fs10.existsSync(path11.join(idxAbs(stateDir), "backlinks.json"))) return true;
+  buildIndex(stateDir, { persist });
+  return persist;
+}
+function readBacklinks(stateDir, { persist = true } = {}) {
+  if (!ensureIndex(stateDir, persist)) return inMemory.get(stateDir)?.backlinks || {};
+  return readJson2(stateDir, "backlinks.json") || {};
+}
+function backlinksFor(stateDir, key, opts = {}) {
+  return readBacklinks(stateDir, opts)[key] || [];
+}
+function readHealth(stateDir, { persist = true } = {}) {
+  if (!ensureIndex(stateDir, persist)) return inMemory.get(stateDir)?.health || null;
+  return readJson2(stateDir, "health.json");
+}
+var LOCK_TTL_MS = 3e5;
+function indexPath(stateDir) {
+  return path12.join(stateDir, "documents", "index.yaml");
+}
+function withLock2(file2, fn) {
+  const lock = file2 + ".lock";
+  const deadline = Date.now() + 1e4;
+  for (; ; ) {
+    try {
+      const fd = fs11.openSync(lock, "wx");
+      fs11.writeSync(fd, String(process.pid));
+      fs11.closeSync(fd);
+      break;
+    } catch {
+      try {
+        if (Date.now() - fs11.statSync(lock).mtimeMs > LOCK_TTL_MS) {
+          fs11.unlinkSync(lock);
+          continue;
+        }
+      } catch {
+      }
+      if (Date.now() > deadline) throw new Error("documents/index.yaml is locked");
+      const wait = 150;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, wait);
+    }
+  }
+  try {
+    return fn();
+  } finally {
+    try {
+      fs11.unlinkSync(lock);
+    } catch {
+    }
+  }
+}
+function readRegistry(stateDir) {
+  try {
+    const raw = jsYaml2.load(fs11.readFileSync(indexPath(stateDir), "utf-8"));
+    if (!raw) return { docs: [] };
+    const docs = Array.isArray(raw.docs) ? raw.docs : Array.isArray(raw.entries) ? raw.entries : Array.isArray(raw.documents) ? raw.documents : [];
+    const { entries: _e, documents: _d, ...rest } = raw;
+    return { ...rest, docs };
+  } catch {
+    return { docs: [] };
+  }
+}
+function writeRegistry(stateDir, reg) {
+  const file2 = indexPath(stateDir);
+  fs11.mkdirSync(path12.dirname(file2), { recursive: true });
+  fs11.writeFileSync(file2, jsYaml2.dump(reg, { lineWidth: 120, noRefs: true }));
+}
+function updateDocument(stateDir, slug, patch) {
+  return withLock2(indexPath(stateDir), () => {
+    const reg = readRegistry(stateDir);
+    const rec = reg.docs.find((d) => d.slug === slug);
+    if (!rec) return null;
+    if (patch.pinned !== void 0) rec.pinned = patch.pinned;
+    if (patch.lifecycle !== void 0) rec.lifecycle = patch.lifecycle;
+    if (patch.description !== void 0) rec.description = patch.description;
+    if (patch.title !== void 0) rec.title = patch.title;
+    if (patch.addBecame?.length) rec.became = [...rec.became ?? [], ...patch.addBecame];
+    if (patch.addCitedBy?.length)
+      rec.cited_by = [.../* @__PURE__ */ new Set([...rec.cited_by ?? [], ...patch.addCitedBy])];
+    writeRegistry(stateDir, reg);
+    return rec;
+  });
+}
+var TECH_REPORT_CATALOG = [
+  {
+    id: "00-executive-summary",
+    title: "Executive Summary",
+    meaning: "The one-page orientation \u2014 what this project is and where every other report points. Start here."
+  },
+  {
+    id: "01-project-overview",
+    title: "Project Overview",
+    meaning: "What it is, the stack, and the architecture at a glance \u2014 the fastest way to grasp the system."
+  },
+  {
+    id: "01b-technical-specification",
+    title: "Technical Specification",
+    meaning: "The formal spec: components, data models, APIs, deployment, security. The engineer\u2019s reference."
+  },
+  {
+    id: "02-business-benefits",
+    title: "Business Benefits",
+    meaning: "Why it matters commercially \u2014 value, target users, cost, and competitive edge."
+  },
+  {
+    id: "03-innovation-themes",
+    title: "Innovation Themes",
+    meaning: "What\u2019s genuinely novel here and where it pushes the state of the art."
+  },
+  {
+    id: "04-features-capabilities",
+    title: "Features & Capabilities",
+    meaning: "A concrete inventory of everything the system can do."
+  },
+  {
+    id: "05-extensibility",
+    title: "Extensibility",
+    meaning: "Where and how it can grow \u2014 plugin points, API surfaces, and extension patterns."
+  },
+  {
+    id: "06-work-zones",
+    title: "Work Zones",
+    meaning: "The functional zones of the codebase \u2014 how work clusters and where effort concentrates."
+  },
+  {
+    id: "08-technical-readiness",
+    title: "Technical Readiness",
+    meaning: "Production maturity scored across 10 engineering dimensions \u2014 what\u2019s ready, what\u2019s risky."
+  },
+  {
+    id: "09-worksona-themes",
+    title: "Worksona Leadership Themes",
+    meaning: "How the work aligns to the seven Worksona leadership-runbook commands."
+  },
+  {
+    id: "10-worksona-first-principles",
+    title: "Worksona First Principles",
+    meaning: "Structural integrity against the 16 worksona.fp principles \u2014 convention vs. structure."
+  }
+];
+var TECH_REPORT_IDS = TECH_REPORT_CATALOG.map((r) => r.id);
+var CATALOG_BY_ID = new Map(TECH_REPORT_CATALOG.map((r) => [r.id, r]));
+var rootDir = () => path13.join(getStateDir(), "reports", "tech");
+var safeId2 = (s) => path13.basename(s).replace(/[^a-z0-9._-]/gi, "");
+function stampToIso(stamp2) {
+  const m = stamp2.match(/^(\d{4}-\d{2}-\d{2})T(\d{2})-(\d{2})-(\d{2})Z?$/);
+  return m ? `${m[1]}T${m[2]}:${m[3]}:${m[4]}Z` : stamp2;
+}
+function readManifest2() {
+  return loadYamlFile(path13.join(getStateDir(), "manifest.yaml")) ?? {};
+}
+function projectName() {
+  const m = readManifest2();
+  return m?.project?.short_name || m?.project?.name || void 0;
+}
+var CODE_MARKERS = [
+  ".git",
+  "package.json",
+  "Cargo.toml",
+  "pyproject.toml",
+  "go.mod",
+  "pom.xml",
+  "build.gradle",
+  "Gemfile",
+  "Makefile",
+  "src",
+  "lib",
+  "app"
+];
+function hasCode(dir) {
+  try {
+    return CODE_MARKERS.some((m) => fs12.existsSync(path13.join(dir, m)));
+  } catch {
+    return false;
+  }
+}
+function resolveTechSource() {
+  const enclosing = path13.dirname(getStateDir());
+  const m = readManifest2();
+  const cfg = m?.tech_reports?.source ?? {};
+  const surfaces = m?.surfaces ?? {};
+  const kind = String(cfg.kind || "auto");
+  const local = () => ({
+    kind: "local",
+    label: `Enclosing repo \xB7 ${path13.basename(enclosing) || enclosing}`,
+    ready: hasCode(enclosing),
+    detail: enclosing,
+    hint: hasCode(enclosing) ? void 0 : "The folder containing project-state/ has no code \u2014 connect a repo or set tech_reports.source."
+  });
+  const github = () => ({
+    kind: "github",
+    label: `GitHub \xB7 ${cfg.repo || "(unset)"}`,
+    ready: !!cfg.repo,
+    detail: cfg.repo,
+    hint: cfg.repo ? void 0 : "Set tech_reports.source.repo to owner/name (a private repo the team token can read)."
+  });
+  const path_ = () => ({
+    kind: "path",
+    label: `Path \xB7 ${cfg.path || "(unset)"}`,
+    ready: !!cfg.path && fs12.existsSync(String(cfg.path)),
+    detail: cfg.path
+  });
+  const conn = (k) => {
+    const s = surfaces[k] ?? {};
+    const scope = k === "jira" ? (s.projects || []).join(", ") : (s.spaces || []).join(", ");
+    return {
+      kind: k,
+      label: `${k[0].toUpperCase()}${k.slice(1)} (connector)${scope ? ` \xB7 ${scope}` : ""}`,
+      ready: !!s.enabled,
+      detail: scope,
+      hint: s.enabled ? void 0 : `Enable the ${k} surface and set its scope to study it.`
+    };
+  };
+  switch (kind) {
+    case "local":
+      return local();
+    case "github":
+      return github();
+    case "path":
+      return path_();
+    case "jira":
+      return conn("jira");
+    case "confluence":
+      return conn("confluence");
+    case "none":
+      return { kind: "none", label: "No source", ready: false };
+    default:
+      if (hasCode(enclosing)) return local();
+      if (cfg.repo) return github();
+      if (surfaces.jira?.enabled) return conn("jira");
+      if (surfaces.confluence?.enabled) return conn("confluence");
+      return {
+        kind: "none",
+        label: "No source configured",
+        ready: false,
+        hint: "Tech Reports study a codebase. Put project-state/ inside the repo, connect a GitHub repo (tech_reports.source.repo), or enable Jira/Confluence."
+      };
+  }
+}
+function versionsOf(id) {
+  const root = rootDir();
+  const out = [];
+  const reportDir = path13.join(root, safeId2(id));
+  try {
+    if (fs12.existsSync(reportDir) && fs12.statSync(reportDir).isDirectory()) {
+      for (const f of fs12.readdirSync(reportDir)) {
+        if (!f.endsWith(".md")) continue;
+        const stamp2 = f.replace(/\.md$/, "");
+        out.push({ stamp: stamp2, iso: stampToIso(stamp2), file: `${safeId2(id)}/${f}` });
+      }
+    }
+  } catch {
+  }
+  try {
+    const flat = path13.join(root, `${safeId2(id)}.md`);
+    if (fs12.existsSync(flat) && fs12.statSync(flat).isFile()) {
+      const iso2 = new Date(fs12.statSync(flat).mtime).toISOString();
+      out.push({ stamp: "legacy", iso: iso2, file: `${safeId2(id)}.md` });
+    }
+  } catch {
+  }
+  return out.sort((a, b) => b.stamp.localeCompare(a.stamp));
+}
+function readTechState() {
+  const reports = TECH_REPORT_CATALOG.map((c) => {
+    const versions = versionsOf(c.id);
+    return { ...c, versions, latest: versions[0] ?? null };
+  });
+  return { project: projectName(), source: resolveTechSource(), reports };
+}
+var manifestPath = (stateDir) => path14.join(stateDir, "manifest.yaml");
+var statePath = (stateDir) => path14.join(stateDir, "state.json");
+function readSources(stateDir) {
+  try {
+    const m = loadYamlFile(manifestPath(stateDir));
+    return Array.isArray(m?.sources) ? m.sources.filter((s) => s && s.id && s.type) : [];
   } catch {
     return [];
   }
 }
-function readMatrixEntries(stateDir) {
+function readCursors(stateDir) {
   try {
-    const m = loadYamlFile(matrixPath(stateDir));
-    return Array.isArray(m?.entries) ? m.entries : [];
+    const st = JSON.parse(fs13.readFileSync(statePath(stateDir), "utf-8"));
+    return st.source_cursors || {};
+  } catch {
+    return {};
+  }
+}
+function readSourceCursors(stateDir) {
+  return readCursors(stateDir);
+}
+function inboxDir() {
+  const d = path15.join(getStateDir(), "documents", "inbox");
+  fs14.mkdirSync(d, { recursive: true });
+  return d;
+}
+function workingDir() {
+  const d = path15.join(getStateDir(), "documents", "working");
+  fs14.mkdirSync(d, { recursive: true });
+  return d;
+}
+function ingestedPath() {
+  return path15.join(getStateDir(), "documents", "ingested.yaml");
+}
+function listIngested() {
+  try {
+    const d = loadYamlFile(ingestedPath());
+    return Array.isArray(d?.documents) ? d.documents : [];
   } catch {
     return [];
   }
 }
-function readLoadedPacks(stateDir) {
-  const man = loadYamlFile(path10.join(stateDir, "manifest.yaml")) || {};
-  const pl = man?.project?.packs_loaded ?? man?.packs_loaded ?? man?.project?.pack ?? man?.pack ?? man?.packs;
-  if (Array.isArray(pl)) return pl.map(String).filter(Boolean);
-  if (pl != null && String(pl).trim()) return [String(pl).trim()];
-  return [];
+function safeName(name) {
+  const base = path15.basename(name);
+  if (base !== name || base.includes("/") || base.includes("\\") || base.startsWith(".")) {
+    throw new Error(`Unsafe filename: ${name}`);
+  }
+  return base;
 }
+function listInbox() {
+  const dir = inboxDir();
+  return fs14.readdirSync(dir).filter((f) => !f.startsWith(".")).map((f) => {
+    const st = fs14.statSync(path15.join(dir, f));
+    return {
+      name: f,
+      size: st.size,
+      mtime: st.mtime.toISOString(),
+      ext: path15.extname(f).toLowerCase()
+    };
+  }).filter((f) => fs14.statSync(path15.join(dir, f.name)).isFile()).sort((a, b) => b.mtime.localeCompare(a.mtime));
+}
+function appendLog2(event, detail) {
+  try {
+    fs14.appendFileSync(
+      path15.join(getStateDir(), "logs", "activity.ndjson"),
+      JSON.stringify({ ts: (/* @__PURE__ */ new Date()).toISOString(), actor: "project-kanban", event, detail }) + "\n"
+    );
+  } catch {
+  }
+}
+function deleteFiles(names) {
+  let n = 0;
+  for (const name of names) {
+    const p = path15.join(inboxDir(), safeName(name));
+    if (fs14.existsSync(p)) {
+      fs14.rmSync(p);
+      n++;
+    }
+  }
+  if (n) appendLog2("inbox.deleted", names.join(", "));
+  return n;
+}
+function clearInboxStatus(absPath) {
+  if (!/\.(md|mdx|markdown)$/i.test(absPath)) return;
+  let txt;
+  try {
+    txt = fs14.readFileSync(absPath, "utf-8");
+  } catch {
+    return;
+  }
+  const lines = txt.split("\n");
+  if (lines[0]?.trim() !== "---") return;
+  let close = -1;
+  for (let i22 = 1; i22 < lines.length; i22++) {
+    if (lines[i22].trim() === "---") {
+      close = i22;
+      break;
+    }
+  }
+  if (close < 0) return;
+  for (let i22 = 1; i22 < close; i22++) {
+    if (/^status:\s*inbox\s*$/.test(lines[i22])) {
+      lines[i22] = "status: working";
+      try {
+        fs14.writeFileSync(absPath, lines.join("\n"));
+      } catch {
+      }
+      return;
+    }
+  }
+}
+async function ingestFiles(names) {
+  return withLock(ingestedPath(), "project-kanban", () => {
+    const docs = listIngested();
+    let n = 0;
+    for (const raw of names) {
+      const name = safeName(raw);
+      const src = path15.join(inboxDir(), name);
+      if (!fs14.existsSync(src)) continue;
+      const dest = path15.join(workingDir(), name);
+      fs14.renameSync(src, dest);
+      clearInboxStatus(dest);
+      docs.push({
+        title: name.replace(/\.[^.]+$/, ""),
+        path: `documents/working/${name}`,
+        kind: "ingested",
+        ingested_at: (/* @__PURE__ */ new Date()).toISOString()
+      });
+      n++;
+    }
+    if (n) {
+      fs14.writeFileSync(ingestedPath(), jsYaml2.dump({ documents: docs }, { lineWidth: 120 }));
+      appendLog2("inbox.ingested", names.join(", "));
+    }
+    return n;
+  });
+}
+function ledgerPath2(stateDir) {
+  return path16.join(stateDir, "references", "inbox-triaged.json");
+}
+function readLedger2(stateDir) {
+  try {
+    const raw = fs15.readFileSync(ledgerPath2(stateDir), "utf-8");
+    const d = JSON.parse(raw);
+    return d && typeof d === "object" ? d : {};
+  } catch {
+    return {};
+  }
+}
+function hasTriagedLedger(stateDir) {
+  const d = readLedger2(stateDir);
+  return !!d.files && Object.keys(d.files).length > 0;
+}
+function triagedSet(stateDir) {
+  const d = readLedger2(stateDir);
+  return new Set(Object.keys(d.files ?? {}));
+}
+init_registry();
+init_registry();
+var CONFIG_DIR = path18.join(process.env.HOME ?? "", ".keep-state");
+var CONFIG_FILE = path18.join(CONFIG_DIR, "config.yaml");
 var DRAFT_ONLY = "Do not send, post, publish, push, or commit \u2014 draft only, for operator review.";
 var SKILL_ACTIONS = {
   // ── Setup (bring a fresh or imported substrate to life) ────────────────────────
@@ -49240,9052 +50257,13 @@ AFTER: update state.json harvest_cursors.calendar to the current ISO timestamp; 
     }
   }
 };
-var system_map_generated_default = {
-  schema_version: 1,
-  generated_at: "2026-10-27T20:32:48Z",
-  plugin_version: "5.7.4",
-  columns: [
-    {
-      id: "sources",
-      title: "Sources",
-      sub: "connectors & inputs"
-    },
-    {
-      id: "ingest",
-      title: "Ingest & setup",
-      sub: "signal in, facility up"
-    },
-    {
-      id: "substrate",
-      title: "Substrate",
-      sub: "project-state/ \xB7 source of truth"
-    },
-    {
-      id: "keep",
-      title: "Entity & lifecycle",
-      sub: "skills that keep state honest"
-    },
-    {
-      id: "generate",
-      title: "Generators",
-      sub: "skills that project state outward"
-    },
-    {
-      id: "reports",
-      title: "Reports",
-      sub: "what the matrix asks for"
-    },
-    {
-      id: "surfaces",
-      title: "Surfaces",
-      sub: "always draft, never auto-send"
-    }
-  ],
-  nodes: [
-    {
-      id: "source:slack",
-      kind: "source",
-      column: "sources",
-      label: "Slack",
-      desc: "Channels the manifest names are harvested for signal; also an output surface for auto-posts."
-    },
-    {
-      id: "source:gmail",
-      kind: "source",
-      column: "sources",
-      label: "Gmail",
-      desc: "Threads matching manifest contacts and keywords are harvested. Outbound, Gmail is only ever a draft."
-    },
-    {
-      id: "source:gcal",
-      kind: "source",
-      column: "sources",
-      label: "Google Calendar",
-      desc: "Read for cadence awareness: meetings, claim deadlines. Outbound, events are proposed holds."
-    },
-    {
-      id: "source:gdocs",
-      kind: "source",
-      column: "sources",
-      label: "Google Docs / Drive",
-      desc: "Shared documents harvested as intel documents into the inbox."
-    },
-    {
-      id: "source:scsiwyg",
-      kind: "source",
-      column: "sources",
-      label: "scsiwyg blog + wiki",
-      desc: "The blog and wiki host. Harvested as a source; target of the blog publisher and the website wiki."
-    },
-    {
-      id: "source:jira",
-      kind: "source",
-      column: "sources",
-      label: "Jira",
-      desc: "Pulled through the Atlassian MCP connector; written to by project-jira-publisher."
-    },
-    {
-      id: "source:confluence",
-      kind: "source",
-      column: "sources",
-      label: "Confluence",
-      desc: "Pulled through the Atlassian MCP connector."
-    },
-    {
-      id: "source:linear",
-      kind: "source",
-      column: "sources",
-      label: "Linear",
-      desc: "Pulled through the Linear MCP connector."
-    },
-    {
-      id: "source:github",
-      kind: "source",
-      column: "sources",
-      label: "GitHub",
-      desc: "Harvested for activity; also the private state hub each project syncs to."
-    },
-    {
-      id: "source:git",
-      kind: "source",
-      column: "sources",
-      label: "Local git clone",
-      desc: "A repository cloned on the person's machine (manifest surfaces.github.local_repos), read with plain git, read-only: commits digested per day, tags."
-    },
-    {
-      id: "source:web",
-      kind: "source",
-      column: "sources",
-      label: "Web / RSS / portals",
-      desc: "Web search for intel; CanadaBuys, MERX, SaskTenders and bids&tenders feeds for tenders."
-    },
-    {
-      id: "source:codebase",
-      kind: "source",
-      column: "sources",
-      label: "Live codebase",
-      desc: "Scanned by the documentation and tech-report generators and merged with substrate facts."
-    },
-    {
-      id: "source:files",
-      kind: "source",
-      column: "sources",
-      label: "Dropped files",
-      desc: "Anything placed in documents/inbox/: proposals, MPAs, PIC forms, minutes, PDFs, spreadsheets."
-    },
-    {
-      id: "source:operator",
-      kind: "source",
-      column: "sources",
-      label: "Operator (chat)",
-      desc: "You. Every skill is a verb triggered by a phrase; the orchestrator fills in when you ask what is next."
-    },
-    {
-      id: "source:projects",
-      kind: "source",
-      column: "sources",
-      label: "Member project substrates",
-      desc: "Other project-state/ directories under a portfolio's workspace_root, read as-is by portfolio-collector. Read-only: the portfolio never writes into a member."
-    },
-    {
-      id: "substrate:manifest",
-      kind: "substrate",
-      column: "substrate",
-      label: "manifest.yaml",
-      desc: "Project identity, consortium, surfaces config, loaded packs, enabled capabilities. Advisory lockfile, 300 s TTL.",
-      path: "project-state/manifest.yaml",
-      capability: null,
-      sink: false
-    },
-    {
-      id: "substrate:state",
-      kind: "substrate",
-      column: "substrate",
-      label: "state.json",
-      desc: "Runtime state: current phase, harvest cursors, last-run stamps, fired events. Locked like the manifest.",
-      path: "project-state/state.json",
-      capability: null,
-      sink: false
-    },
-    {
-      id: "substrate:phases",
-      kind: "substrate",
-      column: "substrate",
-      label: "phases/",
-      desc: "One manifest per lifecycle phase, from a preset.",
-      path: "project-state/phases/",
-      capability: null,
-      sink: false
-    },
-    {
-      id: "substrate:milestones",
-      kind: "substrate",
-      column: "substrate",
-      label: "milestones/M<NN>-<slug>.yaml",
-      desc: "Outputs: deliverables, owner, percent complete and the technical-progress narrative PIC requires on every claim.",
-      path: "project-state/milestones/M<NN>-<slug>.yaml",
-      capability: null,
-      sink: false
-    },
-    {
-      id: "substrate:objectives",
-      kind: "substrate",
-      column: "substrate",
-      label: "objectives/ + kpis",
-      desc: "Outcomes: objectives, goals and KPIs. Did shipping the milestone move the number.",
-      path: "project-state/objectives/",
-      capability: null,
-      sink: false
-    },
-    {
-      id: "substrate:decisions",
-      kind: "substrate",
-      column: "substrate",
-      label: "decisions/YYYY-MM-DD-<slug>.yaml",
-      desc: "The decision trail, one file per decision, linked to milestones and risks.",
-      path: "project-state/decisions/YYYY-MM-DD-<slug>.yaml",
-      capability: null,
-      sink: false
-    },
-    {
-      id: "substrate:risks",
-      kind: "substrate",
-      column: "substrate",
-      label: "risks/R-<NN>-<slug>.yaml",
-      desc: "Risk register with bindings to milestones.",
-      path: "project-state/risks/R-<NN>-<slug>.yaml",
-      capability: null,
-      sink: false
-    },
-    {
-      id: "substrate:changes",
-      kind: "substrate",
-      column: "substrate",
-      label: "changes/change-log \xB7 change-orders",
-      desc: "Non-material changes in the log; material ones as CO-<NN> change orders.",
-      path: "project-state/changes/change-log",
-      capability: null,
-      sink: false
-    },
-    {
-      id: "substrate:people",
-      kind: "substrate",
-      column: "substrate",
-      label: "people/",
-      desc: "Consortium members, roles, access levels, org membership.",
-      path: "project-state/people/",
-      capability: null,
-      sink: false
-    },
-    {
-      id: "substrate:documents",
-      kind: "substrate",
-      column: "substrate",
-      label: "documents/ inbox \xB7 index.yaml \xB7 published",
-      desc: "Where files land, the classified index, and what has been promoted or published.",
-      path: "project-state/documents/",
-      capability: null,
-      sink: false
-    },
-    {
-      id: "substrate:references",
-      kind: "substrate",
-      column: "substrate",
-      label: "references/ + wiki",
-      desc: "Imprint documents, context.md, inbox orientation, wiki narrative with [[links]].",
-      path: "project-state/references/",
-      capability: null,
-      sink: false
-    },
-    {
-      id: "substrate:reports",
-      kind: "substrate",
-      column: "substrate",
-      label: "reports/ + tracking/",
-      desc: "Generated artifacts by type: weekly, sc-meetings, pic-submissions, adhoc, custom-defs; the regenerated tracking xlsx.",
-      path: "project-state/reports/",
-      capability: null,
-      sink: false
-    },
-    {
-      id: "substrate:log",
-      kind: "substrate",
-      column: "substrate",
-      label: "logs/activity.ndjson",
-      desc: "Append-only. Every write by every skill lands here; corrections are new entries. Source for commit messages, the Today view and event triggers.",
-      path: "project-state/logs/activity.ndjson",
-      capability: null,
-      sink: true
-    },
-    {
-      id: "substrate:lessons",
-      kind: "substrate",
-      column: "substrate",
-      label: "lessons-learned/",
-      desc: "Lessons learned, captured continuously and summarised at close.",
-      path: "project-state/lessons-learned/",
-      capability: null,
-      sink: false
-    },
-    {
-      id: "substrate:ip",
-      kind: "substrate",
-      column: "substrate",
-      label: "ip/",
-      desc: "Disclosures, foreground vs background IP, registry abstracts.",
-      path: "project-state/ip/",
-      capability: null,
-      sink: false
-    },
-    {
-      id: "substrate:feedback",
-      kind: "substrate",
-      column: "substrate",
-      label: "feedback/FB-NNN-<slug>.yaml",
-      desc: "Defects and requests against the product itself.",
-      path: "project-state/feedback/FB-NNN-<slug>.yaml",
-      capability: null,
-      sink: false
-    },
-    {
-      id: "substrate:education",
-      kind: "substrate",
-      column: "substrate",
-      label: "education/ profile.yaml \xB7 log.ndjson",
-      desc: "The educator's audience profile and teaching-moment log.",
-      path: "project-state/education/",
-      capability: null,
-      sink: false
-    },
-    {
-      id: "substrate:sred",
-      kind: "substrate",
-      column: "substrate",
-      label: "sred/ TU \xB7 EX \xB7 ADV \xB7 evidence",
-      desc: "SR&ED capability state: uncertainties, experiments, advancements, contemporaneous evidence.",
-      path: "project-state/sred/",
-      capability: "sred",
-      sink: false
-    },
-    {
-      id: "substrate:intel",
-      kind: "substrate",
-      column: "substrate",
-      label: "intel/ entities \xB7 signals \xB7 claims",
-      desc: "Intel capability state: entities, mandates, append-only signals; from 1.1 append-only claims, change events and the projections built from them (profiles, battlecards, deal briefs); from 1.2 the watch list, monitor runs and win-loss records.",
-      path: "project-state/intel/",
-      capability: "intel",
-      sink: false
-    },
-    {
-      id: "substrate:research",
-      kind: "substrate",
-      column: "substrate",
-      label: "research/ mandates \xB7 findings \xB7 challenges",
-      desc: "Research capability state: mandates (the questions and the contract for answering them), steps, append-only findings graded on tier, confidence, epistemic status and independence, challenges ruled by a person, longlist candidates, change records, walk runs and the learned store.",
-      path: "project-state/research/",
-      capability: "research",
-      sink: false
-    },
-    {
-      id: "substrate:portfolio",
-      kind: "substrate",
-      column: "substrate",
-      label: "portfolio/ members \xB7 snapshots \xB7 findings",
-      desc: "Portfolio capability state: the member registry, dated read-only snapshots, the compiled cross-member index, understanding pages, declared dependencies, append-only findings, kept answers.",
-      path: "project-state/portfolio/",
-      capability: "portfolio",
-      sink: false
-    },
-    {
-      id: "substrate:tenders",
-      kind: "substrate",
-      column: "substrate",
-      label: "tenders/ + events.ndjson",
-      desc: "Tender capability state: tender entities, pipeline stage, typed change events.",
-      path: "project-state/tenders/",
-      capability: "tender",
-      sink: false
-    },
-    {
-      id: "substrate:grant-state",
-      kind: "substrate",
-      column: "substrate",
-      label: "grant-state/ (sibling facility)",
-      desc: "Pre-award submission facility: sections, gates, findings, program record. Never writes into project-state/; spawns one on award.",
-      path: "project-state/grant-state/",
-      capability: "grant",
-      sink: false
-    },
-    {
-      id: "substrate:reporting-matrix",
-      kind: "substrate",
-      column: "control",
-      label: "reporting-matrix.yaml",
-      desc: "For each stakeholder group: what report, at what cadence, in what format, on which surface, by which generator. Seeded from each loaded pack's defaults.",
-      path: "project-state/reporting-matrix.yaml",
-      capability: null,
-      sink: false
-    },
-    {
-      id: "substrate:automation-tasks",
-      kind: "substrate",
-      column: "control",
-      label: "automation/tasks.yaml",
-      desc: "Compiled cadence registry: slots, windows, priorities, event hooks. Every scheduling host fires from it.",
-      path: "project-state/automation/tasks.yaml",
-      capability: null,
-      sink: false
-    },
-    {
-      id: "substrate:automation-hosts",
-      kind: "substrate",
-      column: "control",
-      label: "automation/hosts.json",
-      desc: "Which host fires this project's tick (Desktop task, routine, launchd, cron, Task Scheduler): what was installed, where, when, by whom. Written by project-scheduler host on a yes; read to say whether a host exists and is alive.",
-      path: "project-state/automation/hosts.json",
-      capability: null,
-      sink: false
-    },
-    {
-      id: "control:scheduler",
-      kind: "control",
-      column: "control",
-      label: "Scheduler host",
-      sub: "kanban \xB7 cron tick \xB7 Desktop fan-out \xB7 per-project host \xB7 cloud \xB7 appliance",
-      desc: "Whatever fires the tick: the kanban in-app scheduler, the cron-curled /api/cron/tick, the three fan-out Claude Desktop scheduled tasks looping the workspace registry (operated by /project-fanout), a plugin-only project's own host (Desktop task, routine, launchd, cron or Task Scheduler, set up by /project-scheduler host and recorded in automation/hosts.json), the cloud scheduler, or the keep-state appliance headless runner."
-    },
-    {
-      id: "skill:grant-ingestor",
-      kind: "skill",
-      column: "ingest",
-      label: "grant-ingestor",
-      desc: "Process grant documents dropped in grant-state/documents/inbox/ \u2014 program guides, RFPs, eligibility docs \u2014 'ingest the program guide', 'are we eligible', 'map requirements'. Produces an eligibility verdict.",
-      path: "skills/grant-ingestor",
-      tier: "grant",
-      capability: "grant",
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:grant-scaffolder",
-      kind: "skill",
-      column: "ingest",
-      label: "grant-scaffolder",
-      desc: "Start a new grant application workspace (grant-state/) \u2014 'start a grant application', 'we're applying to NSERC/IRAP/SIF/Mitacs', 'set up a grant submission'. Matches 19 Canadian programs.",
-      path: "skills/grant-scaffolder",
-      tier: "grant",
-      capability: "grant",
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:grant-state",
-      kind: "skill",
-      column: "keep",
-      label: "grant-state",
-      desc: "Read or write a grant application's state (grant-state/) \u2014 sections, compliance gates, letters, budget, review findings \u2014 'grant status', 'update the budget section', 'what's left for the application'.",
-      path: "skills/grant-state",
-      tier: "grant",
-      capability: "grant",
-      profile_driven: false,
-      role: "memory-layer"
-    },
-    {
-      id: "skill:mindmap-vibe",
-      kind: "skill",
-      column: "keep",
-      label: "mindmap-vibe",
-      desc: "Turn an idea into a mindmap and open it in MindMap Studio \u2014 'mindmap this', 'make a mind map of', 'map out my idea'. Writes the JSON and opens the studio or a share link.",
-      path: "skills/mindmap-vibe",
-      tier: "P3",
-      capability: null,
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:project-admin",
-      kind: "skill",
-      column: "keep",
-      label: "project-admin",
-      desc: "Create, pull or list project-state projects in the local-first + GitHub-hub model \u2014 'create a new project repo', 'pull project X', 'list our projects', 'register this project'.",
-      path: "skills/project-admin",
-      tier: "P3",
-      capability: null,
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:project-archive",
-      kind: "skill",
-      column: "generate",
-      label: "project-archive",
-      desc: "Close out and archive a project \u2014 'close the project', 'archive this project', 'final report', 'closeout checklist'. Assembles final reports and lessons, freezes the audit trail; funder specifics come from the pack.",
-      path: "skills/project-archive",
-      tier: "P3",
-      capability: null,
-      profile_driven: true,
-      role: null
-    },
-    {
-      id: "skill:project-artifacts",
-      kind: "skill",
-      column: "generate",
-      label: "project-artifacts",
-      desc: "Show a project as a Claude artifact \u2014 'make me a snapshot of the project', 'refresh my snapshot', 'publish the project as an artifact'. Records a read-only page from the local folder; publishes it privately.",
-      path: "skills/project-artifacts",
-      tier: "P2",
-      capability: null,
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:project-automator",
-      kind: "skill",
-      column: "control",
-      label: "project-automator",
-      desc: "Compile the reporting matrix into the automation schedule (automation/tasks.yaml) \u2014 'generate the schedule', 'update automation', 'why isn't this report scheduled', 'automation status'.",
-      path: "skills/project-automator",
-      tier: "P2",
-      capability: null,
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:project-blog-publisher",
-      kind: "skill",
-      column: "generate",
-      label: "project-blog-publisher",
-      desc: "Draft blog posts from project progress for the scsiwyg blog \u2014 'write a progress post', 'blog about M03', 'monthly update post'. Respects any publication-review window before anything goes public.",
-      path: "skills/project-blog-publisher",
-      tier: "P2",
-      capability: null,
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:project-change-register",
-      kind: "skill",
-      column: "keep",
-      label: "project-change-register",
-      desc: "Log and classify a project change \u2014 'log a change', 'we need to change the scope', 'swap X for Y', 'is this a change order'. Separates material changes (change orders) from change-log entries.",
-      path: "skills/project-change-register",
-      tier: "P2",
-      capability: null,
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:project-console",
-      kind: "skill",
-      column: "generate",
-      label: "project-console",
-      desc: "Open Project State where it lives \u2014 'open my console', 'open the admin', 'show me Runs'. Cloud: the Console pages; local: the kanban or a snapshot. Org admins: 'publish our console' puts the org's own pages in their account.",
-      path: "skills/project-console",
-      tier: "P2",
-      capability: null,
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:project-doc-suite",
-      kind: "skill",
-      column: "generate",
-      label: "project-doc-suite",
-      desc: "Generate the project documentation suite (governance docs plus software docs) from project-state/ and the codebase \u2014 'generate the doc suite', 'regenerate the documentation', 'build the baseline reports'.",
-      path: "skills/project-doc-suite",
-      tier: "P2",
-      capability: null,
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:project-document-curator",
-      kind: "skill",
-      column: "ingest",
-      label: "project-document-curator",
-      desc: "File, classify and index project documents \u2014 'file this document', 'where's the signed agreement', 'index the documents', 'add this to the project docs'. Keeps documents/index.yaml current.",
-      path: "skills/project-document-curator",
-      tier: "P1",
-      capability: null,
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:project-educator",
-      kind: "skill",
-      column: "keep",
-      label: "project-educator",
-      desc: "Explain project management through this project's own state \u2014 'explain what a risk register is here', 'what's working and what's broken', 'teach me', 'why does this matter'. Plain language, for newcomers.",
-      path: "skills/project-educator",
-      tier: "P2",
-      capability: null,
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:project-external-comms",
-      kind: "skill",
-      column: "generate",
-      label: "project-external-comms",
-      desc: "Review outgoing publications, talks, press releases or posts before they go public \u2014 'can we publish this', 'review this press release', 'publication review'. Review windows come from the pack.",
-      path: "skills/project-external-comms",
-      tier: "P3",
-      capability: null,
-      profile_driven: true,
-      role: null
-    },
-    {
-      id: "skill:project-fanout",
-      kind: "skill",
-      column: "control",
-      label: "project-fanout",
-      desc: "Operate the nightly/morning routines that serve every project on this machine \u2014 'did everything run last night', 'morning digest', 're-run the tick for X', 'fan-out status'.",
-      path: "skills/project-fanout",
-      tier: "P2",
-      capability: null,
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:project-feedback",
-      kind: "skill",
-      column: "keep",
-      label: "project-feedback",
-      desc: "Report a bug or request against project-state itself \u2014 'file feedback', 'this skill got it wrong', 'feature request for project-state'. Records FB-NNN entries.",
-      path: "skills/project-feedback",
-      tier: "P3",
-      capability: null,
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:project-funder-reporting",
-      kind: "skill",
-      column: "generate",
-      label: "project-funder-reporting",
-      desc: "Draft reports for whoever the project answers to \u2014 funder claims, sponsor updates, customer invoices \u2014 'draft the quarterly claim', 'sponsor update', 'funder report'. Format comes from the pack's profile.",
-      path: "skills/project-funder-reporting",
-      tier: "P2",
-      capability: null,
-      profile_driven: true,
-      role: null
-    },
-    {
-      id: "skill:project-git",
-      kind: "skill",
-      column: "keep",
-      label: "project-git",
-      desc: "Checkpoint, push or sync a project-state substrate with git \u2014 'checkpoint', 'push the project state', 'sync with the team', 'commit the project changes'. Writes commit messages from the activity log.",
-      path: "skills/project-git",
-      tier: "P3",
-      capability: null,
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:project-goal-tracker",
-      kind: "skill",
-      column: "keep",
-      label: "project-goal-tracker",
-      desc: "Set and track objectives and KPIs \u2014 'set a goal', 'add a KPI', 'record this month's numbers', 'are we on track', 'what should we measure'. Offers the work type's common KPIs; always asks for baseline and target.",
-      path: "skills/project-goal-tracker",
-      tier: "P1",
-      capability: null,
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:project-harvest-setup",
-      kind: "skill",
-      column: "control",
-      label: "project-harvest-setup",
-      desc: "Set up and manage who harvests what \u2014 'set up my harvest', 'what's harvesting my projects', 'add Slack to my harvest', 'why didn't X harvest'. Cloud projects: lanes + your claude.ai routine; local: the Desktop nightly harvest.",
-      path: "skills/project-harvest-setup",
-      tier: "P2",
-      capability: null,
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:project-harvester",
-      kind: "skill",
-      column: "ingest",
-      label: "project-harvester",
-      desc: "Harvest project signals from Slack, Gmail, Google Docs, Jira, Confluence, Linear, GitHub or a local clone into the project inbox \u2014 'harvest', 'pull in what happened', 'check Slack and email for the project', 'harvest my email for <project> now'.",
-      path: "skills/project-harvester",
-      tier: "P3",
-      capability: null,
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:project-inbox",
-      kind: "skill",
-      column: "ingest",
-      label: "project-inbox",
-      desc: "Triage the project inbox \u2014 'triage the inbox', 'what's in the inbox', 'what did we just receive', 'sort these documents'. Use instead of reading project-state/documents/inbox/ yourself; classifies, indexes and logs each file.",
-      path: "skills/project-inbox",
-      tier: "P1",
-      capability: null,
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:project-ip-tracker",
-      kind: "skill",
-      column: "keep",
-      label: "project-ip-tracker",
-      desc: "Track intellectual property from a project \u2014 'log an invention', 'IP disclosure', 'is this foreground IP', 'annual IP report'. Recipient and registry come from the pack.",
-      path: "skills/project-ip-tracker",
-      tier: "P3",
-      capability: null,
-      profile_driven: true,
-      role: null
-    },
-    {
-      id: "skill:project-jira-publisher",
-      kind: "skill",
-      column: "generate",
-      label: "project-jira-publisher",
-      desc: "Publish milestones, risks, decisions, objectives and KPIs to Jira \u2014 'push to Jira', 'sync milestones to Jira', 'create Jira issues for the risks'. Idempotent; writes jira_key back.",
-      path: "skills/project-jira-publisher",
-      tier: "P2",
-      capability: null,
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:project-lessons",
-      kind: "skill",
-      column: "keep",
-      label: "project-lessons",
-      desc: "Capture a lesson learned, or summarise lessons at close \u2014 'capture a lesson', 'lesson learned', 'retro note', 'what did we learn'. Continuous capture, summarised at closeout.",
-      path: "skills/project-lessons",
-      tier: "P3",
-      capability: null,
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:project-milestone-manager",
-      kind: "skill",
-      column: "keep",
-      label: "project-milestone-manager",
-      desc: "Create or update milestones \u2014 'update M03', 'M02 is 60% done', 'mark M01 complete', 'what's at risk', 'the event moved'. Progress narratives accumulate; re-anchors seeded plans when dates slip.",
-      path: "skills/project-milestone-manager",
-      tier: "P1",
-      capability: null,
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:project-notifier",
-      kind: "skill",
-      column: "generate",
-      label: "project-notifier",
-      desc: "Send a project artifact to the right surface \u2014 'post this to Slack', 'draft an email to the funder', 'put a hold in the calendar'. Gmail is always a draft; calendar events are proposed holds.",
-      path: "skills/project-notifier",
-      tier: "P2",
-      capability: null,
-      profile_driven: true,
-      role: null
-    },
-    {
-      id: "skill:project-onboarder",
-      kind: "skill",
-      column: "keep",
-      label: "project-onboarder",
-      desc: "Brief a new teammate on the project \u2014 'onboard Sam', 'new teammate joining', 'get Priya up to speed', 'brief for the new PM'. Personalised, grounded in project-state/.",
-      path: "skills/project-onboarder",
-      tier: "P3",
-      capability: null,
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:project-onboarding",
-      kind: "skill",
-      column: "ingest",
-      label: "project-onboarding",
-      desc: "Set up or re-orient a project \u2014 'set up project-state', 'onboard this project', 'start the setup'. Asks what the work is, who hears about it and how it moves, then seeds a starting plan.",
-      path: "skills/project-onboarding",
-      tier: "P0",
-      capability: null,
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:project-onepager",
-      kind: "skill",
-      column: "generate",
-      label: "project-onepager",
-      desc: "Write an audience-framed document from project state \u2014 'one-pager for the board', 'brief for investors', 'write a whitepaper about the project'. Stored recipes, regenerable, with provenance.",
-      path: "skills/project-onepager",
-      tier: "P2",
-      capability: null,
-      profile_driven: true,
-      role: null
-    },
-    {
-      id: "skill:project-orchestrator",
-      kind: "skill",
-      column: "control",
-      label: "project-orchestrator",
-      desc: "Answer 'what should we do today / this week / next' for a project \u2014 'what's pending', 'what needs attention', 'morning briefing', 'any deadlines'. Use instead of reading project-state/ yourself; ranks and routes, waits for approval.",
-      path: "skills/project-orchestrator",
-      tier: "P2",
-      capability: null,
-      profile_driven: false,
-      role: "orchestrator"
-    },
-    {
-      id: "skill:project-phase-gate",
-      kind: "skill",
-      column: "keep",
-      label: "project-phase-gate",
-      desc: "Check or move the project's phase \u2014 'what phase are we in', 'can we move to the next phase', 'what's blocking the gate', 'gate checklist'. Refuses to transition while gate criteria are unmet.",
-      path: "skills/project-phase-gate",
-      tier: "P1",
-      capability: null,
-      profile_driven: true,
-      role: null
-    },
-    {
-      id: "skill:project-review-meeting",
-      kind: "skill",
-      column: "generate",
-      label: "project-review-meeting",
-      desc: "Run the recurring review meeting \u2014 steering committee, QBR, board, steering review, retro \u2014 'prepare the SC pack', 'agenda for the review', 'file the minutes'. Shape comes from the pack's profile.",
-      path: "skills/project-review-meeting",
-      tier: "P2",
-      capability: null,
-      profile_driven: true,
-      role: null
-    },
-    {
-      id: "skill:project-scaffolder",
-      kind: "skill",
-      column: "ingest",
-      label: "project-scaffolder",
-      desc: "Create a new project-state/ facility \u2014 'set up a new project', 'scaffold a project', 'init project-state here'. Also seed-pack / adopt-seeds for a project's starting milestones and risks.",
-      path: "skills/project-scaffolder",
-      tier: "P0",
-      capability: null,
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:project-scheduler",
-      kind: "skill",
-      column: "control",
-      label: "project-scheduler",
-      desc: "Change when things happen, or make them run on their own \u2014 'move the weekly report to Fridays', 'what's scheduled', 'make the tick run automatically', 'is anything firing'. Edits automation/tasks.yaml; installs a host only on a yes.",
-      path: "skills/project-scheduler",
-      tier: "P2",
-      capability: null,
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:project-state",
-      kind: "skill",
-      column: "keep",
-      label: "project-state",
-      desc: "Read or write the project's state \u2014 'what's the project state', 'record a decision', 'log a risk', 'who is on the team', 'validate the manifest', 'enable SR&ED'. The memory layer every project-* skill writes through.",
-      path: "skills/project-state",
-      tier: "P0",
-      capability: null,
-      profile_driven: false,
-      role: "memory-layer"
-    },
-    {
-      id: "skill:project-status-reporter",
-      kind: "skill",
-      column: "generate",
-      label: "project-status-reporter",
-      desc: "Write a status report \u2014 'weekly report', 'status update', 'draft this week's report', 'Monday tracker email', 'dashboard snapshot'. Built from project-state/, drafted for review, never sent.",
-      path: "skills/project-status-reporter",
-      tier: "P1",
-      capability: null,
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:project-tech-reports",
-      kind: "skill",
-      column: "generate",
-      label: "project-tech-reports",
-      desc: "Generate the technical report suite about this codebase and project \u2014 'tech reports', 'technical specification', 'architecture report', 'security posture'. Eleven evidence-based reports.",
-      path: "skills/project-tech-reports",
-      tier: "P2",
-      capability: null,
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:project-website-publisher",
-      kind: "skill",
-      column: "generate",
-      label: "project-website-publisher",
-      desc: "Build and deploy the project website \u2014 'build the project site', 'publish the website', 'update the public dashboard'. Next.js on Vercel/Netlify, from project-state/.",
-      path: "skills/project-website-publisher",
-      tier: "P2",
-      capability: null,
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:intel-ask",
-      kind: "skill",
-      column: "generate",
-      label: "intel-ask",
-      desc: "Answer a competitive question from the intel evidence base, with citations \u2014 'what do we know about X', 'how do we compare on Y', 'ask intel'. Answers only from retrieved claims and signals, labelled; never from memory.",
-      path: "capabilities/intel/skills/intel-ask",
-      tier: "capability",
-      capability: "intel",
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:intel-battlecard",
-      kind: "skill",
-      column: "generate",
-      label: "intel-battlecard",
-      desc: "Build or refresh a competitor battlecard \u2014 'battlecard for X', 'how do we win against X', 'objection handling vs X'. Positioning, when they/we win, differentiators and traps, from cited claims.",
-      path: "capabilities/intel/skills/intel-battlecard",
-      tier: "capability",
-      capability: "intel",
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:intel-brief",
-      kind: "skill",
-      column: "generate",
-      label: "intel-brief",
-      desc: "Write the recurring competitive brief for an audience (exec, sales, product) \u2014 'competitive brief', 'what changed with competitors this month', 'intel digest'. Built from the period's change events and new claims.",
-      path: "capabilities/intel/skills/intel-brief",
-      tier: "capability",
-      capability: "intel",
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:intel-compare",
-      kind: "skill",
-      column: "generate",
-      label: "intel-compare",
-      desc: "Build the comparison matrix \u2014 'compare us with competitors', 'feature matrix', 'score the competitors', 'how do we stack up'. Every competitor and us on declared dimensions, each cell cited and scored; totals with coverage.",
-      path: "capabilities/intel/skills/intel-compare",
-      tier: "capability",
-      capability: "intel",
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:intel-deal-coach",
-      kind: "skill",
-      column: "generate",
-      label: "intel-deal-coach",
-      desc: "Coach a live deal against competitors \u2014 'we're up against X on the Acme deal', 'how do we win this opportunity', 'deal coach'. Combines intel evidence with the deal's context into next moves.",
-      path: "capabilities/intel/skills/intel-deal-coach",
-      tier: "capability",
-      capability: "intel",
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:intel-harvester",
-      kind: "skill",
-      column: "ingest",
-      label: "intel-harvester",
-      desc: "Research competitors and the market on the web \u2014 'research X', 'harvest intel', 'refresh stale claims', 'what's new with our competitors'. Writes append-only signals and entity updates for the intel capability.",
-      path: "capabilities/intel/skills/intel-harvester",
-      tier: "capability",
-      capability: "intel",
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:intel-ingest",
-      kind: "skill",
-      column: "ingest",
-      label: "intel-ingest",
-      desc: "Pull intel from documents dropped in project-state/documents/inbox/ \u2014 'ingest this competitor PDF', 'process the intel docs', 'drain the inbox for intel'. Extracts findings into the intel evidence base.",
-      path: "capabilities/intel/skills/intel-ingest",
-      tier: "capability",
-      capability: "intel",
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:intel-map",
-      kind: "skill",
-      column: "generate",
-      label: "intel-map",
-      desc: "Draw the Wardley map \u2014 'wardley map', 'map the value chain', 'where does value sit', 'what is commoditising'. Components declared, placed on the evolution axis from cited claims, players drawn, every move listed.",
-      path: "capabilities/intel/skills/intel-map",
-      tier: "capability",
-      capability: "intel",
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:intel-monitor",
-      kind: "skill",
-      column: "ingest",
-      label: "intel-monitor",
-      desc: "Watch competitors for change \u2014 'run the monitor', 'what changed with our competitors', 'check the watch list', 'set up competitor monitoring'. Re-reads watched sources; writes claims and change events.",
-      path: "capabilities/intel/skills/intel-monitor",
-      tier: "capability",
-      capability: "intel",
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:intel-onboarding",
-      kind: "skill",
-      column: "ingest",
-      label: "intel-onboarding",
-      desc: "Set up the intel (competitive intelligence) capability on a project \u2014 'enable intel', 'set up competitive intelligence', 'onboard intel'. Asks for the focus, entity types and staleness threshold.",
-      path: "capabilities/intel/skills/intel-onboarding",
-      tier: "capability",
-      capability: "intel",
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:intel-winloss",
-      kind: "skill",
-      column: "generate",
-      label: "intel-winloss",
-      desc: "Learn from closed deals \u2014 'we lost the X deal', 'record a win', 'why do we lose to X', 'win-loss analysis'. Keeps the seller's and the buyer's reasons apart; every pattern with its sample size.",
-      path: "capabilities/intel/skills/intel-winloss",
-      tier: "capability",
-      capability: "intel",
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:portfolio-collector",
-      kind: "skill",
-      column: "ingest",
-      label: "portfolio-collector",
-      desc: "Collect a portfolio's member projects into dated snapshots and a cross-project index \u2014 'collect the portfolio', 'snapshot the members', 'refresh the portfolio index'. Read-only toward members.",
-      path: "capabilities/portfolio/skills/portfolio-collector",
-      tier: "capability",
-      capability: "portfolio",
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:portfolio-onboarding",
-      kind: "skill",
-      column: "ingest",
-      label: "portfolio-onboarding",
-      desc: "Set up portfolio oversight on an org-level project \u2014 'set up the portfolio', 'enable portfolio', 'add member projects'. Asks for the workspace root and subject, then admits members one at a time.",
-      path: "capabilities/portfolio/skills/portfolio-onboarding",
-      tier: "capability",
-      capability: "portfolio",
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:portfolio-reviewer",
-      kind: "skill",
-      column: "generate",
-      label: "portfolio-reviewer",
-      desc: "Answer questions across a portfolio of projects from its compiled index, with citations \u2014 'how is the portfolio doing', 'which projects are at risk', 'summarise our portfolio'. Never from memory.",
-      path: "capabilities/portfolio/skills/portfolio-reviewer",
-      tier: "capability",
-      capability: "portfolio",
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:research-ask",
-      kind: "skill",
-      column: "generate",
-      label: "research-ask",
-      desc: "Answer a question from the research findings, with citations \u2014 'what do we know about X', 'what did the research find', 'ask research'. Retrieved findings only, graded and dated; says so when there is no evidence.",
-      path: "capabilities/research/skills/research-ask",
-      tier: "capability",
-      capability: "research",
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:research-brief",
-      kind: "skill",
-      column: "generate",
-      label: "research-brief",
-      desc: "Compose research results \u2014 'draft the report for RES-M-001', 'write an article on funding', 'weekly delta', 'ship the brief'. Studies, topic articles, deltas; refuses below the evidence gate or with a blocking challenge open.",
-      path: "capabilities/research/skills/research-brief",
-      tier: "capability",
-      capability: "research",
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:research-deepweb",
-      kind: "skill",
-      column: "ingest",
-      label: "research-deepweb",
-      desc: "Investigate a mandate's questions across the web in waves \u2014 'deep-web RES-M-002', 'dig into Q3', 'search wider on this', 'recursive search'. One fetcher per query, merged, recursing to the mandate's depth cap.",
-      path: "capabilities/research/skills/research-deepweb",
-      tier: "capability",
-      capability: "research",
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:research-ingest",
-      kind: "skill",
-      column: "ingest",
-      label: "research-ingest",
-      desc: "Drain research documents from the house inbox \u2014 'ingest this report for research', 'process the research docs', 'drain the inbox for RES-M-001'. Registers each, extracts findings, scores relevance onto mandates.",
-      path: "capabilities/research/skills/research-ingest",
-      tier: "capability",
-      capability: "research",
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:research-longlist",
-      kind: "skill",
-      column: "keep",
-      label: "research-longlist",
-      desc: "Build and score a longlist \u2014 'longlist providers for RES-M-001', 'score the candidates', 'rank the longlist', 'shortlist the top five', 'exclude RES-L-004'. Every score cites findings; weights must sum to 1.0.",
-      path: "capabilities/research/skills/research-longlist",
-      tier: "capability",
-      capability: "research",
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:research-mandate",
-      kind: "skill",
-      column: "control",
-      label: "research-mandate",
-      desc: "Draft, lock or close a research question \u2014 'draft a mandate', 'lock RES-M-002', 'kill this mandate', 'close it negative', 'make it standing', 'promote RES-F-017 to intel'. Locking runs the checklist; a person decides.",
-      path: "capabilities/research/skills/research-mandate",
-      tier: "capability",
-      capability: "research",
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:research-onboarding",
-      kind: "skill",
-      column: "ingest",
-      label: "research-onboarding",
-      desc: "Set up the research capability on a project \u2014 'enable research', 'set up research here', 'start a research project', 'migrate our .research-state'. Enables, scaffolds, drafts 1\u20133 mandates to argue with; never locks.",
-      path: "capabilities/research/skills/research-onboarding",
-      tier: "capability",
-      capability: "research",
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:research-redteam",
-      kind: "skill",
-      column: "control",
-      label: "research-redteam",
-      desc: "Attack research findings before anything ships \u2014 'red team RES-M-002', 'sweep the standing mandates', 'rule on RES-C-003', 'reject this challenge'. Judges mechanical attacks into challenges; only a person rules.",
-      path: "capabilities/research/skills/research-redteam",
-      tier: "capability",
-      capability: "research",
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:research-retro",
-      kind: "skill",
-      column: "generate",
-      label: "research-retro",
-      desc: "Learn from a finished research mandate \u2014 'run the retro', 'research retrospective', 'what did RES-M-003 teach us'. Records query yield, domain tiers and calibration as data; proposes lessons for a person to keep.",
-      path: "capabilities/research/skills/research-retro",
-      tier: "capability",
-      capability: "research",
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:research-step",
-      kind: "skill",
-      column: "ingest",
-      label: "research-step",
-      desc: "Run one research action on a locked mandate \u2014 'run a step on RES-M-001', 'validate RES-F-012', 'compare the formats', 'extract prices from these pages', 'confirm RES-F-009'. Writes the step, then append-only findings.",
-      path: "capabilities/research/skills/research-step",
-      tier: "capability",
-      capability: "research",
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:research-walk",
-      kind: "skill",
-      column: "control",
-      label: "research-walk",
-      desc: "Run the unattended research walk \u2014 'run the research walk', 'nightly walk', 'replan the standing mandate', 're-render research at a glance'. Does only auto actions inside a budget; parks every decision for a person.",
-      path: "capabilities/research/skills/research-walk",
-      tier: "capability",
-      capability: "research",
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:project-sred-reviewer",
-      kind: "skill",
-      column: "keep",
-      label: "project-sred-reviewer",
-      desc: "Review and strengthen a Canadian SR&ED T661 narrative for audit resistance \u2014 'review the T661', 'is this SR&ED claim defensible', 'critique the narrative'. CRA-reviewer critique and traceability checks.",
-      path: "capabilities/sred/skills/project-sred-reviewer",
-      tier: "capability",
-      capability: "sred",
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:project-sred-tracker",
-      kind: "skill",
-      column: "keep",
-      label: "project-sred-tracker",
-      desc: "Capture SR&ED work as it happens \u2014 'log an uncertainty', 'record this experiment', 'we learned X', 'SR&ED note'. Records uncertainties, experiments, advancements and evidence for the T661.",
-      path: "capabilities/sred/skills/project-sred-tracker",
-      tier: "capability",
-      capability: "sred",
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:sred-onboarding",
-      kind: "skill",
-      column: "ingest",
-      label: "sred-onboarding",
-      desc: "Set up SR&ED (Canadian R&D tax credit) tracking on a project \u2014 'set up SR&ED', 'enable SR&ED', 'we might qualify for SR&ED'. Collects fiscal year end, claimant and advisor details first.",
-      path: "capabilities/sred/skills/sred-onboarding",
-      tier: "capability",
-      capability: "sred",
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:tender-harvester",
-      kind: "skill",
-      column: "ingest",
-      label: "tender-harvester",
-      desc: "Harvest public-sector tenders (CanadaBuys, MERX, SaskTenders, bids&tenders) \u2014 'find tenders', 'harvest tenders', 'any new RFPs for us'. Collects opportunities for the tender pipeline.",
-      path: "capabilities/tender/skills/tender-harvester",
-      tier: "capability",
-      capability: "tender",
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:tender-monitor",
-      kind: "skill",
-      column: "ingest",
-      label: "tender-monitor",
-      desc: "Watch followed tenders for changes \u2014 'any amendments on the tenders we follow', 'check tender updates', 'did the closing date move'. Diffs sources and flags changes.",
-      path: "capabilities/tender/skills/tender-monitor",
-      tier: "capability",
-      capability: "tender",
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:tender-pipeline",
-      kind: "skill",
-      column: "keep",
-      label: "tender-pipeline",
-      desc: "Move tenders through the pursuit pipeline \u2014 'show the tender pipeline', 'mark this tender pursue', 'bid/no-bid on X', 'what tenders are due'. Tracks status from discovered to submitted.",
-      path: "capabilities/tender/skills/tender-pipeline",
-      tier: "capability",
-      capability: "tender",
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "skill:tender-qualifier",
-      kind: "skill",
-      column: "keep",
-      label: "tender-qualifier",
-      desc: "Score and qualify a tender against our capability profiles \u2014 'should we bid on this', 'qualify this RFP', 'check mandatory requirements'. Cited match and go/no-go evidence.",
-      path: "capabilities/tender/skills/tender-qualifier",
-      tier: "capability",
-      capability: "tender",
-      profile_driven: false,
-      role: null
-    },
-    {
-      id: "report:team-update",
-      kind: "report",
-      column: "reports",
-      label: "Team update",
-      desc: "Weekly or daily team-facing status: Monday tracker email, daily standup digest, sprint summary, weekly pipeline report.",
-      capability: null
-    },
-    {
-      id: "report:stakeholder-update",
-      kind: "report",
-      column: "reports",
-      label: "Stakeholder update",
-      desc: "Bi-weekly or monthly narrative for consortium, customer, investors, sponsors, partners, contributors or buyers.",
-      capability: null
-    },
-    {
-      id: "report:claim",
-      kind: "report",
-      column: "reports",
-      label: "Claim / invoice / questionnaire",
-      desc: "Funder-shaped forms on hard deadlines: PIC quarterly MS & financial claim, IRAP claim, customer invoice, annual questionnaire, tri-agency progress report.",
-      capability: null
-    },
-    {
-      id: "report:meeting-pack",
-      kind: "report",
-      column: "reports",
-      label: "Meeting pack & agenda",
-      desc: "Pre-read for the recurring review meeting: SC pack, board pack, QBR, GAC pack, sprint retrospective.",
-      capability: null
-    },
-    {
-      id: "report:meeting-minutes",
-      kind: "report",
-      column: "reports",
-      label: "Meeting minutes",
-      desc: "Post-event minutes with action items filed back into state.",
-      capability: null
-    },
-    {
-      id: "report:ip-disclosure",
-      kind: "report",
-      column: "reports",
-      label: "IP disclosure",
-      desc: "Event-driven disclosure to the configured recipient.",
-      capability: null
-    },
-    {
-      id: "report:change-order",
-      kind: "report",
-      column: "reports",
-      label: "Change order",
-      desc: "Customer- or funder-side change order for a material change.",
-      capability: null
-    },
-    {
-      id: "report:deliverable-handover",
-      kind: "report",
-      column: "reports",
-      label: "Deliverable handover",
-      desc: "Sign-off package when a milestone with a customer deliverable completes.",
-      capability: null
-    },
-    {
-      id: "report:blog-post",
-      kind: "report",
-      column: "reports",
-      label: "Blog post / release notes",
-      desc: "Progress post, monthly brief, or release notes on a tag.",
-      capability: null
-    },
-    {
-      id: "report:website",
-      kind: "report",
-      column: "reports",
-      label: "Website & reference docs",
-      desc: "The project site and its published reference documents.",
-      capability: null
-    },
-    {
-      id: "report:onepager",
-      kind: "report",
-      column: "reports",
-      label: "One-pager / whitepaper",
-      desc: "Audience-framed document rendered from a stored recipe.",
-      capability: null
-    },
-    {
-      id: "report:doc-suite",
-      kind: "report",
-      column: "reports",
-      label: "Documentation suite bundle",
-      desc: "Governance Office files plus the software documentation suite.",
-      capability: null
-    },
-    {
-      id: "report:tech-reports",
-      kind: "report",
-      column: "reports",
-      label: "Tech reports (11)",
-      desc: "Evidence-based technical and business reports about this project.",
-      capability: null
-    },
-    {
-      id: "report:onboarding-brief",
-      kind: "report",
-      column: "reports",
-      label: "Onboarding brief",
-      desc: "Personalised brief for a new teammate.",
-      capability: null
-    },
-    {
-      id: "report:closeout",
-      kind: "report",
-      column: "reports",
-      label: "Closeout & final report",
-      desc: "Final reports per member, archive bundle, finalised audit trail.",
-      capability: null
-    },
-    {
-      id: "report:lessons-summary",
-      kind: "report",
-      column: "reports",
-      label: "Lessons summary",
-      desc: "Assembled at close from continuously captured lessons; win/loss analysis for tenders and sales pursuits.",
-      capability: null
-    },
-    {
-      id: "report:comms-review",
-      kind: "report",
-      column: "reports",
-      label: "Comms review decision",
-      desc: "Approve or hold verdict on a publication or press item against the review window.",
-      capability: null
-    },
-    {
-      id: "report:t661-narrative",
-      kind: "report",
-      column: "reports",
-      label: "T661 narrative & SR&ED digest",
-      desc: "Sections E/F/G drafts, evidence checks, weekly progress digest, quarterly completeness review, the annual claim chain.",
-      capability: "sred"
-    },
-    {
-      id: "report:intel-brief",
-      kind: "report",
-      column: "reports",
-      label: "Intel research run & landscape",
-      desc: "Overnight longlist research output and the monthly ecosystem landscape report.",
-      capability: "intel"
-    },
-    {
-      id: "report:intel-competitive",
-      kind: "report",
-      column: "reports",
-      label: "Competitive projections",
-      desc: "The competitive layer's regenerable projections \u2014 competitor profiles, battlecards, deal briefs, the monthly brief, the comparison matrix, the Wardley maps, kept answers \u2014 every material line citing claim ids; the weekly claim refresh.",
-      capability: "intel"
-    },
-    {
-      id: "report:intel-winloss",
-      kind: "report",
-      column: "reports",
-      label: "Win-loss analysis",
-      desc: "Closed deals as win-loss records \u2014 the seller's and the buyer's reasons kept apart \u2014 and the quarterly analysis with the sample behind every pattern, segmented before generalised.",
-      capability: "intel"
-    },
-    {
-      id: "report:research-evidence",
-      kind: "report",
-      column: "reports",
-      label: "Research evidence & walk",
-      desc: "The nightly walk's work and its run record, the weekly red-team sweep, and the declared reports \u2014 At a glance and Evidence \u2014 drawn from mandates, findings and challenges.",
-      capability: "research"
-    },
-    {
-      id: "report:research-delta",
-      kind: "report",
-      column: "reports",
-      label: "Research deliverables & deltas",
-      desc: "What a mandate ships \u2014 the deliverable that keeps its evidence, or for a standing mandate the weekly delta (one line when nothing material changed) \u2014 gated on evidence and on blocking challenges.",
-      capability: "research"
-    },
-    {
-      id: "report:portfolio-review",
-      kind: "report",
-      column: "reports",
-      label: "Portfolio brief & review",
-      desc: "The weekly collect: member snapshots, the compiled cross-member index, one understanding page per member, the weekly change note; queries and syntheses run on request.",
-      capability: "portfolio"
-    },
-    {
-      id: "report:bid-record",
-      kind: "report",
-      column: "reports",
-      label: "Bid / no-bid record",
-      desc: "Qualified tender scorecard and the recorded pursuit decision.",
-      capability: "tender"
-    },
-    {
-      id: "report:teaching-briefing",
-      kind: "report",
-      column: "reports",
-      label: "Teaching briefing",
-      desc: "Plain-language explanation or dysfunction briefing, in the audience's vocabulary.",
-      capability: null
-    },
-    {
-      id: "report:mindmap",
-      kind: "report",
-      column: "reports",
-      label: "Mindmap",
-      desc: "Structural mindmap of the project.",
-      capability: null
-    },
-    {
-      id: "report:state-checkpoint",
-      kind: "report",
-      column: "reports",
-      label: "State checkpoint",
-      desc: "A commit whose message is generated from the activity log.",
-      capability: null
-    },
-    {
-      id: "surface:slack",
-      kind: "surface",
-      column: "surfaces",
-      label: "Slack post",
-      desc: "Auto-posted to the configured channel."
-    },
-    {
-      id: "surface:gmail-draft",
-      kind: "surface",
-      column: "surfaces",
-      label: "Gmail draft",
-      desc: "Always a draft. A human sends."
-    },
-    {
-      id: "surface:calendar",
-      kind: "surface",
-      column: "surfaces",
-      label: "Calendar hold",
-      desc: "Proposed event or hold; accepted by a person."
-    },
-    {
-      id: "surface:scsiwyg-blog",
-      kind: "surface",
-      column: "surfaces",
-      label: "scsiwyg blog & wiki",
-      desc: "Published only after the review clock clears."
-    },
-    {
-      id: "surface:website",
-      kind: "surface",
-      column: "surfaces",
-      label: "Project website",
-      desc: "Vercel / Netlify deploy of the Next.js site."
-    },
-    {
-      id: "surface:jira",
-      kind: "surface",
-      column: "surfaces",
-      label: "Jira issues",
-      desc: "Created or updated by key; idempotent."
-    },
-    {
-      id: "surface:github-hub",
-      kind: "surface",
-      column: "surfaces",
-      label: "GitHub state hub",
-      desc: "Private state repo per project; mirrored to the read-only viewer."
-    },
-    {
-      id: "surface:kanban",
-      kind: "surface",
-      column: "surfaces",
-      label: "Kanban / dashboard",
-      desc: "Local Next.js app on port 3355 and the Tauri desktop app; reads project-state/ directly on every load."
-    },
-    {
-      id: "surface:files",
-      kind: "surface",
-      column: "surfaces",
-      label: "Files on disk",
-      desc: "docx, xlsx, md and html written under reports/ for review."
-    },
-    {
-      id: "surface:artifact",
-      kind: "surface",
-      column: "surfaces",
-      label: "Claude artifact",
-      desc: "A claude.ai page: the Project State Console and its single pages, live through the Project State connector for cloud projects, or a local project's read-only snapshot refreshed by republishing to the same URL."
-    },
-    {
-      id: "surface:chat",
-      kind: "surface",
-      column: "surfaces",
-      label: "Chat reply",
-      desc: "Conversational output back to the operator; nothing leaves the project."
-    },
-    {
-      id: "cap:intel",
-      kind: "capability",
-      column: "control",
-      label: "intel capability",
-      sub: "bundles intel-default",
-      desc: "Teaches a project to hold its competitive and ecosystem intelligence natively:\nentities (the players), append-only signals (the findings), and mandates\n(engagements with intel context) as first-class substrate kinds \u2014 harvested by\nresearch runs and inbox drains, surfaced through the one daily briefing, scheduled\nby the one reporting matrix. 1.1 adds the competitive layer \u2014 claims as the atom\n(epistemic status, derived freshness, supersession, surfaced conflicts) and the\nseller-facing projections: an implementation of Open Competitive Intelligence v0.1 at\nL1 Grounded (docs/INTEL-CI-SPEC.md). 1.2 adds the scheduled change monitor and win-loss\nanalysis (L2 Connected), the OCI \xA713 evaluation harness over a golden set (L3), and the\nmigration from a standalone intel-state facility. 1.2.1 adds the comparison matrix\n(intel-compare): every competitor and us on declared dimensions, each cell cited and scored\non a rubric, totals shown with the share of the weight the evidence covers\n(docs/INTEL-COMPARE-AND-MAP-SPEC.md). 1.2.2 adds the Wardley map (intel-map: components\ndeclared, placed from cited claims, players drawn, every move listed) and draws every\nbattlecard as designed, with its evidence ledger \u2014 both as their own report tabs. 1.2.3 escapes\nevery map value the builder puts into HTML. Replaces the standalone intel-state facility shape\nper decision 2026-08-28-intel-capability-only; the org's standing desk is a\nProject with this capability enabled.",
-      path: "capabilities/intel",
-      capability: "intel"
-    },
-    {
-      id: "cap:portfolio",
-      kind: "capability",
-      column: "control",
-      label: "portfolio capability",
-      sub: "bundles portfolio-default",
-      desc: "Teaches an org-level Project to understand a set of member projects from their own\nsubstrates (a canonical registry, dated read-only snapshots, a compiled cross-member\nindex, one understanding page per member), to answer questions across them from the\nindex with citations rather than from memory, and to write down new intelligence as\nappend-only findings with evidence and lineage. Three cheap checks reach the daily\ndigest; everything else is asked for. The portfolio never writes into a member; its\nonly crossing is a proposal dropped into the member's documents/inbox/.",
-      path: "capabilities/portfolio",
-      capability: "portfolio"
-    },
-    {
-      id: "cap:research",
-      kind: "capability",
-      column: "control",
-      label: "research capability",
-      sub: "bundles research-default",
-      desc: "Teaches a project to hold research natively: mandates (the questions, and the contract\nfor answering them), steps, append-only findings graded on source tier, confidence,\nepistemic status and independence, challenges raised before anything ships, longlist\ncandidates, and change records. Bounded mandates answer and complete; standing mandates\nnever complete and report what changed each run. Pairs with the work-research pack.\nReplaces the standalone deep-research facility per decision\n2026-09-27-research-capability-only.",
-      path: "capabilities/research",
-      capability: "research"
-    },
-    {
-      id: "cap:sred",
-      kind: "capability",
-      column: "control",
-      label: "sred capability",
-      sub: "bundles sred-canada",
-      desc: "Teaches a project to capture SR&ED-eligible work as it happens \u2014 technological\nuncertainties (TU), experiments (EX), advancements (ADV), and a contemporaneous\nevidence log \u2014 so the annual CRA T661 claim package is a byproduct of normal work:\ndrafted from the entities, reviewed for audit risk, and handed to a human advisor.\nThe system drafts only; it never files and never asserts eligibility.",
-      path: "capabilities/sred",
-      capability: "sred"
-    },
-    {
-      id: "cap:tender",
-      kind: "capability",
-      column: "control",
-      label: "tender capability",
-      sub: "bundles tender-pursuit",
-      desc: "Gives a project a continuously operating tender desk: watches Canadian public-sector\nprocurement portals (CanadaBuys, MERX, SaskTenders, GEM, bids&tenders), turns matching\nnotices into typed tender entities inside the enabling project's substrate, scores\nthem against the project's capability profiles, monitors amendments and deadline\nchanges as typed events, and moves each through a validated pursuit lifecycle ending\nin a bid/no-bid decision recorded as a facility decision. A won tender hands off to\nproject-scaffolder and becomes a delivery project; the pursuit record stays here.\nApp integration (boards, workspaces, guided setup, connector health) is declared in\nsurfaces.yaml \u2014 the reference implementation of capability-conditional views.",
-      path: "capabilities/tender",
-      capability: "tender"
-    },
-    {
-      id: "pack:agile-default",
-      kind: "pack",
-      column: "packs",
-      label: "agile-default",
-      sub: "work",
-      desc: "Pack for engineering teams running Scrum/Kanban with release trains. Configures\nsprint cadence, retro templates, release-phase model. Does not assume a funder\nor customer; pair with another pack for those.",
-      path: "packs/agile-default",
-      capability: null,
-      profiles: [
-        "review-meeting"
-      ],
-      axis: "work",
-      listed: true,
-      preset: "agile-default",
-      seeds: [
-        "milestones",
-        "risks",
-        "kpis"
-      ]
-    },
-    {
-      id: "pack:board-investor",
-      kind: "pack",
-      column: "packs",
-      label: "board-investor",
-      sub: "accountability",
-      desc: "Pack for PE/VC-backed startup projects. Configures the suite to handle board\nmeetings, monthly investor updates, KPI dashboard reporting, board pack\nassembly. Pairs naturally with another funder/customer pack.",
-      path: "packs/board-investor",
-      capability: null,
-      profiles: [
-        "review-meeting",
-        "funder-reporting",
-        "onepager"
-      ],
-      axis: "accountability",
-      listed: true,
-      preset: null,
-      seeds: []
-    },
-    {
-      id: "pack:client-services",
-      kind: "pack",
-      column: "packs",
-      label: "client-services",
-      sub: "accountability",
-      desc: "Pack for consulting/client-engagement projects. Configures the suite to handle\nStatements of Work, milestone-based customer billing, customer change orders\nagainst contract scope, customer-facing QBRs, customer signoff gates on\ndeliverables, monthly invoicing cadence, post-engagement support windows.",
-      path: "packs/client-services",
-      capability: null,
-      profiles: [
-        "funder-reporting",
-        "review-meeting"
-      ],
-      axis: "accountability",
-      listed: true,
-      preset: "client-engagement-default",
-      seeds: []
-    },
-    {
-      id: "pack:grant-canada",
-      kind: "pack",
-      column: "packs",
-      label: "grant-canada",
-      sub: "accountability",
-      desc: "Canadian grant submission lifecycle for project-state. Adds a pre-award\ngrant-state/ facility kind and three skills (grant-state, grant-scaffolder,\ngrant-ingestor) covering 19 major Canadian programs: Tri-Council\n(NSERC/SSHRC/CIHR), IRAP, SIF, PIC, CFI JELF, Mitacs Accelerate,\nNGen, SCALE.AI, Genome Canada, regional development agencies (PacifiCan,\nFedDev, FedNor, CED, ACOA, CanNor), SR&ED, and an agnostic-core fallback.\n\nModels 12 Canada-specific compliance gates (OCAP, GBA+, bilingual, TTO\nrouting, stacking, IP declaration, Indigenous engagement, environmental,\ncost-share, ethics-REB, biosafety, data sovereignty) as first-class\nfacility entities.\n\nOn award: freezes the grant facility, spawns a sibling project-state/,\nand carries forward consortium people, IP rationale, gate snapshots,\nresearch facility, and re-baselined milestones.",
-      path: "packs/grant-canada",
-      capability: null,
-      profiles: [
-        "phase-gate",
-        "review-meeting",
-        "funder-reporting",
-        "external-comms"
-      ],
-      axis: "accountability",
-      listed: true,
-      preset: "grant-default",
-      seeds: []
-    },
-    {
-      id: "pack:open-source-community",
-      kind: "pack",
-      column: "packs",
-      label: "open-source-community",
-      sub: "accountability",
-      desc: "Pack for community-governed open-source projects. Configures the suite for\nRFC/governance pipeline, contributor recognition, public-by-default visibility,\nsunset/maintenance phase model.",
-      path: "packs/open-source-community",
-      capability: null,
-      profiles: [],
-      axis: "accountability",
-      listed: false,
-      preset: "open-source-default",
-      seeds: []
-    },
-    {
-      id: "pack:pic-pcais",
-      kind: "pack",
-      column: "packs",
-      label: "pic-pcais",
-      sub: "accountability",
-      desc: "Funder pack for Protein Industries Canada PCAIS-funded consortium projects.\nEncodes PIC PM Guide requirements: quarterly claim cadence (Apr/Jul/Oct/Jan 20),\nSteering Committee lifecycle per Appendix A, MPA-mandated 30/14-day publication\nreview, IP routing to PIC Director of Data and IP, six-phase project lifecycle\n(LOI \u2192 Approval \u2192 Planning \u2192 Execution \u2192 Closeout \u2192 Archive), final reporting\nworkflow with 90-day pre-close template distribution and 30-day post-close\nfinalization, FTE confirmation, holdback release tracking.",
-      path: "packs/pic-pcais",
-      capability: null,
-      profiles: [
-        "funder-reporting",
-        "review-meeting",
-        "external-comms",
-        "ip-tracker",
-        "archive",
-        "phase-gate",
-        "onepager"
-      ],
-      axis: "accountability",
-      listed: true,
-      preset: "grant-default",
-      seeds: []
-    },
-    {
-      id: "pack:sponsor-internal",
-      kind: "pack",
-      column: "packs",
-      label: "sponsor-internal",
-      sub: "accountability",
-      desc: "Pack for the most common accountability in general project management: a manager, executive\nor steering group inside your own organisation who commissioned the work and needs to know how\nit is going. Configures a weekly sponsor update (status, progress against milestones, decisions\nneeded, top risks) and a monthly steering review. The sponsor plays the funder role for\nproject-funder-reporting, the same pattern client-services uses for a customer.",
-      path: "packs/sponsor-internal",
-      capability: null,
-      profiles: [
-        "funder-reporting",
-        "review-meeting"
-      ],
-      axis: "accountability",
-      listed: true,
-      preset: null,
-      seeds: []
-    },
-    {
-      id: "pack:work-campaign",
-      kind: "pack",
-      column: "packs",
-      label: "work-campaign",
-      sub: "work",
-      desc: "Work type for a marketing campaign, a product or feature launch, or a fundraising drive:\nwork planned backwards from a launch date, then measured while it is in market. Gives the\nproject the countdown ladder anchored on the launch date, a dated milestone skeleton\n(brief \u2192 messaging \u2192 assets \u2192 launch \u2192 readout \u2192 results), campaign risks, KPI suggestions\n(reach, leads, conversion, cost per acquisition, spend vs plan), a weekly status, a launch\nreadiness check a week out, and a weekly performance report that runs only while live.",
-      path: "packs/work-campaign",
-      capability: null,
-      profiles: [],
-      axis: "work",
-      listed: true,
-      preset: "countdown-default",
-      seeds: [
-        "milestones",
-        "risks",
-        "kpis"
-      ]
-    },
-    {
-      id: "pack:work-content",
-      kind: "pack",
-      column: "packs",
-      label: "work-content",
-      sub: "work",
-      desc: "Work type for making and publishing content: a report, a book, a course, a video series, a\nwebsite or documentation set. Countdown ladder anchored on the publish date: outline, draft, review,\nproduction, publish, then promotion and a results check.",
-      path: "packs/work-content",
-      capability: null,
-      profiles: [],
-      axis: "work",
-      listed: true,
-      preset: "countdown-default",
-      seeds: [
-        "milestones",
-        "risks",
-        "kpis"
-      ]
-    },
-    {
-      id: "pack:work-event",
-      kind: "pack",
-      column: "packs",
-      label: "work-event",
-      sub: "work",
-      desc: "Work type for a conference, summit, offsite, gala, trade-show presence or launch party: work\nplanned backwards from a fixed event date. Gives the project the countdown ladder anchored on\nthe event date, a dated milestone skeleton (venue \u2192 programme \u2192 registration \u2192 run of show \u2192\nevent \u2192 survey \u2192 wrap), event risks, KPI suggestions (registrations, show rate, satisfaction,\ncost per attendee, sponsorship), a weekly countdown digest that becomes daily in the final\ncountdown, a run-of-show readiness brief a week out, and a post-event report.",
-      path: "packs/work-event",
-      capability: null,
-      profiles: [],
-      axis: "work",
-      listed: true,
-      preset: "countdown-default",
-      seeds: [
-        "milestones",
-        "risks",
-        "kpis"
-      ]
-    },
-    {
-      id: "pack:work-general",
-      kind: "pack",
-      column: "packs",
-      label: "work-general",
-      sub: "work",
-      desc: "Work type for any project that is not better described by a more specific type: an office\nmove, a policy rollout, a vendor selection, a process improvement, a report. A legitimate\nchoice, not a failure path \u2014 it gives the project a stage-gate ladder, a dated milestone\nskeleton, starter risks and a weekly team update, so it runs from day one.",
-      path: "packs/work-general",
-      capability: null,
-      profiles: [],
-      axis: "work",
-      listed: true,
-      preset: "stage-gate-default",
-      seeds: [
-        "milestones",
-        "risks",
-        "kpis"
-      ]
-    },
-    {
-      id: "pack:work-ops-cycle",
-      kind: "pack",
-      column: "packs",
-      label: "work-ops-cycle",
-      sub: "work",
-      desc: "Work type for recurring operational work that never finishes but whose periods do: a month-end\nor quarter-end close, a budget cycle, a compliance calendar, a recurring reporting process.\nGives the project the cycle ladder (prepare \u2192 execute \u2192 review \u2192 close, then round again) with\none increment per period under the continuous lifecycle, set-up milestones, operational risks,\nKPI suggestions (days to close, on-time rate, adjustments, open reconciling items), a period\nchecklist ahead of each close and a period close report to the sponsor.",
-      path: "packs/work-ops-cycle",
-      capability: null,
-      profiles: [],
-      axis: "work",
-      listed: true,
-      preset: "cycle-default",
-      seeds: [
-        "milestones",
-        "risks",
-        "kpis"
-      ]
-    },
-    {
-      id: "pack:work-org-change",
-      kind: "pack",
-      column: "packs",
-      label: "work-org-change",
-      sub: "work",
-      desc: "Work type for change that lands on people: a reorganisation, a new process or system rollout,\na policy change, a hiring or onboarding wave. Stage-gate ladder read as case for change \u2192 plan and\ncommunications \u2192 pilot \u2192 rollout \u2192 adoption review, with adoption rather than delivery as the measure.",
-      path: "packs/work-org-change",
-      capability: null,
-      profiles: [],
-      axis: "work",
-      listed: true,
-      preset: "stage-gate-default",
-      seeds: [
-        "milestones",
-        "risks",
-        "kpis"
-      ]
-    },
-    {
-      id: "pack:work-partnership",
-      kind: "pack",
-      column: "packs",
-      label: "work-partnership",
-      sub: "work",
-      desc: "Work type for establishing a partnership, alliance or cross-organisation collaboration: agree\nshared goals, sign the agreement, build a joint plan, deliver something together, then review.\nStage-gate ladder, with the partner relationship itself treated as the thing being built.",
-      path: "packs/work-partnership",
-      capability: null,
-      profiles: [],
-      axis: "work",
-      listed: true,
-      preset: "stage-gate-default",
-      seeds: [
-        "milestones",
-        "risks",
-        "kpis"
-      ]
-    },
-    {
-      id: "pack:work-research",
-      kind: "pack",
-      column: "packs",
-      label: "work-research",
-      sub: "work",
-      desc: "Work type for a research project, study, evaluation or investigation that is not driven by a\nfunder's rules (pair it with a funder pack when it is). Stage-gate ladder read as questions \u2192\nmethod \u2192 data collection \u2192 analysis \u2192 findings, with ethics and data-quality risks seeded.",
-      path: "packs/work-research",
-      capability: null,
-      profiles: [],
-      axis: "work",
-      listed: true,
-      preset: "stage-gate-default",
-      seeds: [
-        "milestones",
-        "risks",
-        "kpis"
-      ]
-    },
-    {
-      id: "pack:work-sales-pursuit",
-      kind: "pack",
-      column: "packs",
-      label: "work-sales-pursuit",
-      sub: "work",
-      desc: "Work type for pursuing one significant private deal or account: a strategic sale, an enterprise\ncontract, a renewal worth planning. Stage-gate ladder read as qualify \u2192 propose \u2192 negotiate \u2192\ndecision \u2192 handover, planned back from the expected decision date. Public tenders and RFP\npipelines belong to the tender capability instead \u2014 this is one deal, run as a project.",
-      path: "packs/work-sales-pursuit",
-      capability: null,
-      profiles: [],
-      axis: "work",
-      listed: true,
-      preset: "stage-gate-default",
-      seeds: [
-        "milestones",
-        "risks",
-        "kpis"
-      ]
-    },
-    {
-      id: "pack:intel-default",
-      kind: "pack",
-      column: "packs",
-      label: "intel-default",
-      sub: "bundled",
-      desc: "Bundled default pack of the `intel` capability. Carries the reporting-matrix defaults\nthat absorb the standalone suite's intel-runner scheduling \u2014 the overnight longlist and\nthe monthly landscape report as matrix entries compiled to the cadence registry by\nproject-automator \u2014 plus, from 1.1, the weekly claim refresh and the monthly competitive\nbrief of the competitive layer (OCI v0.1 at L1 Grounded), and from 1.2 the weekly change\nmonitor and the quarterly win-loss analysis (L2 Connected; L3 Operated where the evaluation\nharness passes, docs/INTEL-CI-SPEC.md \xA714).\n\nBehavior only. Entities, skills, templates and the validator ship with the `intel`\ncapability plugin (capabilities/intel/) \u2014 this pack contains no substrate extensions and\nno skills, per CAPABILITY-PLUGINS.md \xA76.\n\nSwappable per project like any pack; coexists with any active project pack, resolution\nbeing per-matrix-entry via the `profile:` field.",
-      path: "capabilities/intel/packs/intel-default",
-      capability: "intel",
-      profiles: [],
-      axis: "capability",
-      listed: false,
-      preset: null,
-      seeds: []
-    },
-    {
-      id: "pack:portfolio-default",
-      kind: "pack",
-      column: "packs",
-      label: "portfolio-default",
-      sub: "bundled",
-      desc: "Bundled default pack of the `portfolio` capability. Carries one reporting-matrix default \u2014\nthe weekly collect that snapshots members, compiles the cross-member index, regenerates the\nunderstanding pages and writes the weekly change note \u2014 compiled to the cadence registry by\nproject-automator.\n\nBehavior only. Entities, skills, templates and the validator ship with the `portfolio`\ncapability plugin (capabilities/portfolio/) \u2014 this pack contains no substrate extensions and\nno skills, per CAPABILITY-PLUGINS.md \xA76.\n\nEnabled on an org-level Project whose subject is a set of member projects; it reads each\nmember's own project-state/ and never writes into one. Swappable per portfolio like any\npack; resolution is per-matrix-entry via the `profile:` field.",
-      path: "capabilities/portfolio/packs/portfolio-default",
-      capability: "portfolio",
-      profiles: [],
-      axis: "capability",
-      listed: false,
-      preset: null,
-      seeds: []
-    },
-    {
-      id: "pack:research-default",
-      kind: "pack",
-      column: "packs",
-      label: "research-default",
-      sub: "bundled",
-      desc: "Bundled default pack of the `research` capability (docs/RESEARCH-CAPABILITY-SPEC.md \xA79). Carries the\nreporting-matrix defaults that schedule the research: the unattended nightly walk, the weekly red-team sweep\nover standing mandates, the weekly delta brief for the steering audience, and the At a glance report after\neach walk \u2014 compiled to the cadence registry by project-automator like every other entry. Scheduling stays in\nthe matrix, never in the capability.\n\nBehaviour only. Kinds, skills, templates, the validator and the views ship with the `research` capability\nplugin (capabilities/research/) \u2014 this pack holds no substrate extensions and no skills.",
-      path: "capabilities/research/packs/research-default",
-      capability: "research",
-      profiles: [],
-      axis: "capability",
-      listed: false,
-      preset: null,
-      seeds: []
-    },
-    {
-      id: "pack:sred-canada",
-      kind: "pack",
-      column: "packs",
-      label: "sred-canada",
-      sub: "bundled",
-      desc: "Default behavior pack for the `sred` capability plugin: Canadian projects claiming\nthe SR&ED tax incentive (CRA T661/T2SCH1). Configures the annual CRA claim chain\n(cost categorization \u2192 T661 narrative \u2192 audit-risk review \u2192 advisor handoff, all\nfiscal-year-anchored with the 18-month hard deadline), CRA-preferred language\nguidance, SR&ED readiness gate injections, publication coordination, and the\narchive tail (claims legitimately outlive project closeout).\n\nBehavior only. Entities, skills, templates, and the validator ship with the `sred`\ncapability plugin (capabilities/sred/) \u2014 this pack contains no substrate extensions\nand no skills, per CAPABILITY-PLUGINS.md \xA76.\n\nCoexists with any active project pack (pic-pcais, client-services, agile-default,\nboard-investor): resolution is per-matrix-entry via the `profile:` field.",
-      path: "capabilities/sred/packs/sred-canada",
-      capability: "sred",
-      profiles: [
-        "funder-reporting",
-        "phase-gate",
-        "external-comms",
-        "archive",
-        "innovation-criteria"
-      ],
-      axis: "capability",
-      listed: false,
-      preset: null,
-      seeds: []
-    },
-    {
-      id: "pack:tender-pursuit",
-      kind: "pack",
-      column: "packs",
-      label: "tender-pursuit",
-      sub: "bundled",
-      desc: "Pack for facilities running the tender package. Configures the\nnotifier's alert thresholds and immediate-alert rules, a weekly pipeline\nreview meeting, and reporting-matrix lines for pipeline reporting. Pair with\nany other pack \u2014 tender pursuit composes with grant, client, or agile packs.",
-      path: "capabilities/tender/packs/tender-pursuit",
-      capability: "tender",
-      profiles: [
-        "notifier",
-        "review-meeting"
-      ],
-      axis: "capability",
-      listed: false,
-      preset: null,
-      seeds: []
-    }
-  ],
-  edges: [
-    {
-      kind: "read",
-      source: "substrate:automation-tasks",
-      target: "control:scheduler"
-    },
-    {
-      kind: "read",
-      source: "substrate:automation-hosts",
-      target: "control:scheduler"
-    },
-    {
-      kind: "dispatch",
-      source: "control:scheduler",
-      target: "skill:project-orchestrator"
-    },
-    {
-      kind: "harvest",
-      source: "source:gmail",
-      target: "skill:grant-ingestor"
-    },
-    {
-      kind: "harvest",
-      source: "source:slack",
-      target: "skill:grant-ingestor"
-    },
-    {
-      kind: "harvest",
-      source: "source:files",
-      target: "skill:grant-ingestor"
-    },
-    {
-      kind: "rw",
-      source: "skill:grant-ingestor",
-      target: "substrate:grant-state"
-    },
-    {
-      kind: "call",
-      source: "skill:grant-ingestor",
-      target: "skill:grant-state"
-    },
-    {
-      kind: "harvest",
-      source: "source:operator",
-      target: "skill:grant-scaffolder"
-    },
-    {
-      kind: "write",
-      source: "skill:grant-scaffolder",
-      target: "substrate:grant-state"
-    },
-    {
-      kind: "call",
-      source: "skill:grant-scaffolder",
-      target: "skill:project-scaffolder"
-    },
-    {
-      kind: "rw",
-      source: "skill:grant-state",
-      target: "substrate:grant-state"
-    },
-    {
-      kind: "read",
-      source: "substrate:manifest",
-      target: "skill:mindmap-vibe"
-    },
-    {
-      kind: "read",
-      source: "substrate:milestones",
-      target: "skill:mindmap-vibe"
-    },
-    {
-      kind: "produce",
-      source: "skill:mindmap-vibe",
-      target: "report:mindmap"
-    },
-    {
-      kind: "read",
-      source: "substrate:manifest",
-      target: "skill:project-admin"
-    },
-    {
-      kind: "call",
-      source: "skill:project-admin",
-      target: "skill:project-scaffolder"
-    },
-    {
-      kind: "deliver",
-      source: "skill:project-admin",
-      target: "surface:github-hub"
-    },
-    {
-      kind: "read",
-      source: "substrate:milestones",
-      target: "skill:project-archive"
-    },
-    {
-      kind: "read",
-      source: "substrate:decisions",
-      target: "skill:project-archive"
-    },
-    {
-      kind: "read",
-      source: "substrate:lessons",
-      target: "skill:project-archive"
-    },
-    {
-      kind: "read",
-      source: "substrate:log",
-      target: "skill:project-archive"
-    },
-    {
-      kind: "write",
-      source: "skill:project-archive",
-      target: "substrate:reports"
-    },
-    {
-      kind: "write",
-      source: "skill:project-archive",
-      target: "substrate:manifest"
-    },
-    {
-      kind: "call",
-      source: "skill:project-archive",
-      target: "skill:project-lessons"
-    },
-    {
-      kind: "call",
-      source: "skill:project-archive",
-      target: "skill:project-funder-reporting"
-    },
-    {
-      kind: "produce",
-      source: "skill:project-archive",
-      target: "report:closeout"
-    },
-    {
-      kind: "read",
-      source: "substrate:manifest",
-      target: "skill:project-artifacts"
-    },
-    {
-      kind: "read",
-      source: "substrate:state",
-      target: "skill:project-artifacts"
-    },
-    {
-      kind: "read",
-      source: "substrate:milestones",
-      target: "skill:project-artifacts"
-    },
-    {
-      kind: "read",
-      source: "substrate:objectives",
-      target: "skill:project-artifacts"
-    },
-    {
-      kind: "read",
-      source: "substrate:risks",
-      target: "skill:project-artifacts"
-    },
-    {
-      kind: "read",
-      source: "substrate:decisions",
-      target: "skill:project-artifacts"
-    },
-    {
-      kind: "read",
-      source: "substrate:documents",
-      target: "skill:project-artifacts"
-    },
-    {
-      kind: "read",
-      source: "substrate:references",
-      target: "skill:project-artifacts"
-    },
-    {
-      kind: "read",
-      source: "substrate:log",
-      target: "skill:project-artifacts"
-    },
-    {
-      kind: "read",
-      source: "substrate:reporting-matrix",
-      target: "skill:project-artifacts"
-    },
-    {
-      kind: "deliver",
-      source: "skill:project-artifacts",
-      target: "surface:artifact"
-    },
-    {
-      kind: "deliver",
-      source: "skill:project-artifacts",
-      target: "surface:chat"
-    },
-    {
-      kind: "read",
-      source: "substrate:reporting-matrix",
-      target: "skill:project-automator"
-    },
-    {
-      kind: "write",
-      source: "skill:project-automator",
-      target: "substrate:automation-tasks"
-    },
-    {
-      kind: "read",
-      source: "substrate:milestones",
-      target: "skill:project-blog-publisher"
-    },
-    {
-      kind: "read",
-      source: "substrate:reports",
-      target: "skill:project-blog-publisher"
-    },
-    {
-      kind: "call",
-      source: "skill:project-blog-publisher",
-      target: "skill:project-notifier"
-    },
-    {
-      kind: "call",
-      source: "skill:project-blog-publisher",
-      target: "skill:project-website-publisher"
-    },
-    {
-      kind: "call",
-      source: "skill:project-blog-publisher",
-      target: "skill:project-external-comms"
-    },
-    {
-      kind: "produce",
-      source: "skill:project-blog-publisher",
-      target: "report:blog-post"
-    },
-    {
-      kind: "read",
-      source: "substrate:milestones",
-      target: "skill:project-change-register"
-    },
-    {
-      kind: "rw",
-      source: "skill:project-change-register",
-      target: "substrate:changes"
-    },
-    {
-      kind: "call",
-      source: "skill:project-change-register",
-      target: "skill:project-milestone-manager"
-    },
-    {
-      kind: "produce",
-      source: "skill:project-change-register",
-      target: "report:change-order"
-    },
-    {
-      kind: "read",
-      source: "substrate:manifest",
-      target: "skill:project-console"
-    },
-    {
-      kind: "call",
-      source: "skill:project-console",
-      target: "skill:project-artifacts"
-    },
-    {
-      kind: "deliver",
-      source: "skill:project-console",
-      target: "surface:artifact"
-    },
-    {
-      kind: "deliver",
-      source: "skill:project-console",
-      target: "surface:kanban"
-    },
-    {
-      kind: "deliver",
-      source: "skill:project-console",
-      target: "surface:chat"
-    },
-    {
-      kind: "harvest",
-      source: "source:codebase",
-      target: "skill:project-doc-suite"
-    },
-    {
-      kind: "read",
-      source: "substrate:manifest",
-      target: "skill:project-doc-suite"
-    },
-    {
-      kind: "read",
-      source: "substrate:milestones",
-      target: "skill:project-doc-suite"
-    },
-    {
-      kind: "read",
-      source: "substrate:risks",
-      target: "skill:project-doc-suite"
-    },
-    {
-      kind: "read",
-      source: "substrate:phases",
-      target: "skill:project-doc-suite"
-    },
-    {
-      kind: "read",
-      source: "substrate:reporting-matrix",
-      target: "skill:project-doc-suite"
-    },
-    {
-      kind: "write",
-      source: "skill:project-doc-suite",
-      target: "substrate:reports"
-    },
-    {
-      kind: "produce",
-      source: "skill:project-doc-suite",
-      target: "report:doc-suite"
-    },
-    {
-      kind: "harvest",
-      source: "source:files",
-      target: "skill:project-document-curator"
-    },
-    {
-      kind: "rw",
-      source: "skill:project-document-curator",
-      target: "substrate:documents"
-    },
-    {
-      kind: "rw",
-      source: "skill:project-document-curator",
-      target: "substrate:references"
-    },
-    {
-      kind: "write",
-      source: "skill:project-document-curator",
-      target: "substrate:log"
-    },
-    {
-      kind: "read",
-      source: "substrate:manifest",
-      target: "skill:project-educator"
-    },
-    {
-      kind: "read",
-      source: "substrate:milestones",
-      target: "skill:project-educator"
-    },
-    {
-      kind: "read",
-      source: "substrate:risks",
-      target: "skill:project-educator"
-    },
-    {
-      kind: "read",
-      source: "substrate:decisions",
-      target: "skill:project-educator"
-    },
-    {
-      kind: "read",
-      source: "substrate:objectives",
-      target: "skill:project-educator"
-    },
-    {
-      kind: "read",
-      source: "substrate:changes",
-      target: "skill:project-educator"
-    },
-    {
-      kind: "read",
-      source: "substrate:log",
-      target: "skill:project-educator"
-    },
-    {
-      kind: "rw",
-      source: "skill:project-educator",
-      target: "substrate:education"
-    },
-    {
-      kind: "produce",
-      source: "skill:project-educator",
-      target: "report:teaching-briefing"
-    },
-    {
-      kind: "rw",
-      source: "skill:project-external-comms",
-      target: "substrate:documents"
-    },
-    {
-      kind: "write",
-      source: "skill:project-external-comms",
-      target: "substrate:log"
-    },
-    {
-      kind: "produce",
-      source: "skill:project-external-comms",
-      target: "report:comms-review"
-    },
-    {
-      kind: "read",
-      source: "substrate:manifest",
-      target: "skill:project-fanout"
-    },
-    {
-      kind: "read",
-      source: "substrate:automation-tasks",
-      target: "skill:project-fanout"
-    },
-    {
-      kind: "read",
-      source: "substrate:log",
-      target: "skill:project-fanout"
-    },
-    {
-      kind: "call",
-      source: "skill:project-fanout",
-      target: "skill:project-harvester"
-    },
-    {
-      kind: "call",
-      source: "skill:project-fanout",
-      target: "skill:project-orchestrator"
-    },
-    {
-      kind: "deliver",
-      source: "skill:project-fanout",
-      target: "surface:files"
-    },
-    {
-      kind: "deliver",
-      source: "skill:project-fanout",
-      target: "surface:chat"
-    },
-    {
-      kind: "rw",
-      source: "skill:project-feedback",
-      target: "substrate:feedback"
-    },
-    {
-      kind: "read",
-      source: "substrate:manifest",
-      target: "skill:project-funder-reporting"
-    },
-    {
-      kind: "read",
-      source: "substrate:milestones",
-      target: "skill:project-funder-reporting"
-    },
-    {
-      kind: "read",
-      source: "substrate:changes",
-      target: "skill:project-funder-reporting"
-    },
-    {
-      kind: "read",
-      source: "substrate:people",
-      target: "skill:project-funder-reporting"
-    },
-    {
-      kind: "write",
-      source: "skill:project-funder-reporting",
-      target: "substrate:reports"
-    },
-    {
-      kind: "call",
-      source: "skill:project-funder-reporting",
-      target: "skill:project-milestone-manager"
-    },
-    {
-      kind: "call",
-      source: "skill:project-funder-reporting",
-      target: "skill:project-notifier"
-    },
-    {
-      kind: "produce",
-      source: "skill:project-funder-reporting",
-      target: "report:claim"
-    },
-    {
-      kind: "produce",
-      source: "skill:project-funder-reporting",
-      target: "report:deliverable-handover"
-    },
-    {
-      kind: "produce",
-      source: "skill:project-funder-reporting",
-      target: "report:stakeholder-update"
-    },
-    {
-      kind: "produce",
-      source: "skill:project-funder-reporting",
-      target: "report:closeout"
-    },
-    {
-      kind: "read",
-      source: "substrate:log",
-      target: "skill:project-git"
-    },
-    {
-      kind: "read",
-      source: "substrate:manifest",
-      target: "skill:project-git"
-    },
-    {
-      kind: "produce",
-      source: "skill:project-git",
-      target: "report:state-checkpoint"
-    },
-    {
-      kind: "read",
-      source: "substrate:milestones",
-      target: "skill:project-goal-tracker"
-    },
-    {
-      kind: "read",
-      source: "substrate:manifest",
-      target: "skill:project-goal-tracker"
-    },
-    {
-      kind: "rw",
-      source: "skill:project-goal-tracker",
-      target: "substrate:objectives"
-    },
-    {
-      kind: "harvest",
-      source: "source:operator",
-      target: "skill:project-harvest-setup"
-    },
-    {
-      kind: "read",
-      source: "substrate:manifest",
-      target: "skill:project-harvest-setup"
-    },
-    {
-      kind: "read",
-      source: "substrate:automation-tasks",
-      target: "skill:project-harvest-setup"
-    },
-    {
-      kind: "call",
-      source: "skill:project-harvest-setup",
-      target: "skill:project-fanout"
-    },
-    {
-      kind: "call",
-      source: "skill:project-harvest-setup",
-      target: "skill:project-harvester"
-    },
-    {
-      kind: "call",
-      source: "skill:project-harvest-setup",
-      target: "skill:project-state"
-    },
-    {
-      kind: "deliver",
-      source: "skill:project-harvest-setup",
-      target: "surface:chat"
-    },
-    {
-      kind: "harvest",
-      source: "source:slack",
-      target: "skill:project-harvester"
-    },
-    {
-      kind: "harvest",
-      source: "source:gmail",
-      target: "skill:project-harvester"
-    },
-    {
-      kind: "harvest",
-      source: "source:gdocs",
-      target: "skill:project-harvester"
-    },
-    {
-      kind: "harvest",
-      source: "source:scsiwyg",
-      target: "skill:project-harvester"
-    },
-    {
-      kind: "harvest",
-      source: "source:jira",
-      target: "skill:project-harvester"
-    },
-    {
-      kind: "harvest",
-      source: "source:confluence",
-      target: "skill:project-harvester"
-    },
-    {
-      kind: "harvest",
-      source: "source:linear",
-      target: "skill:project-harvester"
-    },
-    {
-      kind: "harvest",
-      source: "source:github",
-      target: "skill:project-harvester"
-    },
-    {
-      kind: "harvest",
-      source: "source:git",
-      target: "skill:project-harvester"
-    },
-    {
-      kind: "read",
-      source: "substrate:manifest",
-      target: "skill:project-harvester"
-    },
-    {
-      kind: "write",
-      source: "skill:project-harvester",
-      target: "substrate:documents"
-    },
-    {
-      kind: "rw",
-      source: "skill:project-harvester",
-      target: "substrate:state"
-    },
-    {
-      kind: "write",
-      source: "skill:project-harvester",
-      target: "substrate:log"
-    },
-    {
-      kind: "harvest",
-      source: "source:files",
-      target: "skill:project-inbox"
-    },
-    {
-      kind: "rw",
-      source: "skill:project-inbox",
-      target: "substrate:documents"
-    },
-    {
-      kind: "rw",
-      source: "skill:project-inbox",
-      target: "substrate:references"
-    },
-    {
-      kind: "write",
-      source: "skill:project-inbox",
-      target: "substrate:log"
-    },
-    {
-      kind: "call",
-      source: "skill:project-inbox",
-      target: "skill:project-document-curator"
-    },
-    {
-      kind: "rw",
-      source: "skill:project-ip-tracker",
-      target: "substrate:ip"
-    },
-    {
-      kind: "produce",
-      source: "skill:project-ip-tracker",
-      target: "report:ip-disclosure"
-    },
-    {
-      kind: "rw",
-      source: "skill:project-jira-publisher",
-      target: "substrate:milestones"
-    },
-    {
-      kind: "rw",
-      source: "skill:project-jira-publisher",
-      target: "substrate:risks"
-    },
-    {
-      kind: "rw",
-      source: "skill:project-jira-publisher",
-      target: "substrate:decisions"
-    },
-    {
-      kind: "rw",
-      source: "skill:project-jira-publisher",
-      target: "substrate:objectives"
-    },
-    {
-      kind: "deliver",
-      source: "skill:project-jira-publisher",
-      target: "surface:jira"
-    },
-    {
-      kind: "rw",
-      source: "skill:project-lessons",
-      target: "substrate:lessons"
-    },
-    {
-      kind: "produce",
-      source: "skill:project-lessons",
-      target: "report:lessons-summary"
-    },
-    {
-      kind: "rw",
-      source: "skill:project-milestone-manager",
-      target: "substrate:milestones"
-    },
-    {
-      kind: "write",
-      source: "skill:project-milestone-manager",
-      target: "substrate:reports"
-    },
-    {
-      kind: "write",
-      source: "skill:project-milestone-manager",
-      target: "substrate:log"
-    },
-    {
-      kind: "read",
-      source: "substrate:reports",
-      target: "skill:project-notifier"
-    },
-    {
-      kind: "write",
-      source: "skill:project-notifier",
-      target: "substrate:log"
-    },
-    {
-      kind: "produce",
-      source: "skill:project-notifier",
-      target: "report:team-update"
-    },
-    {
-      kind: "deliver",
-      source: "skill:project-notifier",
-      target: "surface:slack"
-    },
-    {
-      kind: "deliver",
-      source: "skill:project-notifier",
-      target: "surface:gmail-draft"
-    },
-    {
-      kind: "deliver",
-      source: "skill:project-notifier",
-      target: "surface:calendar"
-    },
-    {
-      kind: "read",
-      source: "substrate:manifest",
-      target: "skill:project-onboarder"
-    },
-    {
-      kind: "read",
-      source: "substrate:milestones",
-      target: "skill:project-onboarder"
-    },
-    {
-      kind: "read",
-      source: "substrate:decisions",
-      target: "skill:project-onboarder"
-    },
-    {
-      kind: "rw",
-      source: "skill:project-onboarder",
-      target: "substrate:people"
-    },
-    {
-      kind: "produce",
-      source: "skill:project-onboarder",
-      target: "report:onboarding-brief"
-    },
-    {
-      kind: "harvest",
-      source: "source:operator",
-      target: "skill:project-onboarding"
-    },
-    {
-      kind: "read",
-      source: "substrate:documents",
-      target: "skill:project-onboarding"
-    },
-    {
-      kind: "write",
-      source: "skill:project-onboarding",
-      target: "substrate:manifest"
-    },
-    {
-      kind: "write",
-      source: "skill:project-onboarding",
-      target: "substrate:people"
-    },
-    {
-      kind: "write",
-      source: "skill:project-onboarding",
-      target: "substrate:milestones"
-    },
-    {
-      kind: "write",
-      source: "skill:project-onboarding",
-      target: "substrate:reporting-matrix"
-    },
-    {
-      kind: "call",
-      source: "skill:project-onboarding",
-      target: "skill:project-inbox"
-    },
-    {
-      kind: "call",
-      source: "skill:project-onboarding",
-      target: "skill:sred-onboarding"
-    },
-    {
-      kind: "read",
-      source: "substrate:manifest",
-      target: "skill:project-onepager"
-    },
-    {
-      kind: "read",
-      source: "substrate:milestones",
-      target: "skill:project-onepager"
-    },
-    {
-      kind: "read",
-      source: "substrate:objectives",
-      target: "skill:project-onepager"
-    },
-    {
-      kind: "read",
-      source: "substrate:risks",
-      target: "skill:project-onepager"
-    },
-    {
-      kind: "read",
-      source: "substrate:decisions",
-      target: "skill:project-onepager"
-    },
-    {
-      kind: "write",
-      source: "skill:project-onepager",
-      target: "substrate:reports"
-    },
-    {
-      kind: "produce",
-      source: "skill:project-onepager",
-      target: "report:onepager"
-    },
-    {
-      kind: "harvest",
-      source: "source:gcal",
-      target: "skill:project-orchestrator"
-    },
-    {
-      kind: "read",
-      source: "substrate:reporting-matrix",
-      target: "skill:project-orchestrator"
-    },
-    {
-      kind: "read",
-      source: "substrate:manifest",
-      target: "skill:project-orchestrator"
-    },
-    {
-      kind: "read",
-      source: "substrate:state",
-      target: "skill:project-orchestrator"
-    },
-    {
-      kind: "read",
-      source: "substrate:log",
-      target: "skill:project-orchestrator"
-    },
-    {
-      kind: "dispatch",
-      source: "skill:project-orchestrator",
-      target: "skill:project-harvester"
-    },
-    {
-      kind: "dispatch",
-      source: "skill:project-orchestrator",
-      target: "skill:project-inbox"
-    },
-    {
-      kind: "dispatch",
-      source: "skill:project-orchestrator",
-      target: "skill:project-status-reporter"
-    },
-    {
-      kind: "dispatch",
-      source: "skill:project-orchestrator",
-      target: "skill:project-funder-reporting"
-    },
-    {
-      kind: "dispatch",
-      source: "skill:project-orchestrator",
-      target: "skill:project-review-meeting"
-    },
-    {
-      kind: "dispatch",
-      source: "skill:project-orchestrator",
-      target: "skill:project-ip-tracker"
-    },
-    {
-      kind: "dispatch",
-      source: "skill:project-orchestrator",
-      target: "skill:project-change-register"
-    },
-    {
-      kind: "dispatch",
-      source: "skill:project-orchestrator",
-      target: "skill:project-blog-publisher"
-    },
-    {
-      kind: "dispatch",
-      source: "skill:project-orchestrator",
-      target: "skill:project-website-publisher"
-    },
-    {
-      kind: "dispatch",
-      source: "skill:project-orchestrator",
-      target: "skill:project-notifier"
-    },
-    {
-      kind: "dispatch",
-      source: "skill:project-orchestrator",
-      target: "skill:project-phase-gate"
-    },
-    {
-      kind: "dispatch",
-      source: "skill:project-orchestrator",
-      target: "skill:project-doc-suite"
-    },
-    {
-      kind: "dispatch",
-      source: "skill:project-orchestrator",
-      target: "skill:project-sred-tracker"
-    },
-    {
-      kind: "dispatch",
-      source: "skill:project-orchestrator",
-      target: "skill:tender-monitor"
-    },
-    {
-      kind: "dispatch",
-      source: "skill:project-orchestrator",
-      target: "skill:intel-harvester"
-    },
-    {
-      kind: "read",
-      source: "substrate:milestones",
-      target: "skill:project-phase-gate"
-    },
-    {
-      kind: "rw",
-      source: "skill:project-phase-gate",
-      target: "substrate:phases"
-    },
-    {
-      kind: "rw",
-      source: "skill:project-phase-gate",
-      target: "substrate:state"
-    },
-    {
-      kind: "call",
-      source: "skill:project-phase-gate",
-      target: "skill:project-milestone-manager"
-    },
-    {
-      kind: "read",
-      source: "substrate:milestones",
-      target: "skill:project-review-meeting"
-    },
-    {
-      kind: "read",
-      source: "substrate:risks",
-      target: "skill:project-review-meeting"
-    },
-    {
-      kind: "read",
-      source: "substrate:changes",
-      target: "skill:project-review-meeting"
-    },
-    {
-      kind: "read",
-      source: "substrate:people",
-      target: "skill:project-review-meeting"
-    },
-    {
-      kind: "rw",
-      source: "skill:project-review-meeting",
-      target: "substrate:decisions"
-    },
-    {
-      kind: "write",
-      source: "skill:project-review-meeting",
-      target: "substrate:reports"
-    },
-    {
-      kind: "call",
-      source: "skill:project-review-meeting",
-      target: "skill:project-notifier"
-    },
-    {
-      kind: "produce",
-      source: "skill:project-review-meeting",
-      target: "report:meeting-pack"
-    },
-    {
-      kind: "produce",
-      source: "skill:project-review-meeting",
-      target: "report:meeting-minutes"
-    },
-    {
-      kind: "harvest",
-      source: "source:operator",
-      target: "skill:project-scaffolder"
-    },
-    {
-      kind: "write",
-      source: "skill:project-scaffolder",
-      target: "substrate:manifest"
-    },
-    {
-      kind: "write",
-      source: "skill:project-scaffolder",
-      target: "substrate:phases"
-    },
-    {
-      kind: "write",
-      source: "skill:project-scaffolder",
-      target: "substrate:reporting-matrix"
-    },
-    {
-      kind: "write",
-      source: "skill:project-scaffolder",
-      target: "substrate:milestones"
-    },
-    {
-      kind: "write",
-      source: "skill:project-scaffolder",
-      target: "substrate:risks"
-    },
-    {
-      kind: "write",
-      source: "skill:project-scaffolder",
-      target: "substrate:log"
-    },
-    {
-      kind: "harvest",
-      source: "source:operator",
-      target: "skill:project-scheduler"
-    },
-    {
-      kind: "read",
-      source: "substrate:reporting-matrix",
-      target: "skill:project-scheduler"
-    },
-    {
-      kind: "read",
-      source: "substrate:state",
-      target: "skill:project-scheduler"
-    },
-    {
-      kind: "read",
-      source: "substrate:milestones",
-      target: "skill:project-scheduler"
-    },
-    {
-      kind: "read",
-      source: "substrate:log",
-      target: "skill:project-scheduler"
-    },
-    {
-      kind: "rw",
-      source: "skill:project-scheduler",
-      target: "substrate:automation-tasks"
-    },
-    {
-      kind: "rw",
-      source: "skill:project-scheduler",
-      target: "substrate:automation-hosts"
-    },
-    {
-      kind: "deliver",
-      source: "skill:project-scheduler",
-      target: "surface:chat"
-    },
-    {
-      kind: "rw",
-      source: "skill:project-state",
-      target: "substrate:manifest"
-    },
-    {
-      kind: "rw",
-      source: "skill:project-state",
-      target: "substrate:state"
-    },
-    {
-      kind: "rw",
-      source: "skill:project-state",
-      target: "substrate:log"
-    },
-    {
-      kind: "deliver",
-      source: "skill:project-state",
-      target: "surface:kanban"
-    },
-    {
-      kind: "read",
-      source: "substrate:milestones",
-      target: "skill:project-status-reporter"
-    },
-    {
-      kind: "read",
-      source: "substrate:risks",
-      target: "skill:project-status-reporter"
-    },
-    {
-      kind: "read",
-      source: "substrate:decisions",
-      target: "skill:project-status-reporter"
-    },
-    {
-      kind: "read",
-      source: "substrate:objectives",
-      target: "skill:project-status-reporter"
-    },
-    {
-      kind: "read",
-      source: "substrate:changes",
-      target: "skill:project-status-reporter"
-    },
-    {
-      kind: "read",
-      source: "substrate:log",
-      target: "skill:project-status-reporter"
-    },
-    {
-      kind: "write",
-      source: "skill:project-status-reporter",
-      target: "substrate:reports"
-    },
-    {
-      kind: "call",
-      source: "skill:project-status-reporter",
-      target: "skill:project-milestone-manager"
-    },
-    {
-      kind: "call",
-      source: "skill:project-status-reporter",
-      target: "skill:project-notifier"
-    },
-    {
-      kind: "call",
-      source: "skill:project-status-reporter",
-      target: "skill:project-blog-publisher"
-    },
-    {
-      kind: "produce",
-      source: "skill:project-status-reporter",
-      target: "report:team-update"
-    },
-    {
-      kind: "produce",
-      source: "skill:project-status-reporter",
-      target: "report:stakeholder-update"
-    },
-    {
-      kind: "harvest",
-      source: "source:codebase",
-      target: "skill:project-tech-reports"
-    },
-    {
-      kind: "read",
-      source: "substrate:manifest",
-      target: "skill:project-tech-reports"
-    },
-    {
-      kind: "read",
-      source: "substrate:milestones",
-      target: "skill:project-tech-reports"
-    },
-    {
-      kind: "write",
-      source: "skill:project-tech-reports",
-      target: "substrate:reports"
-    },
-    {
-      kind: "produce",
-      source: "skill:project-tech-reports",
-      target: "report:tech-reports"
-    },
-    {
-      kind: "harvest",
-      source: "source:scsiwyg",
-      target: "skill:project-website-publisher"
-    },
-    {
-      kind: "read",
-      source: "substrate:milestones",
-      target: "skill:project-website-publisher"
-    },
-    {
-      kind: "read",
-      source: "substrate:risks",
-      target: "skill:project-website-publisher"
-    },
-    {
-      kind: "read",
-      source: "substrate:decisions",
-      target: "skill:project-website-publisher"
-    },
-    {
-      kind: "read",
-      source: "substrate:people",
-      target: "skill:project-website-publisher"
-    },
-    {
-      kind: "read",
-      source: "substrate:documents",
-      target: "skill:project-website-publisher"
-    },
-    {
-      kind: "read",
-      source: "substrate:reports",
-      target: "skill:project-website-publisher"
-    },
-    {
-      kind: "rw",
-      source: "skill:project-website-publisher",
-      target: "substrate:manifest"
-    },
-    {
-      kind: "write",
-      source: "skill:project-website-publisher",
-      target: "substrate:log"
-    },
-    {
-      kind: "call",
-      source: "skill:project-website-publisher",
-      target: "skill:project-notifier"
-    },
-    {
-      kind: "produce",
-      source: "skill:project-website-publisher",
-      target: "report:website"
-    },
-    {
-      kind: "harvest",
-      source: "source:operator",
-      target: "skill:intel-ask"
-    },
-    {
-      kind: "read",
-      source: "substrate:manifest",
-      target: "skill:intel-ask"
-    },
-    {
-      kind: "rw",
-      source: "skill:intel-ask",
-      target: "substrate:intel"
-    },
-    {
-      kind: "write",
-      source: "skill:intel-ask",
-      target: "substrate:log"
-    },
-    {
-      kind: "produce",
-      source: "skill:intel-ask",
-      target: "report:intel-competitive"
-    },
-    {
-      kind: "deliver",
-      source: "skill:intel-ask",
-      target: "surface:chat"
-    },
-    {
-      kind: "harvest",
-      source: "source:operator",
-      target: "skill:intel-battlecard"
-    },
-    {
-      kind: "read",
-      source: "substrate:manifest",
-      target: "skill:intel-battlecard"
-    },
-    {
-      kind: "rw",
-      source: "skill:intel-battlecard",
-      target: "substrate:intel"
-    },
-    {
-      kind: "write",
-      source: "skill:intel-battlecard",
-      target: "substrate:log"
-    },
-    {
-      kind: "call",
-      source: "skill:intel-battlecard",
-      target: "skill:intel-harvester"
-    },
-    {
-      kind: "produce",
-      source: "skill:intel-battlecard",
-      target: "report:intel-competitive"
-    },
-    {
-      kind: "harvest",
-      source: "source:operator",
-      target: "skill:intel-brief"
-    },
-    {
-      kind: "read",
-      source: "substrate:manifest",
-      target: "skill:intel-brief"
-    },
-    {
-      kind: "rw",
-      source: "skill:intel-brief",
-      target: "substrate:intel"
-    },
-    {
-      kind: "write",
-      source: "skill:intel-brief",
-      target: "substrate:log"
-    },
-    {
-      kind: "produce",
-      source: "skill:intel-brief",
-      target: "report:intel-competitive"
-    },
-    {
-      kind: "harvest",
-      source: "source:operator",
-      target: "skill:intel-compare"
-    },
-    {
-      kind: "read",
-      source: "substrate:manifest",
-      target: "skill:intel-compare"
-    },
-    {
-      kind: "rw",
-      source: "skill:intel-compare",
-      target: "substrate:intel"
-    },
-    {
-      kind: "write",
-      source: "skill:intel-compare",
-      target: "substrate:log"
-    },
-    {
-      kind: "call",
-      source: "skill:intel-compare",
-      target: "skill:intel-harvester"
-    },
-    {
-      kind: "produce",
-      source: "skill:intel-compare",
-      target: "report:intel-competitive"
-    },
-    {
-      kind: "harvest",
-      source: "source:operator",
-      target: "skill:intel-deal-coach"
-    },
-    {
-      kind: "harvest",
-      source: "source:files",
-      target: "skill:intel-deal-coach"
-    },
-    {
-      kind: "read",
-      source: "substrate:tenders",
-      target: "skill:intel-deal-coach"
-    },
-    {
-      kind: "read",
-      source: "substrate:documents",
-      target: "skill:intel-deal-coach"
-    },
-    {
-      kind: "read",
-      source: "substrate:manifest",
-      target: "skill:intel-deal-coach"
-    },
-    {
-      kind: "rw",
-      source: "skill:intel-deal-coach",
-      target: "substrate:intel"
-    },
-    {
-      kind: "write",
-      source: "skill:intel-deal-coach",
-      target: "substrate:log"
-    },
-    {
-      kind: "call",
-      source: "skill:intel-deal-coach",
-      target: "skill:intel-harvester"
-    },
-    {
-      kind: "call",
-      source: "skill:intel-deal-coach",
-      target: "skill:intel-winloss"
-    },
-    {
-      kind: "produce",
-      source: "skill:intel-deal-coach",
-      target: "report:intel-competitive"
-    },
-    {
-      kind: "harvest",
-      source: "source:web",
-      target: "skill:intel-harvester"
-    },
-    {
-      kind: "read",
-      source: "substrate:manifest",
-      target: "skill:intel-harvester"
-    },
-    {
-      kind: "rw",
-      source: "skill:intel-harvester",
-      target: "substrate:intel"
-    },
-    {
-      kind: "write",
-      source: "skill:intel-harvester",
-      target: "substrate:log"
-    },
-    {
-      kind: "produce",
-      source: "skill:intel-harvester",
-      target: "report:intel-brief"
-    },
-    {
-      kind: "produce",
-      source: "skill:intel-harvester",
-      target: "report:intel-competitive"
-    },
-    {
-      kind: "read",
-      source: "substrate:documents",
-      target: "skill:intel-ingest"
-    },
-    {
-      kind: "read",
-      source: "substrate:manifest",
-      target: "skill:intel-ingest"
-    },
-    {
-      kind: "write",
-      source: "skill:intel-ingest",
-      target: "substrate:intel"
-    },
-    {
-      kind: "write",
-      source: "skill:intel-ingest",
-      target: "substrate:log"
-    },
-    {
-      kind: "harvest",
-      source: "source:operator",
-      target: "skill:intel-map"
-    },
-    {
-      kind: "rw",
-      source: "skill:intel-map",
-      target: "substrate:intel"
-    },
-    {
-      kind: "rw",
-      source: "skill:intel-map",
-      target: "substrate:manifest"
-    },
-    {
-      kind: "write",
-      source: "skill:intel-map",
-      target: "substrate:log"
-    },
-    {
-      kind: "call",
-      source: "skill:intel-map",
-      target: "skill:intel-harvester"
-    },
-    {
-      kind: "produce",
-      source: "skill:intel-map",
-      target: "report:intel-competitive"
-    },
-    {
-      kind: "harvest",
-      source: "source:web",
-      target: "skill:intel-monitor"
-    },
-    {
-      kind: "harvest",
-      source: "source:files",
-      target: "skill:intel-monitor"
-    },
-    {
-      kind: "harvest",
-      source: "source:operator",
-      target: "skill:intel-monitor"
-    },
-    {
-      kind: "read",
-      source: "substrate:manifest",
-      target: "skill:intel-monitor"
-    },
-    {
-      kind: "read",
-      source: "substrate:tenders",
-      target: "skill:intel-monitor"
-    },
-    {
-      kind: "read",
-      source: "substrate:documents",
-      target: "skill:intel-monitor"
-    },
-    {
-      kind: "rw",
-      source: "skill:intel-monitor",
-      target: "substrate:intel"
-    },
-    {
-      kind: "write",
-      source: "skill:intel-monitor",
-      target: "substrate:log"
-    },
-    {
-      kind: "produce",
-      source: "skill:intel-monitor",
-      target: "report:intel-competitive"
-    },
-    {
-      kind: "harvest",
-      source: "source:operator",
-      target: "skill:intel-onboarding"
-    },
-    {
-      kind: "write",
-      source: "skill:intel-onboarding",
-      target: "substrate:manifest"
-    },
-    {
-      kind: "write",
-      source: "skill:intel-onboarding",
-      target: "substrate:intel"
-    },
-    {
-      kind: "call",
-      source: "skill:intel-onboarding",
-      target: "skill:project-state"
-    },
-    {
-      kind: "harvest",
-      source: "source:operator",
-      target: "skill:intel-winloss"
-    },
-    {
-      kind: "harvest",
-      source: "source:files",
-      target: "skill:intel-winloss"
-    },
-    {
-      kind: "read",
-      source: "substrate:tenders",
-      target: "skill:intel-winloss"
-    },
-    {
-      kind: "read",
-      source: "substrate:documents",
-      target: "skill:intel-winloss"
-    },
-    {
-      kind: "read",
-      source: "substrate:manifest",
-      target: "skill:intel-winloss"
-    },
-    {
-      kind: "rw",
-      source: "skill:intel-winloss",
-      target: "substrate:intel"
-    },
-    {
-      kind: "write",
-      source: "skill:intel-winloss",
-      target: "substrate:log"
-    },
-    {
-      kind: "call",
-      source: "skill:intel-winloss",
-      target: "skill:project-state"
-    },
-    {
-      kind: "produce",
-      source: "skill:intel-winloss",
-      target: "report:intel-winloss"
-    },
-    {
-      kind: "harvest",
-      source: "source:projects",
-      target: "skill:portfolio-collector"
-    },
-    {
-      kind: "read",
-      source: "substrate:manifest",
-      target: "skill:portfolio-collector"
-    },
-    {
-      kind: "rw",
-      source: "skill:portfolio-collector",
-      target: "substrate:portfolio"
-    },
-    {
-      kind: "write",
-      source: "skill:portfolio-collector",
-      target: "substrate:state"
-    },
-    {
-      kind: "write",
-      source: "skill:portfolio-collector",
-      target: "substrate:log"
-    },
-    {
-      kind: "call",
-      source: "skill:portfolio-collector",
-      target: "skill:project-state"
-    },
-    {
-      kind: "produce",
-      source: "skill:portfolio-collector",
-      target: "report:portfolio-review"
-    },
-    {
-      kind: "deliver",
-      source: "skill:portfolio-collector",
-      target: "surface:files"
-    },
-    {
-      kind: "harvest",
-      source: "source:operator",
-      target: "skill:portfolio-onboarding"
-    },
-    {
-      kind: "harvest",
-      source: "source:files",
-      target: "skill:portfolio-onboarding"
-    },
-    {
-      kind: "harvest",
-      source: "source:projects",
-      target: "skill:portfolio-onboarding"
-    },
-    {
-      kind: "rw",
-      source: "skill:portfolio-onboarding",
-      target: "substrate:manifest"
-    },
-    {
-      kind: "write",
-      source: "skill:portfolio-onboarding",
-      target: "substrate:portfolio"
-    },
-    {
-      kind: "write",
-      source: "skill:portfolio-onboarding",
-      target: "substrate:log"
-    },
-    {
-      kind: "call",
-      source: "skill:portfolio-onboarding",
-      target: "skill:project-state"
-    },
-    {
-      kind: "call",
-      source: "skill:portfolio-onboarding",
-      target: "skill:project-scaffolder"
-    },
-    {
-      kind: "call",
-      source: "skill:portfolio-onboarding",
-      target: "skill:portfolio-collector"
-    },
-    {
-      kind: "read",
-      source: "substrate:people",
-      target: "skill:portfolio-reviewer"
-    },
-    {
-      kind: "read",
-      source: "substrate:manifest",
-      target: "skill:portfolio-reviewer"
-    },
-    {
-      kind: "rw",
-      source: "skill:portfolio-reviewer",
-      target: "substrate:portfolio"
-    },
-    {
-      kind: "write",
-      source: "skill:portfolio-reviewer",
-      target: "substrate:state"
-    },
-    {
-      kind: "write",
-      source: "skill:portfolio-reviewer",
-      target: "substrate:log"
-    },
-    {
-      kind: "call",
-      source: "skill:portfolio-reviewer",
-      target: "skill:project-state"
-    },
-    {
-      kind: "produce",
-      source: "skill:portfolio-reviewer",
-      target: "report:portfolio-review"
-    },
-    {
-      kind: "deliver",
-      source: "skill:portfolio-reviewer",
-      target: "surface:files"
-    },
-    {
-      kind: "deliver",
-      source: "skill:portfolio-reviewer",
-      target: "surface:chat"
-    },
-    {
-      kind: "harvest",
-      source: "source:operator",
-      target: "skill:research-ask"
-    },
-    {
-      kind: "read",
-      source: "substrate:manifest",
-      target: "skill:research-ask"
-    },
-    {
-      kind: "read",
-      source: "substrate:documents",
-      target: "skill:research-ask"
-    },
-    {
-      kind: "rw",
-      source: "skill:research-ask",
-      target: "substrate:research"
-    },
-    {
-      kind: "call",
-      source: "skill:research-ask",
-      target: "skill:project-state"
-    },
-    {
-      kind: "call",
-      source: "skill:research-ask",
-      target: "skill:research-step"
-    },
-    {
-      kind: "deliver",
-      source: "skill:research-ask",
-      target: "surface:chat"
-    },
-    {
-      kind: "deliver",
-      source: "skill:research-ask",
-      target: "surface:files"
-    },
-    {
-      kind: "harvest",
-      source: "source:operator",
-      target: "skill:research-brief"
-    },
-    {
-      kind: "read",
-      source: "substrate:manifest",
-      target: "skill:research-brief"
-    },
-    {
-      kind: "read",
-      source: "substrate:documents",
-      target: "skill:research-brief"
-    },
-    {
-      kind: "rw",
-      source: "skill:research-brief",
-      target: "substrate:research"
-    },
-    {
-      kind: "write",
-      source: "skill:research-brief",
-      target: "substrate:reports"
-    },
-    {
-      kind: "rw",
-      source: "skill:research-brief",
-      target: "substrate:log"
-    },
-    {
-      kind: "call",
-      source: "skill:research-brief",
-      target: "skill:project-state"
-    },
-    {
-      kind: "call",
-      source: "skill:research-brief",
-      target: "skill:research-redteam"
-    },
-    {
-      kind: "call",
-      source: "skill:research-brief",
-      target: "skill:project-notifier"
-    },
-    {
-      kind: "call",
-      source: "skill:research-brief",
-      target: "skill:project-external-comms"
-    },
-    {
-      kind: "produce",
-      source: "skill:research-brief",
-      target: "report:research-delta"
-    },
-    {
-      kind: "deliver",
-      source: "skill:research-brief",
-      target: "surface:files"
-    },
-    {
-      kind: "deliver",
-      source: "skill:research-brief",
-      target: "surface:chat"
-    },
-    {
-      kind: "harvest",
-      source: "source:web",
-      target: "skill:research-deepweb"
-    },
-    {
-      kind: "harvest",
-      source: "source:operator",
-      target: "skill:research-deepweb"
-    },
-    {
-      kind: "read",
-      source: "substrate:manifest",
-      target: "skill:research-deepweb"
-    },
-    {
-      kind: "read",
-      source: "substrate:documents",
-      target: "skill:research-deepweb"
-    },
-    {
-      kind: "rw",
-      source: "skill:research-deepweb",
-      target: "substrate:research"
-    },
-    {
-      kind: "rw",
-      source: "skill:research-deepweb",
-      target: "substrate:log"
-    },
-    {
-      kind: "call",
-      source: "skill:research-deepweb",
-      target: "skill:project-state"
-    },
-    {
-      kind: "produce",
-      source: "skill:research-deepweb",
-      target: "report:research-evidence"
-    },
-    {
-      kind: "deliver",
-      source: "skill:research-deepweb",
-      target: "surface:files"
-    },
-    {
-      kind: "deliver",
-      source: "skill:research-deepweb",
-      target: "surface:chat"
-    },
-    {
-      kind: "harvest",
-      source: "source:files",
-      target: "skill:research-ingest"
-    },
-    {
-      kind: "harvest",
-      source: "source:operator",
-      target: "skill:research-ingest"
-    },
-    {
-      kind: "read",
-      source: "substrate:documents",
-      target: "skill:research-ingest"
-    },
-    {
-      kind: "read",
-      source: "substrate:manifest",
-      target: "skill:research-ingest"
-    },
-    {
-      kind: "rw",
-      source: "skill:research-ingest",
-      target: "substrate:research"
-    },
-    {
-      kind: "rw",
-      source: "skill:research-ingest",
-      target: "substrate:log"
-    },
-    {
-      kind: "call",
-      source: "skill:research-ingest",
-      target: "skill:project-state"
-    },
-    {
-      kind: "call",
-      source: "skill:research-ingest",
-      target: "skill:project-document-curator"
-    },
-    {
-      kind: "produce",
-      source: "skill:research-ingest",
-      target: "report:research-evidence"
-    },
-    {
-      kind: "deliver",
-      source: "skill:research-ingest",
-      target: "surface:files"
-    },
-    {
-      kind: "deliver",
-      source: "skill:research-ingest",
-      target: "surface:chat"
-    },
-    {
-      kind: "harvest",
-      source: "source:operator",
-      target: "skill:research-longlist"
-    },
-    {
-      kind: "harvest",
-      source: "source:web",
-      target: "skill:research-longlist"
-    },
-    {
-      kind: "harvest",
-      source: "source:files",
-      target: "skill:research-longlist"
-    },
-    {
-      kind: "read",
-      source: "substrate:manifest",
-      target: "skill:research-longlist"
-    },
-    {
-      kind: "read",
-      source: "substrate:documents",
-      target: "skill:research-longlist"
-    },
-    {
-      kind: "rw",
-      source: "skill:research-longlist",
-      target: "substrate:research"
-    },
-    {
-      kind: "rw",
-      source: "skill:research-longlist",
-      target: "substrate:log"
-    },
-    {
-      kind: "call",
-      source: "skill:research-longlist",
-      target: "skill:project-state"
-    },
-    {
-      kind: "call",
-      source: "skill:research-longlist",
-      target: "skill:research-step"
-    },
-    {
-      kind: "call",
-      source: "skill:research-longlist",
-      target: "skill:research-deepweb"
-    },
-    {
-      kind: "call",
-      source: "skill:research-longlist",
-      target: "skill:research-brief"
-    },
-    {
-      kind: "deliver",
-      source: "skill:research-longlist",
-      target: "surface:files"
-    },
-    {
-      kind: "deliver",
-      source: "skill:research-longlist",
-      target: "surface:chat"
-    },
-    {
-      kind: "harvest",
-      source: "source:operator",
-      target: "skill:research-mandate"
-    },
-    {
-      kind: "harvest",
-      source: "source:files",
-      target: "skill:research-mandate"
-    },
-    {
-      kind: "read",
-      source: "substrate:manifest",
-      target: "skill:research-mandate"
-    },
-    {
-      kind: "read",
-      source: "substrate:intel",
-      target: "skill:research-mandate"
-    },
-    {
-      kind: "rw",
-      source: "skill:research-mandate",
-      target: "substrate:research"
-    },
-    {
-      kind: "rw",
-      source: "skill:research-mandate",
-      target: "substrate:documents"
-    },
-    {
-      kind: "write",
-      source: "skill:research-mandate",
-      target: "substrate:log"
-    },
-    {
-      kind: "call",
-      source: "skill:research-mandate",
-      target: "skill:project-state"
-    },
-    {
-      kind: "call",
-      source: "skill:research-mandate",
-      target: "skill:intel-ingest"
-    },
-    {
-      kind: "deliver",
-      source: "skill:research-mandate",
-      target: "surface:chat"
-    },
-    {
-      kind: "deliver",
-      source: "skill:research-mandate",
-      target: "surface:files"
-    },
-    {
-      kind: "harvest",
-      source: "source:operator",
-      target: "skill:research-onboarding"
-    },
-    {
-      kind: "harvest",
-      source: "source:files",
-      target: "skill:research-onboarding"
-    },
-    {
-      kind: "rw",
-      source: "skill:research-onboarding",
-      target: "substrate:manifest"
-    },
-    {
-      kind: "rw",
-      source: "skill:research-onboarding",
-      target: "substrate:research"
-    },
-    {
-      kind: "rw",
-      source: "skill:research-onboarding",
-      target: "substrate:documents"
-    },
-    {
-      kind: "write",
-      source: "skill:research-onboarding",
-      target: "substrate:people"
-    },
-    {
-      kind: "write",
-      source: "skill:research-onboarding",
-      target: "substrate:lessons"
-    },
-    {
-      kind: "write",
-      source: "skill:research-onboarding",
-      target: "substrate:log"
-    },
-    {
-      kind: "call",
-      source: "skill:research-onboarding",
-      target: "skill:project-state"
-    },
-    {
-      kind: "call",
-      source: "skill:research-onboarding",
-      target: "skill:research-mandate"
-    },
-    {
-      kind: "deliver",
-      source: "skill:research-onboarding",
-      target: "surface:chat"
-    },
-    {
-      kind: "harvest",
-      source: "source:operator",
-      target: "skill:research-redteam"
-    },
-    {
-      kind: "read",
-      source: "substrate:manifest",
-      target: "skill:research-redteam"
-    },
-    {
-      kind: "rw",
-      source: "skill:research-redteam",
-      target: "substrate:research"
-    },
-    {
-      kind: "rw",
-      source: "skill:research-redteam",
-      target: "substrate:log"
-    },
-    {
-      kind: "call",
-      source: "skill:research-redteam",
-      target: "skill:project-state"
-    },
-    {
-      kind: "call",
-      source: "skill:research-redteam",
-      target: "skill:research-step"
-    },
-    {
-      kind: "produce",
-      source: "skill:research-redteam",
-      target: "report:research-evidence"
-    },
-    {
-      kind: "deliver",
-      source: "skill:research-redteam",
-      target: "surface:files"
-    },
-    {
-      kind: "deliver",
-      source: "skill:research-redteam",
-      target: "surface:chat"
-    },
-    {
-      kind: "harvest",
-      source: "source:operator",
-      target: "skill:research-retro"
-    },
-    {
-      kind: "read",
-      source: "substrate:manifest",
-      target: "skill:research-retro"
-    },
-    {
-      kind: "rw",
-      source: "skill:research-retro",
-      target: "substrate:research"
-    },
-    {
-      kind: "rw",
-      source: "skill:research-retro",
-      target: "substrate:lessons"
-    },
-    {
-      kind: "write",
-      source: "skill:research-retro",
-      target: "substrate:log"
-    },
-    {
-      kind: "call",
-      source: "skill:research-retro",
-      target: "skill:project-state"
-    },
-    {
-      kind: "deliver",
-      source: "skill:research-retro",
-      target: "surface:chat"
-    },
-    {
-      kind: "deliver",
-      source: "skill:research-retro",
-      target: "surface:files"
-    },
-    {
-      kind: "harvest",
-      source: "source:web",
-      target: "skill:research-step"
-    },
-    {
-      kind: "harvest",
-      source: "source:files",
-      target: "skill:research-step"
-    },
-    {
-      kind: "harvest",
-      source: "source:operator",
-      target: "skill:research-step"
-    },
-    {
-      kind: "read",
-      source: "substrate:manifest",
-      target: "skill:research-step"
-    },
-    {
-      kind: "read",
-      source: "substrate:documents",
-      target: "skill:research-step"
-    },
-    {
-      kind: "rw",
-      source: "skill:research-step",
-      target: "substrate:research"
-    },
-    {
-      kind: "rw",
-      source: "skill:research-step",
-      target: "substrate:log"
-    },
-    {
-      kind: "call",
-      source: "skill:research-step",
-      target: "skill:project-state"
-    },
-    {
-      kind: "produce",
-      source: "skill:research-step",
-      target: "report:research-evidence"
-    },
-    {
-      kind: "deliver",
-      source: "skill:research-step",
-      target: "surface:files"
-    },
-    {
-      kind: "deliver",
-      source: "skill:research-step",
-      target: "surface:chat"
-    },
-    {
-      kind: "harvest",
-      source: "source:operator",
-      target: "skill:research-walk"
-    },
-    {
-      kind: "read",
-      source: "substrate:manifest",
-      target: "skill:research-walk"
-    },
-    {
-      kind: "read",
-      source: "substrate:documents",
-      target: "skill:research-walk"
-    },
-    {
-      kind: "rw",
-      source: "skill:research-walk",
-      target: "substrate:research"
-    },
-    {
-      kind: "rw",
-      source: "skill:research-walk",
-      target: "substrate:log"
-    },
-    {
-      kind: "call",
-      source: "skill:research-walk",
-      target: "skill:project-state"
-    },
-    {
-      kind: "call",
-      source: "skill:research-walk",
-      target: "skill:research-ingest"
-    },
-    {
-      kind: "call",
-      source: "skill:research-walk",
-      target: "skill:research-step"
-    },
-    {
-      kind: "call",
-      source: "skill:research-walk",
-      target: "skill:research-deepweb"
-    },
-    {
-      kind: "call",
-      source: "skill:research-walk",
-      target: "skill:research-longlist"
-    },
-    {
-      kind: "call",
-      source: "skill:research-walk",
-      target: "skill:research-redteam"
-    },
-    {
-      kind: "call",
-      source: "skill:research-walk",
-      target: "skill:research-brief"
-    },
-    {
-      kind: "call",
-      source: "skill:research-walk",
-      target: "skill:research-retro"
-    },
-    {
-      kind: "produce",
-      source: "skill:research-walk",
-      target: "report:research-evidence"
-    },
-    {
-      kind: "deliver",
-      source: "skill:research-walk",
-      target: "surface:files"
-    },
-    {
-      kind: "read",
-      source: "substrate:sred",
-      target: "skill:project-sred-reviewer"
-    },
-    {
-      kind: "produce",
-      source: "skill:project-sred-reviewer",
-      target: "report:t661-narrative"
-    },
-    {
-      kind: "read",
-      source: "substrate:log",
-      target: "skill:project-sred-tracker"
-    },
-    {
-      kind: "rw",
-      source: "skill:project-sred-tracker",
-      target: "substrate:sred"
-    },
-    {
-      kind: "produce",
-      source: "skill:project-sred-tracker",
-      target: "report:t661-narrative"
-    },
-    {
-      kind: "harvest",
-      source: "source:operator",
-      target: "skill:sred-onboarding"
-    },
-    {
-      kind: "write",
-      source: "skill:sred-onboarding",
-      target: "substrate:manifest"
-    },
-    {
-      kind: "write",
-      source: "skill:sred-onboarding",
-      target: "substrate:sred"
-    },
-    {
-      kind: "call",
-      source: "skill:sred-onboarding",
-      target: "skill:project-state"
-    },
-    {
-      kind: "call",
-      source: "skill:sred-onboarding",
-      target: "skill:project-sred-tracker"
-    },
-    {
-      kind: "harvest",
-      source: "source:web",
-      target: "skill:tender-harvester"
-    },
-    {
-      kind: "harvest",
-      source: "source:gmail",
-      target: "skill:tender-harvester"
-    },
-    {
-      kind: "read",
-      source: "substrate:manifest",
-      target: "skill:tender-harvester"
-    },
-    {
-      kind: "write",
-      source: "skill:tender-harvester",
-      target: "substrate:tenders"
-    },
-    {
-      kind: "write",
-      source: "skill:tender-harvester",
-      target: "substrate:state"
-    },
-    {
-      kind: "harvest",
-      source: "source:web",
-      target: "skill:tender-monitor"
-    },
-    {
-      kind: "harvest",
-      source: "source:gmail",
-      target: "skill:tender-monitor"
-    },
-    {
-      kind: "rw",
-      source: "skill:tender-monitor",
-      target: "substrate:tenders"
-    },
-    {
-      kind: "write",
-      source: "skill:tender-monitor",
-      target: "substrate:log"
-    },
-    {
-      kind: "rw",
-      source: "skill:tender-pipeline",
-      target: "substrate:tenders"
-    },
-    {
-      kind: "write",
-      source: "skill:tender-pipeline",
-      target: "substrate:log"
-    },
-    {
-      kind: "produce",
-      source: "skill:tender-pipeline",
-      target: "report:bid-record"
-    },
-    {
-      kind: "read",
-      source: "substrate:manifest",
-      target: "skill:tender-qualifier"
-    },
-    {
-      kind: "rw",
-      source: "skill:tender-qualifier",
-      target: "substrate:tenders"
-    },
-    {
-      kind: "produce",
-      source: "skill:tender-qualifier",
-      target: "report:bid-record"
-    },
-    {
-      kind: "deliver",
-      source: "report:team-update",
-      target: "surface:slack",
-      via: "project-notifier"
-    },
-    {
-      kind: "deliver",
-      source: "report:team-update",
-      target: "surface:gmail-draft",
-      via: "project-notifier"
-    },
-    {
-      kind: "deliver",
-      source: "report:stakeholder-update",
-      target: "surface:gmail-draft",
-      via: "project-notifier"
-    },
-    {
-      kind: "deliver",
-      source: "report:stakeholder-update",
-      target: "surface:github-hub",
-      via: "project-notifier"
-    },
-    {
-      kind: "deliver",
-      source: "report:claim",
-      target: "surface:gmail-draft",
-      via: "project-notifier"
-    },
-    {
-      kind: "deliver",
-      source: "report:claim",
-      target: "surface:files",
-      via: "project-notifier"
-    },
-    {
-      kind: "deliver",
-      source: "report:meeting-pack",
-      target: "surface:calendar",
-      via: "project-notifier"
-    },
-    {
-      kind: "deliver",
-      source: "report:meeting-pack",
-      target: "surface:gmail-draft",
-      via: "project-notifier"
-    },
-    {
-      kind: "deliver",
-      source: "report:meeting-pack",
-      target: "surface:files",
-      via: "project-notifier"
-    },
-    {
-      kind: "deliver",
-      source: "report:meeting-minutes",
-      target: "surface:gmail-draft",
-      via: "project-notifier"
-    },
-    {
-      kind: "deliver",
-      source: "report:ip-disclosure",
-      target: "surface:gmail-draft",
-      via: "project-notifier"
-    },
-    {
-      kind: "deliver",
-      source: "report:change-order",
-      target: "surface:gmail-draft",
-      via: "project-notifier"
-    },
-    {
-      kind: "deliver",
-      source: "report:change-order",
-      target: "surface:files",
-      via: "project-notifier"
-    },
-    {
-      kind: "deliver",
-      source: "report:deliverable-handover",
-      target: "surface:gmail-draft",
-      via: "project-notifier"
-    },
-    {
-      kind: "deliver",
-      source: "report:blog-post",
-      target: "surface:scsiwyg-blog"
-    },
-    {
-      kind: "deliver",
-      source: "report:blog-post",
-      target: "surface:github-hub"
-    },
-    {
-      kind: "deliver",
-      source: "report:website",
-      target: "surface:website"
-    },
-    {
-      kind: "deliver",
-      source: "report:onepager",
-      target: "surface:files"
-    },
-    {
-      kind: "deliver",
-      source: "report:onepager",
-      target: "surface:website"
-    },
-    {
-      kind: "deliver",
-      source: "report:doc-suite",
-      target: "surface:files"
-    },
-    {
-      kind: "deliver",
-      source: "report:tech-reports",
-      target: "surface:files"
-    },
-    {
-      kind: "deliver",
-      source: "report:onboarding-brief",
-      target: "surface:gmail-draft",
-      via: "project-notifier"
-    },
-    {
-      kind: "deliver",
-      source: "report:closeout",
-      target: "surface:files"
-    },
-    {
-      kind: "deliver",
-      source: "report:closeout",
-      target: "surface:gmail-draft"
-    },
-    {
-      kind: "deliver",
-      source: "report:lessons-summary",
-      target: "surface:files"
-    },
-    {
-      kind: "deliver",
-      source: "report:comms-review",
-      target: "surface:chat"
-    },
-    {
-      kind: "deliver",
-      source: "report:t661-narrative",
-      target: "surface:files"
-    },
-    {
-      kind: "deliver",
-      source: "report:intel-brief",
-      target: "surface:files"
-    },
-    {
-      kind: "deliver",
-      source: "report:intel-competitive",
-      target: "surface:files"
-    },
-    {
-      kind: "deliver",
-      source: "report:intel-competitive",
-      target: "surface:chat"
-    },
-    {
-      kind: "deliver",
-      source: "report:intel-winloss",
-      target: "surface:files"
-    },
-    {
-      kind: "deliver",
-      source: "report:intel-winloss",
-      target: "surface:chat"
-    },
-    {
-      kind: "deliver",
-      source: "report:research-evidence",
-      target: "surface:files"
-    },
-    {
-      kind: "deliver",
-      source: "report:research-evidence",
-      target: "surface:chat"
-    },
-    {
-      kind: "deliver",
-      source: "report:research-delta",
-      target: "surface:files"
-    },
-    {
-      kind: "deliver",
-      source: "report:research-delta",
-      target: "surface:chat"
-    },
-    {
-      kind: "deliver",
-      source: "report:portfolio-review",
-      target: "surface:files"
-    },
-    {
-      kind: "deliver",
-      source: "report:portfolio-review",
-      target: "surface:chat"
-    },
-    {
-      kind: "deliver",
-      source: "report:bid-record",
-      target: "surface:kanban"
-    },
-    {
-      kind: "deliver",
-      source: "report:bid-record",
-      target: "surface:chat"
-    },
-    {
-      kind: "deliver",
-      source: "report:teaching-briefing",
-      target: "surface:chat"
-    },
-    {
-      kind: "deliver",
-      source: "report:mindmap",
-      target: "surface:files"
-    },
-    {
-      kind: "deliver",
-      source: "report:state-checkpoint",
-      target: "surface:github-hub"
-    },
-    {
-      kind: "provide",
-      source: "cap:intel",
-      target: "skill:intel-onboarding"
-    },
-    {
-      kind: "provide",
-      source: "cap:intel",
-      target: "skill:intel-harvester"
-    },
-    {
-      kind: "provide",
-      source: "cap:intel",
-      target: "skill:intel-ingest"
-    },
-    {
-      kind: "provide",
-      source: "cap:intel",
-      target: "skill:intel-battlecard"
-    },
-    {
-      kind: "provide",
-      source: "cap:intel",
-      target: "skill:intel-deal-coach"
-    },
-    {
-      kind: "provide",
-      source: "cap:intel",
-      target: "skill:intel-brief"
-    },
-    {
-      kind: "provide",
-      source: "cap:intel",
-      target: "skill:intel-ask"
-    },
-    {
-      kind: "provide",
-      source: "cap:intel",
-      target: "skill:intel-monitor"
-    },
-    {
-      kind: "provide",
-      source: "cap:intel",
-      target: "skill:intel-winloss"
-    },
-    {
-      kind: "provide",
-      source: "cap:intel",
-      target: "skill:intel-compare"
-    },
-    {
-      kind: "provide",
-      source: "cap:intel",
-      target: "skill:intel-map"
-    },
-    {
-      kind: "provide",
-      source: "cap:intel",
-      target: "pack:intel-default"
-    },
-    {
-      kind: "provide",
-      source: "cap:intel",
-      target: "substrate:intel"
-    },
-    {
-      kind: "provide",
-      source: "cap:intel",
-      target: "skill:project-orchestrator",
-      via: "routine.yaml"
-    },
-    {
-      kind: "provide",
-      source: "cap:portfolio",
-      target: "skill:portfolio-onboarding"
-    },
-    {
-      kind: "provide",
-      source: "cap:portfolio",
-      target: "skill:portfolio-collector"
-    },
-    {
-      kind: "provide",
-      source: "cap:portfolio",
-      target: "skill:portfolio-reviewer"
-    },
-    {
-      kind: "provide",
-      source: "cap:portfolio",
-      target: "pack:portfolio-default"
-    },
-    {
-      kind: "provide",
-      source: "cap:portfolio",
-      target: "substrate:portfolio"
-    },
-    {
-      kind: "provide",
-      source: "cap:portfolio",
-      target: "skill:project-orchestrator",
-      via: "routine.yaml"
-    },
-    {
-      kind: "provide",
-      source: "cap:research",
-      target: "skill:research-onboarding"
-    },
-    {
-      kind: "provide",
-      source: "cap:research",
-      target: "skill:research-ingest"
-    },
-    {
-      kind: "provide",
-      source: "cap:research",
-      target: "skill:research-mandate"
-    },
-    {
-      kind: "provide",
-      source: "cap:research",
-      target: "skill:research-step"
-    },
-    {
-      kind: "provide",
-      source: "cap:research",
-      target: "skill:research-deepweb"
-    },
-    {
-      kind: "provide",
-      source: "cap:research",
-      target: "skill:research-longlist"
-    },
-    {
-      kind: "provide",
-      source: "cap:research",
-      target: "skill:research-redteam"
-    },
-    {
-      kind: "provide",
-      source: "cap:research",
-      target: "skill:research-brief"
-    },
-    {
-      kind: "provide",
-      source: "cap:research",
-      target: "skill:research-retro"
-    },
-    {
-      kind: "provide",
-      source: "cap:research",
-      target: "skill:research-walk"
-    },
-    {
-      kind: "provide",
-      source: "cap:research",
-      target: "skill:research-ask"
-    },
-    {
-      kind: "provide",
-      source: "cap:research",
-      target: "pack:research-default"
-    },
-    {
-      kind: "provide",
-      source: "cap:research",
-      target: "substrate:research"
-    },
-    {
-      kind: "provide",
-      source: "cap:research",
-      target: "skill:project-orchestrator",
-      via: "routine.yaml"
-    },
-    {
-      kind: "provide",
-      source: "cap:sred",
-      target: "skill:project-sred-tracker"
-    },
-    {
-      kind: "provide",
-      source: "cap:sred",
-      target: "skill:project-sred-reviewer"
-    },
-    {
-      kind: "provide",
-      source: "cap:sred",
-      target: "skill:sred-onboarding"
-    },
-    {
-      kind: "provide",
-      source: "cap:sred",
-      target: "pack:sred-canada"
-    },
-    {
-      kind: "provide",
-      source: "cap:sred",
-      target: "substrate:sred"
-    },
-    {
-      kind: "provide",
-      source: "cap:sred",
-      target: "skill:project-orchestrator",
-      via: "routine.yaml"
-    },
-    {
-      kind: "provide",
-      source: "cap:tender",
-      target: "skill:tender-harvester"
-    },
-    {
-      kind: "provide",
-      source: "cap:tender",
-      target: "skill:tender-qualifier"
-    },
-    {
-      kind: "provide",
-      source: "cap:tender",
-      target: "skill:tender-monitor"
-    },
-    {
-      kind: "provide",
-      source: "cap:tender",
-      target: "skill:tender-pipeline"
-    },
-    {
-      kind: "provide",
-      source: "cap:tender",
-      target: "pack:tender-pursuit"
-    },
-    {
-      kind: "provide",
-      source: "cap:tender",
-      target: "substrate:tenders"
-    },
-    {
-      kind: "provide",
-      source: "cap:tender",
-      target: "skill:project-orchestrator",
-      via: "routine.yaml"
-    },
-    {
-      kind: "write",
-      source: "pack:agile-default",
-      target: "substrate:milestones",
-      via: "seeds drafts"
-    },
-    {
-      kind: "write",
-      source: "pack:agile-default",
-      target: "substrate:risks",
-      via: "seeds drafts"
-    },
-    {
-      kind: "configure",
-      source: "pack:agile-default",
-      target: "skill:project-review-meeting",
-      via: "review-meeting"
-    },
-    {
-      kind: "write",
-      source: "pack:agile-default",
-      target: "substrate:reporting-matrix",
-      via: "seeds defaults"
-    },
-    {
-      kind: "configure",
-      source: "pack:board-investor",
-      target: "skill:project-review-meeting",
-      via: "review-meeting"
-    },
-    {
-      kind: "configure",
-      source: "pack:board-investor",
-      target: "skill:project-funder-reporting",
-      via: "funder-reporting"
-    },
-    {
-      kind: "configure",
-      source: "pack:board-investor",
-      target: "skill:project-onepager",
-      via: "onepager"
-    },
-    {
-      kind: "write",
-      source: "pack:board-investor",
-      target: "substrate:reporting-matrix",
-      via: "seeds defaults"
-    },
-    {
-      kind: "configure",
-      source: "pack:client-services",
-      target: "skill:project-funder-reporting",
-      via: "funder-reporting"
-    },
-    {
-      kind: "configure",
-      source: "pack:client-services",
-      target: "skill:project-review-meeting",
-      via: "review-meeting"
-    },
-    {
-      kind: "write",
-      source: "pack:client-services",
-      target: "substrate:reporting-matrix",
-      via: "seeds defaults"
-    },
-    {
-      kind: "configure",
-      source: "pack:grant-canada",
-      target: "skill:project-phase-gate",
-      via: "phase-gate"
-    },
-    {
-      kind: "configure",
-      source: "pack:grant-canada",
-      target: "skill:project-review-meeting",
-      via: "review-meeting"
-    },
-    {
-      kind: "configure",
-      source: "pack:grant-canada",
-      target: "skill:project-funder-reporting",
-      via: "funder-reporting"
-    },
-    {
-      kind: "configure",
-      source: "pack:grant-canada",
-      target: "skill:project-external-comms",
-      via: "external-comms"
-    },
-    {
-      kind: "write",
-      source: "pack:grant-canada",
-      target: "substrate:reporting-matrix",
-      via: "seeds defaults"
-    },
-    {
-      kind: "write",
-      source: "pack:open-source-community",
-      target: "substrate:reporting-matrix",
-      via: "seeds defaults"
-    },
-    {
-      kind: "configure",
-      source: "pack:pic-pcais",
-      target: "skill:project-funder-reporting",
-      via: "funder-reporting"
-    },
-    {
-      kind: "configure",
-      source: "pack:pic-pcais",
-      target: "skill:project-review-meeting",
-      via: "review-meeting"
-    },
-    {
-      kind: "configure",
-      source: "pack:pic-pcais",
-      target: "skill:project-external-comms",
-      via: "external-comms"
-    },
-    {
-      kind: "configure",
-      source: "pack:pic-pcais",
-      target: "skill:project-ip-tracker",
-      via: "ip-tracker"
-    },
-    {
-      kind: "configure",
-      source: "pack:pic-pcais",
-      target: "skill:project-archive",
-      via: "archive"
-    },
-    {
-      kind: "configure",
-      source: "pack:pic-pcais",
-      target: "skill:project-phase-gate",
-      via: "phase-gate"
-    },
-    {
-      kind: "configure",
-      source: "pack:pic-pcais",
-      target: "skill:project-onepager",
-      via: "onepager"
-    },
-    {
-      kind: "write",
-      source: "pack:pic-pcais",
-      target: "substrate:reporting-matrix",
-      via: "seeds defaults"
-    },
-    {
-      kind: "configure",
-      source: "pack:sponsor-internal",
-      target: "skill:project-funder-reporting",
-      via: "funder-reporting"
-    },
-    {
-      kind: "configure",
-      source: "pack:sponsor-internal",
-      target: "skill:project-review-meeting",
-      via: "review-meeting"
-    },
-    {
-      kind: "write",
-      source: "pack:sponsor-internal",
-      target: "substrate:reporting-matrix",
-      via: "seeds defaults"
-    },
-    {
-      kind: "write",
-      source: "pack:work-campaign",
-      target: "substrate:milestones",
-      via: "seeds drafts"
-    },
-    {
-      kind: "write",
-      source: "pack:work-campaign",
-      target: "substrate:risks",
-      via: "seeds drafts"
-    },
-    {
-      kind: "write",
-      source: "pack:work-campaign",
-      target: "substrate:reporting-matrix",
-      via: "seeds defaults"
-    },
-    {
-      kind: "write",
-      source: "pack:work-content",
-      target: "substrate:milestones",
-      via: "seeds drafts"
-    },
-    {
-      kind: "write",
-      source: "pack:work-content",
-      target: "substrate:risks",
-      via: "seeds drafts"
-    },
-    {
-      kind: "write",
-      source: "pack:work-content",
-      target: "substrate:reporting-matrix",
-      via: "seeds defaults"
-    },
-    {
-      kind: "write",
-      source: "pack:work-event",
-      target: "substrate:milestones",
-      via: "seeds drafts"
-    },
-    {
-      kind: "write",
-      source: "pack:work-event",
-      target: "substrate:risks",
-      via: "seeds drafts"
-    },
-    {
-      kind: "write",
-      source: "pack:work-event",
-      target: "substrate:reporting-matrix",
-      via: "seeds defaults"
-    },
-    {
-      kind: "write",
-      source: "pack:work-general",
-      target: "substrate:milestones",
-      via: "seeds drafts"
-    },
-    {
-      kind: "write",
-      source: "pack:work-general",
-      target: "substrate:risks",
-      via: "seeds drafts"
-    },
-    {
-      kind: "write",
-      source: "pack:work-general",
-      target: "substrate:reporting-matrix",
-      via: "seeds defaults"
-    },
-    {
-      kind: "write",
-      source: "pack:work-ops-cycle",
-      target: "substrate:milestones",
-      via: "seeds drafts"
-    },
-    {
-      kind: "write",
-      source: "pack:work-ops-cycle",
-      target: "substrate:risks",
-      via: "seeds drafts"
-    },
-    {
-      kind: "write",
-      source: "pack:work-ops-cycle",
-      target: "substrate:reporting-matrix",
-      via: "seeds defaults"
-    },
-    {
-      kind: "write",
-      source: "pack:work-org-change",
-      target: "substrate:milestones",
-      via: "seeds drafts"
-    },
-    {
-      kind: "write",
-      source: "pack:work-org-change",
-      target: "substrate:risks",
-      via: "seeds drafts"
-    },
-    {
-      kind: "write",
-      source: "pack:work-org-change",
-      target: "substrate:reporting-matrix",
-      via: "seeds defaults"
-    },
-    {
-      kind: "write",
-      source: "pack:work-partnership",
-      target: "substrate:milestones",
-      via: "seeds drafts"
-    },
-    {
-      kind: "write",
-      source: "pack:work-partnership",
-      target: "substrate:risks",
-      via: "seeds drafts"
-    },
-    {
-      kind: "write",
-      source: "pack:work-partnership",
-      target: "substrate:reporting-matrix",
-      via: "seeds defaults"
-    },
-    {
-      kind: "write",
-      source: "pack:work-research",
-      target: "substrate:milestones",
-      via: "seeds drafts"
-    },
-    {
-      kind: "write",
-      source: "pack:work-research",
-      target: "substrate:risks",
-      via: "seeds drafts"
-    },
-    {
-      kind: "write",
-      source: "pack:work-research",
-      target: "substrate:reporting-matrix",
-      via: "seeds defaults"
-    },
-    {
-      kind: "write",
-      source: "pack:work-sales-pursuit",
-      target: "substrate:milestones",
-      via: "seeds drafts"
-    },
-    {
-      kind: "write",
-      source: "pack:work-sales-pursuit",
-      target: "substrate:risks",
-      via: "seeds drafts"
-    },
-    {
-      kind: "write",
-      source: "pack:work-sales-pursuit",
-      target: "substrate:reporting-matrix",
-      via: "seeds defaults"
-    },
-    {
-      kind: "write",
-      source: "pack:intel-default",
-      target: "substrate:reporting-matrix",
-      via: "seeds defaults"
-    },
-    {
-      kind: "write",
-      source: "pack:portfolio-default",
-      target: "substrate:reporting-matrix",
-      via: "seeds defaults"
-    },
-    {
-      kind: "write",
-      source: "pack:research-default",
-      target: "substrate:reporting-matrix",
-      via: "seeds defaults"
-    },
-    {
-      kind: "configure",
-      source: "pack:sred-canada",
-      target: "skill:project-funder-reporting",
-      via: "funder-reporting"
-    },
-    {
-      kind: "configure",
-      source: "pack:sred-canada",
-      target: "skill:project-phase-gate",
-      via: "phase-gate"
-    },
-    {
-      kind: "configure",
-      source: "pack:sred-canada",
-      target: "skill:project-external-comms",
-      via: "external-comms"
-    },
-    {
-      kind: "configure",
-      source: "pack:sred-canada",
-      target: "skill:project-archive",
-      via: "archive"
-    },
-    {
-      kind: "configure",
-      source: "pack:sred-canada",
-      target: "skill:project-sred-tracker",
-      via: "innovation-criteria"
-    },
-    {
-      kind: "write",
-      source: "pack:sred-canada",
-      target: "substrate:reporting-matrix",
-      via: "seeds defaults"
-    },
-    {
-      kind: "configure",
-      source: "pack:tender-pursuit",
-      target: "skill:project-notifier",
-      via: "notifier"
-    },
-    {
-      kind: "configure",
-      source: "pack:tender-pursuit",
-      target: "skill:project-review-meeting",
-      via: "review-meeting"
-    },
-    {
-      kind: "write",
-      source: "pack:tender-pursuit",
-      target: "substrate:reporting-matrix",
-      via: "seeds defaults"
-    }
-  ],
-  matrix: [
-    {
-      pack: "agile-default",
-      id: "sprint-retrospective",
-      report: "sprint-retrospective",
-      stakeholder: "team",
-      cadence: "sprint-aligned \xB7 last-day-of-sprint",
-      format: "md",
-      surface: "gmail.draft + slack",
-      generator: "project-review-meeting",
-      profile: "agile-default.review-meeting",
-      family: "meeting-pack"
-    },
-    {
-      pack: "agile-default",
-      id: "bi-weekly-sprint-summary",
-      report: "bi-weekly-sprint-summary",
-      stakeholder: "engineering-leadership",
-      cadence: "bi-weekly \xB7 monday-after-sprint",
-      format: "md",
-      surface: "gmail.draft",
-      generator: "project-status-reporter",
-      profile: null,
-      family: "team-update"
-    },
-    {
-      pack: "agile-default",
-      id: "daily-standup-digest",
-      report: "daily-standup-digest",
-      stakeholder: "team",
-      cadence: "daily \xB7 weekday",
-      format: "slack",
-      surface: "slack",
-      generator: "project-status-reporter",
-      profile: null,
-      family: "team-update"
-    },
-    {
-      pack: "board-investor",
-      id: "board-pack",
-      report: "board-pack",
-      stakeholder: "board",
-      cadence: "monthly \xB7 second-tuesday \xB7 7 d lead",
-      format: "docx + meeting",
-      surface: "calendar.invite + gmail.draft",
-      generator: "project-review-meeting",
-      profile: "board-investor.review-meeting",
-      family: "meeting-pack"
-    },
-    {
-      pack: "board-investor",
-      id: "monthly-investor-update",
-      report: "monthly-investor-update",
-      stakeholder: "investors",
-      cadence: "monthly \xB7 first-friday \xB7 3 d lead",
-      format: "md",
-      surface: "gmail.draft",
-      generator: "project-funder-reporting",
-      profile: "board-investor.funder-reporting",
-      family: "stakeholder-update"
-    },
-    {
-      pack: "board-investor",
-      id: "board-meeting-minutes",
-      report: "board-meeting-minutes",
-      stakeholder: "board",
-      cadence: "post-event \xB7 within 5 business days",
-      format: "md",
-      surface: "gmail.draft",
-      generator: "project-review-meeting",
-      profile: null,
-      family: "meeting-minutes"
-    },
-    {
-      pack: "client-services",
-      id: "monthly-customer-invoice",
-      report: "monthly-customer-invoice",
-      stakeholder: "customer.{customer_id}",
-      cadence: "monthly \xB7 last-business-day \xB7 5 d lead",
-      format: "pdf",
-      surface: "gmail.draft",
-      generator: "project-funder-reporting",
-      profile: "client-services.funder-reporting",
-      family: "claim"
-    },
-    {
-      pack: "client-services",
-      id: "quarterly-business-review",
-      report: "quarterly-business-review",
-      stakeholder: "customer.{customer_id}",
-      cadence: "quarterly \xB7 month-after-quarter-end",
-      format: "docx + meeting",
-      surface: "calendar.invite + gmail.draft",
-      generator: "project-review-meeting",
-      profile: "client-services.review-meeting",
-      family: "meeting-pack"
-    },
-    {
-      pack: "client-services",
-      id: "monthly-status-update",
-      report: "monthly-status-update",
-      stakeholder: "customer.{customer_id}",
-      cadence: "monthly \xB7 first-monday",
-      format: "md",
-      surface: "gmail.draft",
-      generator: "project-status-reporter",
-      profile: null,
-      family: "stakeholder-update"
-    },
-    {
-      pack: "client-services",
-      id: "deliverable-handover",
-      report: "deliverable-handover",
-      stakeholder: "customer.{customer_id}",
-      cadence: "ad-hoc \xB7 on milestone.completed AND has_customer_deliverable",
-      format: "as-specified-in-milestone",
-      surface: "gmail.draft + signoff-form",
-      generator: "project-funder-reporting",
-      profile: null,
-      family: "deliverable-handover"
-    },
-    {
-      pack: "client-services",
-      id: "change-order-customer-side",
-      report: "change-order-customer-side",
-      stakeholder: "customer.{customer_id}",
-      cadence: "ad-hoc \xB7 on change.proposed AND scope_affects_customer",
-      format: "docx",
-      surface: "gmail.draft",
-      generator: "project-change-register",
-      profile: null,
-      family: "change-order"
-    },
-    {
-      pack: "grant-canada",
-      id: "tri-agency-progress-report",
-      report: "tri-agency-progress-report",
-      stakeholder: "funder.tri-agency",
-      cadence: "annual",
-      format: "pdf",
-      surface: "gmail.draft",
-      generator: "project-funder-reporting",
-      profile: "grant-canada.funder-reporting",
-      family: "claim"
-    },
-    {
-      pack: "grant-canada",
-      id: "irap-claim",
-      report: "irap-claim",
-      stakeholder: "funder.irap",
-      cadence: "quarterly",
-      format: "xlsx",
-      surface: "gmail.draft",
-      generator: "project-funder-reporting",
-      profile: "grant-canada.funder-reporting",
-      family: "claim"
-    },
-    {
-      pack: "grant-canada",
-      id: "pic-quarterly-claim",
-      report: "pic-quarterly-claim",
-      stakeholder: "funder.pic",
-      cadence: "quarterly",
-      format: "xlsx",
-      surface: "gmail.draft",
-      generator: "project-funder-reporting",
-      profile: "grant-canada.funder-reporting",
-      family: "claim"
-    },
-    {
-      pack: "grant-canada",
-      id: "grant-progress-report",
-      report: "grant-progress-report",
-      stakeholder: "funder.generic-grant",
-      cadence: "annual",
-      format: "pdf",
-      surface: "gmail.draft",
-      generator: "project-funder-reporting",
-      profile: "grant-canada.funder-reporting",
-      family: "claim"
-    },
-    {
-      pack: "grant-canada",
-      id: "grant-final-report",
-      report: "grant-final-report",
-      stakeholder: "funder.generic-grant",
-      cadence: "once",
-      format: "pdf",
-      surface: "gmail.draft",
-      generator: "project-funder-reporting",
-      profile: "grant-canada.funder-reporting",
-      family: "closeout"
-    },
-    {
-      pack: "grant-canada",
-      id: "gac-meeting-pack",
-      report: "gac-meeting-pack",
-      stakeholder: "internal.grant-advisory-committee",
-      cadence: "semi-annual",
-      format: "pdf",
-      surface: "gmail.draft",
-      generator: "project-review-meeting",
-      profile: "grant-canada.review-meeting",
-      family: "meeting-pack"
-    },
-    {
-      pack: "grant-canada",
-      id: "ip-disclosure",
-      report: "ip-disclosure",
-      stakeholder: "internal.tto",
-      cadence: "event-driven",
-      format: "pdf",
-      surface: "gmail.draft",
-      generator: "project-ip-tracker",
-      profile: null,
-      family: "ip-disclosure"
-    },
-    {
-      pack: "open-source-community",
-      id: "release-notes",
-      report: "release-notes",
-      stakeholder: "community",
-      cadence: "ad-hoc \xB7 on release.tagged",
-      format: "md",
-      surface: "github-release + blog + website",
-      generator: "project-blog-publisher",
-      profile: null,
-      family: "blog-post"
-    },
-    {
-      pack: "open-source-community",
-      id: "contributor-digest",
-      report: "contributor-digest",
-      stakeholder: "contributors",
-      cadence: "monthly \xB7 first-friday",
-      format: "md",
-      surface: "github-discussion + blog",
-      generator: "project-status-reporter",
-      profile: null,
-      family: "stakeholder-update"
-    },
-    {
-      pack: "open-source-community",
-      id: "rfc-pipeline-update",
-      report: "rfc-pipeline-update",
-      stakeholder: "community",
-      cadence: "bi-weekly \xB7 wednesday",
-      format: "md",
-      surface: "github-discussion",
-      generator: "project-status-reporter",
-      profile: null,
-      family: "stakeholder-update"
-    },
-    {
-      pack: "pic-pcais",
-      id: "pic-quarterly-claim",
-      report: "pic-quarterly-claim",
-      stakeholder: "funder.pic",
-      cadence: "quarterly \xB7 04-20, 07-20, 10-20, 01-20 \xB7 14 d lead",
-      format: "xlsx",
-      surface: "gmail.draft",
-      generator: "project-funder-reporting",
-      profile: "pic-pcais.funder-reporting",
-      family: "claim"
-    },
-    {
-      pack: "pic-pcais",
-      id: "sc-meeting-pack",
-      report: "sc-meeting-pack",
-      stakeholder: "funder.pic",
-      cadence: "quarterly \xB7 first-month-of-quarter",
-      format: "docx",
-      surface: "calendar.invite + gmail.draft",
-      generator: "project-review-meeting",
-      profile: "pic-pcais.review-meeting",
-      family: "meeting-pack"
-    },
-    {
-      pack: "pic-pcais",
-      id: "ip-disclosures",
-      report: "ip-disclosures",
-      stakeholder: "funder.pic",
-      cadence: "ad-hoc \xB7 on ip.disclosure.created",
-      format: "md + email",
-      surface: "gmail.draft",
-      generator: "project-ip-tracker",
-      profile: "pic-pcais.ip-tracker",
-      family: "ip-disclosure"
-    },
-    {
-      pack: "pic-pcais",
-      id: "annual-questionnaire",
-      report: "annual-questionnaire",
-      stakeholder: "funder.pic",
-      cadence: "annual \xB7 04",
-      format: "docx",
-      surface: "gmail.draft",
-      generator: "project-funder-reporting",
-      profile: "pic-pcais.annual-questionnaire",
-      family: "claim"
-    },
-    {
-      pack: "pic-pcais",
-      id: "sc-meeting-minutes",
-      report: "sc-meeting-minutes",
-      stakeholder: "consortium.all",
-      cadence: "post-event \xB7 within 5 business days",
-      format: "md",
-      surface: "gmail.draft",
-      generator: "project-review-meeting",
-      profile: null,
-      family: "meeting-minutes"
-    },
-    {
-      pack: "pic-pcais",
-      id: "bi-weekly-stakeholder-update",
-      report: "bi-weekly-stakeholder-update",
-      stakeholder: "consortium.all",
-      cadence: "bi-weekly \xB7 friday-odd-week",
-      format: "md",
-      surface: "gmail.draft",
-      generator: "project-status-reporter",
-      profile: null,
-      family: "stakeholder-update"
-    },
-    {
-      pack: "pic-pcais",
-      id: "monday-tracker-email",
-      report: "monday-tracker-email",
-      stakeholder: "internal.team",
-      cadence: "weekly \xB7 monday",
-      format: "md",
-      surface: "gmail.draft + slack",
-      generator: "project-status-reporter",
-      profile: null,
-      family: "team-update"
-    },
-    {
-      pack: "pic-pcais",
-      id: "reference-docs",
-      report: "reference-docs",
-      stakeholder: "public",
-      cadence: "on-publish",
-      format: "mdx",
-      surface: "website",
-      generator: "project-website-publisher",
-      profile: null,
-      family: "website"
-    },
-    {
-      pack: "sponsor-internal",
-      id: "weekly-sponsor-update",
-      report: "weekly-sponsor-update",
-      stakeholder: "internal.sponsor",
-      cadence: "weekly \xB7 friday",
-      format: "md",
-      surface: "gmail.draft",
-      generator: "project-funder-reporting",
-      profile: "sponsor-internal.funder-reporting",
-      family: "stakeholder-update"
-    },
-    {
-      pack: "sponsor-internal",
-      id: "monthly-steering-review",
-      report: "monthly-steering-review",
-      stakeholder: "internal.sponsor",
-      cadence: "monthly",
-      format: "md + meeting",
-      surface: "calendar.invite + gmail.draft",
-      generator: "project-review-meeting",
-      profile: "sponsor-internal.review-meeting",
-      family: "meeting-pack"
-    },
-    {
-      pack: "work-campaign",
-      id: "weekly-campaign-status",
-      report: "weekly-campaign-status",
-      stakeholder: "internal.team",
-      cadence: "weekly \xB7 monday",
-      format: "md",
-      surface: "slack + gmail.draft",
-      generator: "project-status-reporter",
-      profile: null,
-      family: "team-update"
-    },
-    {
-      pack: "work-campaign",
-      id: "launch-readiness-check",
-      report: "launch-readiness-check",
-      stakeholder: "internal.team",
-      cadence: "deadline",
-      format: "md",
-      surface: "gmail.draft",
-      generator: "project-status-reporter",
-      profile: null,
-      family: "team-update"
-    },
-    {
-      pack: "work-campaign",
-      id: "weekly-performance-report",
-      report: "weekly-performance-report",
-      stakeholder: "internal.sponsor",
-      cadence: "weekly \xB7 friday",
-      format: "md",
-      surface: "gmail.draft",
-      generator: "project-status-reporter",
-      profile: null,
-      family: "stakeholder-update"
-    },
-    {
-      pack: "work-campaign",
-      id: "campaign-results-report",
-      report: "campaign-results-report",
-      stakeholder: "internal.sponsor",
-      cadence: "deadline",
-      format: "md",
-      surface: "gmail.draft",
-      generator: "project-status-reporter",
-      profile: null,
-      family: "stakeholder-update"
-    },
-    {
-      pack: "work-content",
-      id: "weekly-content-status",
-      report: "weekly-content-status",
-      stakeholder: "internal.team",
-      cadence: "weekly \xB7 monday",
-      format: "md",
-      surface: "slack + gmail.draft",
-      generator: "project-status-reporter",
-      profile: null,
-      family: "team-update"
-    },
-    {
-      pack: "work-content",
-      id: "publish-readiness-check",
-      report: "publish-readiness-check",
-      stakeholder: "internal.team",
-      cadence: "deadline",
-      format: "md",
-      surface: "gmail.draft",
-      generator: "project-status-reporter",
-      profile: null,
-      family: "team-update"
-    },
-    {
-      pack: "work-event",
-      id: "weekly-countdown-digest",
-      report: "weekly-countdown-digest",
-      stakeholder: "internal.team",
-      cadence: "weekly \xB7 monday",
-      format: "md",
-      surface: "slack + gmail.draft",
-      generator: "project-status-reporter",
-      profile: null,
-      family: "team-update"
-    },
-    {
-      pack: "work-event",
-      id: "daily-countdown-digest",
-      report: "daily-countdown-digest",
-      stakeholder: "internal.team",
-      cadence: "daily \xB7 weekday",
-      format: "slack",
-      surface: "slack",
-      generator: "project-status-reporter",
-      profile: null,
-      family: "team-update"
-    },
-    {
-      pack: "work-event",
-      id: "run-of-show-readiness",
-      report: "run-of-show-readiness",
-      stakeholder: "internal.team",
-      cadence: "deadline",
-      format: "md",
-      surface: "gmail.draft",
-      generator: "project-status-reporter",
-      profile: null,
-      family: "team-update"
-    },
-    {
-      pack: "work-event",
-      id: "post-event-report",
-      report: "post-event-report",
-      stakeholder: "internal.sponsor",
-      cadence: "deadline",
-      format: "md",
-      surface: "gmail.draft",
-      generator: "project-status-reporter",
-      profile: null,
-      family: "stakeholder-update"
-    },
-    {
-      pack: "work-general",
-      id: "weekly-team-update",
-      report: "weekly-team-update",
-      stakeholder: "internal.team",
-      cadence: "weekly \xB7 monday",
-      format: "md",
-      surface: "slack + gmail.draft",
-      generator: "project-status-reporter",
-      profile: null,
-      family: "team-update"
-    },
-    {
-      pack: "work-ops-cycle",
-      id: "period-close-checklist",
-      report: "period-close-checklist",
-      stakeholder: "internal.team",
-      cadence: "monthly \xB7 5 d lead",
-      format: "md",
-      surface: "slack + gmail.draft",
-      generator: "project-status-reporter",
-      profile: null,
-      family: "team-update"
-    },
-    {
-      pack: "work-ops-cycle",
-      id: "period-close-report",
-      report: "period-close-report",
-      stakeholder: "internal.sponsor",
-      cadence: "monthly",
-      format: "md",
-      surface: "gmail.draft",
-      generator: "project-status-reporter",
-      profile: null,
-      family: "stakeholder-update"
-    },
-    {
-      pack: "work-org-change",
-      id: "weekly-team-update",
-      report: "weekly-team-update",
-      stakeholder: "internal.team",
-      cadence: "weekly \xB7 monday",
-      format: "md",
-      surface: "slack + gmail.draft",
-      generator: "project-status-reporter",
-      profile: null,
-      family: "team-update"
-    },
-    {
-      pack: "work-org-change",
-      id: "monthly-change-pulse",
-      report: "monthly-change-pulse",
-      stakeholder: "internal.sponsor",
-      cadence: "monthly",
-      format: "md",
-      surface: "gmail.draft",
-      generator: "project-status-reporter",
-      profile: null,
-      family: "stakeholder-update"
-    },
-    {
-      pack: "work-partnership",
-      id: "monthly-partner-update",
-      report: "monthly-partner-update",
-      stakeholder: "partner",
-      cadence: "monthly",
-      format: "md",
-      surface: "gmail.draft",
-      generator: "project-status-reporter",
-      profile: null,
-      family: "stakeholder-update"
-    },
-    {
-      pack: "work-partnership",
-      id: "quarterly-partner-review",
-      report: "quarterly-partner-review",
-      stakeholder: "partner",
-      cadence: "quarterly \xB7 first-month-of-quarter",
-      format: "md + meeting",
-      surface: "calendar.invite + gmail.draft",
-      generator: "project-review-meeting",
-      profile: null,
-      family: "meeting-pack"
-    },
-    {
-      pack: "work-research",
-      id: "weekly-team-update",
-      report: "weekly-team-update",
-      stakeholder: "internal.team",
-      cadence: "weekly \xB7 monday",
-      format: "md",
-      surface: "slack + gmail.draft",
-      generator: "project-status-reporter",
-      profile: null,
-      family: "team-update"
-    },
-    {
-      pack: "work-research",
-      id: "monthly-research-update",
-      report: "monthly-research-update",
-      stakeholder: "internal.sponsor",
-      cadence: "monthly",
-      format: "md",
-      surface: "gmail.draft",
-      generator: "project-status-reporter",
-      profile: null,
-      family: "stakeholder-update"
-    },
-    {
-      pack: "work-sales-pursuit",
-      id: "weekly-deal-review",
-      report: "weekly-deal-review",
-      stakeholder: "internal.team",
-      cadence: "weekly \xB7 monday",
-      format: "md",
-      surface: "slack + gmail.draft",
-      generator: "project-status-reporter",
-      profile: null,
-      family: "team-update"
-    },
-    {
-      pack: "work-sales-pursuit",
-      id: "pursuit-win-loss-review",
-      report: "pursuit-win-loss-review",
-      stakeholder: "internal.sponsor",
-      cadence: "deadline",
-      format: "md",
-      surface: "gmail.draft",
-      generator: "project-status-reporter",
-      profile: null,
-      family: "lessons-summary"
-    },
-    {
-      pack: "intel-default",
-      id: "intel-overnight-longlist",
-      report: "intel-overnight-longlist",
-      stakeholder: "internal",
-      cadence: "weekly",
-      format: "markdown",
-      surface: "intel/reports/longlist-{date}.md",
-      generator: "intel-harvester",
-      profile: null,
-      family: "intel-brief"
-    },
-    {
-      pack: "intel-default",
-      id: "intel-landscape-report",
-      report: "intel-landscape-report",
-      stakeholder: "internal",
-      cadence: "monthly",
-      format: "markdown",
-      surface: "intel/reports/landscape-{date}.md",
-      generator: "intel-harvester",
-      profile: null,
-      family: "intel-brief"
-    },
-    {
-      pack: "intel-default",
-      id: "intel-weekly-claim-refresh",
-      report: "intel-weekly-claim-refresh",
-      stakeholder: "internal",
-      cadence: "weekly",
-      format: "yaml",
-      surface: "intel/claims/",
-      generator: "intel-harvester",
-      profile: null,
-      family: "intel-competitive"
-    },
-    {
-      pack: "intel-default",
-      id: "intel-monthly-competitive-brief",
-      report: "intel-monthly-competitive-brief",
-      stakeholder: "internal",
-      cadence: "monthly",
-      format: "markdown",
-      surface: "intel/reports/brief-{date}.md",
-      generator: "intel-brief",
-      profile: null,
-      family: "intel-competitive"
-    },
-    {
-      pack: "intel-default",
-      id: "intel-weekly-monitor",
-      report: "intel-weekly-monitor",
-      stakeholder: "internal",
-      cadence: "weekly",
-      format: "markdown",
-      surface: "intel/monitor/runs/{date}.md",
-      generator: "intel-monitor",
-      profile: null,
-      family: "intel-competitive"
-    },
-    {
-      pack: "intel-default",
-      id: "intel-quarterly-winloss",
-      report: "intel-quarterly-winloss",
-      stakeholder: "internal",
-      cadence: "quarterly",
-      format: "markdown",
-      surface: "intel/reports/winloss-{quarter}.md",
-      generator: "intel-winloss",
-      profile: null,
-      family: "intel-winloss"
-    },
-    {
-      pack: "intel-default",
-      id: "intel-monthly-comparison",
-      report: "intel-monthly-comparison",
-      stakeholder: "internal",
-      cadence: "monthly",
-      format: "markdown",
-      surface: "intel/matrices/comparison-{date}.md",
-      generator: "intel-compare",
-      profile: null,
-      family: "intel-competitive"
-    },
-    {
-      pack: "intel-default",
-      id: "intel-quarterly-map",
-      report: "intel-quarterly-map",
-      stakeholder: "internal",
-      cadence: "quarterly",
-      format: "markdown",
-      surface: "intel/maps/",
-      generator: "intel-map",
-      profile: null,
-      family: "intel-competitive"
-    },
-    {
-      pack: "portfolio-default",
-      id: "portfolio-weekly-collect",
-      report: "portfolio-weekly-collect",
-      stakeholder: "internal",
-      cadence: "weekly",
-      format: "yaml",
-      surface: "portfolio/snapshots/ \xB7 portfolio/index/ \xB7 portfolio/understanding/ \xB7 portfolio/reports/week-{date}.md \xB7 portfolio/reports/at-a-glance.html (rendered in the app)",
-      generator: "portfolio-collector",
-      profile: null,
-      family: "portfolio-review"
-    },
-    {
-      pack: "research-default",
-      id: "research-nightly-walk",
-      report: "research-nightly-walk",
-      stakeholder: "internal",
-      cadence: "daily",
-      format: "json",
-      surface: "research/runs/RUN-{date}-N.json",
-      generator: "research-walk",
-      profile: null,
-      family: "research-evidence"
-    },
-    {
-      pack: "research-default",
-      id: "research-weekly-sweep",
-      report: "research-weekly-sweep",
-      stakeholder: "internal",
-      cadence: "weekly \xB7 sunday",
-      format: "yaml",
-      surface: "research/challenges/",
-      generator: "research-redteam",
-      profile: null,
-      family: "research-evidence"
-    },
-    {
-      pack: "research-default",
-      id: "research-weekly-delta",
-      report: "research-weekly-delta",
-      stakeholder: "internal",
-      cadence: "weekly \xB7 monday",
-      format: "markdown",
-      surface: "research/reports/{mandate}-delta-{date}.md",
-      generator: "research-brief",
-      profile: null,
-      family: "research-delta"
-    },
-    {
-      pack: "research-default",
-      id: "research-glance",
-      report: "research-glance",
-      stakeholder: "internal",
-      cadence: "ad-hoc \xB7 on research.walk.closed",
-      format: "html",
-      surface: "research/reports/at-a-glance.html",
-      generator: "research-walk",
-      profile: null,
-      family: "research-evidence"
-    },
-    {
-      pack: "sred-canada",
-      id: "sred.evidence-capture",
-      report: "sred-evidence-check",
-      stakeholder: "internal.sred-lead",
-      cadence: "ad-hoc \xB7 on milestone.completed",
-      format: "md",
-      surface: "substrate",
-      generator: "project-sred-tracker",
-      profile: "sred-canada.funder-reporting",
-      family: "t661-narrative"
-    },
-    {
-      pack: "sred-canada",
-      id: "sred.harvest-confirmations",
-      report: "sred-evidence-proposals",
-      stakeholder: "internal.sred-lead",
-      cadence: "ad-hoc \xB7 on sred.evidence.proposed",
-      format: "md",
-      surface: "substrate",
-      generator: "project-sred-tracker",
-      profile: null,
-      family: "t661-narrative"
-    },
-    {
-      pack: "sred-canada",
-      id: "sred.weekly-progress",
-      report: "sred-weekly-digest",
-      stakeholder: "internal.sred-lead",
-      cadence: "weekly \xB7 monday",
-      format: "md",
-      surface: "substrate",
-      generator: "project-sred-tracker",
-      profile: "sred-canada.innovation-criteria",
-      family: "t661-narrative"
-    },
-    {
-      pack: "sred-canada",
-      id: "sred.quarterly-log-review",
-      report: "sred-log-review",
-      stakeholder: "internal.sred-lead",
-      cadence: "quarterly \xB7 first-month-of-quarter \xB7 0 d lead",
-      format: "md",
-      surface: "substrate",
-      generator: "project-sred-tracker",
-      profile: "sred-canada.funder-reporting",
-      family: "t661-narrative"
-    },
-    {
-      pack: "sred-canada",
-      id: "sred.annual-cost-categorization",
-      report: "sred-cost-categorization",
-      stakeholder: "internal.sred-lead",
-      cadence: "deadline \xB7 60 d lead",
-      format: "yaml",
-      surface: "substrate",
-      generator: "project-sred-tracker",
-      profile: "sred-canada.funder-reporting",
-      family: "t661-narrative"
-    },
-    {
-      pack: "sred-canada",
-      id: "sred.t661-narrative-draft",
-      report: "t661-narrative",
-      stakeholder: "internal.sred-lead",
-      cadence: "deadline \xB7 45 d lead",
-      format: "md",
-      surface: "substrate",
-      generator: "project-funder-reporting",
-      profile: "sred-canada.funder-reporting",
-      family: "t661-narrative"
-    },
-    {
-      pack: "sred-canada",
-      id: "sred.t661-review",
-      report: "sred-submission-review",
-      stakeholder: "internal.sred-lead",
-      cadence: "deadline \xB7 30 d lead",
-      format: "md",
-      surface: "substrate",
-      generator: "project-sred-reviewer",
-      profile: null,
-      family: "t661-narrative"
-    },
-    {
-      pack: "sred-canada",
-      id: "sred.advisor-handoff",
-      report: "sred-advisor-package",
-      stakeholder: "external.sred-advisor",
-      cadence: "deadline \xB7 14 d lead",
-      format: "docx",
-      surface: "gmail.draft",
-      generator: "project-funder-reporting",
-      profile: "sred-canada.funder-reporting",
-      family: "t661-narrative"
-    },
-    {
-      pack: "tender-pursuit",
-      id: "daily-tender-digest",
-      report: "daily-tender-digest",
-      stakeholder: "pursuit-team",
-      cadence: "daily \xB7 weekday",
-      format: "md",
-      surface: "gmail.draft + slack",
-      generator: "project-notifier",
-      profile: "tender-pursuit.notifier",
-      family: "team-update"
-    },
-    {
-      pack: "tender-pursuit",
-      id: "weekly-pipeline-report",
-      report: "weekly-pipeline-report",
-      stakeholder: "pursuit-team",
-      cadence: "weekly \xB7 monday",
-      format: "md",
-      surface: "gmail.draft",
-      generator: "project-status-reporter",
-      profile: null,
-      family: "team-update"
-    },
-    {
-      pack: "tender-pursuit",
-      id: "monthly-buyer-activity",
-      report: "monthly-buyer-activity",
-      stakeholder: "leadership",
-      cadence: "monthly \xB7 1",
-      format: "md",
-      surface: "gmail.draft",
-      generator: "project-status-reporter",
-      profile: null,
-      family: "stakeholder-update"
-    },
-    {
-      pack: "tender-pursuit",
-      id: "win-loss-analysis",
-      report: "win-loss-analysis",
-      stakeholder: "pursuit-team",
-      cadence: "quarterly",
-      format: "md",
-      surface: "gmail.draft",
-      generator: "project-lessons",
-      profile: null,
-      family: "lessons-summary"
-    }
-  ],
-  deprecated_skills: [
-    {
-      id: "project-doc-suite-generator",
-      superseded_by: "project-doc-suite",
-      path: "skills/project-doc-suite-generator"
-    }
-  ],
-  runtimes: {
-    targets: [
-      {
-        id: "local",
-        label: "Claude Code / Desktop with the plugin",
-        provides: [
-          "memory",
-          "python",
-          "shell",
-          "git",
-          "local-fs",
-          "connector"
-        ]
-      },
-      {
-        id: "claude-ai",
-        label: "claude.ai with the Project State connector",
-        provides: [
-          "memory",
-          "connector"
-        ]
-      },
-      {
-        id: "runner",
-        label: "Server runner (headless, scheduled)",
-        provides: [
-          "memory",
-          "python",
-          "shell",
-          "git",
-          "connector"
-        ]
-      }
-    ],
-    skills: {
-      "grant-ingestor": {
-        requires: [
-          "memory",
-          "connector:gmail",
-          "connector:slack"
-        ],
-        targets: [
-          "local",
-          "claude-ai",
-          "runner"
-        ],
-        missing_for: {},
-        binding: null
-      },
-      "grant-scaffolder": {
-        requires: [
-          "memory",
-          "local-fs"
-        ],
-        targets: [
-          "local"
-        ],
-        missing_for: {
-          "claude-ai": [
-            "local-fs"
-          ],
-          runner: [
-            "local-fs"
-          ]
-        },
-        binding: null
-      },
-      "grant-state": {
-        requires: [
-          "memory"
-        ],
-        targets: [
-          "local",
-          "claude-ai",
-          "runner"
-        ],
-        missing_for: {},
-        binding: null
-      },
-      "intel-ask": {
-        requires: [
-          "memory"
-        ],
-        targets: [
-          "local",
-          "claude-ai",
-          "runner"
-        ],
-        missing_for: {},
-        binding: null
-      },
-      "intel-battlecard": {
-        requires: [
-          "memory",
-          "python"
-        ],
-        targets: [
-          "local",
-          "runner"
-        ],
-        missing_for: {
-          "claude-ai": [
-            "python"
-          ]
-        },
-        binding: null
-      },
-      "intel-brief": {
-        requires: [
-          "memory"
-        ],
-        targets: [
-          "local",
-          "claude-ai",
-          "runner"
-        ],
-        missing_for: {},
-        binding: null
-      },
-      "intel-compare": {
-        requires: [
-          "memory",
-          "python"
-        ],
-        targets: [
-          "local",
-          "runner"
-        ],
-        missing_for: {
-          "claude-ai": [
-            "python"
-          ]
-        },
-        binding: null
-      },
-      "intel-deal-coach": {
-        requires: [
-          "memory"
-        ],
-        targets: [
-          "local",
-          "claude-ai",
-          "runner"
-        ],
-        missing_for: {},
-        binding: null
-      },
-      "intel-harvester": {
-        requires: [
-          "memory",
-          "python",
-          "connector:web"
-        ],
-        targets: [
-          "local",
-          "runner"
-        ],
-        missing_for: {
-          "claude-ai": [
-            "python"
-          ]
-        },
-        binding: null
-      },
-      "intel-ingest": {
-        requires: [
-          "memory",
-          "python"
-        ],
-        targets: [
-          "local",
-          "runner"
-        ],
-        missing_for: {
-          "claude-ai": [
-            "python"
-          ]
-        },
-        binding: null
-      },
-      "intel-map": {
-        requires: [
-          "memory",
-          "python"
-        ],
-        targets: [
-          "local",
-          "runner"
-        ],
-        missing_for: {
-          "claude-ai": [
-            "python"
-          ]
-        },
-        binding: null
-      },
-      "intel-monitor": {
-        requires: [
-          "memory",
-          "python",
-          "connector:web"
-        ],
-        targets: [
-          "local",
-          "runner"
-        ],
-        missing_for: {
-          "claude-ai": [
-            "python"
-          ]
-        },
-        binding: null
-      },
-      "intel-onboarding": {
-        requires: [
-          "memory",
-          "python"
-        ],
-        targets: [
-          "local",
-          "runner"
-        ],
-        missing_for: {
-          "claude-ai": [
-            "python"
-          ]
-        },
-        binding: null
-      },
-      "intel-winloss": {
-        requires: [
-          "memory",
-          "python"
-        ],
-        targets: [
-          "local",
-          "runner"
-        ],
-        missing_for: {
-          "claude-ai": [
-            "python"
-          ]
-        },
-        binding: null
-      },
-      "mindmap-vibe": {
-        requires: [
-          "memory",
-          "python",
-          "shell",
-          "local-fs"
-        ],
-        targets: [
-          "local"
-        ],
-        missing_for: {
-          "claude-ai": [
-            "local-fs",
-            "python",
-            "shell"
-          ],
-          runner: [
-            "local-fs"
-          ]
-        },
-        binding: null
-      },
-      "portfolio-collector": {
-        requires: [
-          "memory",
-          "python",
-          "local-fs"
-        ],
-        targets: [
-          "local"
-        ],
-        missing_for: {
-          "claude-ai": [
-            "local-fs",
-            "python"
-          ],
-          runner: [
-            "local-fs"
-          ]
-        },
-        binding: null
-      },
-      "portfolio-onboarding": {
-        requires: [
-          "memory",
-          "local-fs"
-        ],
-        targets: [
-          "local"
-        ],
-        missing_for: {
-          "claude-ai": [
-            "local-fs"
-          ],
-          runner: [
-            "local-fs"
-          ]
-        },
-        binding: null
-      },
-      "portfolio-reviewer": {
-        requires: [
-          "memory"
-        ],
-        targets: [
-          "local",
-          "claude-ai",
-          "runner"
-        ],
-        missing_for: {},
-        binding: null
-      },
-      "project-admin": {
-        requires: [
-          "memory",
-          "python",
-          "shell",
-          "git",
-          "local-fs"
-        ],
-        targets: [
-          "local"
-        ],
-        missing_for: {
-          "claude-ai": [
-            "git",
-            "local-fs",
-            "python",
-            "shell"
-          ],
-          runner: [
-            "local-fs"
-          ]
-        },
-        binding: null
-      },
-      "project-archive": {
-        requires: [
-          "memory"
-        ],
-        targets: [
-          "local",
-          "claude-ai",
-          "runner"
-        ],
-        missing_for: {},
-        binding: null
-      },
-      "project-artifacts": {
-        requires: [
-          "memory",
-          "shell",
-          "local-fs"
-        ],
-        targets: [
-          "local"
-        ],
-        missing_for: {
-          "claude-ai": [
-            "local-fs",
-            "shell"
-          ],
-          runner: [
-            "local-fs"
-          ]
-        },
-        binding: null
-      },
-      "project-automator": {
-        requires: [
-          "memory"
-        ],
-        targets: [
-          "local",
-          "claude-ai",
-          "runner"
-        ],
-        missing_for: {},
-        binding: null
-      },
-      "project-blog-publisher": {
-        requires: [
-          "memory"
-        ],
-        targets: [
-          "local",
-          "claude-ai",
-          "runner"
-        ],
-        missing_for: {},
-        binding: null
-      },
-      "project-change-register": {
-        requires: [
-          "memory"
-        ],
-        targets: [
-          "local",
-          "claude-ai",
-          "runner"
-        ],
-        missing_for: {},
-        binding: null
-      },
-      "project-console": {
-        requires: [
-          "memory"
-        ],
-        targets: [
-          "local",
-          "claude-ai",
-          "runner"
-        ],
-        missing_for: {},
-        binding: null
-      },
-      "project-doc-suite": {
-        requires: [
-          "memory",
-          "python",
-          "local-fs"
-        ],
-        targets: [
-          "local"
-        ],
-        missing_for: {
-          "claude-ai": [
-            "local-fs",
-            "python"
-          ],
-          runner: [
-            "local-fs"
-          ]
-        },
-        binding: null
-      },
-      "project-document-curator": {
-        requires: [
-          "memory"
-        ],
-        targets: [
-          "local",
-          "claude-ai",
-          "runner"
-        ],
-        missing_for: {},
-        binding: null
-      },
-      "project-educator": {
-        requires: [
-          "memory"
-        ],
-        targets: [
-          "local",
-          "claude-ai",
-          "runner"
-        ],
-        missing_for: {},
-        binding: null
-      },
-      "project-external-comms": {
-        requires: [
-          "memory"
-        ],
-        targets: [
-          "local",
-          "claude-ai",
-          "runner"
-        ],
-        missing_for: {},
-        binding: null
-      },
-      "project-fanout": {
-        requires: [
-          "memory",
-          "python",
-          "local-fs"
-        ],
-        targets: [
-          "local"
-        ],
-        missing_for: {
-          "claude-ai": [
-            "local-fs",
-            "python"
-          ],
-          runner: [
-            "local-fs"
-          ]
-        },
-        binding: null
-      },
-      "project-feedback": {
-        requires: [
-          "memory"
-        ],
-        targets: [
-          "local",
-          "claude-ai",
-          "runner"
-        ],
-        missing_for: {},
-        binding: null
-      },
-      "project-funder-reporting": {
-        requires: [
-          "memory"
-        ],
-        targets: [
-          "local",
-          "claude-ai",
-          "runner"
-        ],
-        missing_for: {},
-        binding: null
-      },
-      "project-git": {
-        requires: [
-          "memory",
-          "shell",
-          "git",
-          "local-fs"
-        ],
-        targets: [
-          "local"
-        ],
-        missing_for: {
-          "claude-ai": [
-            "git",
-            "local-fs",
-            "shell"
-          ],
-          runner: [
-            "local-fs"
-          ]
-        },
-        binding: null
-      },
-      "project-goal-tracker": {
-        requires: [
-          "memory"
-        ],
-        targets: [
-          "local",
-          "claude-ai",
-          "runner"
-        ],
-        missing_for: {},
-        binding: null
-      },
-      "project-harvest-setup": {
-        requires: [
-          "memory",
-          "python",
-          "git",
-          "local-fs"
-        ],
-        targets: [
-          "local"
-        ],
-        missing_for: {
-          "claude-ai": [
-            "git",
-            "local-fs",
-            "python"
-          ],
-          runner: [
-            "local-fs"
-          ]
-        },
-        binding: null
-      },
-      "project-harvester": {
-        requires: [
-          "memory",
-          "python",
-          "shell",
-          "git",
-          "connector:slack",
-          "connector:gmail",
-          "connector:gdocs",
-          "connector:scsiwyg",
-          "connector:jira",
-          "connector:confluence",
-          "connector:linear",
-          "connector:github"
-        ],
-        targets: [
-          "local",
-          "runner"
-        ],
-        missing_for: {
-          "claude-ai": [
-            "git",
-            "python",
-            "shell"
-          ]
-        },
-        binding: null
-      },
-      "project-inbox": {
-        requires: [
-          "memory"
-        ],
-        targets: [
-          "local",
-          "claude-ai",
-          "runner"
-        ],
-        missing_for: {},
-        binding: "mcp-ready"
-      },
-      "project-ip-tracker": {
-        requires: [
-          "memory"
-        ],
-        targets: [
-          "local",
-          "claude-ai",
-          "runner"
-        ],
-        missing_for: {},
-        binding: null
-      },
-      "project-jira-publisher": {
-        requires: [
-          "memory",
-          "python",
-          "connector:jira"
-        ],
-        targets: [
-          "local",
-          "runner"
-        ],
-        missing_for: {
-          "claude-ai": [
-            "python"
-          ]
-        },
-        binding: null
-      },
-      "project-lessons": {
-        requires: [
-          "memory"
-        ],
-        targets: [
-          "local",
-          "claude-ai",
-          "runner"
-        ],
-        missing_for: {},
-        binding: null
-      },
-      "project-milestone-manager": {
-        requires: [
-          "memory"
-        ],
-        targets: [
-          "local",
-          "claude-ai",
-          "runner"
-        ],
-        missing_for: {},
-        binding: "mcp-ready"
-      },
-      "project-notifier": {
-        requires: [
-          "memory",
-          "connector:slack",
-          "connector:gmail",
-          "connector:gcal"
-        ],
-        targets: [
-          "local",
-          "claude-ai",
-          "runner"
-        ],
-        missing_for: {},
-        binding: null
-      },
-      "project-onboarder": {
-        requires: [
-          "memory"
-        ],
-        targets: [
-          "local",
-          "claude-ai",
-          "runner"
-        ],
-        missing_for: {},
-        binding: null
-      },
-      "project-onboarding": {
-        requires: [
-          "memory"
-        ],
-        targets: [
-          "local",
-          "claude-ai",
-          "runner"
-        ],
-        missing_for: {},
-        binding: null
-      },
-      "project-onepager": {
-        requires: [
-          "memory"
-        ],
-        targets: [
-          "local",
-          "claude-ai",
-          "runner"
-        ],
-        missing_for: {},
-        binding: null
-      },
-      "project-orchestrator": {
-        requires: [
-          "memory"
-        ],
-        targets: [
-          "local",
-          "claude-ai",
-          "runner"
-        ],
-        missing_for: {},
-        binding: "mcp-ready"
-      },
-      "project-phase-gate": {
-        requires: [
-          "memory"
-        ],
-        targets: [
-          "local",
-          "claude-ai",
-          "runner"
-        ],
-        missing_for: {},
-        binding: null
-      },
-      "project-review-meeting": {
-        requires: [
-          "memory"
-        ],
-        targets: [
-          "local",
-          "claude-ai",
-          "runner"
-        ],
-        missing_for: {},
-        binding: null
-      },
-      "project-scaffolder": {
-        requires: [
-          "memory",
-          "python",
-          "local-fs"
-        ],
-        targets: [
-          "local"
-        ],
-        missing_for: {
-          "claude-ai": [
-            "local-fs",
-            "python"
-          ],
-          runner: [
-            "local-fs"
-          ]
-        },
-        binding: null
-      },
-      "project-scheduler": {
-        requires: [
-          "memory",
-          "python",
-          "local-fs"
-        ],
-        targets: [
-          "local"
-        ],
-        missing_for: {
-          "claude-ai": [
-            "local-fs",
-            "python"
-          ],
-          runner: [
-            "local-fs"
-          ]
-        },
-        binding: null
-      },
-      "project-sred-reviewer": {
-        requires: [
-          "memory"
-        ],
-        targets: [
-          "local",
-          "claude-ai",
-          "runner"
-        ],
-        missing_for: {},
-        binding: null
-      },
-      "project-sred-tracker": {
-        requires: [
-          "memory"
-        ],
-        targets: [
-          "local",
-          "claude-ai",
-          "runner"
-        ],
-        missing_for: {},
-        binding: null
-      },
-      "project-state": {
-        requires: [
-          "memory"
-        ],
-        targets: [
-          "local",
-          "claude-ai",
-          "runner"
-        ],
-        missing_for: {},
-        binding: "owner"
-      },
-      "project-status-reporter": {
-        requires: [
-          "memory"
-        ],
-        targets: [
-          "local",
-          "claude-ai",
-          "runner"
-        ],
-        missing_for: {},
-        binding: "mcp-ready"
-      },
-      "project-tech-reports": {
-        requires: [
-          "memory",
-          "local-fs"
-        ],
-        targets: [
-          "local"
-        ],
-        missing_for: {
-          "claude-ai": [
-            "local-fs"
-          ],
-          runner: [
-            "local-fs"
-          ]
-        },
-        binding: null
-      },
-      "project-website-publisher": {
-        requires: [
-          "memory",
-          "shell",
-          "local-fs",
-          "connector:scsiwyg"
-        ],
-        targets: [
-          "local"
-        ],
-        missing_for: {
-          "claude-ai": [
-            "local-fs",
-            "shell"
-          ],
-          runner: [
-            "local-fs"
-          ]
-        },
-        binding: null
-      },
-      "research-ask": {
-        requires: [
-          "memory"
-        ],
-        targets: [
-          "local",
-          "claude-ai",
-          "runner"
-        ],
-        missing_for: {},
-        binding: null
-      },
-      "research-brief": {
-        requires: [
-          "memory",
-          "python"
-        ],
-        targets: [
-          "local",
-          "runner"
-        ],
-        missing_for: {
-          "claude-ai": [
-            "python"
-          ]
-        },
-        binding: null
-      },
-      "research-deepweb": {
-        requires: [
-          "memory",
-          "python",
-          "connector:web"
-        ],
-        targets: [
-          "local",
-          "runner"
-        ],
-        missing_for: {
-          "claude-ai": [
-            "python"
-          ]
-        },
-        binding: null
-      },
-      "research-ingest": {
-        requires: [
-          "memory",
-          "python"
-        ],
-        targets: [
-          "local",
-          "runner"
-        ],
-        missing_for: {
-          "claude-ai": [
-            "python"
-          ]
-        },
-        binding: null
-      },
-      "research-longlist": {
-        requires: [
-          "memory",
-          "python"
-        ],
-        targets: [
-          "local",
-          "runner"
-        ],
-        missing_for: {
-          "claude-ai": [
-            "python"
-          ]
-        },
-        binding: null
-      },
-      "research-mandate": {
-        requires: [
-          "memory",
-          "python"
-        ],
-        targets: [
-          "local",
-          "runner"
-        ],
-        missing_for: {
-          "claude-ai": [
-            "python"
-          ]
-        },
-        binding: null
-      },
-      "research-onboarding": {
-        requires: [
-          "memory",
-          "python"
-        ],
-        targets: [
-          "local",
-          "runner"
-        ],
-        missing_for: {
-          "claude-ai": [
-            "python"
-          ]
-        },
-        binding: null
-      },
-      "research-redteam": {
-        requires: [
-          "memory",
-          "python"
-        ],
-        targets: [
-          "local",
-          "runner"
-        ],
-        missing_for: {
-          "claude-ai": [
-            "python"
-          ]
-        },
-        binding: null
-      },
-      "research-retro": {
-        requires: [
-          "memory",
-          "python"
-        ],
-        targets: [
-          "local",
-          "runner"
-        ],
-        missing_for: {
-          "claude-ai": [
-            "python"
-          ]
-        },
-        binding: null
-      },
-      "research-step": {
-        requires: [
-          "memory",
-          "python",
-          "connector:web"
-        ],
-        targets: [
-          "local",
-          "runner"
-        ],
-        missing_for: {
-          "claude-ai": [
-            "python"
-          ]
-        },
-        binding: null
-      },
-      "research-walk": {
-        requires: [
-          "memory",
-          "python"
-        ],
-        targets: [
-          "local",
-          "runner"
-        ],
-        missing_for: {
-          "claude-ai": [
-            "python"
-          ]
-        },
-        binding: null
-      },
-      "sred-onboarding": {
-        requires: [
-          "memory"
-        ],
-        targets: [
-          "local",
-          "claude-ai",
-          "runner"
-        ],
-        missing_for: {},
-        binding: null
-      },
-      "tender-harvester": {
-        requires: [
-          "memory",
-          "python",
-          "connector:web",
-          "connector:gmail"
-        ],
-        targets: [
-          "local",
-          "runner"
-        ],
-        missing_for: {
-          "claude-ai": [
-            "python"
-          ]
-        },
-        binding: null
-      },
-      "tender-monitor": {
-        requires: [
-          "memory",
-          "connector:web",
-          "connector:gmail"
-        ],
-        targets: [
-          "local",
-          "claude-ai",
-          "runner"
-        ],
-        missing_for: {},
-        binding: null
-      },
-      "tender-pipeline": {
-        requires: [
-          "memory",
-          "python"
-        ],
-        targets: [
-          "local",
-          "runner"
-        ],
-        missing_for: {
-          "claude-ai": [
-            "python"
-          ]
-        },
-        binding: null
-      },
-      "tender-qualifier": {
-        requires: [
-          "memory"
-        ],
-        targets: [
-          "local",
-          "claude-ai",
-          "runner"
-        ],
-        missing_for: {},
-        binding: null
-      }
-    }
-  },
-  counts: {
-    skills: 72,
-    substrate: 26,
-    reports: 28,
-    surfaces: 11,
-    sources: 15,
-    packs: 21,
-    capabilities: 5,
-    matrix_entries: 77,
-    edges: 647
-  },
-  warnings: []
-};
-function readLog(stateDir) {
-  const p = path11.join(stateDir, "logs", "activity.ndjson");
-  let text = "";
-  try {
-    text = fs8.readFileSync(p, "utf-8");
-  } catch {
-    return { events: [], lines: 0, shapes: /* @__PURE__ */ new Set(), noActor: 0 };
-  }
-  const events = [];
-  const shapes = /* @__PURE__ */ new Set();
-  let lines = 0;
-  let noActor = 0;
-  for (const line of text.split("\n")) {
-    const t = line.trim();
-    if (!t) continue;
-    lines++;
-    let d;
-    try {
-      d = JSON.parse(t);
-    } catch {
-      continue;
-    }
-    shapes.add(Object.keys(d).sort().join(","));
-    const ts = str22(d.ts) ?? str22(d.timestamp);
-    const event = str22(d.event) ?? str22(d.action);
-    if (!ts || !event) continue;
-    const actor2 = str22(d.actor);
-    if (!actor2) noActor++;
-    const skill = str22(d.skill) ?? (actor2 && /^(project|grant|intel|tender|sred)-/.test(actor2) ? actor2 : void 0);
-    events.push({
-      ts,
-      actor: actor2,
-      skill,
-      event,
-      id: str22(d.id),
-      text: str22(d.summary) ?? str22(d.detail) ?? str22(d.note),
-      raw: d,
-      strict: typeof d.ts === "string" && typeof d.actor === "string" && typeof d.event === "string"
-    });
-  }
-  events.sort((a, b) => a.ts.localeCompare(b.ts));
-  return { events, lines, shapes, noActor };
-}
-var str22 = (x) => typeof x === "string" && x.trim() ? x : x instanceof Date ? x.toISOString() : x != null && typeof x !== "object" ? String(x) : void 0;
-var DAY3 = 864e5;
-var iso2 = (x) => {
-  if (x == null) return void 0;
-  if (x instanceof Date) return isNaN(x.getTime()) ? void 0 : x.toISOString();
-  if (typeof x === "string") return x;
-  if (typeof x === "number") return new Date(x).toISOString();
-  return void 0;
-};
-var dateOf = (s) => s.slice(0, 10);
-function isoWeek(d) {
-  const t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
-  const day3 = t.getUTCDay() || 7;
-  t.setUTCDate(t.getUTCDate() + 4 - day3);
-  const y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
-  const w = Math.ceil(((t.getTime() - y0.getTime()) / DAY3 + 1) / 7);
-  return `${t.getUTCFullYear()}-W${String(w).padStart(2, "0")}`;
-}
-var monthKey = (d) => d.toISOString().slice(0, 7);
-var quarterKey = (d) => `${d.getUTCFullYear()}-Q${Math.floor(d.getUTCMonth() / 3) + 1}`;
-function periodKind(c) {
-  const k = (c?.kind ?? "").toLowerCase();
-  if (k === "daily") return "day";
-  if (k === "weekly") return "week";
-  if (k === "bi-weekly" || k === "biweekly" || k === "sprint-aligned") return "fortnight";
-  if (k === "monthly") return "month";
-  if (k === "quarterly") return "quarter";
-  if (k === "annual" || k === "yearly") return "year";
-  if ([
-    "ad-hoc",
-    "adhoc",
-    "event-driven",
-    "on-publish",
-    "on_event",
-    "deadline",
-    "post-event",
-    "once",
-    "on-demand"
-  ].includes(k))
-    return "event";
-  return c?.kind ? "unknown" : "event";
-}
-function periodKey(kind, d) {
-  if (kind === "day") return d.toISOString().slice(0, 10);
-  if (kind === "week" || kind === "fortnight") return isoWeek(d);
-  if (kind === "month") return monthKey(d);
-  if (kind === "quarter") return quarterKey(d);
-  return String(d.getUTCFullYear());
-}
-function expectedPeriods(kind, from, to) {
-  const keys = /* @__PURE__ */ new Set();
-  for (let t = from.getTime(); t <= to.getTime(); t += DAY3) {
-    const d = new Date(t);
-    if (kind === "day" && (d.getUTCDay() === 0 || d.getUTCDay() === 6)) continue;
-    keys.add(periodKey(kind, d));
-  }
-  const list = [...keys];
-  const expected = kind === "fortnight" ? Math.ceil(list.length / 2) : kind === "year" ? to.getTime() - from.getTime() >= 365 * DAY3 ? list.length : 0 : list.length;
-  return { keys: list, expected };
-}
-function readJobs(stateDir) {
-  const dir = path11.join(stateDir, "outbox", "jobs");
-  let names = [];
-  try {
-    names = fs8.readdirSync(dir).filter((f) => f.endsWith(".json"));
-  } catch {
-    return [];
-  }
-  const out = [];
-  for (const f of names) {
-    try {
-      out.push(JSON.parse(fs8.readFileSync(path11.join(dir, f), "utf-8")));
-    } catch {
-    }
-  }
-  return out.sort((a, b) => (a.started_at ?? "").localeCompare(b.started_at ?? ""));
-}
-function allCards() {
-  try {
-    const o = listOutbox({ withExcerpt: false });
-    return [...o.queued, ...o.approved, ...o.dismissed, ...o.sent];
-  } catch {
-    return [];
-  }
-}
-function readEntities(stateDir) {
-  const out = [];
-  for (const kind of ["milestones", "decisions", "risks", "objectives", "kpis"]) {
-    for (const { name, data } of loadYamlDir(path11.join(stateDir, kind))) {
-      const id = str22(data.id) ?? name.replace(/\.ya?ml$/, "");
-      const m = id.match(/^(M\d+|R-?\d+|O\d+|KPI-\d+)/i);
-      out.push({
-        id,
-        short: m ? m[1] : id,
-        kind,
-        last_modified: iso2(data.last_modified) ?? iso2(data.updated),
-        data
-      });
-    }
-  }
-  return out;
-}
-var pct = (n, d) => d > 0 ? Math.round(100 * n / d) : null;
-var statusOf = (s) => s == null ? "na" : s >= 80 ? "good" : s >= 50 ? "warn" : "bad";
-var fmtPct = (s) => s == null ? "n/a" : `${s}%`;
-function buildScoreboard(stateDir, opts) {
-  const now = opts?.now ?? /* @__PURE__ */ new Date();
-  const windowDays = opts?.windowDays ?? 90;
-  const from = new Date(now.getTime() - windowDays * DAY3);
-  const fromKey = from.toISOString();
-  const gaps = [];
-  const { events, lines, shapes, noActor } = readLog(stateDir);
-  const jobs = readJobs(stateDir);
-  const cards = allCards();
-  const entries = readMatrixEntries(stateDir);
-  const entities = readEntities(stateDir);
-  const manifest = loadYamlFile(path11.join(stateDir, "manifest.yaml")) || {};
-  const skillNodes = new Set(system_map_generated_default.nodes.filter((n) => n.kind === "skill").map((n) => n.label));
-  const profileDriven = system_map_generated_default.nodes.filter((n) => n.kind === "skill" && n.profile_driven).map((n) => n.label);
-  const weeklyFiles = (() => {
-    try {
-      return fs8.readdirSync(path11.join(stateDir, "reports", "weekly")).map((f) => f.match(/(\d{4}-W\d{2})/)?.[1]).filter((x) => !!x);
-    } catch {
-      return [];
-    }
-  })();
-  const p1rows = [];
-  let p1Expected = 0;
-  let p1Covered = 0;
-  let p1EventEntries = 0;
-  for (const e of entries) {
-    if (e.enabled === false) continue;
-    const kind = periodKind(e.cadence);
-    const seen = /* @__PURE__ */ new Set();
-    const dates = [];
-    for (const j of jobs) {
-      if ((j.generator_id === e.id || j.id.includes(e.id)) && (j.status === "done" || j.status === "running") && j.started_at)
-        dates.push(iso2(j.started_at));
-    }
-    for (const c of cards)
-      if (c.id.includes(e.id)) dates.push(iso2(c.produced_at) ?? c.id.slice(0, 10));
-    for (const ev of events)
-      if ((ev.event === "report.generated" || ev.event === "job.done") && ev.id?.includes(e.id))
-        dates.push(ev.ts);
-    if (!skillNodes.has(e.generator ?? ""))
-      gaps.push(
-        `Matrix entry "${e.id}" names generator "${e.generator}", which is not a skill on this build.`
-      );
-    if (kind === "event" || kind === "unknown") {
-      p1EventEntries++;
-      const n = dates.filter((d) => d >= fromKey).length;
-      p1rows.push({
-        cols: [
-          e.id,
-          e.generator ?? "",
-          e.cadence?.kind ?? "event",
-          "event-fired",
-          n ? `${n} run${n === 1 ? "" : "s"}` : "none observed"
-        ],
-        status: "na"
-      });
-      continue;
-    }
-    const { keys, expected } = expectedPeriods(kind, from, now);
-    const keySet = new Set(keys);
-    for (const d of dates) {
-      const dt = new Date(d);
-      if (isNaN(dt.getTime())) continue;
-      const k = periodKey(kind, dt);
-      if (keySet.has(k)) seen.add(k);
-    }
-    if ((kind === "week" || kind === "fortnight") && e.generator === "project-status-reporter") {
-      for (const w of weeklyFiles) if (keySet.has(w)) seen.add(w);
-    }
-    const covered = Math.min(seen.size, expected);
-    p1Expected += expected;
-    p1Covered += covered;
-    const last = dates.sort().at(-1);
-    const s = pct(covered, expected);
-    p1rows.push({
-      cols: [
-        e.id,
-        e.generator ?? "",
-        e.cadence?.kind ?? "",
-        `${covered} of ${expected}`,
-        last ? dateOf(last) : "never"
-      ],
-      status: statusOf(s)
-    });
-  }
-  const p1 = pct(p1Covered, p1Expected);
-  const promise1 = {
-    id: 1,
-    title: "Reporting is a byproduct, never a task",
-    promise: "Every entry in the reporting matrix is produced on its cadence without anyone authoring it.",
-    score: p1,
-    status: statusOf(p1),
-    headline: p1 == null ? "No time-fired matrix entries to measure." : `${p1Covered} of ${p1Expected} due periods produced a draft in the last ${windowDays} days.`,
-    how: "Time-fired matrix entries \xD7 periods in the window, covered when a job, outbox card, report event or weekly file exists for that period.",
-    metrics: [
-      { label: "Time-fired entries", value: String(entries.length - p1EventEntries) },
-      {
-        label: "Event-fired entries",
-        value: String(p1EventEntries),
-        note: "not scored on cadence; runs listed"
-      },
-      { label: "Due periods covered", value: fmtPct(p1), status: statusOf(p1) }
-    ],
-    rowHeaders: ["Entry", "Generator", "Cadence", "Covered", "Last"],
-    rows: p1rows
-  };
-  const withProv = cards.filter((c) => c.produced_by).length;
-  const review = cards.filter((c) => c.status === "queued" || c.status === "approved");
-  const byShort = new Map(entities.map((e) => [e.short.toUpperCase(), e]));
-  let stale = 0;
-  const staleRows = [];
-  for (const c of review) {
-    const produced = iso2(c.produced_at) ?? `${c.id.slice(0, 10)}T00:00:00Z`;
-    const changed = (c.related_milestones ?? []).map(
-      (m) => byShort.get(
-        String(m).toUpperCase().match(/^(M\d+)/)?.[1] ?? String(m).toUpperCase()
-      )
-    ).filter((e) => !!e && !!e.last_modified && e.last_modified > produced);
-    if (changed.length) {
-      stale++;
-      staleRows.push({
-        cols: [c.id, c.status, changed.map((e) => e.short).join(", ")],
-        status: "warn"
-      });
-    }
-  }
-  const shapes2 = new Set(cards.map((c) => `${c.kind}/${c.surface ?? "none"}`));
-  const provScore = pct(withProv, cards.length);
-  const freshScore = review.length ? pct(review.length - stale, review.length) : null;
-  const p2 = provScore == null ? null : freshScore == null ? provScore : Math.round((provScore + freshScore) / 2);
-  const promise2 = {
-    id: 2,
-    title: "One truth, every audience\u2019s shape",
-    promise: "Artifacts are projections of state with provenance; when state moves, the artifact is regenerated, not patched.",
-    score: p2,
-    status: statusOf(p2),
-    headline: cards.length ? `${withProv} of ${cards.length} outbox artifacts name their producing skill; ${stale} of ${review.length} in review cite milestones that changed since.` : "No outbox artifacts yet.",
-    how: "Mean of provenance coverage (cards with produced_by) and freshness of cards still in review (no cited milestone modified after production).",
-    metrics: [
-      {
-        label: "Artifacts with provenance",
-        value: `${withProv} / ${cards.length}`,
-        status: statusOf(provScore)
-      },
-      {
-        label: "In review and stale",
-        value: `${stale} / ${review.length}`,
-        status: review.length ? statusOf(freshScore) : "na",
-        note: "cited milestone changed after the draft"
-      },
-      {
-        label: "Shapes produced",
-        value: String(shapes2.size),
-        note: "distinct kind \xD7 surface from one substrate"
-      }
-    ],
-    rowHeaders: ["Artifact", "Status", "Changed since"],
-    rows: staleRows
-  };
-  if (cards.length)
-    gaps.push(
-      "Freshness is judged on related_milestones only; a report\u2019s cited risks, decisions and KPIs are not yet declared on its card."
-    );
-  const loaded = new Set(readLoadedPacks(stateDir));
-  const caps = manifest.capabilities && typeof manifest.capabilities === "object" ? Object.keys(manifest.capabilities) : [];
-  for (const c of caps) {
-    for (const e of system_map_generated_default.edges)
-      if (e.kind === "provide" && e.source === `cap:${c}` && e.target.startsWith("pack:"))
-        loaded.add(e.target.slice(5));
-  }
-  const configured = /* @__PURE__ */ new Map();
-  for (const e of system_map_generated_default.edges) {
-    if (e.kind !== "configure") continue;
-    const pack = e.source.slice(5);
-    if (!loaded.has(pack)) continue;
-    const skill = e.target.slice(6);
-    configured.set(skill, [...configured.get(skill) ?? [], `${pack}.${e.via ?? ""}`]);
-  }
-  const p3rows = profileDriven.map((s) => ({
-    cols: [s, configured.has(s) ? configured.get(s).join(", ") : "running on defaults"],
-    status: configured.has(s) ? "good" : "warn"
-  }));
-  const withProfile = entries.filter((e) => e.profile).length;
-  const cfgScore = pct(configured.size, profileDriven.length);
-  const entScore = pct(withProfile, entries.length);
-  const p3 = cfgScore == null ? entScore : entScore == null ? cfgScore : Math.round((cfgScore + entScore) / 2);
-  const sredCfg = manifest.capabilities?.sred;
-  if (sredCfg && !sredCfg.fiscal_year_end)
-    gaps.push(
-      "sred capability is enabled without fiscal_year_end; its deadline entries cannot compute."
-    );
-  const promise3 = {
-    id: 3,
-    title: "Configured to your situation, not coded for it",
-    promise: "Behaviour comes from the packs and capabilities this project loads, not from edits to skills.",
-    score: p3,
-    status: statusOf(p3),
-    headline: `${configured.size} of ${profileDriven.length} profile-driven skills are configured by a loaded pack (${[...loaded].join(", ") || "none loaded"}).`,
-    how: "Mean of profile-driven skills covered by a loaded pack\u2019s profile and matrix entries that name a profile.",
-    metrics: [
-      { label: "Packs loaded", value: [...loaded].join(", ") || "none" },
-      { label: "Capabilities enabled", value: caps.join(", ") || "none" },
-      {
-        label: "Skills configured by a profile",
-        value: `${configured.size} / ${profileDriven.length}`,
-        status: statusOf(cfgScore)
-      },
-      {
-        label: "Matrix entries naming a profile",
-        value: `${withProfile} / ${entries.length}`,
-        status: statusOf(entScore)
-      }
-    ],
-    rowHeaders: ["Profile-driven skill", "Configured by"],
-    rows: p3rows
-  };
-  const milestones = entities.filter((e) => e.kind === "milestones");
-  const objectives = entities.filter((e) => e.kind === "objectives");
-  const kpis = entities.filter((e) => e.kind === "kpis");
-  const msIds = new Set(milestones.flatMap((m) => [m.id, m.short]));
-  const linkedMs = /* @__PURE__ */ new Set();
-  let objLinked = 0;
-  const p4rows = [];
-  for (const o of objectives) {
-    const links = (Array.isArray(o.data.milestones) ? o.data.milestones : []).map(String);
-    const valid = links.filter((l) => msIds.has(l) || msIds.has(l.match(/^(M\d+)/)?.[1] ?? ""));
-    valid.forEach((v3) => linkedMs.add(v3.match(/^(M\d+)/)?.[1] ?? v3));
-    if (valid.length) objLinked++;
-    const krs = (Array.isArray(o.data.key_results) ? o.data.key_results : []).map(String);
-    p4rows.push({
-      cols: [
-        o.id,
-        `${valid.length} milestone${valid.length === 1 ? "" : "s"}`,
-        `${krs.length} KPI${krs.length === 1 ? "" : "s"}`,
-        str22(o.data.status) ?? ""
-      ],
-      status: valid.length ? "good" : "bad"
-    });
-  }
-  const msCovered = milestones.filter((m) => linkedMs.has(m.short) || linkedMs.has(m.id)).length;
-  const kpiFresh = kpis.filter(
-    (k) => iso2(k.data.as_of) && new Date(iso2(k.data.as_of)).getTime() >= from.getTime()
-  ).length;
-  const objScore = pct(objLinked, objectives.length);
-  const msScore = pct(msCovered, milestones.length);
-  const kpiScore = pct(kpiFresh, kpis.length);
-  const p4 = objectives.length ? Math.round(((objScore ?? 0) + (msScore ?? 0) + (kpiScore ?? 0)) / 3) : null;
-  const promise4 = {
-    id: 4,
-    title: "Outcomes stay tied to outputs",
-    promise: "Every objective is carried by milestones, every KPI is measured, and milestones roll up to something.",
-    score: p4,
-    status: statusOf(p4),
-    headline: objectives.length ? `${objLinked} of ${objectives.length} objectives link to milestones; ${msCovered} of ${milestones.length} milestones serve an objective; ${kpiFresh} of ${kpis.length} KPIs measured in the window.` : "No objectives recorded.",
-    how: "Mean of objectives with a valid milestone link, milestones referenced by any objective, and KPIs with an as_of date inside the window.",
-    metrics: [
-      {
-        label: "Objectives linked",
-        value: `${objLinked} / ${objectives.length}`,
-        status: statusOf(objScore)
-      },
-      {
-        label: "Milestones serving an objective",
-        value: `${msCovered} / ${milestones.length}`,
-        status: statusOf(msScore)
-      },
-      {
-        label: "KPIs measured in window",
-        value: `${kpiFresh} / ${kpis.length}`,
-        status: statusOf(kpiScore)
-      }
-    ],
-    rowHeaders: ["Objective", "Milestones", "KPIs", "Status"],
-    rows: p4rows
-  };
-  const strict = events.filter((e) => e.strict).length;
-  const lenient = events.length;
-  const withSkill = events.filter((e) => e.skill).length;
-  let covered5 = 0;
-  let measurable5 = 0;
-  const uncovered = [];
-  for (const en of entities) {
-    if (!en.last_modified) continue;
-    const lm = new Date(en.last_modified).getTime();
-    if (isNaN(lm)) continue;
-    measurable5++;
-    const hit = events.some((ev) => {
-      const dt = Math.abs(new Date(ev.ts).getTime() - lm);
-      if (dt > 2 * DAY3) return false;
-      const idm = ev.id === en.id || ev.id === en.short || (ev.id?.startsWith(en.short + "-") ?? false);
-      return idm || (ev.text?.includes(en.short) ?? false);
-    });
-    if (hit) covered5++;
-    else uncovered.push(en.id);
-  }
-  const sent = cards.filter((c) => c.status === "sent");
-  let reviewedSends = 0;
-  const sendRows = [];
-  for (const c of sent) {
-    const trans = events.filter((e) => e.event === "outbox.transition" && e.id === c.id).map((e) => e.text ?? "");
-    const ok = trans.some((t) => /approved\s*→\s*sent/.test(t));
-    if (ok) reviewedSends++;
-    sendRows.push({
-      cols: [
-        c.id,
-        c.surface ?? "none",
-        ok ? "approved \u2192 sent" : trans.length ? trans.join("; ") : "no transition on record"
-      ],
-      status: ok ? "good" : "bad"
-    });
-  }
-  const autoSends = events.filter(
-    (e) => /\.(sent|posted|published)$/.test(e.event) && e.actor && !e.actor.includes("@")
-  ).length;
-  const shapeScore = pct(lenient, lines);
-  const writeScore = pct(covered5, measurable5);
-  const sendScore = sent.length ? pct(reviewedSends, sent.length) : null;
-  const p5parts = [shapeScore, writeScore, sendScore].filter((x) => x != null);
-  const p5 = p5parts.length ? Math.round(p5parts.reduce((a, b) => a + b, 0) / p5parts.length) : null;
-  const promise5 = {
-    id: 5,
-    title: "Auditable and human-reviewed at every edge",
-    promise: "Every write is on the log with who and through which skill; nothing leaves without a person approving it.",
-    score: p5,
-    status: statusOf(p5),
-    headline: `${covered5} of ${measurable5} entity writes have a matching log entry; ${reviewedSends} of ${sent.length} sends carry an approval; ${lines - lenient} of ${lines} log lines are unreadable to the matcher.`,
-    how: "Mean of readable log lines, entity writes with a log entry within two days, and sent artifacts with an approved \u2192 sent transition.",
-    metrics: [
-      {
-        label: "Log lines readable",
-        value: `${lenient} / ${lines}`,
-        status: statusOf(shapeScore),
-        note: `${strict} in the mandated ts/actor/event shape; ${shapes.size} distinct key shapes`
-      },
-      { label: "Events naming a skill", value: `${withSkill} / ${lenient}` },
-      {
-        label: "Entity writes with a log entry",
-        value: `${covered5} / ${measurable5}`,
-        status: statusOf(writeScore)
-      },
-      {
-        label: "Sends with approval on record",
-        value: `${reviewedSends} / ${sent.length}`,
-        status: sent.length ? statusOf(sendScore) : "na"
-      },
-      {
-        label: "Machine-actor send events",
-        value: String(autoSends),
-        status: autoSends ? "bad" : "good",
-        note: "must be zero"
-      }
-    ],
-    rowHeaders: ["Sent artifact", "Surface", "Transition on record"],
-    rows: sendRows
-  };
-  if (uncovered.length)
-    gaps.push(
-      `${uncovered.length} entities were last modified with no log entry naming them (e.g. ${uncovered.slice(0, 3).join(", ")}).`
-    );
-  if (lines - lenient > 0)
-    gaps.push(
-      `${lines - lenient} log lines lack a timestamp or event name and are invisible to every metric here.`
-    );
-  const SLUG = /^\d{4}-\d{2}-\d{2}T[\d-]+Z-/;
-  const slugSkill = /* @__PURE__ */ new Map();
-  for (const a of Object.values(SKILL_ACTIONS)) slugSkill.set(a.id, a.skill);
-  for (const e of entries) if (e.generator) slugSkill.set(e.id, e.generator);
-  for (const j of jobs)
-    if (j.generator) slugSkill.set(j.generator_id ?? j.id.replace(SLUG, ""), j.generator);
-  const gens = /* @__PURE__ */ new Map();
-  for (const ev of events) {
-    if (!ev.event.startsWith("job.") || !ev.id) continue;
-    const slug = ev.id.replace(SLUG, "");
-    const g = gens.get(slug) ?? {
-      generator: slug,
-      skill: slugSkill.get(slug),
-      done: 0,
-      failed: 0,
-      cancelled: 0,
-      running: 0,
-      failures: []
-    };
-    if (ev.event === "job.done") g.done++;
-    else if (ev.event === "job.failed") {
-      g.failed++;
-      g.failures.push({ id: ev.id, at: ev.ts, reason: ev.text ?? "no reason recorded" });
-    } else if (ev.event === "job.cancelled") g.cancelled++;
-    else if (ev.event !== "job.started") continue;
-    if (!g.lastRun || ev.ts > g.lastRun) {
-      g.lastRun = ev.ts;
-      g.lastStatus = ev.event.slice(4);
-    }
-    gens.set(slug, g);
-  }
-  for (const j of jobs) {
-    if (j.status !== "running") continue;
-    const slug = j.generator_id ?? j.id.replace(SLUG, "");
-    const g = gens.get(slug) ?? {
-      generator: slug,
-      skill: j.generator,
-      done: 0,
-      failed: 0,
-      cancelled: 0,
-      running: 0,
-      failures: []
-    };
-    g.running++;
-    gens.set(slug, g);
-  }
-  const failedTotal = [...gens.values()].reduce((a, g) => a + g.failed, 0);
-  const doneTotal = [...gens.values()].reduce((a, g) => a + g.done, 0);
-  const onlyExitCodes = [...gens.values()].every(
-    (g) => g.failures.every((f) => /\(exit [^)]*\)\s*$/.test(f.reason) || f.reason === "no reason recorded")
-  );
-  if (failedTotal && onlyExitCodes)
-    gaps.push(
-      "Failed jobs record only an exit code. Record the reason on job.failed so failures can be triaged from the log."
-    );
-  if (doneTotal + failedTotal)
-    gaps.push(
-      `Job outcomes on the log: ${doneTotal} done, ${failedTotal} failed. This is the single most direct effectiveness number the substrate holds.`
-    );
-  if (jobs.length < doneTotal + failedTotal)
-    gaps.push(
-      `Only ${jobs.length} job record${jobs.length === 1 ? "" : "s"} survive under outbox/jobs/ for ${doneTotal + failedTotal} settled runs on the log; the app prunes them, so prompts and result notes of past runs are gone.`
-    );
-  const skills = {};
-  for (const ev of events) {
-    if (!ev.skill) continue;
-    const s = skills[ev.skill] ??= { writes: 0, jobsDone: 0, jobsFailed: 0 };
-    s.writes++;
-    if (!s.lastWrite || ev.ts > s.lastWrite) {
-      s.lastWrite = ev.ts;
-      s.lastEvent = ev.event;
-    }
-  }
-  for (const st of gens.values()) {
-    const key = st.skill ?? st.generator;
-    const s = skills[key] ??= { writes: 0, jobsDone: 0, jobsFailed: 0 };
-    s.jobsDone += st.done;
-    s.jobsFailed += st.failed;
-    if (st.lastRun && (!s.lastJob || st.lastRun > s.lastJob)) s.lastJob = st.lastRun;
-  }
-  const promises = [promise1, promise2, promise3, promise4, promise5];
-  const scored = promises.map((p) => p.score).filter((s) => s != null);
-  return {
-    generated_at: now.toISOString(),
-    window_days: windowDays,
-    window_from: from.toISOString().slice(0, 10),
-    overall: scored.length ? Math.round(scored.reduce((a, b) => a + b, 0) / scored.length) : null,
-    promises,
-    generators: [...gens.values()].sort((a, b) => b.done + b.failed - (a.done + a.failed)),
-    skills,
-    log: { lines, strict, lenient, noActor, noSkill: lenient - withSkill, shapes: shapes.size },
-    gaps: [...new Set(gaps)]
-  };
-}
-var v = (x) => x == null || x === "~" || x === "" ? void 0 : String(x);
-var safeId = (id) => id.replace(/[^a-z0-9._-]/gi, "");
-function readManifest(stateDir) {
-  const p = path12.join(stateDir, "manifest.yaml");
-  return loadYamlFile(p) ?? {};
-}
-function toLinks(d) {
-  const out = [];
-  if (Array.isArray(d.links))
-    for (const l of d.links) {
-      if (typeof l === "string") out.push({ label: l, url: l });
-      else if (l?.url)
-        out.push({ label: String(l.label || l.url), url: String(l.url), kind: l.kind });
-    }
-  return out;
-}
-function toNotes(d) {
-  if (!Array.isArray(d.notes)) return [];
-  return d.notes.map(
-    (n) => typeof n === "string" ? { text: n } : { text: String(n.text ?? ""), by: v(n.by), at: v(n.at) }
-  ).filter((n) => n.text);
-}
-function toPerson(d) {
-  return {
-    id: String(d.id),
-    full_name: String(d.full_name || d.id),
-    email: v(d.email),
-    organization: v(d.organization),
-    title: v(d.title),
-    role_on_project: v(d.role_on_project),
-    role: v(d.role || d.voting_status || d.membership),
-    bio: v(d.bio),
-    pronouns: v(d.pronouns),
-    location: v(d.location),
-    phone: v(d.phone),
-    avatar_url: v(d.avatar_url),
-    linkedin: v(d.linkedin),
-    links: toLinks(d),
-    notes: toNotes(d),
-    management_capacity: Array.isArray(d.management_capacity) ? d.management_capacity.map((m) => ({
-      label: String(m.label || m.dimension || ""),
-      detail: String(m.detail || m.description || "")
-    })).filter((m) => m.label || m.detail) : void 0,
-    created: v(d.created),
-    last_modified: v(d.last_modified)
-  };
-}
-function readTeam(stateDir) {
-  const dir = path12.join(stateDir, "people");
-  const people = [];
-  if (fs9.existsSync(dir)) {
-    for (const { data: d } of loadYamlDir(dir)) {
-      if (d?.id) people.push(toPerson(d));
-    }
-  }
-  const byOrg = /* @__PURE__ */ new Map();
-  for (const p of people) {
-    const org = p.organization || "Unaffiliated";
-    if (!byOrg.has(org)) byOrg.set(org, []);
-    byOrg.get(org).push(p);
-  }
-  const groups = [...byOrg.entries()].map(([org, ppl]) => ({
-    org,
-    people: ppl.sort((a, b) => a.full_name.localeCompare(b.full_name))
-  })).sort((a, b) => b.people.length - a.people.length || a.org.localeCompare(b.org));
-  const m = readManifest(stateDir);
-  return {
-    groups,
-    total: people.length,
-    project: m?.project?.short_name || m?.project?.name || "Project",
-    generated_at: (/* @__PURE__ */ new Date()).toISOString()
-  };
-}
-function enrichPerson(stateDir, id, op, payload, actor2) {
-  const file2 = path12.join(stateDir, "people", `${safeId(id)}.yaml`);
-  if (!fs9.existsSync(file2)) throw new Error(`No person ${id}`);
-  const d = loadYamlFile(file2) ?? {};
-  if (op === "note") {
-    const text = String(payload.text || "").trim();
-    if (!text) throw new Error("note text required");
-    d.notes = Array.isArray(d.notes) ? d.notes : [];
-    d.notes.push({ text, by: actor2, at: (/* @__PURE__ */ new Date()).toISOString() });
-  } else {
-    const url2 = String(payload.url || "").trim();
-    if (!url2) throw new Error("url required");
-    const kind = ["link", "article", "reference"].includes(String(payload.kind)) ? String(payload.kind) : "link";
-    d.links = Array.isArray(d.links) ? d.links : [];
-    d.links.push({ label: String(payload.label || url2).trim(), url: url2, kind });
-  }
-  d.last_modified = (/* @__PURE__ */ new Date()).toISOString();
-  d.last_modified_by = actor2;
-  fs9.writeFileSync(file2, jsYaml2.dump(d, { lineWidth: 100 }));
-  return toPerson(d);
-}
-var WIKI_DIR = "wiki";
-var INDEX_DIR = path13.join("wiki", ".index");
-var wikiDirAbs = (stateDir) => path13.join(stateDir, WIKI_DIR);
-var pagePath = (stateDir, slug) => {
-  const dir = path13.resolve(wikiDirAbs(stateDir));
-  const file2 = path13.resolve(dir, `${slug}.md`);
-  if (path13.dirname(file2) !== dir) throw new Error(`Invalid wiki slug: ${String(slug).slice(0, 40)}`);
-  return file2;
-};
-var v2 = (x) => x == null || x === "~" ? void 0 : String(x);
-var arr = (x) => Array.isArray(x) ? x.map(String) : v2(x) ? String(x).split(/[,\n]+/).map((s) => s.trim()).filter(Boolean) : [];
-function parsePage(file2, name) {
-  const { data: fm, body } = parseFrontmatter(fs10.readFileSync(file2, "utf-8"));
-  const id = v2(fm.id) || name.replace(/\.md$/, "");
-  const title = v2(fm.title) || titleFromSlug(id);
-  const links = Array.isArray(fm.links) ? fm.links.filter((l) => l && l.type && l.target).map((l) => ({ type: String(l.type), target: String(l.target) })) : [];
-  const sources = Array.isArray(fm.sources) ? fm.sources.map(
-    (s) => typeof s === "string" ? { title: s } : { title: v2(s.title), url: v2(s.url), collected: v2(s.collected) }
-  ) : [];
-  const vis = v2(fm.visibility);
-  const conf = v2(fm.confidence);
-  return {
-    id,
-    kind: "wiki-page",
-    title,
-    created: v2(fm.created),
-    created_by: v2(fm.created_by),
-    last_modified: v2(fm.last_modified || fm.updated),
-    last_modified_by: v2(fm.last_modified_by || fm.updated_by),
-    phase: v2(fm.phase),
-    aliases: arr(fm.aliases),
-    tags: arr(fm.tags),
-    parent: v2(fm.parent),
-    see_also: arr(fm.see_also),
-    links,
-    visibility: vis === "public" || vis === "consortium" || vis === "team" ? vis : "team",
-    confidence: conf === "low" || conf === "medium" || conf === "high" ? conf : void 0,
-    review_status: v2(fm.review_status),
-    sources,
-    owner: v2(fm.owner),
-    path: path13.join(WIKI_DIR, name),
-    body
-  };
-}
-function readPages(stateDir) {
-  let files;
-  try {
-    files = fs10.readdirSync(wikiDirAbs(stateDir)).filter((f) => f.endsWith(".md")).sort();
-  } catch {
-    return [];
-  }
-  const out = [];
-  for (const f of files) {
-    try {
-      out.push(parsePage(path13.join(wikiDirAbs(stateDir), f), f));
-    } catch {
-    }
-  }
-  return out;
-}
-function readPage(stateDir, slug) {
-  try {
-    return parsePage(pagePath(stateDir, slug), `${slug}.md`);
-  } catch {
-    return null;
-  }
-}
-function toFrontmatter(p) {
-  const fm = {
-    id: p.id,
-    kind: "wiki-page",
-    title: p.title,
-    created: p.created,
-    created_by: p.created_by,
-    last_modified: p.last_modified,
-    last_modified_by: p.last_modified_by,
-    phase: p.phase,
-    aliases: p.aliases?.length ? p.aliases : void 0,
-    tags: p.tags?.length ? p.tags : void 0,
-    parent: p.parent || void 0,
-    see_also: p.see_also?.length ? p.see_also : void 0,
-    links: p.links?.length ? p.links : void 0,
-    visibility: p.visibility,
-    confidence: p.confidence,
-    review_status: p.review_status,
-    sources: p.sources?.length ? p.sources : void 0,
-    owner: p.owner || void 0
-  };
-  for (const k of Object.keys(fm)) if (fm[k] === void 0) delete fm[k];
-  return jsYaml2.dump(fm, { lineWidth: 100 }).trimEnd();
-}
-async function writePage(stateDir, slug, input2, actor2) {
-  const id = (slug || slugify2(input2.title)).trim();
-  if (!id) throw new Error("A title is required");
-  const dir = wikiDirAbs(stateDir);
-  fs10.mkdirSync(dir, { recursive: true });
-  const file2 = pagePath(stateDir, id);
-  const existing = readPage(stateDir, id);
-  if (!slug && existing) throw new Error("A page with that title already exists");
-  const now = (/* @__PURE__ */ new Date()).toISOString();
-  const page = {
-    id,
-    kind: "wiki-page",
-    title: input2.title.trim() || id,
-    created: existing?.created || now,
-    created_by: existing?.created_by || actor2,
-    last_modified: now,
-    last_modified_by: actor2,
-    phase: existing?.phase,
-    aliases: input2.aliases ?? existing?.aliases ?? [],
-    tags: input2.tags ?? existing?.tags ?? [],
-    parent: input2.parent ?? existing?.parent,
-    see_also: input2.see_also ?? existing?.see_also ?? [],
-    links: input2.links ?? existing?.links ?? [],
-    visibility: input2.visibility ?? existing?.visibility ?? "team",
-    confidence: input2.confidence ?? existing?.confidence,
-    review_status: existing?.review_status ?? "n/a",
-    sources: existing?.sources ?? [],
-    owner: input2.owner ?? existing?.owner
-  };
-  await withLock(file2, actor2, () => {
-    fs10.writeFileSync(file2, `---
-${toFrontmatter(page)}
----
-
-${input2.body.trim()}
-`);
-  });
-  appendWikiLog(stateDir, existing ? "wiki.page.updated" : "wiki.page.created", id, actor2);
-  return { id, created: !existing };
-}
-async function deletePage(stateDir, slug, actor2) {
-  const file2 = pagePath(stateDir, slug);
-  let ok = false;
-  await withLock(file2, actor2, () => {
-    try {
-      fs10.rmSync(file2);
-      ok = true;
-    } catch {
-    }
-  });
-  if (ok) appendWikiLog(stateDir, "wiki.page.deleted", slug, actor2);
-  return ok;
-}
-function appendWikiLog(stateDir, event, detail, actor2 = "project-kanban") {
-  try {
-    fs10.appendFileSync(
-      path13.join(stateDir, "logs", "activity.ndjson"),
-      JSON.stringify({ ts: (/* @__PURE__ */ new Date()).toISOString(), actor: actor2, event, detail }) + "\n"
-    );
-  } catch {
-  }
-}
-var RELATIONS = {
-  // base vocab
-  supersedes: "superseded-by",
-  "depends-on": "depended-on-by",
-  "part-of": "has-part",
-  "derived-from": "source-of",
-  contradicts: "contradicted-by",
-  related: "related",
-  mentions: "mentioned-by",
-  "child-of": "parent-of",
-  tagged: "tagged-with",
-  cites: "cited-by",
-  // project-state pack
-  documents: "documented-by",
-  explains: "explained-by",
-  mitigates: "mitigated-by",
-  "decided-in": "decision-of",
-  "arose-from": "gave-rise-to",
-  delivers: "delivered-by",
-  "owned-by": "owns",
-  references: "referenced-by"
-};
-var inverseOf = (t) => RELATIONS[t] || `${t}-of`;
-function validateRel(rel) {
-  const r = rel.trim().toLowerCase();
-  return RELATIONS[r] ? r : `x-${r}`;
-}
-var DOC_RELS = /* @__PURE__ */ new Set([
-  "documents",
-  "explains",
-  "mitigates",
-  "delivers",
-  "decided-in",
-  "references"
-]);
-var ENTITY_SPECS = [
-  { kind: "milestone", dir: "milestones", idRe: /^M\d+/i, href: (id) => `/milestone/${id}` },
-  { kind: "risk", dir: "risks", idRe: /^R-?\d+/i, href: () => "/risks" },
-  { kind: "change-order", dir: "changes/change-orders", idRe: /^CO-?\d+/i, href: () => "/history" },
-  { kind: "ip-disclosure", dir: "ip", idRe: /^IP-/i, href: () => "/history" },
-  { kind: "decision", dir: "decisions", idRe: /^\d{4}-\d{2}-\d{2}-/, href: () => "/decisions" },
-  { kind: "sc-meeting", dir: "reports/sc-meetings", idRe: /^\d{4}-Q\d/i, href: () => "/reporting" },
-  { kind: "publication", dir: "publications", href: () => "/history" },
-  { kind: "person", dir: "people", href: () => "/team" },
-  { kind: "objective", dir: "objectives", idRe: /^O\d+/, href: () => "/goals" },
-  { kind: "kpi", dir: "kpis", idRe: /^KPI-?\d+/i, href: () => "/goals" }
-];
-var INDEXED_KINDS = new Set(ENTITY_SPECS.map((s) => s.kind));
-var KIND_NS = {
-  milestone: "milestone",
-  risk: "risk",
-  decision: "decision",
-  person: "person",
-  sc: "sc-meeting",
-  ip: "ip-disclosure",
-  doc: "document",
-  "change-order": "change-order",
-  co: "change-order",
-  phase: "phase",
-  objective: "objective",
-  kpi: "kpi",
-  obj: "objective"
-};
-var COVERAGE_KINDS = /* @__PURE__ */ new Set(["milestone", "risk", "decision"]);
-function readEntities2(stateDir) {
-  const recs = [];
-  for (const spec of ENTITY_SPECS) {
-    for (const { name, data } of loadYamlDir(path14.join(stateDir, spec.dir))) {
-      const stem = name.replace(/\.(ya?ml)$/, "");
-      const id = String(data.id ?? stem);
-      recs.push({
-        id,
-        stem,
-        kind: spec.kind,
-        href: spec.href(id),
-        title: data.title ? String(data.title) : void 0,
-        last_modified: data.last_modified ? String(data.last_modified) : void 0
-      });
-    }
-  }
-  return recs;
-}
-function buildIndexes(pages, entities) {
-  const slug = /* @__PURE__ */ new Map();
-  const alias = /* @__PURE__ */ new Map();
-  const title = /* @__PURE__ */ new Map();
-  for (const p of pages) {
-    slug.set(p.id, p);
-    title.set(p.title.toLowerCase(), p.id);
-    for (const a of p.aliases) alias.set(a.toLowerCase(), p.id);
-  }
-  const entityById = /* @__PURE__ */ new Map();
-  const entityByKind = /* @__PURE__ */ new Map();
-  for (const e of entities) {
-    entityById.set(e.id, e);
-    entityById.set(e.stem, e);
-    const list = entityByKind.get(e.kind) || [];
-    list.push(e);
-    entityByKind.set(e.kind, list);
-  }
-  return { slug, alias, title, entityById, entityByKind };
-}
-function entityCandidate(t) {
-  const ci = t.indexOf(":");
-  if (ci > 0) {
-    const ns = t.slice(0, ci).toLowerCase();
-    if (KIND_NS[ns]) return { kind: KIND_NS[ns], id: t.slice(ci + 1).trim() };
-  }
-  for (const spec of ENTITY_SPECS) {
-    if (spec.idRe && spec.idRe.test(t)) return { kind: spec.kind, id: t };
-  }
-  return null;
-}
-function findEntity(cand, idx) {
-  const direct = idx.entityById.get(cand.id);
-  if (direct && direct.kind === cand.kind) return direct;
-  const k = cand.id.toLowerCase();
-  return (idx.entityByKind.get(cand.kind) || []).find(
-    (e) => e.id === cand.id || e.stem === cand.id || e.id.toLowerCase().startsWith(k) || e.stem.toLowerCase().startsWith(k)
-  );
-}
-function makeResolver(idx) {
-  return function resolve(rawTarget, rel, display, origin) {
-    const target = rawTarget.replace(/#.*$/, "").trim();
-    const type22 = rel ? validateRel(rel) : "mentions";
-    const cand = entityCandidate(target);
-    if (cand) {
-      const hit = findEntity(cand, idx);
-      if (hit)
-        return {
-          target,
-          display,
-          state: "entity",
-          dst: hit.id,
-          dst_kind: hit.kind,
-          type: rel ? type22 : "mentions",
-          href: hit.href,
-          origin
-        };
-      if (INDEXED_KINDS.has(cand.kind))
-        return { target, display, state: "broken", dst: cand.id, dst_kind: cand.kind, type: type22, origin };
-      return {
-        target,
-        display,
-        state: "entity",
-        dst: cand.id,
-        dst_kind: cand.kind,
-        type: type22,
-        href: "#",
-        origin
-      };
-    }
-    const cf = target.toLowerCase();
-    const slugHit = idx.slug.has(target) ? target : idx.alias.get(cf) ?? (idx.slug.has(slugify2(target)) ? slugify2(target) : idx.title.get(cf));
-    if (slugHit)
-      return {
-        target,
-        display,
-        state: "wiki",
-        dst: slugHit,
-        dst_kind: "wiki-page",
-        type: type22,
-        href: `/wiki/${slugHit}`,
-        origin
-      };
-    return {
-      target,
-      display,
-      state: "wanted",
-      dst: slugify2(target),
-      dst_kind: "wiki-page",
-      type: type22,
-      href: `/wiki?new=${encodeURIComponent(slugify2(target))}`,
-      origin
-    };
-  };
-}
-function stripCode(body) {
-  return body.replace(/```[\s\S]*?```/g, "").replace(/`[^`]*`/g, "");
-}
-function scanWikilinks(body) {
-  const toks = [];
-  const re = /(!?)\[\[([^\]]+)\]\]/g;
-  let m;
-  while ((m = re.exec(body)) !== null) {
-    const transclude = m[1] === "!";
-    let inner = m[2].trim();
-    let display;
-    const bar = inner.indexOf("|");
-    if (bar >= 0) {
-      display = inner.slice(bar + 1).trim();
-      inner = inner.slice(0, bar).trim();
-    }
-    let rel;
-    const sep = inner.indexOf("::");
-    if (sep >= 0) {
-      rel = inner.slice(0, sep).trim();
-      inner = inner.slice(sep + 2).trim();
-    }
-    if (inner) toks.push({ rel, target: inner, display, transclude });
-  }
-  return toks;
-}
-function extract(page, resolve) {
-  const edges = [];
-  if (page.parent) edges.push(resolve(page.parent, "child-of", void 0, "structured"));
-  for (const s of page.see_also) edges.push(resolve(s, "related", void 0, "structured"));
-  for (const tag of page.tags)
-    edges.push({
-      target: tag,
-      state: "wiki",
-      dst: `tag:${tag}`,
-      dst_kind: "tag",
-      type: "tagged",
-      origin: "structured"
-    });
-  for (const src of page.sources)
-    if (src.url)
-      edges.push({
-        target: src.url,
-        display: src.title,
-        state: "external",
-        dst: src.url,
-        dst_kind: "external",
-        type: "cites",
-        href: src.url,
-        origin: "structured"
-      });
-  for (const l of page.links) edges.push(resolve(l.target, l.type, void 0, "structured"));
-  for (const tok of scanWikilinks(stripCode(page.body))) {
-    const r = resolve(tok.target, tok.rel, tok.display, "inline");
-    if (tok.transclude) r.state = r.state === "wiki" || r.state === "entity" ? r.state : r.state;
-    edges.push(r);
-  }
-  const seen = /* @__PURE__ */ new Set();
-  return edges.filter((e) => {
-    const k = `${e.dst}|${e.type}`;
-    if (seen.has(k)) return false;
-    seen.add(k);
-    return true;
-  });
-}
-var idxAbs = (stateDir) => path14.join(stateDir, INDEX_DIR);
-var inMemory = /* @__PURE__ */ new Map();
-function buildIndex(stateDir, { persist = true } = {}) {
-  const pages = readPages(stateDir);
-  const entities = readEntities2(stateDir);
-  const idx = buildIndexes(pages, entities);
-  const resolve = makeResolver(idx);
-  const allEdges = [];
-  for (const p of pages)
-    for (const e of extract(p, resolve)) allEdges.push({ ...e, src: p.id, src_title: p.title });
-  const backlinks = {};
-  for (const e of allEdges) {
-    if (!e.dst || e.state === "wanted" || e.state === "broken" || e.state === "external" || e.type === "tagged")
-      continue;
-    (backlinks[e.dst] ||= []).push({
-      src: e.src,
-      src_title: e.src_title,
-      type: e.type,
-      inverse: inverseOf(e.type),
-      display: e.display
-    });
-  }
-  const wantedCount = /* @__PURE__ */ new Map();
-  for (const e of allEdges)
-    if (e.state === "wanted") wantedCount.set(e.target, (wantedCount.get(e.target) || 0) + 1);
-  const wanted = [...wantedCount.entries()].map(([target, count]) => ({ target, count })).sort((a, b) => b.count - a.count);
-  const broken_refs = allEdges.filter((e) => e.state === "broken").map((e) => ({ src: e.src, target: e.target, kind: e.dst_kind }));
-  const govEntities = entities.filter((e) => COVERAGE_KINDS.has(e.kind));
-  const documented = govEntities.filter(
-    (e) => (backlinks[e.id] || []).some((b) => DOC_RELS.has(b.type))
-  );
-  const undocumented = govEntities.filter((e) => !documented.includes(e)).map((e) => e.id);
-  const inbound = new Set(Object.keys(backlinks));
-  const orphans = pages.filter((p) => !(backlinks[p.id] || []).some((b) => b.type !== "tagged")).map((p) => p.id);
-  const outbound = new Set(allEdges.filter((e) => e.dst).map((e) => e.src));
-  const dead_ends = pages.filter((p) => !outbound.has(p.id)).map((p) => p.id);
-  const entityById = idx.entityById;
-  const stale = [];
-  for (const e of allEdges) {
-    if (!e.dst || e.state !== "entity") continue;
-    const ent = entityById.get(e.dst);
-    const page = idx.slug.get(e.src);
-    if (ent?.last_modified && page?.last_modified && Date.parse(page.last_modified) < Date.parse(ent.last_modified)) {
-      stale.push({ page: e.src, entity: e.dst });
-    }
-  }
-  const health = {
-    generated_at: (/* @__PURE__ */ new Date()).toISOString(),
-    pages: pages.length,
-    coverage: {
-      documented: documented.length,
-      total: govEntities.length,
-      pct: govEntities.length ? Math.round(documented.length / govEntities.length * 100) : 100,
-      undocumented
-    },
-    orphans,
-    dead_ends,
-    wanted,
-    broken_refs,
-    stale: stale.filter(
-      (s, i22, a) => a.findIndex((x) => x.page === s.page && x.entity === s.entity) === i22
-    )
-  };
-  void inbound;
-  inMemory.set(stateDir, { health, backlinks });
-  if (!persist) return health;
-  const dir = idxAbs(stateDir);
-  fs11.mkdirSync(dir, { recursive: true });
-  fs11.writeFileSync(
-    path14.join(dir, "edges.ndjson"),
-    allEdges.map((e) => JSON.stringify(e)).join("\n") + (allEdges.length ? "\n" : "")
-  );
-  fs11.writeFileSync(
-    path14.join(dir, "aliases.yaml"),
-    jsYaml2.dump(Object.fromEntries(pages.flatMap((p) => p.aliases.map((a) => [a, p.id]))))
-  );
-  fs11.writeFileSync(path14.join(dir, "backlinks.json"), JSON.stringify(backlinks, null, 2));
-  fs11.writeFileSync(path14.join(dir, "wanted.json"), JSON.stringify(wanted, null, 2));
-  fs11.writeFileSync(path14.join(dir, "health.json"), JSON.stringify(health, null, 2));
-  appendWikiLog(stateDir, "wiki.graph.rebuilt", `${pages.length} pages, ${allEdges.length} edges`);
-  if (broken_refs.length)
-    for (const b of broken_refs)
-      appendWikiLog(stateDir, "wiki.link.broken", `${b.src} \u2192 ${b.target}`);
-  return health;
-}
-function readJson2(stateDir, file2) {
-  try {
-    return JSON.parse(fs11.readFileSync(path14.join(idxAbs(stateDir), file2), "utf-8"));
-  } catch {
-    return null;
-  }
-}
-function ensureIndex(stateDir, persist = true) {
-  if (fs11.existsSync(path14.join(idxAbs(stateDir), "backlinks.json"))) return true;
-  buildIndex(stateDir, { persist });
-  return persist;
-}
-function readBacklinks(stateDir, { persist = true } = {}) {
-  if (!ensureIndex(stateDir, persist)) return inMemory.get(stateDir)?.backlinks || {};
-  return readJson2(stateDir, "backlinks.json") || {};
-}
-function backlinksFor(stateDir, key, opts = {}) {
-  return readBacklinks(stateDir, opts)[key] || [];
-}
-function readHealth(stateDir, { persist = true } = {}) {
-  if (!ensureIndex(stateDir, persist)) return inMemory.get(stateDir)?.health || null;
-  return readJson2(stateDir, "health.json");
-}
-var LOCK_TTL_MS = 3e5;
-function indexPath(stateDir) {
-  return path15.join(stateDir, "documents", "index.yaml");
-}
-function withLock2(file2, fn) {
-  const lock = file2 + ".lock";
-  const deadline = Date.now() + 1e4;
-  for (; ; ) {
-    try {
-      const fd = fs12.openSync(lock, "wx");
-      fs12.writeSync(fd, String(process.pid));
-      fs12.closeSync(fd);
-      break;
-    } catch {
-      try {
-        if (Date.now() - fs12.statSync(lock).mtimeMs > LOCK_TTL_MS) {
-          fs12.unlinkSync(lock);
-          continue;
-        }
-      } catch {
-      }
-      if (Date.now() > deadline) throw new Error("documents/index.yaml is locked");
-      const wait = 150;
-      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, wait);
-    }
-  }
-  try {
-    return fn();
-  } finally {
-    try {
-      fs12.unlinkSync(lock);
-    } catch {
-    }
-  }
-}
-function readRegistry(stateDir) {
-  try {
-    const raw = jsYaml2.load(fs12.readFileSync(indexPath(stateDir), "utf-8"));
-    if (!raw) return { docs: [] };
-    const docs = Array.isArray(raw.docs) ? raw.docs : Array.isArray(raw.entries) ? raw.entries : Array.isArray(raw.documents) ? raw.documents : [];
-    const { entries: _e, documents: _d, ...rest } = raw;
-    return { ...rest, docs };
-  } catch {
-    return { docs: [] };
-  }
-}
-function writeRegistry(stateDir, reg) {
-  const file2 = indexPath(stateDir);
-  fs12.mkdirSync(path15.dirname(file2), { recursive: true });
-  fs12.writeFileSync(file2, jsYaml2.dump(reg, { lineWidth: 120, noRefs: true }));
-}
-function updateDocument(stateDir, slug, patch) {
-  return withLock2(indexPath(stateDir), () => {
-    const reg = readRegistry(stateDir);
-    const rec = reg.docs.find((d) => d.slug === slug);
-    if (!rec) return null;
-    if (patch.pinned !== void 0) rec.pinned = patch.pinned;
-    if (patch.lifecycle !== void 0) rec.lifecycle = patch.lifecycle;
-    if (patch.description !== void 0) rec.description = patch.description;
-    if (patch.title !== void 0) rec.title = patch.title;
-    if (patch.addBecame?.length) rec.became = [...rec.became ?? [], ...patch.addBecame];
-    if (patch.addCitedBy?.length)
-      rec.cited_by = [.../* @__PURE__ */ new Set([...rec.cited_by ?? [], ...patch.addCitedBy])];
-    writeRegistry(stateDir, reg);
-    return rec;
-  });
-}
-var TECH_REPORT_CATALOG = [
-  {
-    id: "00-executive-summary",
-    title: "Executive Summary",
-    meaning: "The one-page orientation \u2014 what this project is and where every other report points. Start here."
-  },
-  {
-    id: "01-project-overview",
-    title: "Project Overview",
-    meaning: "What it is, the stack, and the architecture at a glance \u2014 the fastest way to grasp the system."
-  },
-  {
-    id: "01b-technical-specification",
-    title: "Technical Specification",
-    meaning: "The formal spec: components, data models, APIs, deployment, security. The engineer\u2019s reference."
-  },
-  {
-    id: "02-business-benefits",
-    title: "Business Benefits",
-    meaning: "Why it matters commercially \u2014 value, target users, cost, and competitive edge."
-  },
-  {
-    id: "03-innovation-themes",
-    title: "Innovation Themes",
-    meaning: "What\u2019s genuinely novel here and where it pushes the state of the art."
-  },
-  {
-    id: "04-features-capabilities",
-    title: "Features & Capabilities",
-    meaning: "A concrete inventory of everything the system can do."
-  },
-  {
-    id: "05-extensibility",
-    title: "Extensibility",
-    meaning: "Where and how it can grow \u2014 plugin points, API surfaces, and extension patterns."
-  },
-  {
-    id: "06-work-zones",
-    title: "Work Zones",
-    meaning: "The functional zones of the codebase \u2014 how work clusters and where effort concentrates."
-  },
-  {
-    id: "08-technical-readiness",
-    title: "Technical Readiness",
-    meaning: "Production maturity scored across 10 engineering dimensions \u2014 what\u2019s ready, what\u2019s risky."
-  },
-  {
-    id: "09-worksona-themes",
-    title: "Worksona Leadership Themes",
-    meaning: "How the work aligns to the seven Worksona leadership-runbook commands."
-  },
-  {
-    id: "10-worksona-first-principles",
-    title: "Worksona First Principles",
-    meaning: "Structural integrity against the 16 worksona.fp principles \u2014 convention vs. structure."
-  }
-];
-var TECH_REPORT_IDS = TECH_REPORT_CATALOG.map((r) => r.id);
-var CATALOG_BY_ID = new Map(TECH_REPORT_CATALOG.map((r) => [r.id, r]));
-var rootDir = () => path16.join(getStateDir(), "reports", "tech");
-var safeId2 = (s) => path16.basename(s).replace(/[^a-z0-9._-]/gi, "");
-function stampToIso(stamp2) {
-  const m = stamp2.match(/^(\d{4}-\d{2}-\d{2})T(\d{2})-(\d{2})-(\d{2})Z?$/);
-  return m ? `${m[1]}T${m[2]}:${m[3]}:${m[4]}Z` : stamp2;
-}
-function readManifest2() {
-  return loadYamlFile(path16.join(getStateDir(), "manifest.yaml")) ?? {};
-}
-function projectName() {
-  const m = readManifest2();
-  return m?.project?.short_name || m?.project?.name || void 0;
-}
-var CODE_MARKERS = [
-  ".git",
-  "package.json",
-  "Cargo.toml",
-  "pyproject.toml",
-  "go.mod",
-  "pom.xml",
-  "build.gradle",
-  "Gemfile",
-  "Makefile",
-  "src",
-  "lib",
-  "app"
-];
-function hasCode(dir) {
-  try {
-    return CODE_MARKERS.some((m) => fs13.existsSync(path16.join(dir, m)));
-  } catch {
-    return false;
-  }
-}
-function resolveTechSource() {
-  const enclosing = path16.dirname(getStateDir());
-  const m = readManifest2();
-  const cfg = m?.tech_reports?.source ?? {};
-  const surfaces = m?.surfaces ?? {};
-  const kind = String(cfg.kind || "auto");
-  const local = () => ({
-    kind: "local",
-    label: `Enclosing repo \xB7 ${path16.basename(enclosing) || enclosing}`,
-    ready: hasCode(enclosing),
-    detail: enclosing,
-    hint: hasCode(enclosing) ? void 0 : "The folder containing project-state/ has no code \u2014 connect a repo or set tech_reports.source."
-  });
-  const github = () => ({
-    kind: "github",
-    label: `GitHub \xB7 ${cfg.repo || "(unset)"}`,
-    ready: !!cfg.repo,
-    detail: cfg.repo,
-    hint: cfg.repo ? void 0 : "Set tech_reports.source.repo to owner/name (a private repo the team token can read)."
-  });
-  const path_ = () => ({
-    kind: "path",
-    label: `Path \xB7 ${cfg.path || "(unset)"}`,
-    ready: !!cfg.path && fs13.existsSync(String(cfg.path)),
-    detail: cfg.path
-  });
-  const conn = (k) => {
-    const s = surfaces[k] ?? {};
-    const scope = k === "jira" ? (s.projects || []).join(", ") : (s.spaces || []).join(", ");
-    return {
-      kind: k,
-      label: `${k[0].toUpperCase()}${k.slice(1)} (connector)${scope ? ` \xB7 ${scope}` : ""}`,
-      ready: !!s.enabled,
-      detail: scope,
-      hint: s.enabled ? void 0 : `Enable the ${k} surface and set its scope to study it.`
-    };
-  };
-  switch (kind) {
-    case "local":
-      return local();
-    case "github":
-      return github();
-    case "path":
-      return path_();
-    case "jira":
-      return conn("jira");
-    case "confluence":
-      return conn("confluence");
-    case "none":
-      return { kind: "none", label: "No source", ready: false };
-    default:
-      if (hasCode(enclosing)) return local();
-      if (cfg.repo) return github();
-      if (surfaces.jira?.enabled) return conn("jira");
-      if (surfaces.confluence?.enabled) return conn("confluence");
-      return {
-        kind: "none",
-        label: "No source configured",
-        ready: false,
-        hint: "Tech Reports study a codebase. Put project-state/ inside the repo, connect a GitHub repo (tech_reports.source.repo), or enable Jira/Confluence."
-      };
-  }
-}
-function versionsOf(id) {
-  const root = rootDir();
-  const out = [];
-  const reportDir = path16.join(root, safeId2(id));
-  try {
-    if (fs13.existsSync(reportDir) && fs13.statSync(reportDir).isDirectory()) {
-      for (const f of fs13.readdirSync(reportDir)) {
-        if (!f.endsWith(".md")) continue;
-        const stamp2 = f.replace(/\.md$/, "");
-        out.push({ stamp: stamp2, iso: stampToIso(stamp2), file: `${safeId2(id)}/${f}` });
-      }
-    }
-  } catch {
-  }
-  try {
-    const flat = path16.join(root, `${safeId2(id)}.md`);
-    if (fs13.existsSync(flat) && fs13.statSync(flat).isFile()) {
-      const iso22 = new Date(fs13.statSync(flat).mtime).toISOString();
-      out.push({ stamp: "legacy", iso: iso22, file: `${safeId2(id)}.md` });
-    }
-  } catch {
-  }
-  return out.sort((a, b) => b.stamp.localeCompare(a.stamp));
-}
-function readTechState() {
-  const reports = TECH_REPORT_CATALOG.map((c) => {
-    const versions = versionsOf(c.id);
-    return { ...c, versions, latest: versions[0] ?? null };
-  });
-  return { project: projectName(), source: resolveTechSource(), reports };
-}
-var manifestPath = (stateDir) => path17.join(stateDir, "manifest.yaml");
-var statePath = (stateDir) => path17.join(stateDir, "state.json");
-function readSources(stateDir) {
-  try {
-    const m = loadYamlFile(manifestPath(stateDir));
-    return Array.isArray(m?.sources) ? m.sources.filter((s) => s && s.id && s.type) : [];
-  } catch {
-    return [];
-  }
-}
-function readCursors(stateDir) {
-  try {
-    const st = JSON.parse(fs14.readFileSync(statePath(stateDir), "utf-8"));
-    return st.source_cursors || {};
-  } catch {
-    return {};
-  }
-}
-function readSourceCursors(stateDir) {
-  return readCursors(stateDir);
-}
-function inboxDir() {
-  const d = path18.join(getStateDir(), "documents", "inbox");
-  fs15.mkdirSync(d, { recursive: true });
-  return d;
-}
-function workingDir() {
-  const d = path18.join(getStateDir(), "documents", "working");
-  fs15.mkdirSync(d, { recursive: true });
-  return d;
-}
-function ingestedPath() {
-  return path18.join(getStateDir(), "documents", "ingested.yaml");
-}
-function listIngested() {
-  try {
-    const d = loadYamlFile(ingestedPath());
-    return Array.isArray(d?.documents) ? d.documents : [];
-  } catch {
-    return [];
-  }
-}
-function safeName(name) {
-  const base = path18.basename(name);
-  if (base !== name || base.includes("/") || base.includes("\\") || base.startsWith(".")) {
-    throw new Error(`Unsafe filename: ${name}`);
-  }
-  return base;
-}
-function listInbox() {
-  const dir = inboxDir();
-  return fs15.readdirSync(dir).filter((f) => !f.startsWith(".")).map((f) => {
-    const st = fs15.statSync(path18.join(dir, f));
-    return {
-      name: f,
-      size: st.size,
-      mtime: st.mtime.toISOString(),
-      ext: path18.extname(f).toLowerCase()
-    };
-  }).filter((f) => fs15.statSync(path18.join(dir, f.name)).isFile()).sort((a, b) => b.mtime.localeCompare(a.mtime));
-}
-function appendLog2(event, detail) {
-  try {
-    fs15.appendFileSync(
-      path18.join(getStateDir(), "logs", "activity.ndjson"),
-      JSON.stringify({ ts: (/* @__PURE__ */ new Date()).toISOString(), actor: "project-kanban", event, detail }) + "\n"
-    );
-  } catch {
-  }
-}
-function deleteFiles(names) {
-  let n = 0;
-  for (const name of names) {
-    const p = path18.join(inboxDir(), safeName(name));
-    if (fs15.existsSync(p)) {
-      fs15.rmSync(p);
-      n++;
-    }
-  }
-  if (n) appendLog2("inbox.deleted", names.join(", "));
-  return n;
-}
-function clearInboxStatus(absPath) {
-  if (!/\.(md|mdx|markdown)$/i.test(absPath)) return;
-  let txt;
-  try {
-    txt = fs15.readFileSync(absPath, "utf-8");
-  } catch {
-    return;
-  }
-  const lines = txt.split("\n");
-  if (lines[0]?.trim() !== "---") return;
-  let close = -1;
-  for (let i22 = 1; i22 < lines.length; i22++) {
-    if (lines[i22].trim() === "---") {
-      close = i22;
-      break;
-    }
-  }
-  if (close < 0) return;
-  for (let i22 = 1; i22 < close; i22++) {
-    if (/^status:\s*inbox\s*$/.test(lines[i22])) {
-      lines[i22] = "status: working";
-      try {
-        fs15.writeFileSync(absPath, lines.join("\n"));
-      } catch {
-      }
-      return;
-    }
-  }
-}
-async function ingestFiles(names) {
-  return withLock(ingestedPath(), "project-kanban", () => {
-    const docs = listIngested();
-    let n = 0;
-    for (const raw of names) {
-      const name = safeName(raw);
-      const src = path18.join(inboxDir(), name);
-      if (!fs15.existsSync(src)) continue;
-      const dest = path18.join(workingDir(), name);
-      fs15.renameSync(src, dest);
-      clearInboxStatus(dest);
-      docs.push({
-        title: name.replace(/\.[^.]+$/, ""),
-        path: `documents/working/${name}`,
-        kind: "ingested",
-        ingested_at: (/* @__PURE__ */ new Date()).toISOString()
-      });
-      n++;
-    }
-    if (n) {
-      fs15.writeFileSync(ingestedPath(), jsYaml2.dump({ documents: docs }, { lineWidth: 120 }));
-      appendLog2("inbox.ingested", names.join(", "));
-    }
-    return n;
-  });
-}
-function ledgerPath2(stateDir) {
-  return path19.join(stateDir, "references", "inbox-triaged.json");
-}
-function readLedger2(stateDir) {
-  try {
-    const raw = fs16.readFileSync(ledgerPath2(stateDir), "utf-8");
-    const d = JSON.parse(raw);
-    return d && typeof d === "object" ? d : {};
-  } catch {
-    return {};
-  }
-}
-function hasTriagedLedger(stateDir) {
-  const d = readLedger2(stateDir);
-  return !!d.files && Object.keys(d.files).length > 0;
-}
-function triagedSet(stateDir) {
-  const d = readLedger2(stateDir);
-  return new Set(Object.keys(d.files ?? {}));
-}
-init_registry();
-init_registry();
-var CONFIG_DIR = path21.join(process.env.HOME ?? "", ".keep-state");
-var CONFIG_FILE = path21.join(CONFIG_DIR, "config.yaml");
 function jobsDir() {
-  const d = path222.join(getStateDir(), "outbox", "jobs");
-  fs18.mkdirSync(d, { recursive: true });
+  const d = path19.join(getStateDir(), "outbox", "jobs");
+  fs17.mkdirSync(d, { recursive: true });
   return d;
 }
 function logFilePath(id) {
-  return path222.join(jobsDir(), `${id}.log.jsonl`);
+  return path19.join(jobsDir(), `${id}.log.jsonl`);
 }
 function briefToolInput(name, input2) {
   const i22 = input2 ?? {};
@@ -58308,7 +50286,7 @@ function briefToolInput(name, input2) {
 function jobProgress(id, limit = 50) {
   let raw;
   try {
-    raw = fs18.readFileSync(logFilePath(id), "utf-8");
+    raw = fs17.readFileSync(logFilePath(id), "utf-8");
   } catch {
     return { events: [] };
   }
@@ -58356,13 +50334,13 @@ var TIMEOUT_BY_PROFILE = {
 };
 var MAX_TIMEOUT_MS = 30 * 6e4;
 function jobPath(id) {
-  return path222.join(jobsDir(), `${id}.json`);
+  return path19.join(jobsDir(), `${id}.json`);
 }
 function writeJob(job) {
   const target = jobPath(job.id);
   const tmp = `${target}.tmp-${process.pid}`;
-  fs18.writeFileSync(tmp, JSON.stringify(job, null, 2));
-  fs18.renameSync(tmp, target);
+  fs17.writeFileSync(tmp, JSON.stringify(job, null, 2));
+  fs17.renameSync(tmp, target);
 }
 function pidAlive(pid) {
   try {
@@ -58374,7 +50352,7 @@ function pidAlive(pid) {
 }
 function readJobRaw(id) {
   try {
-    return JSON.parse(fs18.readFileSync(jobPath(id), "utf-8"));
+    return JSON.parse(fs17.readFileSync(jobPath(id), "utf-8"));
   } catch {
     return null;
   }
@@ -58431,9 +50409,9 @@ function finalizeJob(stateDir, id, exitCode) {
 }
 function listJobs(limit = 25) {
   let stateDir = null;
-  return fs18.readdirSync(jobsDir()).filter((f) => f.endsWith(".json")).map((f) => {
+  return fs17.readdirSync(jobsDir()).filter((f) => f.endsWith(".json")).map((f) => {
     try {
-      return JSON.parse(fs18.readFileSync(path222.join(jobsDir(), f), "utf-8"));
+      return JSON.parse(fs17.readFileSync(path19.join(jobsDir(), f), "utf-8"));
     } catch {
       return null;
     }
@@ -58451,8 +50429,8 @@ function listJobs(limit = 25) {
 }
 function appendLog3(event, id, detail) {
   try {
-    fs18.appendFileSync(
-      path222.join(getStateDir(), "logs", "activity.ndjson"),
+    fs17.appendFileSync(
+      path19.join(getStateDir(), "logs", "activity.ndjson"),
       JSON.stringify({ ts: (/* @__PURE__ */ new Date()).toISOString(), actor: "project-kanban", event, id, detail }) + "\n"
     );
   } catch {
@@ -58470,7 +50448,7 @@ function isUserDrop(name) {
 function lastInboxTriageAt(stateDir) {
   try {
     const o = loadYamlFile(
-      path23.join(stateDir, "references", "inbox-orientation.yaml")
+      path20.join(stateDir, "references", "inbox-orientation.yaml")
     );
     const t = o?.generated_at ? Date.parse(o.generated_at) : 0;
     return Number.isFinite(t) ? t : 0;
@@ -58562,11 +50540,11 @@ function listHarvestSurfaces(stateDir) {
   let surfaces = {};
   let cursors = {};
   const _m = loadYamlFile(
-    path23.join(stateDir, "manifest.yaml")
+    path20.join(stateDir, "manifest.yaml")
   );
   surfaces = _m?.surfaces || {};
   try {
-    const st = JSON.parse(fs19.readFileSync(path23.join(stateDir, "state.json"), "utf-8"));
+    const st = JSON.parse(fs18.readFileSync(path20.join(stateDir, "state.json"), "utf-8"));
     cursors = st.harvest_cursors || {};
   } catch {
   }
@@ -58580,7 +50558,7 @@ function listHarvestSurfaces(stateDir) {
 }
 function readInputStatus(stateDir) {
   try {
-    const st = JSON.parse(fs19.readFileSync(path23.join(stateDir, "state.json"), "utf-8"));
+    const st = JSON.parse(fs18.readFileSync(path20.join(stateDir, "state.json"), "utf-8"));
     return st.input_status || {};
   } catch {
     return {};
@@ -58597,8 +50575,8 @@ var CHECK_COST = {
 function ingestedCounts(stateDir) {
   const out = {};
   try {
-    const dir = path24.join(stateDir, "documents", "inbox");
-    for (const f of fs20.readdirSync(dir)) {
+    const dir = path21.join(stateDir, "documents", "inbox");
+    for (const f of fs19.readdirSync(dir)) {
       const m = f.match(/^source-(.+?)__/);
       if (m) out[m[1]] = (out[m[1]] || 0) + 1;
     }
@@ -58725,11 +50703,11 @@ function readInputs(stateDir) {
     let signals;
     if (surf.key === "calendar") {
       try {
-        const evDir = path24.join(stateDir, "events");
-        if (fs20.existsSync(evDir)) {
-          signals = fs20.readdirSync(evDir).filter((f) => f.endsWith(".yaml")).reduce((n, f) => {
+        const evDir = path21.join(stateDir, "events");
+        if (fs19.existsSync(evDir)) {
+          signals = fs19.readdirSync(evDir).filter((f) => f.endsWith(".yaml")).reduce((n, f) => {
             try {
-              const raw = fs20.readFileSync(path24.join(evDir, f), "utf-8");
+              const raw = fs19.readFileSync(path21.join(evDir, f), "utf-8");
               return n + (raw.includes("source: gcal") ? 1 : 0);
             } catch {
               return n;
@@ -58789,10 +50767,10 @@ function readInputs(stateDir) {
   };
 }
 function eventsDir(stateDir) {
-  return path25.join(stateDir, "events");
+  return path222.join(stateDir, "events");
 }
 function eventPath(stateDir, id) {
-  return path25.join(eventsDir(stateDir), `${id}.yaml`);
+  return path222.join(eventsDir(stateDir), `${id}.yaml`);
 }
 var TIME_RE = /^\d{1,2}:\d{2}$/;
 var DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -58823,8 +50801,8 @@ function sanitize(input2) {
   return out;
 }
 function writeRecord(stateDir, rec) {
-  fs21.mkdirSync(eventsDir(stateDir), { recursive: true });
-  fs21.writeFileSync(eventPath(stateDir, rec.id), jsYaml2.dump(rec, { lineWidth: 100 }));
+  fs20.mkdirSync(eventsDir(stateDir), { recursive: true });
+  fs20.writeFileSync(eventPath(stateDir, rec.id), jsYaml2.dump(rec, { lineWidth: 100 }));
 }
 async function createEvent(stateDir, actor2, input2) {
   const clean = sanitize(input2);
@@ -58873,10 +50851,32 @@ async function moveEvent(stateDir, actor2, id, when) {
 async function deleteEvent(stateDir, actor2, id) {
   return withLock(eventPath(stateDir, id), actor2, () => {
     const p = eventPath(stateDir, id);
-    if (!fs21.existsSync(p)) return false;
-    fs21.unlinkSync(p);
+    if (!fs20.existsSync(p)) return false;
+    fs20.unlinkSync(p);
     return true;
   });
+}
+function tasksPath(stateDir) {
+  return path23.join(stateDir, "automation", "tasks.yaml");
+}
+function matrixPath(stateDir) {
+  return path23.join(stateDir, "reporting-matrix.yaml");
+}
+function readTasks(stateDir) {
+  try {
+    const f = loadYamlFile(tasksPath(stateDir));
+    return Array.isArray(f?.tasks) ? f.tasks.filter((t) => t && t.id && t.target?.ref) : [];
+  } catch {
+    return [];
+  }
+}
+function readMatrixEntries(stateDir) {
+  try {
+    const m = loadYamlFile(matrixPath(stateDir));
+    return Array.isArray(m?.entries) ? m.entries : [];
+  } catch {
+    return [];
+  }
 }
 function reportType(c) {
   const kind = c.kind || "report";
@@ -58992,37 +50992,37 @@ function isoStr(v3) {
   return String(v3);
 }
 function fileMeta(filePath, downloadPath) {
-  const stat = fs222.statSync(filePath);
+  const stat = fs21.statSync(filePath);
   return {
-    name: path26.basename(filePath),
+    name: path24.basename(filePath),
     size: stat.size,
     mtime: stat.mtime.toISOString(),
-    ext: path26.extname(filePath).toLowerCase(),
+    ext: path24.extname(filePath).toLowerCase(),
     downloadPath
   };
 }
 function listReportFiles() {
-  const reportsDir = path26.join(getStateDir(), "reports");
+  const reportsDir = path24.join(getStateDir(), "reports");
   const bundles = [];
-  const baselineDir = path26.join(reportsDir, "baseline");
-  if (fs222.existsSync(baselineDir)) {
-    for (const bundleName of fs222.readdirSync(baselineDir).sort().reverse()) {
-      const bundlePath = path26.join(baselineDir, bundleName);
-      if (!fs222.statSync(bundlePath).isDirectory()) continue;
-      const files = fs222.readdirSync(bundlePath).filter((f) => !f.startsWith(".")).sort().map((f) => fileMeta(path26.join(bundlePath, f), `baseline/${bundleName}/${f}`));
+  const baselineDir = path24.join(reportsDir, "baseline");
+  if (fs21.existsSync(baselineDir)) {
+    for (const bundleName of fs21.readdirSync(baselineDir).sort().reverse()) {
+      const bundlePath = path24.join(baselineDir, bundleName);
+      if (!fs21.statSync(bundlePath).isDirectory()) continue;
+      const files = fs21.readdirSync(bundlePath).filter((f) => !f.startsWith(".")).sort().map((f) => fileMeta(path24.join(bundlePath, f), `baseline/${bundleName}/${f}`));
       bundles.push({ name: bundleName, date: bundleName.replace("Baseline-Reports-", ""), files });
     }
   }
   const weeklies = [];
-  const weeklyDir = path26.join(reportsDir, "weekly");
-  if (fs222.existsSync(weeklyDir))
-    for (const f of fs222.readdirSync(weeklyDir).filter((f2) => f2.endsWith(".md")).sort().reverse())
-      weeklies.push(fileMeta(path26.join(weeklyDir, f), `weekly/${f}`));
+  const weeklyDir = path24.join(reportsDir, "weekly");
+  if (fs21.existsSync(weeklyDir))
+    for (const f of fs21.readdirSync(weeklyDir).filter((f2) => f2.endsWith(".md")).sort().reverse())
+      weeklies.push(fileMeta(path24.join(weeklyDir, f), `weekly/${f}`));
   const adhocs = [];
-  const adhocDir = path26.join(reportsDir, "adhoc");
-  if (fs222.existsSync(adhocDir))
-    for (const f of fs222.readdirSync(adhocDir).filter((f2) => f2.endsWith(".md")).sort().reverse())
-      adhocs.push(fileMeta(path26.join(adhocDir, f), `adhoc/${f}`));
+  const adhocDir = path24.join(reportsDir, "adhoc");
+  if (fs21.existsSync(adhocDir))
+    for (const f of fs21.readdirSync(adhocDir).filter((f2) => f2.endsWith(".md")).sort().reverse())
+      adhocs.push(fileMeta(path24.join(adhocDir, f), `adhoc/${f}`));
   return { bundles, weeklies, adhocs };
 }
 var OUTBOX_STATUS = {
@@ -59075,8 +51075,8 @@ function fromOutbox(card, now) {
     produced_at: isoStr(card.produced_at),
     tags: [],
     related_milestones: card.related_milestones || [],
-    format: card.artifact ? path26.extname(card.artifact).replace(".", "").toLowerCase() || "md" : "none",
-    viewable: !!card.artifact && VIEWABLE.has(path26.extname(card.artifact).replace(".", "").toLowerCase()),
+    format: card.artifact ? path24.extname(card.artifact).replace(".", "").toLowerCase() || "md" : "none",
+    viewable: !!card.artifact && VIEWABLE.has(path24.extname(card.artifact).replace(".", "").toLowerCase()),
     deep_link: card.deep_link,
     artifact: card.artifact,
     excerpt: card.excerpt,
@@ -59200,16 +51200,16 @@ var CONNECTORS = [
   { id: "scsiwyg", label: "scsiwyg blog", icon: "\u270D\uFE0F" }
 ];
 function customReportsDir(stateDir) {
-  const d = path27.join(stateDir, "reports", "custom-defs");
-  fs23.mkdirSync(d, { recursive: true });
+  const d = path25.join(stateDir, "reports", "custom-defs");
+  fs222.mkdirSync(d, { recursive: true });
   return d;
 }
 function listCustomReports(stateDir) {
   const dir = customReportsDir(stateDir);
   try {
-    return fs23.readdirSync(dir).filter((f) => f.endsWith(".yaml")).map((f) => {
+    return fs222.readdirSync(dir).filter((f) => f.endsWith(".yaml")).map((f) => {
       try {
-        return jsYaml2.load(fs23.readFileSync(path27.join(dir, f), "utf-8"));
+        return jsYaml2.load(fs222.readFileSync(path25.join(dir, f), "utf-8"));
       } catch {
         return null;
       }
@@ -59225,8 +51225,8 @@ var num2 = (x, d = 0) => {
   const n = typeof x === "number" ? x : parseFloat(String(x));
   return Number.isFinite(n) ? n : d;
 };
-var str3 = (x) => x == null || x === "~" ? void 0 : String(x);
-var arr2 = (x) => Array.isArray(x) ? x.map(String) : str3(x) ? String(x).split(/[,\n]+/).map((s) => s.trim()).filter(Boolean) : [];
+var str22 = (x) => x == null || x === "~" ? void 0 : String(x);
+var arr2 = (x) => Array.isArray(x) ? x.map(String) : str22(x) ? String(x).split(/[,\n]+/).map((s) => s.trim()).filter(Boolean) : [];
 var clamp01 = (x) => Math.max(0, Math.min(1, x));
 function attainmentOf(k) {
   const span2 = k.direction === "down" ? k.baseline - k.target : k.target - k.baseline;
@@ -59248,68 +51248,68 @@ var loadGoalFile = (file2) => loadYamlFile(file2, GOALS_YAML);
 var isReading = (r) => r && r.date != null && r.value != null;
 var rawReadings = (data) => Array.isArray(data.history) ? data.history.filter(isReading) : [];
 function parseKpi(data, name) {
-  const id = str3(data.id) || name.replace(/\.ya?ml$/, "");
-  const history = Array.isArray(data.history) ? data.history.filter(isReading).map((r) => ({ date: String(r.date), value: num2(r.value), note: str3(r.note) })) : [];
-  const direction = str3(data.direction) === "down" ? "down" : "up";
+  const id = str22(data.id) || name.replace(/\.ya?ml$/, "");
+  const history = Array.isArray(data.history) ? data.history.filter(isReading).map((r) => ({ date: String(r.date), value: num2(r.value), note: str22(r.note) })) : [];
+  const direction = str22(data.direction) === "down" ? "down" : "up";
   const baseline = num2(data.baseline);
   const current = data.current != null ? num2(data.current) : history.length ? history[history.length - 1].value : baseline;
   return {
     id,
     kind: "kpi",
-    metric: str3(data.metric) || id,
-    unit: str3(data.unit) || "",
+    metric: str22(data.metric) || id,
+    unit: str22(data.unit) || "",
     baseline,
     target: num2(data.target),
     current,
     direction,
-    as_of: str3(data.as_of) || (history.length ? history[history.length - 1].date : void 0),
-    cadence: ["weekly", "monthly", "quarterly", "ad-hoc"].includes(str3(data.cadence) || "") ? data.cadence : "monthly",
-    owner: str3(data.owner),
-    delivers_to: str3(data.delivers_to),
-    description: str3(data.description),
-    method: str3(data.method),
-    guidance: str3(data.guidance),
+    as_of: str22(data.as_of) || (history.length ? history[history.length - 1].date : void 0),
+    cadence: ["weekly", "monthly", "quarterly", "ad-hoc"].includes(str22(data.cadence) || "") ? data.cadence : "monthly",
+    owner: str22(data.owner),
+    delivers_to: str22(data.delivers_to),
+    description: str22(data.description),
+    method: str22(data.method),
+    guidance: str22(data.guidance),
     auto: data.auto === true,
     history,
-    created: str3(data.created),
-    created_by: str3(data.created_by),
-    last_modified: str3(data.last_modified),
-    last_modified_by: str3(data.last_modified_by)
+    created: str22(data.created),
+    created_by: str22(data.created_by),
+    last_modified: str22(data.last_modified),
+    last_modified_by: str22(data.last_modified_by)
   };
 }
 function parseObjective(data, name) {
-  const id = str3(data.id) || name.replace(/\.ya?ml$/, "");
-  const status = str3(data.status);
+  const id = str22(data.id) || name.replace(/\.ya?ml$/, "");
+  const status = str22(data.status);
   return {
     id,
     kind: "objective",
-    title: str3(data.title) || id,
-    horizon: ["north-star", "annual", "quarterly"].includes(str3(data.horizon) || "") ? data.horizon : "annual",
+    title: str22(data.title) || id,
+    horizon: ["north-star", "annual", "quarterly"].includes(str22(data.horizon) || "") ? data.horizon : "annual",
     category: ["leadership", "growth", "operational", "financial", "mission"].includes(
-      str3(data.category) || ""
+      str22(data.category) || ""
     ) ? data.category : "operational",
-    owner: str3(data.owner),
-    narrative: str3(data.narrative),
-    description: str3(data.description),
-    guidance: str3(data.guidance),
+    owner: str22(data.owner),
+    narrative: str22(data.narrative),
+    description: str22(data.description),
+    guidance: str22(data.guidance),
     key_results: arr2(data.key_results),
     milestones: arr2(data.milestones),
     status: ["on-track", "at-risk", "off-track", "achieved", "missed"].includes(status) ? status : "on-track",
     confidence: data.confidence != null ? num2(data.confidence) : void 0,
-    target_date: str3(data.target_date),
-    created: str3(data.created),
-    created_by: str3(data.created_by),
-    last_modified: str3(data.last_modified),
-    last_modified_by: str3(data.last_modified_by)
+    target_date: str22(data.target_date),
+    created: str22(data.created),
+    created_by: str22(data.created_by),
+    last_modified: str22(data.last_modified),
+    last_modified_by: str22(data.last_modified_by)
   };
 }
 function readKpis(stateDir) {
-  return loadYamlDir(path28.join(stateDir, KPI_DIR), GOALS_YAML).map(
+  return loadYamlDir(path26.join(stateDir, KPI_DIR), GOALS_YAML).map(
     (e) => parseKpi(e.data, e.name)
   );
 }
 function readObjectives(stateDir) {
-  return loadYamlDir(path28.join(stateDir, OBJ_DIR), GOALS_YAML).map(
+  return loadYamlDir(path26.join(stateDir, OBJ_DIR), GOALS_YAML).map(
     (e) => parseObjective(e.data, e.name)
   );
 }
@@ -59334,8 +51334,8 @@ function readGoals(stateDir) {
 }
 function appendLog4(stateDir, event, detail, actor2 = "project-kanban") {
   try {
-    fs24.appendFileSync(
-      path28.join(stateDir, "logs", "activity.ndjson"),
+    fs23.appendFileSync(
+      path26.join(stateDir, "logs", "activity.ndjson"),
       JSON.stringify({ ts: (/* @__PURE__ */ new Date()).toISOString(), actor: actor2, event, ...detail }) + "\n"
     );
   } catch {
@@ -59358,7 +51358,7 @@ function readingsWithExtras(parsed, raw) {
 function nextNum(stateDir, dir, re) {
   let files = [];
   try {
-    files = fs24.readdirSync(path28.join(stateDir, dir));
+    files = fs23.readdirSync(path26.join(stateDir, dir));
   } catch {
   }
   let max = 0;
@@ -59370,11 +51370,11 @@ function nextNum(stateDir, dir, re) {
 }
 var slugify3 = (s) => slugify2(s, { max: 48, fallback: "item" });
 async function writeObjective(stateDir, input2, actor2) {
-  const dir = path28.join(stateDir, OBJ_DIR);
-  fs24.mkdirSync(dir, { recursive: true });
-  const existingId = input2.id && fs24.existsSync(path28.join(dir, `${input2.id}.yaml`)) ? input2.id : null;
+  const dir = path26.join(stateDir, OBJ_DIR);
+  fs23.mkdirSync(dir, { recursive: true });
+  const existingId = input2.id && fs23.existsSync(path26.join(dir, `${input2.id}.yaml`)) ? input2.id : null;
   const id = existingId || input2.id || `O${String(nextNum(stateDir, OBJ_DIR, /^O(\d+)/)).padStart(2, "0")}-${slugify3(input2.title || "objective")}`;
-  const file2 = path28.join(dir, `${id}.yaml`);
+  const file2 = path26.join(dir, `${id}.yaml`);
   const raw = existingId ? loadGoalFile(file2) : null;
   const prev = raw ? parseObjective(raw, id) : null;
   const title = (input2.title?.trim() || prev?.title || "").trim();
@@ -59401,16 +51401,16 @@ async function writeObjective(stateDir, input2, actor2) {
     last_modified_by: actor2
   };
   keepUnknownKeys(rec, raw);
-  await withLock(file2, actor2, () => fs24.writeFileSync(file2, dumpYaml(rec)));
+  await withLock(file2, actor2, () => fs23.writeFileSync(file2, dumpYaml(rec)));
   appendLog4(stateDir, prev ? "objective.updated" : "objective.created", { id }, actor2);
   return { id, created: !prev };
 }
 async function writeKpi(stateDir, input2, actor2) {
-  const dir = path28.join(stateDir, KPI_DIR);
-  fs24.mkdirSync(dir, { recursive: true });
-  const existingId = input2.id && fs24.existsSync(path28.join(dir, `${input2.id}.yaml`)) ? input2.id : null;
+  const dir = path26.join(stateDir, KPI_DIR);
+  fs23.mkdirSync(dir, { recursive: true });
+  const existingId = input2.id && fs23.existsSync(path26.join(dir, `${input2.id}.yaml`)) ? input2.id : null;
   const id = existingId || input2.id || `KPI-${String(nextNum(stateDir, KPI_DIR, /^KPI-(\d+)/)).padStart(2, "0")}-${slugify3(input2.metric)}`;
-  const file2 = path28.join(dir, `${id}.yaml`);
+  const file2 = path26.join(dir, `${id}.yaml`);
   const raw = existingId ? loadGoalFile(file2) : null;
   const prev = raw ? parseKpi(raw, id) : null;
   const now = (/* @__PURE__ */ new Date()).toISOString();
@@ -59439,12 +51439,12 @@ async function writeKpi(stateDir, input2, actor2) {
     last_modified_by: actor2
   };
   keepUnknownKeys(rec, raw);
-  await withLock(file2, actor2, () => fs24.writeFileSync(file2, dumpYaml(rec)));
+  await withLock(file2, actor2, () => fs23.writeFileSync(file2, dumpYaml(rec)));
   appendLog4(stateDir, prev ? "kpi.updated" : "kpi.created", { id }, actor2);
   return { id, created: !prev };
 }
 async function addReading(stateDir, id, value, date5, note, actor2) {
-  const file2 = path28.join(stateDir, KPI_DIR, `${id}.yaml`);
+  const file2 = path26.join(stateDir, KPI_DIR, `${id}.yaml`);
   const raw = loadGoalFile(file2);
   const k = raw ? parseKpi(raw, id) : null;
   if (!k) throw new Error(`KPI not found: ${id}`);
@@ -59477,7 +51477,7 @@ async function addReading(stateDir, id, value, date5, note, actor2) {
     last_modified_by: actor2
   };
   keepUnknownKeys(rec, raw);
-  await withLock(file2, actor2, () => fs24.writeFileSync(file2, dumpYaml(rec)));
+  await withLock(file2, actor2, () => fs23.writeFileSync(file2, dumpYaml(rec)));
   appendLog4(stateDir, "kpi.reading.added", { id, value, date: d }, actor2);
   return parseKpi(rec, id);
 }
@@ -59514,11 +51514,11 @@ var GOALS_BLOCK_GUIDE = [
   "GROUND every existing number in the CURRENT GOALS SNAPSHOT. Output ONLY the optional prose sentence + the fenced today-blocks."
 ].join("\n");
 async function deleteObjective(stateDir, id, actor2) {
-  const file2 = path28.join(stateDir, OBJ_DIR, `${id}.yaml`);
+  const file2 = path26.join(stateDir, OBJ_DIR, `${id}.yaml`);
   let ok = false;
   await withLock(file2, actor2, () => {
     try {
-      fs24.rmSync(file2);
+      fs23.rmSync(file2);
       ok = true;
     } catch {
     }
@@ -59527,11 +51527,11 @@ async function deleteObjective(stateDir, id, actor2) {
   return ok;
 }
 async function deleteKpi(stateDir, id, actor2) {
-  const file2 = path28.join(stateDir, KPI_DIR, `${id}.yaml`);
+  const file2 = path26.join(stateDir, KPI_DIR, `${id}.yaml`);
   let ok = false;
   await withLock(file2, actor2, () => {
     try {
-      fs24.rmSync(file2);
+      fs23.rmSync(file2);
       ok = true;
     } catch {
     }
@@ -59623,20 +51623,134 @@ function periodAnchor(cadence, now, opts) {
   return null;
 }
 var LOG_READ_MAX = 512 * 1024;
+function capabilitiesDir() {
+  return process.env.PS_CAPABILITIES_DIR || null;
+}
+function runStateScript(stateDir, capId, surfaces) {
+  const rel = surfaces?.enablement?.state_script;
+  const root = capabilitiesDir();
+  if (!rel || !root) return;
+  const capRoot = path27.resolve(root, capId);
+  const script = path27.resolve(capRoot, rel);
+  if (!script.startsWith(capRoot + path27.sep) || !fs24.existsSync(script)) return;
+  try {
+    execFileSync2(process.execPath, [script, stateDir], { timeout: 15e3, stdio: "ignore" });
+  } catch {
+  }
+}
+function loadSurfaces(capId) {
+  const root = capabilitiesDir();
+  if (!root) return null;
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(capId)) return null;
+  try {
+    const raw = jsYaml2.load(
+      fs24.readFileSync(path27.join(root, capId, "surfaces.yaml"), "utf-8")
+    );
+    if (!raw || !Array.isArray(raw.entities)) return null;
+    return raw;
+  } catch {
+    return null;
+  }
+}
+function listInstalledCapabilities() {
+  const root = capabilitiesDir();
+  if (!root) return [];
+  try {
+    return fs24.readdirSync(root).filter((d) => /^[a-z0-9][a-z0-9-]*$/.test(d)).map((id) => ({ id, surfaces: loadSurfaces(id) })).filter((x) => x.surfaces).map((x) => ({
+      id: x.id,
+      label: x.surfaces.label ?? x.id,
+      description: x.surfaces.description,
+      reports: (x.surfaces.reports ?? []).map((r) => ({
+        id: r.id,
+        label: r.label,
+        sample: !!r.sample,
+        scripts: !!r.scripts,
+        height: r.height
+      }))
+    }));
+  } catch {
+    return [];
+  }
+}
+function enableCapability(stateDir, capId, actor2 = "operator") {
+  const surfaces = loadSurfaces(capId);
+  if (!surfaces) return { ok: false, error: "Capability is not installed on this appliance" };
+  const manifestPath2 = path27.join(stateDir, "manifest.yaml");
+  const lock = manifestPath2 + ".lock";
+  try {
+    const fd = fs24.openSync(lock, "wx");
+    fs24.closeSync(fd);
+  } catch {
+    return { ok: false, error: "manifest.yaml is locked \u2014 try again" };
+  }
+  try {
+    const manifest = jsYaml2.load(fs24.readFileSync(manifestPath2, "utf-8")) ?? {};
+    const block = manifest.capabilities ??= {};
+    if (block[capId] && block[capId].enabled !== false)
+      return { ok: false, error: "Already enabled" };
+    block[capId] = {
+      enabled: true,
+      ...surfaces.version ? { version: surfaces.version } : {},
+      ...surfaces.enablement?.defaults ?? {}
+    };
+    fs24.writeFileSync(manifestPath2, jsYaml2.dump(manifest, { lineWidth: 120, noRefs: true }));
+    const paths = /* @__PURE__ */ new Set([
+      ...surfaces.enablement?.scaffold ?? [],
+      ...surfaces.entities.map((e) => e.dir),
+      "state"
+    ]);
+    for (const rel of paths) {
+      const abs = path27.join(stateDir, rel);
+      if (/\.(ndjson|json|yaml|md)$/.test(rel)) {
+        fs24.mkdirSync(path27.dirname(abs), { recursive: true });
+        if (!fs24.existsSync(abs)) fs24.writeFileSync(abs, "");
+      } else fs24.mkdirSync(abs, { recursive: true });
+    }
+    const statePath2 = path27.join(stateDir, "state", `${capId}.json`);
+    if (!fs24.existsSync(statePath2))
+      fs24.writeFileSync(statePath2, JSON.stringify(surfaces.enablement?.state_init ?? {}, null, 2));
+    runStateScript(stateDir, capId, surfaces);
+    try {
+      fs24.appendFileSync(
+        path27.join(stateDir, "logs", "activity.ndjson"),
+        // the memory layer's event (skills/project-state/SKILL.md, Enable step 10): capability.enabled with
+        // {id, version, pack}; this line used to say action: capability_enabled, which no reader keyed on
+        JSON.stringify({
+          ts: (/* @__PURE__ */ new Date()).toISOString(),
+          actor: actor2,
+          event: "capability.enabled",
+          id: capId,
+          ...surfaces.version ? { version: surfaces.version } : {},
+          ...typeof surfaces.enablement?.defaults?.pack === "string" ? { pack: surfaces.enablement.defaults.pack } : {},
+          summary: `${capId}${surfaces.version ? " " + surfaces.version : ""} enabled: manifest block written, dirs scaffolded, state file initialized`
+        }) + "\n"
+      );
+    } catch {
+    }
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, error: String(e) };
+  } finally {
+    try {
+      fs24.unlinkSync(lock);
+    } catch {
+    }
+  }
+}
 
 // services/state-mcp/src/kanban.mjs
 var CACHE_ROOT = null;
 var building = /* @__PURE__ */ new Map();
-var cacheBase = (ref) => path29.join(CACHE_ROOT, ref.replace("/", "__"));
-var cacheDirFor = (ref, asOf) => path29.join(cacheBase(ref), String(asOf || "none").replace(/[:.]/g, "-"), "project-state");
+var cacheBase = (ref) => path28.join(CACHE_ROOT, ref.replace("/", "__"));
+var cacheDirFor = (ref, asOf) => path28.join(cacheBase(ref), String(asOf || "none").replace(/[:.]/g, "-"), "project-state");
 function adoptWorkingCopy(ref, asOf, workDir, previousDir) {
   const dir = cacheDirFor(ref, asOf);
-  fs25.mkdirSync(path29.dirname(dir), { recursive: true });
-  fs25.writeFileSync(path29.join(workDir, ".complete"), asOf);
+  fs25.mkdirSync(path28.dirname(dir), { recursive: true });
+  fs25.writeFileSync(path28.join(workDir, ".complete"), asOf);
   fs25.renameSync(workDir, dir);
-  const keep = /* @__PURE__ */ new Set([path29.dirname(dir), previousDir && path29.dirname(previousDir)]);
+  const keep = /* @__PURE__ */ new Set([path28.dirname(dir), previousDir && path28.dirname(previousDir)]);
   for (const d of fs25.readdirSync(cacheBase(ref))) {
-    const full = path29.join(cacheBase(ref), d);
+    const full = path28.join(cacheBase(ref), d);
     if (!keep.has(full)) fs25.rmSync(full, { recursive: true, force: true });
   }
   return dir;
@@ -59647,15 +51761,15 @@ async function substrateDir(store2, ref) {
   const asOf = await store2.lastRun(db, project2) || "none";
   const base = cacheBase(ref);
   const dir = cacheDirFor(ref, asOf);
-  if (fs25.existsSync(path29.join(dir, ".complete"))) return dir;
+  if (fs25.existsSync(path28.join(dir, ".complete"))) return dir;
   const key = dir;
   if (!building.has(key)) {
     building.set(key, (async () => {
       const tmp = dir + ".tmp-" + process.pid;
       fs25.rmSync(tmp, { recursive: true, force: true });
       for await (const e of db.collection("entities").find({ project: project2 })) {
-        const p = path29.join(tmp, e.path);
-        fs25.mkdirSync(path29.dirname(p), { recursive: true });
+        const p = path28.join(tmp, e.path);
+        fs25.mkdirSync(path28.dirname(p), { recursive: true });
         if (e.kind === "log-stream") {
           const segs = await db.collection("log_events").find({ project: project2, stream: e.path }).sort({ seq: 1 }).project({ raw: 1, _id: 0 }).toArray();
           fs25.writeFileSync(p, segs.map((s) => s.raw).join("\n"));
@@ -59665,16 +51779,16 @@ async function substrateDir(store2, ref) {
       const { GridFSBucket } = await import("mongodb");
       const bucket = new GridFSBucket(db, { bucketName: "blobs" });
       for await (const f of db.collection("blobs.files").find({ "metadata.project": project2 })) {
-        const p = path29.join(tmp, f.metadata.path);
-        fs25.mkdirSync(path29.dirname(p), { recursive: true });
+        const p = path28.join(tmp, f.metadata.path);
+        fs25.mkdirSync(path28.dirname(p), { recursive: true });
         await new Promise((resolve, reject) => bucket.openDownloadStream(f._id).pipe(fs25.createWriteStream(p)).on("finish", resolve).on("error", reject));
         if (f.metadata.mtime) fs25.utimesSync(p, f.metadata.mtime, f.metadata.mtime);
       }
-      fs25.writeFileSync(path29.join(tmp, ".complete"), asOf);
-      fs25.mkdirSync(path29.dirname(dir), { recursive: true });
+      fs25.writeFileSync(path28.join(tmp, ".complete"), asOf);
+      fs25.mkdirSync(path28.dirname(dir), { recursive: true });
       fs25.rmSync(dir, { recursive: true, force: true });
       fs25.renameSync(tmp, dir);
-      for (const d of fs25.readdirSync(base)) if (path29.join(base, d) !== path29.dirname(dir)) fs25.rmSync(path29.join(base, d), { recursive: true, force: true });
+      for (const d of fs25.readdirSync(base)) if (path28.join(base, d) !== path28.dirname(dir)) fs25.rmSync(path28.join(base, d), { recursive: true, force: true });
       return dir;
     })().finally(() => building.delete(key)));
   }
@@ -59698,7 +51812,6 @@ var viewCosts = (store2, ref) => wrap(store2, ref, (dir) => {
   const entries = readLedger(dir, 500);
   return { costs: aggregate(entries, readRatings(dir)), runs: entries.slice(-120).reverse() };
 });
-var viewScoreboard = (store2, ref, days2 = 90) => wrap(store2, ref, (dir) => ({ scoreboard: buildScoreboard(dir, { windowDays: days2 }) }));
 var viewTeam = (store2, ref) => wrap(store2, ref, (dir) => ({ team: readTeam(dir) }));
 var viewWiki = (store2, ref) => wrap(store2, ref, (dir) => {
   const pages = readPages(dir).map((p) => ({ slug: p.slug ?? p.id, title: p.title, tags: p.tags || [], parent: p.parent || null, aliases: p.aliases || [], confidence: p.confidence ?? null, last_modified: p.last_modified ?? null, excerpt: String(p.body || "").replace(/\s+/g, " ").slice(0, 180) }));
@@ -59714,15 +51827,15 @@ var viewDocuments = (store2, ref) => wrap(store2, ref, (dir) => {
   const reg = readRegistry(dir);
   const walk3 = (sub) => {
     const out = [];
-    const root = path29.join(dir, sub);
+    const root = path28.join(dir, sub);
     if (!fs25.existsSync(root)) return out;
     const rec = (d, rel) => {
       for (const e of fs25.readdirSync(d, { withFileTypes: true })) {
         if (e.name.startsWith(".")) continue;
         const r = rel ? `${rel}/${e.name}` : e.name;
-        if (e.isDirectory()) rec(path29.join(d, e.name), r);
+        if (e.isDirectory()) rec(path28.join(d, e.name), r);
         else {
-          const st = fs25.statSync(path29.join(d, e.name));
+          const st = fs25.statSync(path28.join(d, e.name));
           out.push({ path: `${sub}/${r}`, name: e.name, bytes: st.size, mtime: st.mtime.toISOString() });
         }
       }
@@ -59755,12 +51868,12 @@ var viewOutputs = (store2, ref) => wrap(store2, ref, () => {
   return { counts: o.counts, items: o.items.slice(0, 200), bundles: o.bundles.slice(0, 30) };
 });
 var viewJobs = (store2, ref) => wrap(store2, ref, (dir) => {
-  const jd = path29.join(dir, "outbox", "jobs");
+  const jd = path28.join(dir, "outbox", "jobs");
   const jobs = [];
   for (const f of fs25.existsSync(jd) ? fs25.readdirSync(jd) : []) {
     if (!f.endsWith(".json")) continue;
     try {
-      const j = JSON.parse(fs25.readFileSync(path29.join(jd, f), "utf8"));
+      const j = JSON.parse(fs25.readFileSync(path28.join(jd, f), "utf8"));
       jobs.push({ id: j.id, label: j.label ?? j.id, kind: j.kind ?? null, skill: j.skill ?? null, status: j.status, started_at: j.started_at ?? null, finished_at: j.finished_at ?? null, actor: j.actor ?? j.requested_by ?? null, error: j.error ?? null, cost_usd: j.cost_usd ?? j.cost?.usd ?? null, output: j.output ?? j.report ?? null });
     } catch {
     }
@@ -59773,20 +51886,20 @@ var viewJobs = (store2, ref) => wrap(store2, ref, (dir) => {
 // services/state-mcp/src/capabilities.mjs
 import fs26 from "node:fs";
 import os3 from "node:os";
-import path30 from "node:path";
+import path29 from "node:path";
 import { execFile } from "node:child_process";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath as fileURLToPath2 } from "node:url";
 
 // services/state-mcp/src/python.mjs
 var PYTHON = process.env.PROJECT_STATE_PYTHON || (process.platform === "win32" ? "python" : "python3");
 var PYTHON_ENV = { PYTHONUTF8: "1" };
 
 // services/state-mcp/src/capabilities.mjs
-var HERE = path30.dirname(fileURLToPath(import.meta.url));
+var HERE2 = path29.dirname(fileURLToPath2(import.meta.url));
 function builder(rel) {
-  const dirs = [process.env.PROJECT_STATE_CAPABILITIES_DIR, path30.join(HERE, "..", "capabilities"), path30.join(HERE, "..", "vendor"), path30.join(HERE, "..", "..", "..", "capabilities")].filter(Boolean);
+  const dirs = [process.env.PROJECT_STATE_CAPABILITIES_DIR, path29.join(HERE2, "..", "capabilities"), path29.join(HERE2, "..", "vendor"), path29.join(HERE2, "..", "..", "..", "capabilities")].filter(Boolean);
   for (const d of dirs) {
-    const f = path30.join(d, rel);
+    const f = path29.join(d, rel);
     if (fs26.existsSync(f)) return f;
   }
   throw new Error(`the ${rel.split("/")[0]} view builder was not found (${rel}; looked in ${dirs.join(", ")})`);
@@ -59794,22 +51907,22 @@ function builder(rel) {
 var CACHE = /* @__PURE__ */ new Map();
 var TTL_MS = 10 * 60 * 1e3;
 var RUNNERS = {
-  sred: { prefixes: ["manifest.yaml", "state/", "sred/", "milestones/"], cmd: (dir, asOf, out) => ["node", [builder("sred/views/build-sred-dashboard.mjs"), dir, "--as-of", asOf, "--out", path30.join(out, "x.html"), "--json", path30.join(out, "data.json")]] },
-  intel: { prefixes: ["manifest.yaml", "state/", "intel/"], cmd: (dir, asOf, out) => [PYTHON, [builder("intel/views/build-intel-glance.py"), dir, "--as-of", asOf, "--out", path30.join(out, "x.html"), "--json", path30.join(out, "data.json")]] },
-  "intel-competitive": { prefixes: ["manifest.yaml", "state/", "intel/"], cmd: (dir, asOf, out) => [PYTHON, [builder("intel/views/build-intel-competitive.py"), dir, "--as-of", asOf, "--out", path30.join(out, "x.html"), "--json", path30.join(out, "data.json")]] },
+  sred: { prefixes: ["manifest.yaml", "state/", "sred/", "milestones/"], cmd: (dir, asOf, out) => ["node", [builder("sred/views/build-sred-dashboard.mjs"), dir, "--as-of", asOf, "--out", path29.join(out, "x.html"), "--json", path29.join(out, "data.json")]] },
+  intel: { prefixes: ["manifest.yaml", "state/", "intel/"], cmd: (dir, asOf, out) => [PYTHON, [builder("intel/views/build-intel-glance.py"), dir, "--as-of", asOf, "--out", path29.join(out, "x.html"), "--json", path29.join(out, "data.json")]] },
+  "intel-competitive": { prefixes: ["manifest.yaml", "state/", "intel/"], cmd: (dir, asOf, out) => [PYTHON, [builder("intel/views/build-intel-competitive.py"), dir, "--as-of", asOf, "--out", path29.join(out, "x.html"), "--json", path29.join(out, "data.json")]] },
   // intel 1.2.2: every battlecard drawn with its evidence ledger, and the Wardley maps (docs/INTEL-COMPARE-AND-MAP-SPEC.md)
-  "intel-battlecards": { prefixes: ["manifest.yaml", "state/", "intel/"], cmd: (dir, asOf, out) => [PYTHON, [builder("intel/views/build-intel-battlecards.py"), dir, "--as-of", asOf, "--out", path30.join(out, "x.html"), "--json", path30.join(out, "data.json")]] },
-  "intel-map": { prefixes: ["manifest.yaml", "state/", "intel/"], cmd: (dir, asOf, out) => [PYTHON, [builder("intel/views/build-intel-map.py"), dir, "--as-of", asOf, "--out", path30.join(out, "x.html"), "--json", path30.join(out, "data.json")]] },
+  "intel-battlecards": { prefixes: ["manifest.yaml", "state/", "intel/"], cmd: (dir, asOf, out) => [PYTHON, [builder("intel/views/build-intel-battlecards.py"), dir, "--as-of", asOf, "--out", path29.join(out, "x.html"), "--json", path29.join(out, "data.json")]] },
+  "intel-map": { prefixes: ["manifest.yaml", "state/", "intel/"], cmd: (dir, asOf, out) => [PYTHON, [builder("intel/views/build-intel-map.py"), dir, "--as-of", asOf, "--out", path29.join(out, "x.html"), "--json", path29.join(out, "data.json")]] },
   // research reads its records, its runtime state, the research.* slice of the log and the curator's registry (spec §10)
-  research: { prefixes: ["manifest.yaml", "state/", "research/", "logs/activity.ndjson", "documents/index.yaml"], cmd: (dir, asOf, out) => [PYTHON, [builder("research/views/build-research-glance.py"), dir, "--as-of", asOf, "--out", path30.join(out, "x.html"), "--json", path30.join(out, "data.json")]] },
-  tender: { prefixes: ["manifest.yaml", "state/", "tenders/"], cmd: (dir, asOf, out) => [PYTHON, [builder("tender/views/build-tender-glance.py"), dir, "--as-of", asOf, "--out", path30.join(out, "x.html"), "--json", path30.join(out, "data.json")]] }
+  research: { prefixes: ["manifest.yaml", "state/", "research/", "logs/activity.ndjson", "documents/index.yaml"], cmd: (dir, asOf, out) => [PYTHON, [builder("research/views/build-research-glance.py"), dir, "--as-of", asOf, "--out", path29.join(out, "x.html"), "--json", path29.join(out, "data.json")]] },
+  tender: { prefixes: ["manifest.yaml", "state/", "tenders/"], cmd: (dir, asOf, out) => [PYTHON, [builder("tender/views/build-tender-glance.py"), dir, "--as-of", asOf, "--out", path29.join(out, "x.html"), "--json", path29.join(out, "data.json")]] }
 };
 async function materialize(db, project2, prefixes, dir) {
   const re = new RegExp("^(" + prefixes.map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")");
   let n = 0;
   for await (const e of db.collection("entities").find({ project: project2, path: { $regex: re } })) {
-    const p = path30.join(dir, e.path);
-    fs26.mkdirSync(path30.dirname(p), { recursive: true });
+    const p = path29.join(dir, e.path);
+    fs26.mkdirSync(path29.dirname(p), { recursive: true });
     if (e.kind === "log-stream") {
       const segs = await db.collection("log_events").find({ project: project2, stream: e.path }).sort({ seq: 1 }).project({ raw: 1, _id: 0 }).toArray();
       fs26.writeFileSync(p, segs.map((s) => s.raw).join("\n"));
@@ -59819,7 +51932,7 @@ async function materialize(db, project2, prefixes, dir) {
   return n;
 }
 function run(bin, args) {
-  return new Promise((resolve, reject) => execFile(bin, args, { env: { ...process.env, ...PYTHON_ENV }, timeout: 6e4, maxBuffer: 8 << 20 }, (err, stdout, stderr) => err ? reject(new Error(`${path30.basename(args[0])}: ${String(stderr || err.message).trim().split("\n").slice(-2).join(" ")}`)) : resolve(stdout)));
+  return new Promise((resolve, reject) => execFile(bin, args, { env: { ...process.env, ...PYTHON_ENV }, timeout: 6e4, maxBuffer: 8 << 20 }, (err, stdout, stderr) => err ? reject(new Error(`${path29.basename(args[0])}: ${String(stderr || err.message).trim().split("\n").slice(-2).join(" ")}`)) : resolve(stdout)));
 }
 function enabledCapabilities(manifest) {
   return Object.entries(manifest?.capabilities || {}).filter(([, v3]) => v3 && typeof v3 === "object" && v3.enabled !== false).map(([id, v3]) => ({ id, version: v3.version ?? null, pack: v3.pack ?? null }));
@@ -59838,15 +51951,15 @@ async function capabilityGlance(store2, ref, cap, today = (/* @__PURE__ */ new D
   else {
     const r = RUNNERS[cap];
     if (!r) throw new Error(`no glance for capability "${cap}"`);
-    const dir = fs26.mkdtempSync(path30.join(os3.tmpdir(), "ps-cap-"));
+    const dir = fs26.mkdtempSync(path29.join(os3.tmpdir(), "ps-cap-"));
     try {
-      const fac = path30.join(dir, "project-state"), out = path30.join(dir, "out");
+      const fac = path29.join(dir, "project-state"), out = path29.join(dir, "out");
       fs26.mkdirSync(fac, { recursive: true });
       fs26.mkdirSync(out);
       await materialize(db, project2, r.prefixes, fac);
       const [bin, args] = r.cmd(fac, today, out);
       await run(bin, args);
-      data = JSON.parse(fs26.readFileSync(path30.join(out, "data.json"), "utf8"));
+      data = JSON.parse(fs26.readFileSync(path29.join(out, "data.json"), "utf8"));
     } finally {
       fs26.rmSync(dir, { recursive: true, force: true });
     }
@@ -59945,21 +52058,21 @@ async function viewCapabilities(store2, ref) {
 
 // services/state-mcp/src/tools-write.mjs
 import fs30 from "node:fs";
-import path35 from "node:path";
+import path34 from "node:path";
 
 // services/state-mcp/src/writer.mjs
 import fs28 from "node:fs";
-import path33 from "node:path";
+import path31 from "node:path";
 
 // services/state-mcp/src/entitlements.mjs
 import fs27 from "node:fs";
 import os4 from "node:os";
-import path31 from "node:path";
+import path30 from "node:path";
 import crypto2 from "node:crypto";
-import { fileURLToPath as fileURLToPath2 } from "node:url";
+import { fileURLToPath as fileURLToPath3 } from "node:url";
 var CAPABILITIES = ["sred", "intel", "tender", "portfolio"];
 var fmtBytes = (b) => b == null ? "unlimited" : b >= 1e9 ? `${+(b / 1e9).toFixed(2)} GB` : b >= 1e6 ? `${+(b / 1e6).toFixed(1)} MB` : `${Math.round(b / 1e3)} KB`;
-var HERE2 = path31.dirname(fileURLToPath2(import.meta.url));
+var HERE3 = path30.dirname(fileURLToPath3(import.meta.url));
 function canonical(v3) {
   if (Array.isArray(v3)) return `[${v3.map(canonical).join(",")}]`;
   if (v3 && typeof v3 === "object") return `{${Object.keys(v3).sort().map((k) => `${JSON.stringify(k)}:${canonical(v3[k])}`).join(",")}}`;
@@ -59969,9 +52082,9 @@ var kidOf = (jwk) => crypto2.createHash("sha256").update(jwk.n).digest("hex").sl
 function trustedKeys() {
   const env = process.env.PROJECT_STATE_ENTITLEMENT_KEYS;
   const files = env ? [env] : [];
-  if (!env) for (let d = HERE2; ; d = path31.dirname(d)) {
-    files.push(path31.join(d, "keys", "entitlement-keys.json"));
-    if (path31.dirname(d) === d) break;
+  if (!env) for (let d = HERE3; ; d = path30.dirname(d)) {
+    files.push(path30.join(d, "keys", "entitlement-keys.json"));
+    if (path30.dirname(d) === d) break;
   }
   for (const f of files) {
     if (!fs27.existsSync(f)) continue;
@@ -59993,7 +52106,7 @@ function verify(ent, keys = trustedKeys(), today = (/* @__PURE__ */ new Date()).
   if (p.expires && p.expires < today) return { ok: false, reason: `expired on ${p.expires}` };
   return { ok: true };
 }
-var entitlementsDir = () => process.env.PROJECT_STATE_ENTITLEMENTS_DIR || path31.join(os4.homedir(), ".config", "project-state", "entitlements");
+var entitlementsDir = () => process.env.PROJECT_STATE_ENTITLEMENTS_DIR || path30.join(os4.homedir(), ".config", "project-state", "entitlements");
 function localStatus(capability, today) {
   const keys = trustedKeys();
   if (!keys.length) return { enforced: false, entitled: true, reason: "this install has no trusted entitlement key yet, so nothing is checked" };
@@ -60002,7 +52115,7 @@ function localStatus(capability, today) {
   for (const f of fs27.existsSync(dir) ? fs27.readdirSync(dir).filter((x) => x.endsWith(".json")) : []) {
     let ent;
     try {
-      ent = JSON.parse(fs27.readFileSync(path31.join(dir, f), "utf8"));
+      ent = JSON.parse(fs27.readFileSync(path30.join(dir, f), "utf8"));
     } catch {
       continue;
     }
@@ -60019,7 +52132,7 @@ function saveLocal(ent) {
   if (!v3.ok) throw new Error(`refused: ${v3.reason}`);
   const dir = entitlementsDir();
   fs27.mkdirSync(dir, { recursive: true, mode: 448 });
-  const f = path31.join(dir, `${String(ent.payload.org).replace(/[^a-z0-9-]/g, "-")}.json`);
+  const f = path30.join(dir, `${String(ent.payload.org).replace(/[^a-z0-9-]/g, "-")}.json`);
   fs27.writeFileSync(f, JSON.stringify(ent, null, 2) + "\n", { mode: 384 });
   return f;
 }
@@ -60029,7 +52142,7 @@ var REGISTRY = loadRegistry(registry_default);
 function validateAll(changes, before, after, workDir) {
   let caps = [];
   try {
-    const m = yaml.load(fs28.readFileSync(path33.join(workDir, "manifest.yaml"), "utf8"));
+    const m = yaml.load(fs28.readFileSync(path31.join(workDir, "manifest.yaml"), "utf8"));
     caps = Object.entries(m?.capabilities || {}).filter(([, v3]) => v3 && v3.enabled !== false).map(([k]) => k);
   } catch {
   }
@@ -60063,7 +52176,7 @@ function walk2(root) {
   const rec = (dir, rel) => {
     for (const e of fs28.readdirSync(dir, { withFileTypes: true })) {
       if (isNoise(e.name)) continue;
-      const r = rel ? `${rel}/${e.name}` : e.name, abs = path33.join(dir, e.name);
+      const r = rel ? `${rel}/${e.name}` : e.name, abs = path31.join(dir, e.name);
       if (e.isDirectory()) {
         if (!EXCLUDE_DIRS.has(e.name)) rec(abs, r);
         continue;
@@ -60097,7 +52210,7 @@ function diff(before, after) {
 }
 function attribute(workDir, beforeDir, email3) {
   const rel = "logs/activity.ndjson";
-  const a = path33.join(workDir, rel), b = path33.join(beforeDir, rel);
+  const a = path31.join(workDir, rel), b = path31.join(beforeDir, rel);
   if (!fs28.existsSync(a)) return;
   const oldText = fs28.existsSync(b) ? fs28.readFileSync(b, "utf8") : "";
   const text = fs28.readFileSync(a, "utf8");
@@ -60131,8 +52244,8 @@ async function lockFiles(root, rels, actor2, { ttl = LOCK_TTL_S, wait = LOCK_WAI
   const held = [];
   try {
     for (const rel of [...rels].sort()) {
-      const lp = path33.join(root, rel) + ".lock", deadline = Date.now() + wait;
-      fs28.mkdirSync(path33.dirname(lp), { recursive: true });
+      const lp = path31.join(root, rel) + ".lock", deadline = Date.now() + wait;
+      fs28.mkdirSync(path31.dirname(lp), { recursive: true });
       for (; ; ) {
         try {
           const fd = fs28.openSync(lp, "wx");
@@ -60172,7 +52285,7 @@ async function commitToDisk(root, workDir, changes, before, after, { result: res
     held = await lockFiles(root, changes.map((c) => c.rel), email3);
     const conflicts = [], merged = /* @__PURE__ */ new Map();
     for (const c of changes) {
-      const abs = path33.join(root, c.rel), b = before.get(c.rel);
+      const abs = path31.join(root, c.rel), b = before.get(c.rel);
       let st = null;
       try {
         st = fs28.statSync(abs);
@@ -60197,7 +52310,7 @@ async function commitToDisk(root, workDir, changes, before, after, { result: res
     }
     if (conflicts.length) throw new WriteRefused(`refused: ${conflicts.join(", ")} while this change was being made; read it again and retry`);
     for (const c of changes) {
-      const abs = path33.join(root, c.rel);
+      const abs = path31.join(root, c.rel);
       if (c.op === "remove") {
         fs28.rmSync(abs, { force: true });
         continue;
@@ -60205,14 +52318,14 @@ async function commitToDisk(root, workDir, changes, before, after, { result: res
       const f = after.get(c.rel), t = new Date(f.mtimeMs);
       if (merged.has(c.rel)) fs28.writeFileSync(abs, merged.get(c.rel));
       else if (c.op !== "touch") {
-        fs28.mkdirSync(path33.dirname(abs), { recursive: true });
+        fs28.mkdirSync(path31.dirname(abs), { recursive: true });
         fs28.copyFileSync(f.abs, abs);
       }
       fs28.utimesSync(abs, t, t);
     }
   } finally {
     unlockFiles(held);
-    fs28.rmSync(path33.dirname(workDir), { recursive: true, force: true });
+    fs28.rmSync(path31.dirname(workDir), { recursive: true, force: true });
   }
   return { result: result2, as_of: (/* @__PURE__ */ new Date()).toISOString(), changed: changes.map((c) => ({ path: c.rel, op: c.op })), ...warnings.length ? { warnings: warnings.slice(0, 20) } : {} };
 }
@@ -60235,7 +52348,7 @@ async function write(store2, ref, { email: email3, control, label, L, drop, outs
     const folder = local ? await lockFiles(root, [FOLDER_LOCK], email3, { ttl: FOLDER_LOCK_TTL_S, wait: FOLDER_LOCK_WAIT_MS }) : [];
     try {
       const baseDir = local ? root : await substrateDir(store2, ref);
-      const workDir = local ? path33.join(tmpRoot(), "project-state") : path33.join(cacheBase(ref), `.write-${process.pid}-${Date.now()}`, "project-state");
+      const workDir = local ? path31.join(tmpRoot(), "project-state") : path31.join(cacheBase(ref), `.write-${process.pid}-${Date.now()}`, "project-state");
       const before = walk2(baseDir);
       privateCopy(baseDir, workDir);
       let result2;
@@ -60243,7 +52356,7 @@ async function write(store2, ref, { email: email3, control, label, L, drop, outs
         result2 = L ? await L.substrateStorage.run(workDir, () => fn(workDir)) : await fn(workDir);
         attribute(workDir, baseDir, email3);
       } catch (err) {
-        fs28.rmSync(path33.dirname(workDir), { recursive: true, force: true });
+        fs28.rmSync(path31.dirname(workDir), { recursive: true, force: true });
         throw err;
       }
       return await commit(ctx, { baseDir, workDir, before, result: result2 });
@@ -60253,9 +52366,9 @@ async function write(store2, ref, { email: email3, control, label, L, drop, outs
   });
 }
 function privateCopy(from, to) {
-  fs28.mkdirSync(path33.dirname(to), { recursive: true });
-  fs28.cpSync(from, to, { recursive: true, preserveTimestamps: true, filter: (src) => src === from || !(EXCLUDE_DIRS.has(path33.basename(src)) || isNoise(path33.basename(src))) });
-  fs28.rmSync(path33.join(to, ".complete"), { force: true });
+  fs28.mkdirSync(path31.dirname(to), { recursive: true });
+  fs28.cpSync(from, to, { recursive: true, preserveTimestamps: true, filter: (src) => src === from || !(EXCLUDE_DIRS.has(path31.basename(src)) || isNoise(path31.basename(src))) });
+  fs28.rmSync(path31.join(to, ".complete"), { force: true });
 }
 var sameBytes = (a, b) => {
   const ea = fs28.existsSync(a), eb = fs28.existsSync(b);
@@ -60264,14 +52377,14 @@ var sameBytes = (a, b) => {
 async function writeOutsideLock(ctx, { L }, fn) {
   const { store: store2, ref, db, project: project2, email: email3 } = ctx;
   const scratch = `${cacheBase(ref)}.long-${process.pid}-${Date.now()}`;
-  const snapDir = path33.join(scratch, "base", "project-state"), jobDir = path33.join(scratch, "job", "project-state");
+  const snapDir = path31.join(scratch, "base", "project-state"), jobDir = path31.join(scratch, "job", "project-state");
   let result2, own2;
   try {
     const startDir = await substrateDir(store2, ref);
     privateCopy(startDir, snapDir);
     privateCopy(startDir, jobDir);
     result2 = L ? await L.substrateStorage.run(jobDir, () => fn(jobDir)) : await fn(jobDir);
-    if (!fs28.existsSync(path33.join(jobDir, "manifest.yaml")) || !fs28.existsSync(path33.join(snapDir, "manifest.yaml"))) throw new WriteRefused("refused: the private copy this job worked on disappeared before it finished; run it again");
+    if (!fs28.existsSync(path31.join(jobDir, "manifest.yaml")) || !fs28.existsSync(path31.join(snapDir, "manifest.yaml"))) throw new WriteRefused("refused: the private copy this job worked on disappeared before it finished; run it again");
     attribute(jobDir, snapDir, email3);
     own2 = diff(walk2(snapDir), walk2(jobDir));
   } catch (err) {
@@ -60284,18 +52397,18 @@ async function writeOutsideLock(ctx, { L }, fn) {
   }
   return serialize(async () => {
     const baseDir = await substrateDir(store2, ref);
-    const workDir = path33.join(cacheBase(ref), `.write-${process.pid}-${Date.now()}`, "project-state");
+    const workDir = path31.join(cacheBase(ref), `.write-${process.pid}-${Date.now()}`, "project-state");
     try {
       privateCopy(baseDir, workDir);
       const conflicts = [];
       for (const c of own2) {
-        const cur = path33.join(baseDir, c.rel), snap = path33.join(snapDir, c.rel), mine = path33.join(jobDir, c.rel), dst = path33.join(workDir, c.rel);
+        const cur = path31.join(baseDir, c.rel), snap = path31.join(snapDir, c.rel), mine = path31.join(jobDir, c.rel), dst = path31.join(workDir, c.rel);
         if (sameBytes(cur, snap)) {
           if (c.op === "remove") {
             fs28.rmSync(dst, { force: true });
             continue;
           }
-          fs28.mkdirSync(path33.dirname(dst), { recursive: true });
+          fs28.mkdirSync(path31.dirname(dst), { recursive: true });
           fs28.copyFileSync(mine, dst);
           const t = fs28.statSync(mine).mtime;
           fs28.utimesSync(dst, t, t);
@@ -60314,7 +52427,7 @@ async function writeOutsideLock(ctx, { L }, fn) {
       }
       if (conflicts.length) throw new WriteRefused(`refused: ${conflicts.slice(0, 8).join(", ")}${conflicts.length > 8 ? ` and ${conflicts.length - 8} more` : ""} changed while this ran; run it again`);
     } catch (err) {
-      fs28.rmSync(path33.dirname(workDir), { recursive: true, force: true });
+      fs28.rmSync(path31.dirname(workDir), { recursive: true, force: true });
       fs28.rmSync(scratch, { recursive: true, force: true });
       throw err;
     }
@@ -60329,17 +52442,17 @@ async function commit({ store: store2, ref, org, project: project2, db, local, r
     if (drop) {
       const real3 = changes.filter((c) => c.op !== "touch");
       if (real3.length !== 1 || real3[0].rel !== drop.path || real3[0].op !== drop.op) {
-        fs28.rmSync(path33.dirname(workDir), { recursive: true, force: true });
+        fs28.rmSync(path31.dirname(workDir), { recursive: true, force: true });
         throw new WriteRefused(`refused: a drop may only ${drop.op} ${drop.path}; this change touched ${real3.map((c) => `${c.op} ${c.rel}`).join(", ") || "nothing"}`);
       }
     }
     if (!changes.length) {
-      fs28.rmSync(path33.dirname(workDir), { recursive: true, force: true });
+      fs28.rmSync(path31.dirname(workDir), { recursive: true, force: true });
       return { result: result2, as_of: await store2.lastRun(db, project2), changed: [] };
     }
     const checked = validateAll(changes, before, after, workDir);
     if (checked.errors.length) {
-      fs28.rmSync(path33.dirname(workDir), { recursive: true, force: true });
+      fs28.rmSync(path31.dirname(workDir), { recursive: true, force: true });
       throw new WriteRefused(`refused: the change would break the project's schema \u2014
 - ${checked.errors.slice(0, 12).join("\n- ")}${checked.errors.length > 12 ? `
 (and ${checked.errors.length - 12} more)` : ""}`);
@@ -60359,7 +52472,7 @@ async function commit({ store: store2, ref, org, project: project2, db, local, r
         try {
           storage = await control.storageCheck(org, adding);
         } catch (err) {
-          fs28.rmSync(path33.dirname(workDir), { recursive: true, force: true });
+          fs28.rmSync(path31.dirname(workDir), { recursive: true, force: true });
           throw new WriteRefused(`refused: ${err.message}`);
         }
       }
@@ -60373,7 +52486,7 @@ async function commit({ store: store2, ref, org, project: project2, db, local, r
     const uploaded = /* @__PURE__ */ new Map();
     let baseAsOf = "";
     try {
-      baseAsOf = fs28.readFileSync(path33.join(baseDir, ".complete"), "utf8").trim().replace(/^none$/, "");
+      baseAsOf = fs28.readFileSync(path31.join(baseDir, ".complete"), "utf8").trim().replace(/^none$/, "");
     } catch {
     }
     let interleaved = false;
@@ -60447,7 +52560,7 @@ async function commit({ store: store2, ref, org, project: project2, db, local, r
         await db.collection("fences").updateOne({ _id: project2 }, { $set: { last_write_at: at, last_write_by: email3 } }, o);
       });
     } catch (err) {
-      fs28.rmSync(path33.dirname(workDir), { recursive: true, force: true });
+      fs28.rmSync(path31.dirname(workDir), { recursive: true, force: true });
       for (const id of uploaded.values()) await bucket.delete(id).catch(() => {
       });
       throw err;
@@ -60455,7 +52568,7 @@ async function commit({ store: store2, ref, org, project: project2, db, local, r
       await session.endSession();
     }
     if (!interleaved) adoptWorkingCopy(ref, at, workDir, baseDir);
-    fs28.rmSync(path33.dirname(workDir), { recursive: true, force: true });
+    fs28.rmSync(path31.dirname(workDir), { recursive: true, force: true });
     const changed = changes.map((c) => ({ path: c.rel, op: c.op }));
     await control?.audit(email3, "substrate.write", { org, project: project2, detail: { label, changed: changed.slice(0, 50) } });
     return { result: result2, as_of: at, changed, ...checked.warnings.length ? { warnings: checked.warnings.slice(0, 20) } : {} };
@@ -60524,7 +52637,7 @@ function members2(text) {
   const ws = () => {
     while (i3 < text.length && WS.test(text[i3])) i3++;
   };
-  const str4 = () => {
+  const str3 = () => {
     const s = i3++;
     while (i3 < text.length && text[i3] !== '"') i3 += text[i3] === "\\" ? 2 : 1;
     i3++;
@@ -60535,7 +52648,7 @@ function members2(text) {
     for (; i3 < text.length; i3++) {
       const c = text[i3];
       if (c === '"') {
-        str4();
+        str3();
         i3--;
         continue;
       }
@@ -60554,7 +52667,7 @@ function members2(text) {
     ws();
     if (text[i3] === "}") return { open: open2, close: i3, members: out };
     if (text[i3] !== '"') throw new Error("the file is not a JSON object this can read");
-    const start = i3, key = str4();
+    const start = i3, key = str3();
     ws();
     if (text[i3++] !== ":") throw new Error("the file is not a JSON object this can read");
     ws();
@@ -60617,7 +52730,7 @@ ${ind}${JSON.stringify(k)}: ${render2(v3, ind)}` + out.slice(last.valueEnd);
 
 // services/state-mcp/src/id-reserve.mjs
 import fs29 from "node:fs";
-import path34 from "node:path";
+import path33 from "node:path";
 import { execFile as execFile2 } from "node:child_process";
 import { randomBytes } from "node:crypto";
 var REGISTRY2 = loadRegistry(registry_default);
@@ -60750,7 +52863,7 @@ async function reserveForCreate(store2, ref, rel, actor2) {
   if (store2.driver !== "fs" || reservationOff() || !actor2 || !numberedKey(rel)) return null;
   const { root, db, access } = store2.resolve(ref);
   if (access !== "editor" || !(await store2.fence(db)).writable) return null;
-  if (fs29.existsSync(path34.join(root, rel))) return null;
+  if (fs29.existsSync(path33.join(root, rel))) return null;
   return reserve(root, rel, actor2);
 }
 
@@ -60761,8 +52874,8 @@ var PROJECT = external_exports.string().describe('"org/project" \u2014 the proje
 var MILESTONE_STATUSES = ["planned", "in_progress", "delivered", "complete", "cancelled"];
 function safeRel(p) {
   const rel = String(p || "").replace(/^\.?\/+/, "").replace(/^project-state\//, "");
-  const norm = path35.posix.normalize(rel);
-  if (!rel || norm.startsWith("..") || path35.posix.isAbsolute(norm) || norm !== rel) throw new Error(`"${p}" is not a path inside the project`);
+  const norm = path34.posix.normalize(rel);
+  if (!rel || norm.startsWith("..") || path34.posix.isAbsolute(norm) || norm !== rel) throw new Error(`"${p}" is not a path inside the project`);
   if (EXCLUDE_DIRS.has(norm.split("/")[0]) || norm.split("/").some((s) => s.startsWith(".") && s !== ".index")) throw new Error(`"${p}" is not substrate`);
   if (norm.endsWith(".lock")) throw new Error("lockfiles are managed by the server");
   return norm;
@@ -60780,7 +52893,7 @@ async function resolveTarget(store2, ref, { path: p, kind, id }, { existing = fa
 var KIND = external_exports.string().optional().describe(`instead of path: the entity kind, e.g. "decision", "risk", "milestone" (see the project-state skill's kinds reference)`);
 var ID = external_exports.string().optional().describe('with kind: the entity id, e.g. "2026-09-26-pricing" or "R-07-vendor-delay"');
 function checkParses(rel, text) {
-  const ext = path35.extname(rel).toLowerCase();
+  const ext = path34.extname(rel).toLowerCase();
   if (ext === ".yaml" || ext === ".yml") yaml.load(text);
   else if (ext === ".json") JSON.parse(text);
   else if (ext === ".ndjson") {
@@ -60822,7 +52935,7 @@ function stampMeta(text, d, email3, isNew) {
 function stamp(rel, text, email3, isNew) {
   const now = (/* @__PURE__ */ new Date()).toISOString();
   const set4 = { last_modified: now, last_modified_by: email3, ...isNew ? { created: now, created_by: email3 } : {} };
-  const ext = path35.extname(rel).toLowerCase();
+  const ext = path34.extname(rel).toLowerCase();
   try {
     if (ext === ".yaml" || ext === ".yml") {
       const d = yaml.load(text);
@@ -60840,15 +52953,15 @@ function stamp(rel, text, email3, isNew) {
   return text;
 }
 function findMilestone(dir, id) {
-  const mdir = path35.join(dir, "milestones");
+  const mdir = path34.join(dir, "milestones");
   for (const f of fs30.existsSync(mdir) ? fs30.readdirSync(mdir) : []) {
     if (!f.endsWith(".yaml")) continue;
     try {
-      if (yaml.load(fs30.readFileSync(path35.join(mdir, f), "utf8"))?.id === id) return path35.join(mdir, f);
+      if (yaml.load(fs30.readFileSync(path34.join(mdir, f), "utf8"))?.id === id) return path34.join(mdir, f);
     } catch {
     }
   }
-  const direct = path35.join(mdir, `${id}.yaml`);
+  const direct = path34.join(mdir, `${id}.yaml`);
   return fs30.existsSync(direct) ? direct : null;
 }
 function registerWriteTools(server2, { store: store2, control, principal: principal2, wrap: wrap2 }) {
@@ -60889,7 +53002,7 @@ function registerWriteTools(server2, { store: store2, control, principal: princi
       fs30.writeFileSync(file2, patchYamlText(text, set4));
       const detail = [status !== void 0 && `status \u2192 ${status}`, percent_complete !== void 0 && `${percent_complete}%`].filter(Boolean).join(", ");
       appendActivity(dir, { actor: email3, event: "milestone.updated", id, detail });
-      return { id, status: status ?? cur.status, percent_complete: percent_complete ?? cur.percent_complete ?? null, path: path35.relative(dir, file2) };
+      return { id, status: status ?? cur.status, percent_complete: percent_complete ?? cur.percent_complete ?? null, path: path34.relative(dir, file2) };
     });
   })));
   server2.registerTool("kpi_reading", {
@@ -60898,7 +53011,7 @@ function registerWriteTools(server2, { store: store2, control, principal: princi
     inputSchema: { project: PROJECT, kpi: external_exports.string().describe('KPI id, e.g. "KPI-03-weekly-active-teams"'), value: external_exports.number(), date: external_exports.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(), note: external_exports.string().max(500).optional() },
     annotations: ACT
   }, wrap2("kpi_reading", async ({ project: project2, kpi, value, date: date5, note }) => w(project2, `kpi reading ${kpi}`, async (dir) => {
-    const file2 = path35.join(dir, "kpis", `${path35.basename(kpi)}.yaml`);
+    const file2 = path34.join(dir, "kpis", `${path34.basename(kpi)}.yaml`);
     if (!fs30.existsSync(file2)) throw new Error(`no KPI ${kpi}`);
     const d = date5 || (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
     return withLock(file2, email3, () => {
@@ -60908,7 +53021,7 @@ function registerWriteTools(server2, { store: store2, control, principal: princi
       history.push({ date: d, value, ...note ? { note } : {} });
       history.sort((a, b) => day3(a.date).localeCompare(day3(b.date)));
       Object.assign(doc, { history, current: value, as_of: d, last_modified: (/* @__PURE__ */ new Date()).toISOString(), last_modified_by: email3 });
-      fs30.writeFileSync(file2, emitFor(path35.relative(dir, file2), doc));
+      fs30.writeFileSync(file2, emitFor(path34.relative(dir, file2), doc));
       appendActivity(dir, { actor: email3, event: "kpi.reading.added", id: kpi, value, date: d });
       return { kpi, current: value, as_of: d, readings: history.length };
     });
@@ -60920,7 +53033,7 @@ function registerWriteTools(server2, { store: store2, control, principal: princi
     annotations: ACT
   }, wrap2("objective_status", async ({ project: project2, id, status, confidence }) => w(project2, `objective ${id}`, async (dir) => {
     if (status === void 0 && confidence === void 0) throw new Error("nothing to change");
-    const file2 = path35.join(dir, "objectives", `${path35.basename(id)}.yaml`);
+    const file2 = path34.join(dir, "objectives", `${path34.basename(id)}.yaml`);
     if (!fs30.existsSync(file2)) throw new Error(`no objective ${id}`);
     return withLock(file2, email3, () => {
       const set4 = { ...status ? { status } : {}, ...confidence != null ? { confidence } : {}, last_modified: (/* @__PURE__ */ new Date()).toISOString(), last_modified_by: email3 };
@@ -61030,13 +53143,13 @@ function registerWriteTools(server2, { store: store2, control, principal: princi
     checkParses(rel, content);
     const reservation = await reserveForCreate(store2, project2, rel, email3);
     return w(project2, `put ${rel}`, async (dir) => {
-      const abs = path35.join(dir, rel), exists = fs30.existsSync(abs);
+      const abs = path34.join(dir, rel), exists = fs30.existsSync(abs);
       if (exists) {
         const cur = sha256(fs30.readFileSync(abs));
         if (!base_sha256) throw new Error(`${rel} already exists; read it with get_entity and pass its sha256 as base_sha256 to replace it`);
         if (cur !== base_sha256) throw new Error(`${rel} has changed since you read it; read it again`);
       }
-      fs30.mkdirSync(path35.dirname(abs), { recursive: true });
+      fs30.mkdirSync(path34.dirname(abs), { recursive: true });
       fs30.writeFileSync(abs, stamp(rel, content, email3, !exists));
       return { path: rel, created: !exists, sha256: sha256(fs30.readFileSync(abs)), ...reservation ? { reserved: reservation.ref } : {} };
     });
@@ -61052,12 +53165,12 @@ function registerWriteTools(server2, { store: store2, control, principal: princi
       delete set4[k];
     }
     return w(project2, `patch ${rel}`, async (dir) => {
-      const abs = path35.join(dir, rel);
+      const abs = path34.join(dir, rel);
       if (!fs30.existsSync(abs)) throw new Error(`no file ${rel}`);
       const text = fs30.readFileSync(abs, "utf8");
       if (base_sha256 && sha256(Buffer.from(text)) !== base_sha256) throw new Error(`${rel} has changed since you read it; read it again`);
       const full = { ...set4, last_modified: (/* @__PURE__ */ new Date()).toISOString(), last_modified_by: email3 };
-      const ext = path35.extname(rel).toLowerCase();
+      const ext = path34.extname(rel).toLowerCase();
       const yamlNext = () => {
         const d = yaml.load(text);
         if (!metaStamped(d)) return patchYamlText(text, full, unset);
@@ -61080,7 +53193,7 @@ function registerWriteTools(server2, { store: store2, control, principal: princi
     const rel = await resolveTarget(store2, project2, { path: p, kind, id }, { existing: true });
     if (rel.startsWith("logs/")) throw new Error("logs are append-only");
     return w(project2, `delete ${rel}: ${reason}`, async (dir) => {
-      const abs = path35.join(dir, rel);
+      const abs = path34.join(dir, rel);
       if (!fs30.existsSync(abs)) throw new Error(`no file ${rel}`);
       if (sha256(fs30.readFileSync(abs)) !== base_sha256) throw new Error(`${rel} has changed since you read it; read it again`);
       fs30.rmSync(abs);
@@ -61122,14 +53235,26 @@ function registerWriteTools(server2, { store: store2, control, principal: princi
     const need = k.def.line_requires_one_of;
     if (need && !need.some((f) => own2[f] != null)) throw new Error(`a line in ${rel} needs one of ${need.join(", ")}`);
     return w(project2, `log ${rel}`, async (dir) => {
-      const abs = path35.join(dir, rel);
-      fs30.mkdirSync(path35.dirname(abs), { recursive: true });
+      const abs = path34.join(dir, rel);
+      fs30.mkdirSync(path34.dirname(abs), { recursive: true });
       const prev = fs30.existsSync(abs) ? fs30.readFileSync(abs, "utf8") : "";
       fs30.appendFileSync(abs, (prev && !prev.endsWith("\n") ? "\n" : "") + text + "\n");
       return { path: rel, logged: true, lines: prev.split("\n").filter((l) => l.trim()).length + 1 };
     });
   }));
 }
+
+// services/state-mcp/src/refusal.mjs
+var Refusal = class extends Error {
+  constructor(code, message, { operator = null, ...extra } = {}) {
+    super(message);
+    this.name = "Refusal";
+    this.code = code;
+    this.operator = operator;
+    Object.assign(this, extra);
+  }
+};
+var isRefusal = (err) => err instanceof Refusal || err && err.name === "Refusal" && typeof err.code === "string";
 
 // services/state-mcp/src/tools.mjs
 var pathForKind = (kind, id) => pathFor(REGISTRY, kind, id);
@@ -61140,7 +53265,10 @@ var MAX_RAW = 6e4;
 var MAX_LOG = 2e6;
 var REV = external_exports.number().int().min(0).optional().describe("Ignored by the server (pages use it to refresh after a change)");
 var result = (obj) => ({ content: [{ type: "text", text: JSON.stringify(obj, null, 2) }], structuredContent: obj });
-var fail = (err) => ({ isError: true, content: [{ type: "text", text: String(err?.message || err) }] });
+var fail = (err, principal2 = null) => {
+  const text = String(err?.message || err) + (isRefusal(err) && err.operator && principal2?.superadmin ? ` (${err.operator})` : "");
+  return isRefusal(err) ? { isError: true, content: [{ type: "text", text }], structuredContent: { error: text, code: err.code } } : { isError: true, content: [{ type: "text", text }] };
+};
 function summary(e) {
   const d = e.data || {};
   const out = { path: e.path, kind: e.kind, id: d.id ?? null, title: d.title ?? d.name ?? null, status: d.status ?? null };
@@ -61151,8 +53279,9 @@ function summary(e) {
   for (const f of ["owner", "severity", "likelihood", "impact", "percent_complete", "phase"]) if (d[f] != null && typeof d[f] !== "object") out[f] = d[f];
   return out;
 }
-function buildServer(store2, { audit, control, principal: principal2, transfer, registrars = [], readOnly: readOnly2 = false, exportOnly = false, onlyTools = null, surfaces = null } = {}) {
-  const server2 = new McpServer({ name: "project-state", version: "5.7.4" ? "5.7.4" : "0.1.0" }, {
+var CONTROL_PLANE_TOOLS = /* @__PURE__ */ new Set(["admin_member", "admin_access", "admin_org", "admin_token", "admin_chat", "admin_web", "admin_plan", "admin_claude", "scheduler_admin", "capability_request"]);
+function buildServer(store2, { audit, control, principal: principal2, transfer, registrars = [], readOnly: readOnly2 = false, exportOnly = false, onlyTools = null, surfaces = null, memo: memo2 = null, info = null } = {}) {
+  const server2 = new McpServer({ name: "project-state", version: "5.7.5" ? "5.7.5" : "0.1.0" }, {
     // The local server (the plugin's, over folders on this machine) and the cloud one share every tool but not their
     // rules: until 2026-09-28 the local one sent the cloud's text, telling Claude that only projects whose home is
     // "server" take writes, which is every project the local server does not serve.
@@ -61172,7 +53301,7 @@ function buildServer(store2, { audit, control, principal: principal2, transfer, 
   });
   if (readOnly2) {
     const register = server2.registerTool.bind(server2);
-    server2.registerTool = (name, def, fn) => def?.annotations?.readOnlyHint === true ? register(name, def, fn) : void 0;
+    server2.registerTool = (name, def, fn) => def?.annotations?.readOnlyHint === true || exportOnly && CONTROL_PLANE_TOOLS.has(name) ? register(name, def, fn) : void 0;
     if (exportOnly) {
       const readOnlyRegister = server2.registerTool;
       server2.registerTool = (name, def, fn) => name === "project_transfer" ? register(name, def, (args, extra) => args?.action === "download" ? fn(args, extra) : fail(new Error(`this server's licence has expired or does not verify, so it is read-only: only action "download" is available (asked for "${args?.action}")`))) : readOnlyRegister(name, def, fn);
@@ -61191,9 +53320,18 @@ function buildServer(store2, { audit, control, principal: principal2, transfer, 
       audit?.({ tool: name, args: brief(args), ok: true, ms: Date.now() - t0, email: extra?.authInfo?.extra?.email || principal2?.email, ...principal2?.service ? { token: principal2.service.id } : {} });
       return result(r);
     } catch (err) {
-      audit?.({ tool: name, args: brief(args), ok: false, error: String(err?.message || err), email: extra?.authInfo?.extra?.email || principal2?.email, ...principal2?.service ? { token: principal2.service.id } : {} });
-      return fail(err);
+      audit?.({ tool: name, args: brief(args), ok: false, error: String(err?.message || err), ...isRefusal(err) ? { code: err.code } : {}, email: extra?.authInfo?.extra?.email || principal2?.email, ...principal2?.service ? { token: principal2.service.id } : {} });
+      return fail(err, principal2);
     }
+  };
+  const UNLESS = external_exports.string().optional().describe("For dashboards that poll: the as_of from your last read of this screen. If the project has not changed since, the answer is just { unchanged: true } and nothing is recomputed");
+  const remember = memo2 && store2.driver !== "fs" && store2.lastRun;
+  const unlessChanged = (name, fn) => async (args) => {
+    if (!args.project || !store2.lastRun || !(args.unless_as_of || remember && name)) return fn(args);
+    const { project: project2, db, access } = store2.resolve(args.project);
+    const v3 = await store2.lastRun(db, project2), as_of = v3 instanceof Date ? v3.toISOString() : v3;
+    if (args.unless_as_of && as_of && String(as_of) === args.unless_as_of) return { project: args.project, as_of, unchanged: true };
+    return remember && name ? memo2.get(name, args, as_of, access, () => fn(args)) : fn(args);
   };
   server2.registerTool("project_list", {
     title: "List projects",
@@ -61203,43 +53341,50 @@ function buildServer(store2, { audit, control, principal: principal2, transfer, 
   }, wrap2("project_list", async () => {
     const note = store2.note?.(), projects = await store2.projects();
     const where = surfaces ? await surfaces(projects).catch(() => null) : null;
-    return { projects, ...where ? { surfaces: where } : {}, ...note ? { note } : {} };
+    return { projects, ...where ? { surfaces: where } : {}, ...note ? { note } : {}, console_build: consoleBuild() };
   }));
   server2.registerTool("project_overview", {
     title: "Project overview",
     description: "Manifest summary, current phase and health from state.json, and how many entities of each kind the project holds.",
     inputSchema: { project: PROJECT2 },
     annotations: READ
-  }, wrap2("project_overview", async ({ project: ref }) => {
+  }, wrap2("project_overview", unlessChanged("project_overview", async ({ project: ref }) => {
     const { project: project2, db } = store2.resolve(ref);
     const m = (await store2.entity(db, project2, "manifest.yaml"))?.data || {};
     const s = (await store2.entity(db, project2, "state.json"))?.data || {};
     const kinds = await db.collection("entities").aggregate([{ $match: { project: project2 } }, { $group: { _id: "$kind", n: { $sum: 1 } } }, { $sort: { n: -1 } }]).toArray();
+    const P2 = m.project || {}, ph = m.phases || {};
+    const loaded = Array.isArray(P2.packs_loaded) ? P2.packs_loaded : P2.packs_loaded ? [P2.packs_loaded] : null;
+    const v2dates = P2.start_date || P2.end_date || ph.anchor_date ? { start: P2.start_date ?? null, end: P2.end_date ?? null, anchor: ph.anchor_date ?? null } : null;
     return {
       project: ref,
       as_of: await store2.lastRun(db, project2),
       today: (/* @__PURE__ */ new Date()).toISOString().slice(0, 10),
-      name: m.project?.name ?? null,
-      description: m.project?.description ?? m.project?.summary ?? null,
-      pack: m.pack ?? m.active_pack ?? null,
-      dates: m.dates ?? null,
-      current_phase: s.current_phase ?? null,
-      phase_preset: s.phase_preset ?? null,
-      lifecycle: s.lifecycle ?? null,
+      name: P2.name ?? null,
+      long_name: P2.long_name ?? null,
+      description: P2.one_liner ?? P2.description ?? P2.summary ?? null,
+      kind: P2.kind ?? null,
+      packs: loaded,
+      pack: m.pack ?? m.active_pack ?? P2.kind ?? null,
+      dates: v2dates ?? m.dates ?? null,
+      current_phase: s.current_phase ?? ph.current_phase ?? null,
+      phase_preset: ph.preset ?? s.phase_preset ?? null,
+      lifecycle: s.lifecycle ?? ph.lifecycle ?? null,
+      timezone: m.automation?.timezone ?? null,
       health: s.health ?? null,
       counters: s.counters ?? null,
       entity_counts: Object.fromEntries(kinds.map((k) => [k._id, k.n]))
     };
-  }));
+  })));
   server2.registerTool("due_between", {
     title: "What is due in a date range",
     description: 'Everything due between two dates (inclusive): milestones ending or starting, open decisions needed, decision reviews, objective targets, steering-committee dates, and report deliverables from calendar-based reporting-matrix cadences. Also returns items already overdue, and lists matrix entries whose cadence cannot be computed from the calendar. For "this week", pass Monday to Sunday.',
     inputSchema: { project: PROJECT2, start: DATE, end: DATE, rev: REV },
     annotations: READ
-  }, wrap2("due_between", async ({ project: project2, start, end }) => {
+  }, wrap2("due_between", unlessChanged("due_between", async ({ project: project2, start, end }) => {
     if (start > end) throw new Error("start must be on or before end");
     return dueBetween(store2, project2, start, end);
-  }));
+  })));
   server2.registerTool("list_entities", {
     title: "List entities of a kind",
     description: "List entities of one kind with their key fields. Kinds come from the kind registry: milestone, decision, risk, objective, kpi, person, feedback, lesson, wiki-page, sc-meeting, change-log, change-order, event, outbox-card (draft metadata), content (documents and reports), plus capability kinds such as intel-signal or sred.experiment.",
@@ -61250,35 +53395,35 @@ function buildServer(store2, { audit, control, principal: principal2, transfer, 
       limit: external_exports.number().int().min(1).max(200).optional().describe("Default 50")
     },
     annotations: READ
-  }, wrap2("list_entities", async ({ project: ref, kind, status, limit }) => {
+  }, wrap2("list_entities", unlessChanged("list_entities", async ({ project: ref, kind, status, limit }) => {
     const { project: project2, db } = store2.resolve(ref);
     const rows = await store2.byKind(db, project2, kind, status ? { "data.status": status } : {});
     rows.sort((a, b) => a.path.localeCompare(b.path));
     const n = limit ?? 50;
     return { project: ref, kind, as_of: await store2.lastRun(db, project2), total: rows.length, returned: Math.min(n, rows.length), entities: rows.slice(0, n).map(summary) };
-  }));
+  })));
   server2.registerTool("get_entity", {
     title: "Read one entity",
     description: 'Read one substrate file by its path (as returned by other tools), e.g. "milestones/M03-foo.yaml", or by kind and id (e.g. kind "decision", id "2026-09-26-pricing"). Returns the raw text, the parsed fields and the sha256 to pass when replacing it. A file over 60,000 characters comes back in pieces: truncated is true and next_offset says where the next piece starts; pass it as offset to read on. An NDJSON log (logs/activity.ndjson) comes back as its lines; pass since to get only the lines from that time on.',
     inputSchema: { project: PROJECT2, path: external_exports.string().optional().describe("Path relative to project-state/"), kind: external_exports.string().optional().describe("instead of path: the entity kind"), id: external_exports.string().optional().describe("with kind: the entity id"), since: external_exports.string().regex(/^\d{4}-\d{2}-\d{2}/).optional().describe("for an NDJSON log: only lines whose ts is at or after this date or time"), offset: external_exports.number().int().min(0).optional().describe("for a file over 60,000 characters: where to start (next_offset from the previous piece)"), rev: REV },
     annotations: READ
-  }, wrap2("get_entity", async ({ project: ref, path: p, kind, id, since, offset = 0 }) => {
+  }, wrap2("get_entity", unlessChanged("get_entity", async ({ project: ref, path: p, kind, id, since, offset = 0 }) => {
     const { project: project2, db } = store2.resolve(ref);
-    let path39 = p;
-    if (!path39) {
+    let path38 = p;
+    if (!path38) {
       if (!kind) throw new Error("give a path, or a kind and an id");
       const hit = await db.collection("entities").findOne({ project: project2, kind, ...id ? { "data.id": String(id) } : {} }, { projection: { path: 1 } });
-      path39 = hit?.path || pathForKind(kind, id);
+      path38 = hit?.path || pathForKind(kind, id);
     }
-    const e = await store2.entity(db, project2, path39);
-    if (!e) throw new Error(`no entity at ${path39}`);
+    const e = await store2.entity(db, project2, path38);
+    if (!e) throw new Error(`no entity at ${path38}`);
     if (e.kind === "log-stream") return logStream(ref, db, project2, e, since);
     const raw = e.raw ?? null, len = (raw || "").length;
     let end = Math.min(len, offset + MAX_RAW);
     if (end < len && end > offset && /[\uD800-\uDBFF]/.test(raw[end - 1])) end--;
     const truncated = end < len;
-    return { project: ref, path: path39, kind: e.kind, as_of: await store2.lastRun(db, project2), sha256: e.sha256 ?? null, raw: raw == null ? null : raw.slice(offset, end), truncated, ...truncated ? { next_offset: end, length: len } : {}, ...offset ? {} : { data: e.data ?? null }, parse_error: e.parse_error ?? null };
-  }));
+    return { project: ref, path: path38, kind: e.kind, as_of: await store2.lastRun(db, project2), sha256: e.sha256 ?? null, raw: raw == null ? null : raw.slice(offset, end), truncated, ...truncated ? { next_offset: end, length: len } : {}, ...offset ? {} : { data: e.data ?? null }, parse_error: e.parse_error ?? null };
+  })));
   async function logStream(ref, db, project2, e, since) {
     const segs = await db.collection("log_events").find({ project: project2, stream: e.path }).sort({ seq: 1 }).toArray();
     const from = since ? Date.parse(since.length === 10 ? `${since}T00:00:00Z` : since) : null;
@@ -61299,13 +53444,14 @@ function buildServer(store2, { audit, control, principal: principal2, transfer, 
   server2.registerTool("recent_activity", {
     title: "Recent activity",
     description: "The most recent entries from the project activity log (logs/activity.ndjson), newest first.",
-    inputSchema: { project: PROJECT2, limit: external_exports.number().int().min(1).max(200).optional().describe("Default 30"), since: DATE.optional(), rev: REV },
+    inputSchema: { project: PROJECT2, limit: external_exports.number().int().min(1).max(200).optional().describe("Default 30"), since: DATE.optional(), rev: REV, unless_as_of: UNLESS },
     annotations: READ
-  }, wrap2("recent_activity", async ({ project: ref, limit, since }) => {
+  }, wrap2("recent_activity", unlessChanged("recent_activity", async ({ project: ref, limit, since }) => {
     const { project: project2, db } = store2.resolve(ref);
-    const segs = await db.collection("log_events").find({ project: project2, stream: "logs/activity.ndjson" }).sort({ seq: -1 }).limit(1e3).toArray();
+    const want = limit ?? 30;
+    const segs = db.collection("log_events").find({ project: project2, stream: "logs/activity.ndjson" }, { projection: { raw: 1, _id: 0 }, batchSize: want + 20 }).sort({ seq: -1 }).limit(1e3);
     const events = [];
-    for (const s of segs) {
+    for await (const s of segs) {
       if (!s.raw) continue;
       let e;
       try {
@@ -61316,10 +53462,10 @@ function buildServer(store2, { audit, control, principal: principal2, transfer, 
       const ts = e.ts || e.timestamp || "";
       if (since && ts.slice(0, 10) < since) break;
       events.push({ ts, actor: e.actor ?? null, event: e.event ?? e.action ?? null, id: e.id ?? e.entity_id ?? null, summary: e.summary ?? e.detail ?? e.note ?? null });
-      if (events.length >= (limit ?? 30)) break;
+      if (events.length >= want) break;
     }
     return { project: ref, as_of: await store2.lastRun(db, project2), events };
-  }));
+  })));
   const TODAY = DATE.optional().describe("Treat this date as today (YYYY-MM-DD); defaults to the server date");
   const views = [
     ["view_today", "Today screen", "Everything the Today screen shows: this week's due items, overdue items, open decisions, recent activity, the outbox queue and the inbox count.", viewToday],
@@ -61332,8 +53478,8 @@ function buildServer(store2, { audit, control, principal: principal2, transfer, 
   for (const [name, title, description, fn] of views) {
     server2.registerTool(
       name,
-      { title, description, inputSchema: { project: PROJECT2, today: TODAY, rev: REV }, annotations: READ },
-      wrap2(name, async ({ project: project2, today }) => fn(store2, project2, today))
+      { title, description, inputSchema: { project: PROJECT2, today: TODAY, rev: REV, unless_as_of: UNLESS }, annotations: READ },
+      wrap2(name, unlessChanged(name, async ({ project: project2, today }) => fn(store2, project2, today)))
     );
   }
   const P = { project: PROJECT2 };
@@ -61342,7 +53488,6 @@ function buildServer(store2, { audit, control, principal: principal2, transfer, 
     ["view_intel", "Entity intelligence", "Scored intelligence for milestones, risks, decisions or lessons: severity, exposure, what we see, how to act. Same computation as the app.", { project: PROJECT2, kind: external_exports.enum(["milestones", "risks", "decisions", "lessons"]) }, ({ project: project2, kind }) => viewIntel(store2, project2, kind)],
     ["view_queue", "Sign-off queue", "Everything leaving the project, by lane: queued, approved, dismissed, sent, with type, expiry and an excerpt.", P, ({ project: project2 }) => viewQueue(store2, project2)],
     ["view_costs", "Costing", "AI run costs: totals, by skill, by source, by day, and the recent run log.", P, ({ project: project2 }) => viewCosts(store2, project2)],
-    ["view_scoreboard", "Promise scoreboard", "How well the project keeps its five promises (reporting as a byproduct, one truth, configured not coded, outcomes tied to outputs, auditable) over a window.", { project: PROJECT2, days: external_exports.number().int().min(7).max(365).optional().describe("Window in days, default 90") }, ({ project: project2, days: days2 }) => viewScoreboard(store2, project2, days2 ?? 90)],
     ["view_team", "Team", "People grouped by organisation with role, bio and links.", P, ({ project: project2 }) => viewTeam(store2, project2)],
     ["view_wiki", "Wiki", "Wiki pages (title, tags, parent, excerpt) and wiki health: coverage, orphans, wanted and stale pages.", P, ({ project: project2 }) => viewWiki(store2, project2)],
     ["view_wiki_page", "Wiki page", "One wiki page with its body and the pages and entities that link to it.", { project: PROJECT2, slug: external_exports.string() }, ({ project: project2, slug }) => viewWikiPage(store2, project2, slug)],
@@ -61396,31 +53541,32 @@ function buildServer(store2, { audit, control, principal: principal2, transfer, 
     }],
     ["view_capability", "Capability glance", "A capability's at-a-glance data, computed by the capability's own builder: sred, intel, intel-competitive, intel-battlecards, intel-map, tender, portfolio or research.", { project: PROJECT2, capability: external_exports.enum(["sred", "intel", "intel-competitive", "intel-battlecards", "intel-map", "tender", "portfolio", "research"]), today: TODAY }, ({ project: project2, capability, today }) => capabilityGlance(store2, project2, capability, today)]
   ];
-  for (const [name, title, description, inputSchema, fn] of more) server2.registerTool(name, { title, description, inputSchema: { ...inputSchema, rev: REV }, annotations: READ }, wrap2(name, fn));
+  const NOT_REMEMBERED = /* @__PURE__ */ new Set(["view_inputs"]);
+  for (const [name, title, description, inputSchema, fn] of more) server2.registerTool(name, { title, description, inputSchema: { ...inputSchema, rev: REV, unless_as_of: UNLESS }, annotations: READ }, wrap2(name, unlessChanged(NOT_REMEMBERED.has(name) ? null : name, fn)));
   registerWriteTools(server2, { store: store2, control, principal: principal2, wrap: wrap2 });
-  for (const reg of registrars) reg(server2, { control, principal: principal2, wrap: wrap2, transfer, store: store2, surfaces });
+  for (const reg of registrars) reg(server2, { control, principal: principal2, wrap: wrap2, transfer, store: store2, surfaces, info });
   return server2;
 }
 
 // services/state-mcp/src/tools-portfolio.mjs
 import fs31 from "node:fs";
 import os5 from "node:os";
-import path36 from "node:path";
+import path35 from "node:path";
 import { execFile as execFile3 } from "node:child_process";
-import { fileURLToPath as fileURLToPath3 } from "node:url";
-var HERE3 = path36.dirname(fileURLToPath3(import.meta.url));
+import { fileURLToPath as fileURLToPath4 } from "node:url";
+var HERE4 = path35.dirname(fileURLToPath4(import.meta.url));
 var LIVE = ["active", "paused", "closing"];
 var CLOSED = ["resolved", "dismissed"];
 function template() {
-  const dirs = [process.env.PROJECT_STATE_CAPABILITIES_DIR, path36.join(HERE3, "..", "capabilities"), path36.join(HERE3, "..", "..", "..", "capabilities"), path36.join(HERE3, "..", "vendor")].filter(Boolean);
+  const dirs = [process.env.PROJECT_STATE_CAPABILITIES_DIR, path35.join(HERE4, "..", "capabilities"), path35.join(HERE4, "..", "..", "..", "capabilities"), path35.join(HERE4, "..", "vendor")].filter(Boolean);
   for (const d of dirs) {
-    const f = path36.join(d, "portfolio", "templates", "inbox-proposal.md");
+    const f = path35.join(d, "portfolio", "templates", "inbox-proposal.md");
     if (fs31.existsSync(f)) return fs31.readFileSync(f, "utf8");
   }
   throw new Error("the portfolio capability's inbox-proposal template was not found (capabilities/portfolio/templates/inbox-proposal.md)");
 }
 function collector() {
-  for (const f of [path36.join(HERE3, "..", "..", "..", "capabilities", "portfolio", "skills", "portfolio-collector", "scripts", "collect.py"), path36.join(HERE3, "..", "vendor", "portfolio", "collector", "collect.py")]) if (fs31.existsSync(f)) return f;
+  for (const f of [path35.join(HERE4, "..", "..", "..", "capabilities", "portfolio", "skills", "portfolio-collector", "scripts", "collect.py"), path35.join(HERE4, "..", "vendor", "portfolio", "collector", "collect.py")]) if (fs31.existsSync(f)) return f;
   throw new Error("the portfolio collector was not found (capabilities/portfolio/skills/portfolio-collector/scripts/collect.py)");
 }
 var python = (args, env) => new Promise((resolve, reject) => execFile3(
@@ -61448,8 +53594,8 @@ function memberRef(store2, pfRoot, row) {
   if (loc.type === "server") return { why: `member ${row.id} lives in the cloud (${loc.ref}); drop through the Project State connector` };
   if (loc.ref) hit = served.find((f) => f.ref === loc.ref);
   else if (typeof loc.path === "string" && loc.path) {
-    const abs = path36.resolve(pfRoot, loc.path);
-    hit = served.find((f) => f.root === abs || path36.dirname(f.root) === abs);
+    const abs = path35.resolve(pfRoot, loc.path);
+    hit = served.find((f) => f.root === abs || path35.dirname(f.root) === abs);
   }
   hit ||= served.find((f) => f.name === row.id);
   if (!hit) return { why: `member ${row.id} is not among the projects this server serves (the workspace registry, within the portfolio's workspace_root)` };
@@ -61528,14 +53674,14 @@ function registerPortfolioTools(server2, { store: store2, control, principal: pr
       proposal: { kind: as, body: proposal.trim() }
     });
     await write(store2, target.ref, { email: email3, label: `portfolio proposal ${fid}`, drop: { path: rel, op: "add" } }, async (dir) => {
-      const abs = path36.join(dir, rel);
+      const abs = path35.join(dir, rel);
       if (fs31.existsSync(abs)) throw new Error(`${target.ref} already has ${rel}; the portfolio never re-drops a finding`);
-      fs31.mkdirSync(path36.dirname(abs), { recursive: true });
+      fs31.mkdirSync(path35.dirname(abs), { recursive: true });
       fs31.writeFileSync(abs, text, { flag: "wx" });
     });
     try {
       const done = await write(store2, ref, { email: email3, label: `promote ${fid} to ${mid}`, L: kanban_lib_exports }, async (dir) => {
-        const abs = path36.join(dir, fe.path);
+        const abs = path35.join(dir, fe.path);
         const cur = yaml.load(fs31.readFileSync(abs, "utf8")) || {};
         const became = [...cur.became || [], { member: mid, entity: rel, at, kind: "proposal-dropped" }];
         fs31.writeFileSync(abs, patchYamlText(fs31.readFileSync(abs, "utf8"), { status: "promoted", became, last_modified: at, last_modified_by: email3 }));
@@ -61545,7 +53691,7 @@ function registerPortfolioTools(server2, { store: store2, control, principal: pr
       return { ...done.result, as_of: done.as_of, changed: done.changed, warnings: done.warnings };
     } catch (err) {
       await write(store2, target.ref, { email: email3, label: `take back portfolio proposal ${fid}`, drop: { path: rel, op: "remove" } }, async (dir) => {
-        fs31.rmSync(path36.join(dir, rel), { force: true });
+        fs31.rmSync(path35.join(dir, rel), { force: true });
       }).catch(() => {
       });
       throw err;
@@ -61582,8 +53728,8 @@ function registerPortfolioTools(server2, { store: store2, control, principal: pr
       }
     }
     for (const p of await store2.projects()) if (p.project.startsWith(`${org}/`) && p.project !== ref && !rows.some((r) => r.ref === p.project)) rows.push({ ref: p.project, name: p.name, home: p.home });
-    const tmp = fs31.mkdtempSync(path36.join(os5.tmpdir(), "ps-collect-"));
-    const reg = path36.join(tmp, "registry.json");
+    const tmp = fs31.mkdtempSync(path35.join(os5.tmpdir(), "ps-collect-"));
+    const reg = path35.join(tmp, "registry.json");
     fs31.writeFileSync(reg, JSON.stringify({ projects: [], cloud: { ok: true, projects: rows } }));
     const core3 = !!await paid(org);
     try {
@@ -61668,9 +53814,9 @@ var entitlementTools = ({ key } = {}) => (server2, { store: store2, control, pri
 // services/state-mcp/src/surfaces.mjs
 import fs33 from "node:fs";
 import os6 from "node:os";
-import path37 from "node:path";
-var SNAPSHOT_DIR = path37.join(os6.homedir(), ".project-state", "snapshots");
-var SNAPSHOT_INDEX = path37.join(SNAPSHOT_DIR, "index.json");
+import path36 from "node:path";
+var SNAPSHOT_DIR = path36.join(os6.homedir(), ".project-state", "snapshots");
+var SNAPSHOT_INDEX = path36.join(SNAPSHOT_DIR, "index.json");
 var KANBAN_URL = "http://localhost:3355";
 var readIndex = (file2) => {
   try {
@@ -61702,7 +53848,7 @@ function localSurfaces(rows, { index = SNAPSHOT_INDEX } = {}) {
 }
 
 // services/state-mcp/src/local.mjs
-if (!process.env.PROJECT_STATE_CAPABILITIES_DIR && process.env.CLAUDE_PLUGIN_ROOT) process.env.PROJECT_STATE_CAPABILITIES_DIR = path38.join(process.env.CLAUDE_PLUGIN_ROOT, "capabilities");
+if (!process.env.PROJECT_STATE_CAPABILITIES_DIR && process.env.CLAUDE_PLUGIN_ROOT) process.env.PROJECT_STATE_CAPABILITIES_DIR = path37.join(process.env.CLAUDE_PLUGIN_ROOT, "capabilities");
 var argv = process.argv.slice(2);
 var i2 = argv.indexOf("--root");
 var store = await new FsStore(i2 >= 0 ? { root: argv[i2 + 1] } : {}).connect();

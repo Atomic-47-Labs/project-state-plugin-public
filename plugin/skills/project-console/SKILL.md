@@ -116,10 +116,14 @@ per page: its `key` in the org's links, file, title, description and the exact t
    registered for the org so every member's `whoami` lists them. If `surfaces.orgs[].pages` already
    lists pages for the org, this is an **update**: each page is republished to the URL it already
    has, so links people saved keep working. Go on only on a clear yes.
-3. **Make the pages.** Run `node <this skill's folder>/pages/make.mjs <scratchpad>/ps-pages`. It
-   writes one file per manifest entry and prints the publish list (key, file, title, description,
-   tools). Read `console.html` in full before the first publish: every other page is the same file
-   with its title, description and boot line changed.
+3. **Make the pages.** Run `node <this skill's folder>/pages/make.mjs <scratchpad>/ps-pages
+   --connector-url <url>`, with `<url>` exactly the `surfaces.connector.url` from step 1's `whoami`
+   (the org's own server: `https://cloud.project-state.app/mcp` for the cloud, the customer's host
+   for a customer-run server). The pages name it to anyone who has not added the connector yet; left
+   out, they name the cloud, which sends a customer's people to the wrong server. It writes one file
+   per manifest entry and prints the publish list (key, file, title, description, tools). Read
+   `console.html` in full before the first publish: every other page is the same file with its title,
+   description, boot line and connector address changed.
 4. **Publish each page.** Use the Artifact tool once per entry, with:
    - `file_path`: the entry's file; `title` and `description` from the entry;
    - `capabilities`: `{"mcp":{"servers":[{"server":"Project State","tools":<the entry's tools>}]}}`;
@@ -130,7 +134,11 @@ per page: its `key` in the org's links, file, title, description and the exact t
    word. Never change a page or its capabilities to get it through.
 5. **Register.** Call `admin_org` `action: "links"` for the org, with `links` an object (not a
    string) of every key and URL. A connector whose `admin_org` has no `links` action, or rejects an
-   object, has a stale tool list: say so and suggest a fresh session.
+   object, has a stale tool list: say so and suggest a fresh session. The server records the Console
+   build it serves with the link: the Console page and the server's own Console (`/console`) are one
+   Console only while their builds match, and the org's Admin → Claude tab shows "same as the server"
+   or "republish needed". Publish from the plugin the server hands out (Admin → Claude → Skills), whose
+   Console page is the server's own build; a page published from an older plugin says it is out of date.
 6. **Check.** Call `whoami`. The org's `pages` must list every key from the manifest, the Console
    first, with no `note`.
 7. **Hand over.** Give the Console link and say what is left for them:

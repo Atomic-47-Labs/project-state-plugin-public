@@ -2,6 +2,8 @@ plugin:
   id: "intel"
   name: "Intel — ecosystem intelligence capability"
   version: "1.2.3"
+  # one sentence for a buyer (Admin → Capabilities; admin_capability returns it as `pitch`)
+  pitch: "Know what competitors are doing. Sourced, dated claims become battlecards and a weekly brief your sales team can use."
   type: capability
   description: |
     Teaches a project to hold its competitive and ecosystem intelligence natively:

@@ -505,11 +505,11 @@ footer .disclaim{color:var(--ink-3); font-size:12.5px}
   // ── tiles ───────────────────────────────────────────────────────────────
   var high = D.findings.filter(function (f) { return f.severity === 'high'; }).length;
   var med = D.findings.filter(function (f) { return f.severity === 'medium'; }).length;
-  var withEv = D.entities.ex.filter(function (e) { return e.evidence_records.length > 0; }).length;
+  var withEv = D.entities.ex.filter(function (e) { return e.evidence_records.length > 0 || e.logCount > 0; }).length;
   var stale = D.entities.ex.filter(function (e) { return e.status !== 'complete' && (e.evidenceGap === null || e.evidenceGap > 14); }).length;
   var tiles = [
     { k: 'Section E · uncertainties', v: D.entities.tu.length, s: D.chains.filter(function (c) { return c.state === 'broken'; }).length + ' with no experiment' },
-    { k: 'Section F · experiments', v: D.entities.ex.length, s: withEv + ' of ' + D.entities.ex.length + ' cite evidence' + (stale ? ' · ' + stale + ' going stale' : ''), tone: stale ? 'warn' : '' },
+    { k: 'Section F · experiments', v: D.entities.ex.length, s: withEv + ' of ' + D.entities.ex.length + ' have evidence' + (stale ? ' · ' + stale + ' going stale' : ''), tone: stale ? 'warn' : '' },
     { k: 'Section G · advancements', v: D.entities.adv.length, s: D.entities.adv.length === 0 ? 'nothing claimed yet' : 'recorded', tone: D.entities.adv.length === 0 ? 'crit' : 'ok' },
     { k: 'Evidence entries', v: D.totals.evidenceEntries, s: D.totals.backfilled + ' back-filled, disclosed' },
     { k: 'Recorded effort', v: D.totals.recordedDays.toFixed(1), unit: 'days', s: D.effort ? 'floor estimate, not timesheets' : 'from entity records', tone: 'warn' },
@@ -570,7 +570,7 @@ footer .disclaim{color:var(--ink-3); font-size:12.5px}
       d.textContent = e.evidenceGap === null ? 'no log entry'
         : (e.status === 'complete' ? 'last evidence ' + e.lastEvidence : e.evidenceGap + 'd since evidence');
       r2.appendChild(d);
-      r2.appendChild(el('span', 'meta', '· ' + e.evidence_records.length + ' records'));
+      r2.appendChild(el('span', 'meta', '· ' + e.logCount + ' log · ' + e.evidence_records.length + ' records'));
       if (e.days) r2.appendChild(el('span', 'meta', '· ' + e.days.toFixed(1) + 'd'));
     } else if (e.kind === 'tu') {
       r2.appendChild(el('span', 'meta', e.logCount + ' log entries'));
