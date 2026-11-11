@@ -450,6 +450,8 @@ def read_member(run: Run, m: dict, src) -> dict:
     decisions = read_member_dir(src, "decisions")
     people = read_member_dir(src, "people")
     cursors = read_member_dir(src, "harvest/cursors")
+    objectives = read_member_dir(src, "objectives")
+    kpis = read_member_dir(src, "kpis")
     docs_index = parse_yaml(src.text("documents/index.yaml"), "documents/index.yaml") or {}
     docs = docs_index.get("docs") or docs_index.get("entries") or []
     since = run.now - dt.timedelta(days=run.activity_window)
@@ -457,6 +459,7 @@ def read_member(run: Run, m: dict, src) -> dict:
     caps = manifest.get("capabilities") or {}
     return dict(manifest=manifest, state=state, project=proj, milestones=milestones, risks=risks,
                 decisions=decisions, people=people, cursors=cursors, docs=docs, activity=activity,
+                objectives=objectives, kpis=kpis,
                 capabilities=[k for k, v in caps.items() if isinstance(v, dict) and v.get("enabled") is not False],
                 packs=proj.get("packs_loaded") or [], via=src.via)
 
@@ -571,6 +574,19 @@ def build_snapshot(run: Run, m: dict, rev: str | None, r: dict) -> dict:
                  for d in r["docs"] if str(d.get("triage_state") or "") == "dismissed"]
     untriaged = sum(1 for d in r["docs"] if str(d.get("status") or "") == "inbox" and str(d.get("triage_state") or "unprocessed") == "unprocessed")
 
+    obj_rows = [dict(id=o["id"], title=o.get("title"), status=str(o.get("status") or "") or None,
+                     target_date=str(parse_date(o.get("target_date")) or "") or None, confidence=o.get("confidence"),
+                     horizon=o.get("horizon"), owner=o.get("owner"), milestones=o.get("milestones") or [],
+                     key_results=o.get("key_results") or [], path=path) for path, o in r.get("objectives") or []]
+    kpi_rows = []
+    for path, k in r.get("kpis") or []:
+        hist = [h for h in (k.get("history") or []) if isinstance(h, dict) and h.get("value") is not None]
+        kpi_rows.append(dict(id=k["id"], metric=k.get("metric") or k.get("title") or k.get("name"), unit=k.get("unit"),
+                             baseline=k.get("baseline"), target=k.get("target"), current=k.get("current"),
+                             previous=(hist[-2]["value"] if len(hist) > 1 else None), direction=k.get("direction"),
+                             as_of=str(parse_date(k.get("as_of")) or "") or None, delivers_to=k.get("delivers_to"), path=path))
+    budget = r["manifest"].get("budget")
+
     snap = {
         "kind": "portfolio-snapshot",
         "member_id": m["id"],
@@ -598,6 +614,9 @@ def build_snapshot(run: Run, m: dict, rev: str | None, r: dict) -> dict:
                       f"events_{run.activity_window}d": len(acts)},
         "harvest": {"delegated_to_portfolio": [], "surfaces": surfaces,
                      "inbox": {"untriaged": untriaged, "dismissed_30d": len(dismissed), "dismissed_items": dismissed}},
+        **({"objectives": {"total": len(obj_rows), "by_status": dict(Counter(o["status"] or "unset" for o in obj_rows)), "rows": obj_rows}} if obj_rows else {}),
+        **({"kpis": kpi_rows} if kpi_rows else {}),
+        **({"budget": budget} if isinstance(budget, dict) and budget else {}),   # the member's own manifest block, verbatim
         "health": r["state"].get("health") or {},
         "gaps": [f"no owner on {x['id']}" for x in ms_rows if not x["owner"]][:5],
     }
@@ -612,6 +631,108 @@ def build_snapshot(run: Run, m: dict, rev: str | None, r: dict) -> dict:
     return snap
 
 
+# ── identity and stage (spec Addendum A.3, A.4) ───────────────────────────────
+STAGES = ("hopper", "propose", "build", "release", "closed")
+_STAGE_WORDS = (("propose", r"propos|define|discover|plan|prepar|initiat|loi|intake|scop|pursuit|concept"),
+                ("release", r"releas|launch|deliver|deploy|rollout|handover|closeout|close|sustain|operate"))
+
+
+def member_stage(m: dict, s: dict | None) -> dict:
+    """Where a member sits on the portfolio map's horizontal axis. Declared on the member row wins; else read from
+    the registry status and the member's own phase name. Always says which."""
+    d = (m.get("declared") or {}) if isinstance(m.get("declared"), dict) else {}
+    if d.get("stage") in STAGES:
+        return dict(stage=d["stage"], basis="declared")
+    st = m.get("status")
+    if st == "proposed":
+        return dict(stage="hopper", basis="registry-status")
+    if st in ("closed", "retired"):
+        return dict(stage="closed", basis="registry-status")
+    phase = str(((s or {}).get("project") or {}).get("current_phase") or "").lower()
+    for stage, pat in _STAGE_WORDS:
+        if re.search(pat, phase):
+            return dict(stage=stage, basis="phase-name")
+    return dict(stage="build", basis="phase-name" if phase else "default")
+
+
+def name_key(nm: str) -> str:
+    """A person's name as a key: no title in front, no degree or note behind ("Dr. Jennifer Boger", "Sai Vanga, Ph.D.",
+    "Darrell (field contact)")."""
+    t = re.sub(r"\([^)]*\)", "", str(nm))
+    t = re.sub(r"^\s*(dr|mr|mrs|ms|prof)\.?\s+", "", t, flags=re.I).split(",")[0]
+    return slug(t) or slug(str(nm))
+
+
+class Identity:
+    """One person, however each member writes them. Order: the portfolio's own portfolio/people-aliases.yaml
+    (declared), then the name on the member's people file, then the text itself. An owner written as several
+    people ("A + B", "A & B", "A, B", "A / B") is split; a parenthesis is a note, not a person."""
+
+    def __init__(self, run: Run, raw: dict[str, dict]):
+        self.alias, self.names, self.how, self.seen = {}, {}, {}, defaultdict(set)
+        doc = yload(run.ps / "portfolio" / "people-aliases.yaml") or {}
+        for row in doc.get("people") or []:
+            if not isinstance(row, dict) or not row.get("id"):
+                continue
+            key = slug(str(row["id"]))
+            self.names[key] = row.get("name") or self.names.get(key)
+            for a in [row["id"], row.get("name"), *(row.get("aliases") or [])]:
+                if a:
+                    self.alias[slug(str(a))] = key
+        self.files = {}   # (member, person id) → name on the people file
+        for mid, r in raw.items():
+            for _, pp in r.get("people") or []:
+                nm = pp.get("full_name") or pp.get("name")
+                if nm:
+                    self.files[(mid, str(pp["id"]))] = str(nm)
+
+    def _one(self, member: str, text: str) -> str:
+        k = slug(text)
+        if k in self.alias:
+            key, how = self.alias[k], "declared"
+        elif (member, text) in self.files:
+            nm = self.files[(member, text)]
+            nk = name_key(nm)
+            key = self.alias.get(slug(nm), self.alias.get(nk, nk)); how = "declared" if (slug(nm) in self.alias or nk in self.alias) else "inferred-from-name"
+            self.names.setdefault(key, nm)
+        else:
+            key, how = k, "as-written"
+            if not re.fullmatch(r"[a-z0-9-]+", text):
+                self.names.setdefault(key, text)
+        self.seen[key].add(text)
+        rank = ("as-written", "inferred-from-name", "declared")
+        if rank.index(how) > rank.index(self.how.get(key, "as-written")) or key not in self.how:
+            self.how[key] = how
+        return key
+
+    def resolve(self, member: str, owner) -> list[str]:
+        if not owner or not str(owner).strip():
+            return []
+        text = str(owner).strip()
+        if slug(text) in self.alias or (member, text) in self.files:
+            return [self._one(member, text)]
+        # "A (role) — what they do; B (role) — …": drop the notes, then split the people
+        parts = []
+        for chunk in re.sub(r"\([^)]*\)", "", text).split(";"):
+            chunk = re.split(r"\s+[—–-]\s+|:", chunk, maxsplit=1)[0]
+            parts += [p.strip() for p in re.split(r"\s*(?:\+|&|/|,|\band\b)\s*", chunk) if p.strip()]
+        out = []
+        for p in parts or [text]:
+            k = self._one(member, p)
+            if k and k not in out:
+                out.append(k)
+        return out
+
+    def name(self, key: str) -> str | None:
+        return self.names.get(key)
+
+    def basis(self, key: str) -> str:
+        return self.how.get(key, "as-written")
+
+    def written_as(self, key: str) -> list[str]:
+        return sorted(self.seen.get(key) or [])
+
+
 # ── index ────────────────────────────────────────────────────────────────────
 def compile_index(run: Run, members: list[dict], latest: dict[str, dict], raw: dict[str, dict]) -> dict:
     """latest: member_id -> snapshot; raw: member_id -> the read_member() bundle."""
@@ -622,10 +743,14 @@ def compile_index(run: Run, members: list[dict], latest: dict[str, dict], raw: d
         for t in tlist or []:
             tags[str(t).lower()].append(dict(member=member, kind=kind, id=eid))
 
+    who = Identity(run, raw)
+    commitments = defaultdict(list)   # canonical person ("" = no owner recorded) → dated, open milestones
+
     for m in members:
         mid = m["id"]; s = latest.get(mid); r = raw.get(mid)
         row = dict(member=mid, name=m.get("name"), status=m.get("status"), member_kind=m.get("member_kind"),
-                   priority=m.get("priority"), owner=m.get("owner"), tags=m.get("tags") or [], added=str(m.get("added") or ""))
+                   priority=m.get("priority"), owner=m.get("owner"), tags=m.get("tags") or [], added=str(m.get("added") or ""),
+                   stage=member_stage(m, s), **({"declared": m["declared"]} if isinstance(m.get("declared"), dict) else {}))
         if s:
             row.update(current_phase=s["project"]["current_phase"], milestones=f"{s['milestones']['complete']}/{s['milestones']['total']}",
                        at_risk=s["milestones"]["at_risk"] + s["milestones"]["blocked"], open_risks=s["risks"]["open"],
@@ -639,12 +764,32 @@ def compile_index(run: Run, members: list[dict], latest: dict[str, dict], raw: d
         tag(mid, "member", mid, m.get("tags"))
         if not r:
             continue
+        live = m.get("status") in ACTIVE_STATUSES
         for path, ms in r["milestones"]:
+            owner = ms.get("owner_person") or ms.get("owner")
+            owners = who.resolve(mid, owner)
+            pe = parse_date(ms.get("planned_end"))
+            st = str(ms.get("status") or "planned")
             idx["milestones"].append(dict(member=mid, id=ms["id"], path=path, title=ms.get("title"), status=ms.get("status"),
-                                          planned_end=str(parse_date(ms.get("planned_end")) or "") or None,
-                                          percent_complete=ms.get("percent_complete"), owner=ms.get("owner_person") or ms.get("owner"),
+                                          planned_end=str(pe or "") or None,
+                                          percent_complete=ms.get("percent_complete"), owner=owner, owners=owners,
                                           tags=ms.get("tags") or []))
             tag(mid, "milestone", ms["id"], ms.get("tags"))
+            if live and pe and st not in DONE_MILESTONE and st not in CANCELLED_MILESTONE:
+                c = dict(member=mid, ref=ms["id"], path=path, title=ms.get("title"), date=str(pe), status=st,
+                         percent_complete=ms.get("percent_complete"), overdue=pe < run.today)
+                for o in owners or [""]:
+                    commitments[o].append(c)
+        for path, o in r.get("objectives") or []:
+            idx["objectives"].append(dict(member=mid, id=o["id"], path=path, title=o.get("title"), status=o.get("status"),
+                                          horizon=o.get("horizon"), target_date=str(parse_date(o.get("target_date")) or "") or None,
+                                          confidence=o.get("confidence"), owner=o.get("owner"), milestones=o.get("milestones") or [],
+                                          key_results=o.get("key_results") or []))
+        for path, k in r.get("kpis") or []:
+            idx["kpis"].append(dict(member=mid, id=k["id"], path=path, metric=k.get("metric") or k.get("title") or k.get("name"),
+                                    unit=k.get("unit"), baseline=k.get("baseline"), target=k.get("target"), current=k.get("current"),
+                                    direction=k.get("direction"), as_of=str(parse_date(k.get("as_of")) or "") or None,
+                                    delivers_to=k.get("delivers_to")))
         for path, rk in r["risks"]:
             idx["risks"].append(dict(member=mid, id=rk["id"], path=path, title=rk.get("title"), status=rk.get("status"),
                                      score=risk_score(rk), owner=rk.get("owner"), last_reviewed=str(parse_date(rk.get("last_reviewed")) or "") or None,
@@ -667,26 +812,37 @@ def compile_index(run: Run, members: list[dict], latest: dict[str, dict], raw: d
             for p in s["people"]:
                 idx["people_raw"].append((mid, p, s))
 
-    # people: one row per person across members
+    # people: one row per PERSON across members. The same person is often written differently in two members
+    # (david-olsson-worksona / david-olsson) or as free text on a milestone ("Allan Wong + Jen Boger"); Identity
+    # joins them and every row says how (Addendum A.3). `commitments` is every dated, open milestone they own.
     people = defaultdict(lambda: dict(members=[], next_90d=0))
     for mid, p, s in idx.pop("people_raw", []):
         owned = [d for d in s["deadlines"] if d.get("owner") == p["id"]]
-        people[p["id"]]["members"].append(dict(member=mid, path=p.get("path"), role=p.get("role"),
+        for key in who.resolve(mid, p["id"]) or [p["id"]]:
+            if any(x["member"] == mid and x["id"] == p["id"] for x in people[key]["members"]):
+                continue
+            people[key]["members"].append(dict(member=mid, id=p["id"], path=p.get("path"), role=p.get("role"),
                                                in_flight=p.get("in_flight_milestones") or [],
                                                owned_deadlines=[d["ref"] for d in owned]))
-        people[p["id"]]["next_90d"] += len(owned)
-    idx["people"] = [dict(person=k, **v) for k, v in sorted(people.items())]
+    horizon = run.today + dt.timedelta(days=run.deadline_window)
+    for key, rows in commitments.items():
+        rows.sort(key=lambda c: (c["date"], c["member"], c["ref"]))
+        people[key]["commitments"] = rows
+        people[key]["next_90d"] = sum(1 for c in rows if not c["overdue"] and parse_date(c["date"]) <= horizon)
+        people[key]["overdue"] = sum(1 for c in rows if c["overdue"])
+    idx["people"] = [dict(person=k or None, name=who.name(k) if k else None, basis=who.basis(k) if k else None,
+                          written_as=who.written_as(k) if k else [], **v) for k, v in sorted(people.items())]
     idx["deadlines"].sort(key=lambda x: x["date"])
     idx["activity"].sort(key=lambda x: str(x.get("ts")))
     idx["tags"] = [dict(tag=k, count=len(v), entities=v) for k, v in sorted(tags.items(), key=lambda kv: (-len(kv[1]), kv[0]))]
 
     stamp = dict(compiled_at=iso(run.now), from_collect=iso(run.now))
-    for kind in ("members", "milestones", "risks", "decisions", "people", "deadlines", "documents", "tags"):
+    for kind in ("members", "milestones", "risks", "decisions", "people", "deadlines", "documents", "tags", "objectives", "kpis"):
         run.write(f"portfolio/index/{kind}.yaml", f"# portfolio/index/{kind}.yaml — DERIVED by portfolio-collector. Do not edit.\n"
                   + ydump(dict(**stamp, rows=idx[kind])))
     run.write(f"portfolio/index/activity-{run.activity_window}d.ndjson",
               "".join(json.dumps(a, default=str) + "\n" for a in idx["activity"]))
-    counts = {k: len(idx[k]) for k in ("members", "milestones", "risks", "decisions", "people", "deadlines", "documents", "tags", "activity")}
+    counts = {k: len(idx[k]) for k in ("members", "milestones", "risks", "decisions", "people", "deadlines", "documents", "tags", "objectives", "kpis", "activity")}
     run.log("portfolio.index.compiled", f"index compiled: " + ", ".join(f"{v} {k}" for k, v in counts.items()), counts)
     return dict(counts=counts, idx=idx)
 
@@ -1022,6 +1178,15 @@ def main(argv=None) -> int:
     except Exception as e:  # the report is derived; a render failure must not fail the collect
         print(f"warn: at-a-glance render failed: {e}", file=sys.stderr)
 
+    # computed findings (spec Addendum A.5): the rules in check_findings.py, written to the same append-only ledger
+    computed = {}
+    if not core:
+        try:
+            from check_findings import run_rules
+            computed = run_rules(run, members, latest, index["idx"], ydump, yload)
+        except Exception as e:  # derived; a rule failure must not fail the collect
+            print(f"warn: computed findings failed: {e}", file=sys.stderr)
+
     findings = [f for _, f in read_dir(run.ps, "portfolio/findings")]
     if args.week and not core:
         rel = f"portfolio/reports/week-{run.today}.md"
@@ -1106,7 +1271,7 @@ def main(argv=None) -> int:
 
     run.close()
     out = dict(portfolio=str(run.ps), as_of=str(run.today), dry_run=args.dry_run, core=core, **({"skipped": PAID} if core else {}), members=run.summary,
-               checks=checks, index=index["counts"], discovered=proposed_new, writes=len(run.writes), events=len(run.events))
+               checks=checks, index=index["counts"], findings=computed, discovered=proposed_new, writes=len(run.writes), events=len(run.events))
     if args.json:
         print(json.dumps(out, indent=2, default=str))
     else:

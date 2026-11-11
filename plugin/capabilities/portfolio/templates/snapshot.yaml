@@ -59,5 +59,10 @@ harvest:
     dismissed_30d: 0
     dismissed_items: []           # [{doc, surface, contact, keywords, dismissed}] — the residue (spec §6.6)
 
+# ── Outcomes and money (spec Addendum A.2) — present only when the member carries them.
+# objectives: { total: 0, by_status: {}, rows: [] }   # [{id, title, status, target_date, confidence, horizon, owner, milestones, key_results, path}]
+# kpis: []                        # [{id, metric, unit, baseline, target, current, previous, direction, as_of, delivers_to, path}]
+# budget: {}                      # the member manifest's own budget: block, verbatim
+
 health: {}                        # the member's state.json health block, verbatim, if present
 gaps: []                          # the member's own gaps read, if computable; else empty

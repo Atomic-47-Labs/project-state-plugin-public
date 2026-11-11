@@ -33,3 +33,11 @@ Composed with the core validator by `project-state validate`; may fail only reco
     `portfolio.finding.promoted`. Any other is a failure — the portfolio never writes into a member.
 
 Report findings plainly; fix nothing silently.
+
+**1.1 (spec Addendum A).** `type` also accepts `computed`; a computed finding carries `rule`, `key` and
+`logged_by: portfolio-check`, and `last_observation` is a lifecycle field. Its evidence rows carry `member` and
+`ref`; `path` is the member file when there is one and absent when the evidence is the portfolio's own member
+row (`funding-lapse` cites `portfolio/members/<id>.yaml#declared.funding`). A member row's optional `declared`
+block: `value` 1..5, `stage` and `thesis_fit` in their enums, `funding[].lapses` a date. Warn, never fail, on a
+`portfolio/people-aliases.yaml` alias that names two people.
+

@@ -29,7 +29,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _research import Facility, esc, is_fixture, model, page, to_date  # noqa: E402
 
-Q_CHIP = {"open": "", "answered": "ok", "aging": "warn", "stale": "crit", "reopened": "crit", "dropped": ""}
+Q_CHIP = {"open": "", "evidence": "acc", "answered": "ok", "aging": "warn", "stale": "crit", "reopened": "crit", "dropped": ""}
 
 CSS = """
 .mandate{border-top:2px solid var(--ink);padding-top:14px;margin-top:8px}

@@ -33,7 +33,7 @@ from _research import (EPISTEMIC, TERMINAL, TIERS, Facility, esc, family, is_fix
 
 STATUS_ORDER = ["standing", "in-progress", "locked", "draft", "closed-negative", "complete"]
 STATUS_CHIP = {"standing": "acc", "in-progress": "ok", "locked": "ok", "draft": "warn", "closed-negative": "solid", "complete": "solid", "killed": ""}
-Q_CHIP = {"open": "", "answered": "ok", "aging": "warn", "stale": "crit", "reopened": "crit", "dropped": ""}
+Q_CHIP = {"open": "", "evidence": "acc", "answered": "ok", "aging": "warn", "stale": "crit", "reopened": "crit", "dropped": ""}
 TIER_VAR = {"primary": "--t-primary", "secondary": "--t-secondary", "tertiary": "--t-tertiary", "speculative": "--t-spec"}
 
 FAMILIES = [  # bottom-up stacking order in the spine, with the legend label

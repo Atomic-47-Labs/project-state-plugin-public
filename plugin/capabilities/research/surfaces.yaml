@@ -1,7 +1,7 @@
 capability: research
 label: Research
 description: Question-driven research held natively — mandates (the questions and the contract for answering them), steps, append-only findings graded on tier, confidence, epistemic status and independence, challenges raised before anything ships, longlist candidates and change records. Bounded mandates answer and complete; standing mandates never complete and report what changed.
-version: 0.1.0
+version: 0.1.1
 entities:
 - kind: research-mandate
   label: Mandates
@@ -199,7 +199,7 @@ enablement:
   defaults:
     pack: research-default
     defaults: {primary_source_min_ratio: 0.5, deliverable_format: html, citation_style: inline}
-    half_lives_days: {statistic: 365, market: 365, organisation: 365, offering: 270, pricing: 90, programme: 180, regulation: 180, technology: 270, event: 60, literature: 730, method: 1095}
+    half_lives_days: {statistic: 365, market: 365, organisation: 365, offering: 270, pricing: 90, programme: 180, regulation: 180, technology: 270, event: 60, literature: 730, method: 1095, record: 3650}
     walk: {budget_seconds: 14400, max_actions: 40, barren_run: 3}
     learning: {path: research/learned, share_calibration: true}
     crossings: {intel: auto}
@@ -212,6 +212,7 @@ enablement:
   - research/changes
   - research/runs
   - research/topics
+  - research/answers
   - research/reports
   - research/learned
   - research/agenda.yaml

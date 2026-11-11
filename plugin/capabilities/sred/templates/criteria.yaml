@@ -24,6 +24,14 @@ candidate_uncertainty_areas:
        standard practice not establish?]
     linked_milestones: []    # milestones/workstreams whose work falls in this area
     linked_tus: []           # populated as TUs are declared
+    # Theme placement (Addendum D) — set by the monthly theme review, confirmed by the PL.
+    # Where the FIELD's practice stands, never how new the work is to us.
+    evolution: ~             # genesis | custom | product | commodity
+    stage_position: ~        # early | mid | late
+    evolution_why: ~         # the cited reason: an entity id, an evidence entry, a public source
+    theme_status: active     # active | achieved | routine (the field caught up)
+    placed_on: ~             # the review that set this placement
+    placed_by: ~
 
 declared_routine:
   # Explicitly NOT candidates for this project — keeps capture honest and focused.
@@ -50,6 +58,11 @@ harvester_hints:
     channels: []             # channels where frontier work is discussed
   gdocs:
     folders: []              # drive folders for working docs
+
+clarifications: []
+  # Added, never rewritten (Addendum F): {date, by, about, text}. about is lens | standard_practice |
+  # routine | hints | evidence | area:<id>. Each is logged as sred.criteria.clarified. A change to an
+  # area, a placement or the routine list is a criteria change instead (sred.criteria.updated).
 
 review:
   refresh_cadence: quarterly # the quarterly log review nudges a criteria refresh

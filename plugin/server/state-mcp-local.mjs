@@ -1099,11 +1099,11 @@ var require_util = __commonJS({
       return false;
     }
     exports.schemaHasRules = schemaHasRules;
-    function schemaHasRulesButRef(schema3, RULES) {
+    function schemaHasRulesButRef(schema3, RULES2) {
       if (typeof schema3 == "boolean")
         return !schema3;
       for (const key in schema3)
-        if (key !== "$ref" && RULES.all[key])
+        if (key !== "$ref" && RULES2.all[key])
           return true;
       return false;
     }
@@ -2497,17 +2497,17 @@ var require_validate = __commonJS({
     }
     function schemaKeywords(it, types3, typeErrors, errsCount) {
       const { gen, schema: schema3, data, allErrors, opts, self } = it;
-      const { RULES } = self;
-      if (schema3.$ref && (opts.ignoreKeywordsWithRef || !(0, util_1.schemaHasRulesButRef)(schema3, RULES))) {
-        gen.block(() => keywordCode(it, "$ref", RULES.all.$ref.definition));
+      const { RULES: RULES2 } = self;
+      if (schema3.$ref && (opts.ignoreKeywordsWithRef || !(0, util_1.schemaHasRulesButRef)(schema3, RULES2))) {
+        gen.block(() => keywordCode(it, "$ref", RULES2.all.$ref.definition));
         return;
       }
       if (!opts.jtd)
         checkStrictTypes(it, types3);
       gen.block(() => {
-        for (const group of RULES.rules)
+        for (const group of RULES2.rules)
           groupKeywords(group);
-        groupKeywords(RULES.post);
+        groupKeywords(RULES2.post);
       });
       function groupKeywords(group) {
         if (!(0, applicability_1.shouldUseGroup)(schema3, group))
@@ -3263,8 +3263,8 @@ var require_utils = __commonJS({
       }
       return ind;
     }
-    function removeDotSegments(path38) {
-      let input2 = path38;
+    function removeDotSegments(path39) {
+      let input2 = path39;
       const output2 = [];
       let nextSlash = -1;
       let len = 0;
@@ -3337,6 +3337,37 @@ var require_utils = __commonJS({
         }
       }
       return output2.join("");
+    }
+    function removeDotSegmentsRelative(path39) {
+      if (path39 === "" || path39[0] === "/") {
+        return removeDotSegments(path39);
+      }
+      const segments = path39.split("/");
+      const last = segments.length - 1;
+      const output2 = [];
+      let trailingDirectory = false;
+      for (let i3 = 0; i3 <= last; i3++) {
+        const segment = segments[i3];
+        if (segment === "." || segment === "..") {
+          if (segment === "..") {
+            if (output2.length !== 0 && output2[output2.length - 1] !== "..") {
+              output2.pop();
+            } else {
+              output2.push("..");
+            }
+          }
+          trailingDirectory = i3 === last;
+        } else {
+          output2.push(segment);
+        }
+      }
+      if (trailingDirectory && output2[output2.length - 1] !== "..") {
+        output2.push("");
+      }
+      if (output2.length === 0 || output2[0] === "" || output2[0].includes(":")) {
+        output2.unshift(".");
+      }
+      return output2.join("/");
     }
     var HOST_DELIMS = { "@": "%40", "/": "%2F", "?": "%3F", "#": "%23", ":": "%3A" };
     var HOST_DELIM_RE = /[@/?#:]/g;
@@ -3598,6 +3629,7 @@ var require_utils = __commonJS({
       encodeFragment,
       escapePreservingEscapes,
       removeDotSegments,
+      removeDotSegmentsRelative,
       isIPv4,
       isUUID,
       normalizeIPv6,
@@ -3673,8 +3705,8 @@ var require_schemes = __commonJS({
       }
       if (wsComponent.resourceName) {
         const queryIndex = wsComponent.resourceName.indexOf("?");
-        const path38 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
-        wsComponent.path = path38 && path38 !== "/" ? path38 : void 0;
+        const path39 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
+        wsComponent.path = path39 && path39 !== "/" ? path39 : void 0;
         wsComponent.query = queryIndex === -1 ? void 0 : wsComponent.resourceName.slice(queryIndex + 1);
         wsComponent.resourceName = void 0;
       }
@@ -3821,16 +3853,18 @@ var require_schemes = __commonJS({
 var require_fast_uri = __commonJS({
   "services/state-mcp/node_modules/fast-uri/index.js"(exports, module) {
     "use strict";
-    var { normalizeIPv6, removeDotSegments, recomposeAuthority, normalizePercentEncoding, normalizePathEncoding, serializePathEncoding, normalizeQueryFragmentEncoding, encodeQuery, encodeFragment, reescapeHostDelimiters, isIPv4, nonSimpleDomain } = require_utils();
+    var { normalizeIPv6, removeDotSegments, removeDotSegmentsRelative, recomposeAuthority, normalizePercentEncoding, normalizePathEncoding, serializePathEncoding, normalizeQueryFragmentEncoding, encodeQuery, encodeFragment, reescapeHostDelimiters, isIPv4, nonSimpleDomain } = require_utils();
     var { SCHEMES, getSchemeHandler } = require_schemes();
     var VALID_SCHEME = /^[A-Za-z][A-Za-z0-9+.-]*$/u;
     var MALFORMED_SCHEME_ERROR = "URI scheme is malformed.";
-    function decodeValidScheme(scheme) {
-      const decodedScheme = unescape(String(scheme));
-      if (!VALID_SCHEME.test(decodedScheme)) {
+    var MALFORMED_HOST_ERROR = "URI host is malformed.";
+    var FORBIDDEN_DOMAIN_HOST_CHARACTER = /[\0-\x20"#/:<>?@[\\\]^`{|}\x7F]/u;
+    function validateScheme(scheme) {
+      const stringScheme = String(scheme);
+      if (!VALID_SCHEME.test(stringScheme)) {
         throw new TypeError(MALFORMED_SCHEME_ERROR);
       }
-      return decodedScheme;
+      return stringScheme;
     }
     function normalize(uri, options) {
       if (typeof uri === "string") {
@@ -3867,6 +3901,9 @@ var require_fast_uri = __commonJS({
       const resolvedSchemeHandler = getSchemeHandler(options && options.scheme || resolved.scheme);
       const resolvedHost = resolved.host;
       const resolvedHostIsIP = resolvedHost !== void 0 && resolvedHost !== "" && (isIPv4(resolvedHost) || normalizeIPv6(resolvedHost).isIPV6);
+      if (hasForbiddenDomainHost(resolved, options || {}, resolvedSchemeHandler, resolvedHostIsIP)) {
+        throw new Error(MALFORMED_HOST_ERROR);
+      }
       canonicalizeHost(resolved, options || {}, resolvedSchemeHandler, resolvedHostIsIP);
       const encodedASCIIHost = resolvedHost && resolvedHost.indexOf("%") !== -1 && !new RegExp("\\P{ASCII}", "u").test(resolvedHost);
       if (resolved.error && !encodedASCIIHost) {
@@ -3908,14 +3945,15 @@ var require_fast_uri = __commonJS({
             if (relative.path[0] === "/") {
               target.path = removeDotSegments(relative.path);
             } else {
-              if ((base.userinfo !== void 0 || base.host !== void 0 || base.port !== void 0) && !base.path) {
+              const baseHasAuthority = base.userinfo !== void 0 || base.host !== void 0 || base.port !== void 0;
+              if (baseHasAuthority && !base.path) {
                 target.path = "/" + relative.path;
               } else if (!base.path) {
                 target.path = relative.path;
               } else {
                 target.path = base.path.slice(0, base.path.lastIndexOf("/") + 1) + relative.path;
               }
-              target.path = removeDotSegments(target.path);
+              target.path = base.scheme === void 0 && !baseHasAuthority && target.path[0] !== "/" ? removeDotSegmentsRelative(target.path) : removeDotSegments(target.path);
             }
             target.query = relative.query;
           }
@@ -3953,12 +3991,13 @@ var require_fast_uri = __commonJS({
       const options = Object.assign({}, opts);
       const uriTokens = [];
       if (component.scheme) {
-        component.scheme = decodeValidScheme(component.scheme);
+        component.scheme = validateScheme(component.scheme);
       }
       const schemeHandler = getSchemeHandler(options.scheme || component.scheme);
       if (schemeHandler && schemeHandler.serialize) schemeHandler.serialize(component, options);
       const hasAuthority = component.userinfo !== void 0 || component.host !== void 0 || component.port !== void 0;
-      const pathNoScheme = !options.skipEscape && component.scheme === void 0 && !hasAuthority;
+      const schemelessReference = (component.scheme === void 0 || options.reference === "suffix") && !hasAuthority;
+      const pathNoScheme = !options.skipEscape && schemelessReference;
       if (component.path !== void 0) {
         if (!options.skipEscape) {
           component.path = serializePathEncoding(component.path, pathNoScheme);
@@ -3967,7 +4006,7 @@ var require_fast_uri = __commonJS({
         }
       }
       if (options.reference !== "suffix" && component.scheme) {
-        component.scheme = decodeValidScheme(component.scheme);
+        component.scheme = validateScheme(component.scheme);
         uriTokens.push(component.scheme, ":");
       }
       const authority = recomposeAuthority(component);
@@ -3983,9 +4022,9 @@ var require_fast_uri = __commonJS({
       if (component.path !== void 0) {
         let s = component.path;
         if (!options.absolutePath && (!schemeHandler || !schemeHandler.absolutePath)) {
-          s = removeDotSegments(s);
+          s = schemelessReference && s[0] !== "/" ? removeDotSegmentsRelative(s) : removeDotSegments(s);
         }
-        if (pathNoScheme) {
+        if (schemelessReference) {
           s = serializePathEncoding(s, true);
         }
         if (authority === void 0 && s[0] === "/" && s[1] === "/") {
@@ -4032,15 +4071,33 @@ var require_fast_uri = __commonJS({
       return hasMalformedPercentEncoding(matches2[3]) || host !== void 0 && !isIPLiteral(host) && hasMalformedPercentEncoding(host) || hasMalformedPercentEncoding(matches2[6]) || hasMalformedPercentEncoding(matches2[7]) || hasMalformedPercentEncoding(matches2[8]);
     }
     function canonicalizeHost(parsed, options, schemeHandler, isIP) {
+      if (hasForbiddenDomainHost(parsed, options, schemeHandler, isIP)) {
+        parsed.error = parsed.error || MALFORMED_HOST_ERROR;
+        return true;
+      }
       if (!options.unicodeSupport && (!schemeHandler || !schemeHandler.unicodeSupport) && parsed.host && !isIPLiteral(parsed.host) && (options.domainHost || schemeHandler && schemeHandler.domainHost) && isIP === false && nonSimpleDomain(parsed.host)) {
+        let url2;
         try {
-          parsed.host = new URL("http://" + parsed.host).hostname;
+          url2 = new URL("http://" + parsed.host);
         } catch (e) {
           parsed.error = parsed.error || "Host's domain name can not be converted to ASCII: " + e;
           return true;
         }
+        if (!isHostOnlyURL(url2)) {
+          parsed.error = parsed.error || MALFORMED_HOST_ERROR;
+          return true;
+        }
+        parsed.host = url2.hostname;
       }
       return false;
+    }
+    function hasForbiddenDomainHost(parsed, options, schemeHandler, isIP) {
+      return Boolean(
+        parsed.host && isIP === false && !isIPLiteral(parsed.host) && (options.domainHost || schemeHandler && schemeHandler.domainHost) && FORBIDDEN_DOMAIN_HOST_CHARACTER.test(parsed.host)
+      );
+    }
+    function isHostOnlyURL(url2) {
+      return url2.username === "" && url2.password === "" && url2.port === "" && url2.pathname === "/" && url2.search === "" && url2.hash === "" && url2.hostname !== "";
     }
     function parseWithStatus(uri, opts) {
       const options = Object.assign({}, opts);
@@ -4096,9 +4153,8 @@ var require_fast_uri = __commonJS({
         parsed.query = matches2[7];
         parsed.fragment = matches2[8];
         if (parsed.scheme !== void 0) {
-          const decodedScheme = unescape(parsed.scheme);
-          if (VALID_SCHEME.test(decodedScheme)) {
-            parsed.scheme = decodedScheme.toLowerCase();
+          if (VALID_SCHEME.test(parsed.scheme)) {
+            parsed.scheme = parsed.scheme.toLowerCase();
           } else {
             parsed.error = parsed.error || MALFORMED_SCHEME_ERROR;
             malformedScheme = true;
@@ -4126,7 +4182,7 @@ var require_fast_uri = __commonJS({
             malformedIPLiteral = hasIPLiteralBracket && (!bracketedIPLiteral || ipv6result.error === true);
             parsed.host = isIP ? ipv6result.host : ipv6result.host.toLowerCase();
             if (malformedIPLiteral) {
-              parsed.error = parsed.error || "URI host is malformed.";
+              parsed.error = parsed.error || MALFORMED_HOST_ERROR;
               malformedAuthorityOrPort = true;
             }
           } else {
@@ -4154,7 +4210,7 @@ var require_fast_uri = __commonJS({
           if (!isIP) {
             host = normalizePercentEncoding(host.toLowerCase());
           }
-          parsed.host = reescapeHostDelimiters(host, isIP);
+          parsed.host = isIP || options.scheme !== "null" ? reescapeHostDelimiters(host, isIP) : host;
         }
         if (!schemeHandler || schemeHandler && !schemeHandler.skipNormalize) {
           if (parsed.path) {
@@ -4606,10 +4662,10 @@ var require_core = __commonJS({
       }
       // Remove keyword
       removeKeyword(keyword) {
-        const { RULES } = this;
-        delete RULES.keywords[keyword];
-        delete RULES.all[keyword];
-        for (const group of RULES.rules) {
+        const { RULES: RULES2 } = this;
+        delete RULES2.keywords[keyword];
+        delete RULES2.all[keyword];
+        for (const group of RULES2.rules) {
           const i3 = group.rules.findIndex((rule) => rule.keyword === keyword);
           if (i3 >= 0)
             group.rules.splice(i3, 1);
@@ -4777,9 +4833,9 @@ var require_core = __commonJS({
     }
     var KEYWORD_NAME = /^[a-z_$][a-z0-9_$:-]*$/i;
     function checkKeyword(keyword, def) {
-      const { RULES } = this;
+      const { RULES: RULES2 } = this;
       (0, util_1.eachItem)(keyword, (kwd) => {
-        if (RULES.keywords[kwd])
+        if (RULES2.keywords[kwd])
           throw new Error(`Keyword ${kwd} is already defined`);
         if (!KEYWORD_NAME.test(kwd))
           throw new Error(`Keyword ${kwd} has invalid name`);
@@ -4795,13 +4851,13 @@ var require_core = __commonJS({
       const post = definition === null || definition === void 0 ? void 0 : definition.post;
       if (dataType && post)
         throw new Error('keyword with "post" flag cannot have "type"');
-      const { RULES } = this;
-      let ruleGroup = post ? RULES.post : RULES.rules.find(({ type: t }) => t === dataType);
+      const { RULES: RULES2 } = this;
+      let ruleGroup = post ? RULES2.post : RULES2.rules.find(({ type: t }) => t === dataType);
       if (!ruleGroup) {
         ruleGroup = { type: dataType, rules: [] };
-        RULES.rules.push(ruleGroup);
+        RULES2.rules.push(ruleGroup);
       }
-      RULES.keywords[keyword] = true;
+      RULES2.keywords[keyword] = true;
       if (!definition)
         return;
       const rule = {
@@ -4816,7 +4872,7 @@ var require_core = __commonJS({
         addBeforeRule.call(this, ruleGroup, rule, definition.before);
       else
         ruleGroup.rules.push(rule);
-      RULES.all[keyword] = rule;
+      RULES2.all[keyword] = rule;
       (_a3 = definition.implements) === null || _a3 === void 0 ? void 0 : _a3.forEach((kwd) => this.addKeyword(kwd));
     }
     function addBeforeRule(ruleGroup, rule, before) {
@@ -6966,8 +7022,8 @@ var require_formats = __commonJS({
         return false;
       const year = +matches2[1];
       const month = +matches2[2];
-      const day3 = +matches2[3];
-      return month >= 1 && month <= 12 && day3 >= 1 && day3 <= (month === 2 && isLeapYear(year) ? 29 : DAYS[month]);
+      const day4 = +matches2[3];
+      return month >= 1 && month <= 12 && day4 >= 1 && day4 <= (month === 2 && isLeapYear(year) ? 29 : DAYS[month]);
     }
     function compareDate(d1, d2) {
       if (!(d1 && d2))
@@ -7201,7 +7257,7 @@ var require_dist = __commonJS({
 });
 
 // services/state-mcp/src/local.mjs
-import path37 from "node:path";
+import path38 from "node:path";
 
 // services/state-mcp/node_modules/@modelcontextprotocol/sdk/dist/esm/server/stdio.js
 import process2 from "node:process";
@@ -7857,6 +7913,7 @@ __export(util_exports, {
   required: () => required,
   safeExtend: () => safeExtend,
   shallowClone: () => shallowClone,
+  sizeCaps: () => sizeCaps,
   slugify: () => slugify,
   stringifyPrimitive: () => stringifyPrimitive,
   toZod: () => toZod,
@@ -8022,10 +8079,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema3) {
   return mergeDefs(schema3._zod.def);
 }
-function getElementAtPath(obj, path38) {
-  if (!path38)
+function getElementAtPath(obj, path39) {
+  if (!path39)
     return obj;
-  return path38.reduce((acc, key) => acc?.[key], obj);
+  return path39.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -8365,16 +8422,28 @@ function explicitlyAborted(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path38, issues) {
+function prefixIssues(path39, issues) {
   return issues.map((iss) => {
     var _a3;
     (_a3 = iss).path ?? (_a3.path = []);
-    iss.path.unshift(path38);
+    iss.path.unshift(path39);
     return iss;
   });
 }
 function unwrapMessage(message) {
   return typeof message === "string" ? message : message?.message;
+}
+function sizeCaps(defChecks) {
+  const caps = [];
+  for (const ch of defChecks ?? []) {
+    const d = ch._zod.def;
+    if (!/_(length|size)$|_equals$/.test(d.check))
+      break;
+    const max = d.maximum ?? d.length ?? d.size;
+    if (max >= 0)
+      caps.push([max, ch]);
+  }
+  return caps;
 }
 function attachSchema(issues, start, inst) {
   var _a3;
@@ -8819,16 +8888,16 @@ function flattenError(error62, mapper = (issue2) => issue2.message) {
 }
 function formatError(error62, mapper = (issue2) => issue2.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error63, path38 = []) => {
+  const processError = (error63, path39 = []) => {
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path38, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path39, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path38, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path39, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path38, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path39, ...issue2.path]);
       } else {
-        const fullpath = [...path38, ...issue2.path];
+        const fullpath = [...path39, ...issue2.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue2));
         } else {
@@ -8867,17 +8936,17 @@ function formatError(error62, mapper = (issue2) => issue2.message) {
 }
 function treeifyError(error62, mapper = (issue2) => issue2.message) {
   const result2 = { errors: [] };
-  const processError = (error63, path38 = []) => {
+  const processError = (error63, path39 = []) => {
     var _a3;
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path38, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path39, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path38, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path39, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path38, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path39, ...issue2.path]);
       } else {
-        const fullpath = [...path38, ...issue2.path];
+        const fullpath = [...path39, ...issue2.path];
         if (fullpath.length === 0) {
           result2.errors.push(mapper(issue2));
           continue;
@@ -8916,8 +8985,8 @@ function treeifyError(error62, mapper = (issue2) => issue2.message) {
 }
 function toDotPath(_path) {
   const segs = [];
-  const path38 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path38) {
+  const path39 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+  for (const seg of path39) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -9796,7 +9865,7 @@ ${content.join("\n")}
 var version = {
   major: 4,
   minor: 6,
-  patch: 5
+  patch: 7
 };
 
 // services/state-mcp/node_modules/zod/v4/core/schemas.js
@@ -10552,6 +10621,31 @@ var $ZodDate = /* @__PURE__ */ $constructor("$ZodDate", (inst, def) => {
     return payload;
   };
 });
+function capSize(inst, size) {
+  const caps = sizeCaps(inst._zod.def.checks);
+  if (!caps.length)
+    return;
+  const cap = Math.min(...caps.map((c) => c[0]));
+  const parse4 = inst._zod.parse;
+  inst._zod.parse = (payload, ctx) => {
+    const n = size(payload.value);
+    if (n > cap && !ctx?.skipChecks && ctx?.direction !== "backward") {
+      for (const [max, ch] of sizeCaps(inst._zod.def.checks)) {
+        if (n > max && ch._zod.def.when(payload)) {
+          const start = payload.issues.length;
+          ch._zod.check(payload);
+          payload.issues[start].continue = false;
+          attachSchema(payload.issues, start, inst);
+          return payload;
+        }
+      }
+    }
+    return parse4(payload, ctx);
+  };
+}
+var arraySize = (input2) => Array.isArray(input2) ? input2.length : -1;
+var mapSize = (input2) => input2 instanceof Map ? input2.size : -1;
+var setSize = (input2) => input2 instanceof Set ? input2.size : -1;
 function handleArrayResult(result2, final, index) {
   if (result2.issues.length) {
     final.issues.push(...prefixIssues(index, result2.issues));
@@ -10595,6 +10689,7 @@ var $ZodArray = /* @__PURE__ */ $constructor("$ZodArray", (inst, def) => {
     }
     return payload;
   };
+  capSize(inst, arraySize);
 });
 function handlePropertyResult(result2, final, key, input2, optin, optout) {
   const isPresent = key in input2;
@@ -11551,6 +11646,7 @@ var $ZodMap = /* @__PURE__ */ $constructor("$ZodMap", (inst, def) => {
       return Promise.all(proms).then(() => payload);
     return payload;
   };
+  capSize(inst, mapSize);
 });
 function handleMapResult(keyResult, valueResult, final, key, input2, inst, ctx) {
   if (keyResult.issues.length) {
@@ -11617,6 +11713,7 @@ var $ZodSet = /* @__PURE__ */ $constructor("$ZodSet", (inst, def) => {
       return Promise.all(proms).then(() => payload);
     return payload;
   };
+  capSize(inst, setSize);
 });
 function handleSetResult(result2, final) {
   if (result2.issues.length) {
@@ -17876,8 +17973,8 @@ var error43 = () => {
       case "not_multiple_of":
         return `N\xFAmero inv\xE1lido: deve ser m\xFAltiplo de ${issue2.divisor}`;
       case "unrecognized_keys": {
-        const plural2 = issue2.keys.length > 1 ? "s" : "";
-        return `Chave${plural2} inv\xE1lida${plural2}: ${joinValues(issue2.keys, ", ")}`;
+        const plural3 = issue2.keys.length > 1 ? "s" : "";
+        return `Chave${plural3} inv\xE1lida${plural3}: ${joinValues(issue2.keys, ", ")}`;
       }
       case "invalid_key":
         return `Entrada inv\xE1lida n${translateOriginWithArticle(issue2.origin, "definite")}`;
@@ -18021,8 +18118,8 @@ var error44 = () => {
       case "not_multiple_of":
         return `N\xFAmero inv\xE1lido: deve ser m\xFAltiplo de ${issue2.divisor}`;
       case "unrecognized_keys": {
-        const plural2 = issue2.keys.length > 1 ? "s" : "";
-        return `Chave${plural2} inv\xE1lida${plural2}: ${joinValues(issue2.keys, ", ")}`;
+        const plural3 = issue2.keys.length > 1 ? "s" : "";
+        return `Chave${plural3} inv\xE1lida${plural3}: ${joinValues(issue2.keys, ", ")}`;
       }
       case "invalid_key":
         return `Entrada inv\xE1lida n${translateOriginWithArticle(issue2.origin, "definite")}`;
@@ -21147,9 +21244,15 @@ function generateNullableCheck(doc, ctx, schema3, accessor, buildsValue = true) 
   doc.write(`}`);
   return outputVar;
 }
+function generateSizeGate(doc, schema3, size) {
+  for (const [max, check2] of sizeCaps(schema3._zod.def.checks)) {
+    doc.write(`if (${size} > ${numericOperand(max, check2._zod.def.check)}) return INVALID;`);
+  }
+}
 function generateArrayCheck(doc, ctx, schema3, accessor, buildsValue = true) {
   const def = schema3._zod.def;
   doc.write(`if (!Array.isArray(${accessor})) return INVALID;`);
+  generateSizeGate(doc, schema3, `${accessor}.length`);
   const outputVar = buildsValue ? newVar(ctx) : null;
   const iVar = newVar(ctx);
   const elemVar = newVar(ctx);
@@ -21549,6 +21652,7 @@ function literalPropertyKey(ctx, key) {
 function generateMapCheck(doc, ctx, schema3, accessor) {
   const def = schema3._zod.def;
   doc.write(`if (!(${accessor} instanceof Map)) return INVALID;`);
+  generateSizeGate(doc, schema3, `${accessor}.size`);
   const outputVar = newVar(ctx);
   const kVar = newVar(ctx);
   const valVar = newVar(ctx);
@@ -21565,6 +21669,7 @@ function generateMapCheck(doc, ctx, schema3, accessor) {
 function generateSetCheck(doc, ctx, schema3, accessor) {
   const def = schema3._zod.def;
   doc.write(`if (!(${accessor} instanceof Set)) return INVALID;`);
+  generateSizeGate(doc, schema3, `${accessor}.size`);
   const outputVar = newVar(ctx);
   const valVar = newVar(ctx);
   doc.write(`const ${outputVar} = new Set();`);
@@ -26019,13 +26124,13 @@ function resolveRef(ref, ctx) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
-  const path38 = ref.slice(1).split("/").filter(Boolean);
-  if (path38.length === 0) {
+  const path39 = ref.slice(1).split("/").filter(Boolean);
+  if (path39.length === 0) {
     return ctx.rootSchema;
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
-  if (path38[0] === defsKey) {
-    const key = path38[1] === void 0 ? void 0 : decodeJSONPointerSegment(path38[1]);
+  if (path39[0] === defsKey) {
+    const key = path39[1] === void 0 ? void 0 : decodeJSONPointerSegment(path39[1]);
     if (!key || !ctx.defs[key]) {
       throw new Error(`Reference not found: ${ref}`);
     }
@@ -29223,9 +29328,9 @@ function requireTimestamp() {
     if (match === null) throw new Error("Date resolve error");
     const year = +match[1];
     const month = +match[2] - 1;
-    const day3 = +match[3];
+    const day4 = +match[3];
     if (!match[4]) {
-      return new Date(Date.UTC(year, month, day3));
+      return new Date(Date.UTC(year, month, day4));
     }
     const hour = +match[4];
     const minute = +match[5];
@@ -29243,7 +29348,7 @@ function requireTimestamp() {
       delta = (tzHour * 60 + tzMinute) * 6e4;
       if (match[9] === "-") delta = -delta;
     }
-    const date5 = new Date(Date.UTC(year, month, day3, hour, minute, second, fraction));
+    const date5 = new Date(Date.UTC(year, month, day4, hour, minute, second, fraction));
     if (delta) date5.setTime(date5.getTime() - delta);
     return date5;
   }
@@ -33784,6 +33889,18 @@ var registry_default = {
           "hub",
           "appliance",
           "none"
+        ],
+        "declared.stage": [
+          "hopper",
+          "propose",
+          "build",
+          "release",
+          "closed"
+        ],
+        "declared.thesis_fit": [
+          "core",
+          "adjacent",
+          "exploratory"
         ]
       },
       strict_enums: false,
@@ -33889,7 +34006,8 @@ var registry_default = {
       enums: {
         type: [
           "synthesis",
-          "emerging-project"
+          "emerging-project",
+          "computed"
         ],
         severity: [
           "urgent",
@@ -33910,6 +34028,7 @@ var registry_default = {
         ],
         logged_by: [
           "portfolio-reviewer",
+          "portfolio-check",
           "manual"
         ]
       },
@@ -33928,6 +34047,7 @@ var registry_default = {
       id_from: "filename",
       lifecycle_fields: [
         "last_seen",
+        "last_observation",
         "status",
         "became",
         "dismissed_reason"
@@ -34092,6 +34212,26 @@ var registry_default = {
         "portfolio/reports/**"
       ],
       format: "any"
+    },
+    "portfolio:people-aliases.yaml": {
+      source: "capability:portfolio",
+      capability: "portfolio",
+      entity: false,
+      common: [],
+      required: [],
+      enums: {},
+      strict_enums: false,
+      kind_aliases: [],
+      append_only: false,
+      append_only_log: false,
+      line_requires_one_of: null,
+      history_by_date: null,
+      derived: false,
+      doc: null,
+      patterns: [
+        "portfolio/people-aliases.yaml"
+      ],
+      format: "yaml"
     },
     "portfolio:registry.yaml": {
       source: "capability:portfolio",
@@ -34591,6 +34731,26 @@ var registry_default = {
       doc: null,
       patterns: [
         "research/topics/**"
+      ],
+      format: "any"
+    },
+    "research:research/answers": {
+      source: "capability:research",
+      capability: "research",
+      entity: false,
+      common: [],
+      required: [],
+      enums: {},
+      strict_enums: false,
+      kind_aliases: [],
+      append_only: false,
+      append_only_log: false,
+      line_requires_one_of: null,
+      history_by_date: null,
+      derived: false,
+      doc: null,
+      patterns: [
+        "research/answers/**"
       ],
       format: "any"
     },
@@ -35140,6 +35300,10 @@ var registry_default = {
       "portfolio-finding"
     ],
     [
+      "portfolio/people-aliases.yaml",
+      "portfolio:people-aliases.yaml"
+    ],
+    [
       "references/inbox-triaged.json",
       "inbox-triaged"
     ],
@@ -35514,6 +35678,10 @@ var registry_default = {
     [
       "sred/advancements/**",
       "sred:sred/advancements"
+    ],
+    [
+      "research/answers/**",
+      "research:research/answers"
     ],
     [
       "research/changes/**",
@@ -36636,8 +36804,8 @@ function getErrorMap2() {
 
 // services/state-mcp/node_modules/zod/v3/helpers/parseUtil.js
 var makeIssue = (params) => {
-  const { data, path: path38, errorMaps, issueData } = params;
-  const fullPath = [...path38, ...issueData.path || []];
+  const { data, path: path39, errorMaps, issueData } = params;
+  const fullPath = [...path39, ...issueData.path || []];
   const fullIssue = {
     ...issueData,
     path: fullPath
@@ -36752,11 +36920,11 @@ var errorUtil;
 
 // services/state-mcp/node_modules/zod/v3/types.js
 var ParseInputLazyPath = class {
-  constructor(parent, value, path38, key) {
+  constructor(parent, value, path39, key) {
     this._cachedPath = [];
     this.parent = parent;
     this.data = value;
-    this._path = path38;
+    this._path = path39;
     this._key = key;
   }
   get path() {
@@ -40307,11 +40475,11 @@ function normalizeObjectSchema(schema3) {
   }
   return void 0;
 }
-function getDotPath(path38) {
-  if (path38.length === 0) {
+function getDotPath(path39) {
+  if (path39.length === 0) {
     return "object root";
   }
-  return path38.reduce((acc, seg, index) => {
+  return path39.reduce((acc, seg, index) => {
     if (index === 0) {
       return String(seg);
     }
@@ -41755,6 +41923,9 @@ var Protocol = class {
       this.setRequestHandler(GetTaskPayloadRequestSchema, async (request, extra) => {
         const handleTaskResult = async () => {
           const taskId = request.params.taskId;
+          if (!await this._taskStore.getTask(taskId, extra.sessionId)) {
+            throw new McpError(ErrorCode.InvalidParams, `Task not found: ${taskId}`);
+          }
           if (this._taskMessageQueue) {
             let queuedMessage;
             while (queuedMessage = await this._taskMessageQueue.dequeue(taskId, extra.sessionId)) {
@@ -41785,12 +41956,12 @@ var Protocol = class {
             throw new McpError(ErrorCode.InvalidParams, `Task not found: ${taskId}`);
           }
           if (!isTerminal(task.status)) {
-            await this._waitForTaskUpdate(taskId, extra.signal);
+            await this._waitForTaskUpdate(taskId, extra.signal, extra.sessionId);
             return await handleTaskResult();
           }
           if (isTerminal(task.status)) {
             const result2 = await this._taskStore.getTaskResult(taskId, extra.sessionId);
-            this._clearTaskQueue(taskId);
+            this._clearTaskQueue(taskId, extra.sessionId);
             return {
               ...result2,
               _meta: {
@@ -41827,7 +41998,7 @@ var Protocol = class {
             throw new McpError(ErrorCode.InvalidParams, `Cannot cancel task in terminal status: ${task.status}`);
           }
           await this._taskStore.updateTaskStatus(request.params.taskId, "cancelled", "Client cancelled task execution.", extra.sessionId);
-          this._clearTaskQueue(request.params.taskId);
+          this._clearTaskQueue(request.params.taskId, extra.sessionId);
           const cancelledTask = await this._taskStore.getTask(request.params.taskId, extra.sessionId);
           if (!cancelledTask) {
             throw new McpError(ErrorCode.InvalidParams, `Task not found after cancellation: ${request.params.taskId}`);
@@ -41955,6 +42126,19 @@ var Protocol = class {
     const handler = this._requestHandlers.get(request.method) ?? this.fallbackRequestHandler;
     const capturedTransport = this._transport;
     const relatedTaskId = request.params?._meta?.[RELATED_TASK_META_KEY]?.taskId;
+    const sessionId = capturedTransport?.sessionId;
+    const store2 = this._taskStore;
+    let relatedTaskFound = true;
+    let relatedTaskLookup;
+    if (relatedTaskId && store2 && this._taskMessageQueue && sessionId !== void 0) {
+      relatedTaskFound = false;
+      relatedTaskLookup = (async () => {
+        if (!await store2.getTask(relatedTaskId, sessionId)) {
+          throw new McpError(ErrorCode.InvalidParams, `Task not found: ${relatedTaskId}`);
+        }
+        relatedTaskFound = true;
+      })();
+    }
     if (handler === void 0) {
       const errorResponse = {
         jsonrpc: "2.0",
@@ -41964,7 +42148,10 @@ var Protocol = class {
           message: "Method not found"
         }
       };
-      if (relatedTaskId && this._taskMessageQueue) {
+      if (relatedTaskId && relatedTaskLookup) {
+        const queuedError = { type: "error", message: errorResponse, timestamp: Date.now() };
+        relatedTaskLookup.then(() => this._enqueueTaskMessage(relatedTaskId, queuedError, sessionId), () => capturedTransport?.send(errorResponse)).catch((error62) => this._onerror(new Error(`Failed to send an error response: ${error62}`)));
+      } else if (relatedTaskId && this._taskMessageQueue) {
         this._enqueueTaskMessage(relatedTaskId, {
           type: "error",
           message: errorResponse,
@@ -42015,7 +42202,10 @@ var Protocol = class {
       closeSSEStream: extra?.closeSSEStream,
       closeStandaloneSSEStream: extra?.closeStandaloneSSEStream
     };
-    Promise.resolve().then(() => {
+    (relatedTaskLookup ?? Promise.resolve()).then(() => {
+      if (relatedTaskLookup && abortController.signal.aborted) {
+        throw new McpError(ErrorCode.ConnectionClosed, "Request was cancelled");
+      }
       if (taskCreationParams) {
         this.assertTaskHandlerCapability(request.method);
       }
@@ -42050,7 +42240,7 @@ var Protocol = class {
           ...error62["data"] !== void 0 && { data: error62["data"] }
         }
       };
-      if (relatedTaskId && this._taskMessageQueue) {
+      if (relatedTaskId && this._taskMessageQueue && relatedTaskFound) {
         await this._enqueueTaskMessage(relatedTaskId, {
           type: "error",
           message: errorResponse,
@@ -42530,7 +42720,7 @@ var Protocol = class {
       throw new Error("Cannot enqueue task message: taskStore and taskMessageQueue are not configured");
     }
     const maxQueueSize = this._options?.maxTaskQueueSize;
-    await this._taskMessageQueue.enqueue(taskId, message, sessionId, maxQueueSize);
+    await this._taskMessageQueue.enqueue(taskId, message, sessionId ?? this._transport?.sessionId, maxQueueSize);
   }
   /**
    * Clears the message queue for a task and rejects any pending request resolvers.
@@ -42559,12 +42749,13 @@ var Protocol = class {
    * Uses polling to check for updates at the task's configured poll interval.
    * @param taskId The task ID to wait for
    * @param signal Abort signal to cancel the wait
+   * @param sessionId Session of the request that waits, passed to the task store
    * @returns Promise that resolves when an update occurs or rejects if aborted
    */
-  async _waitForTaskUpdate(taskId, signal) {
+  async _waitForTaskUpdate(taskId, signal, sessionId) {
     let interval = this._options?.defaultTaskPollInterval ?? 1e3;
     try {
-      const task = await this._taskStore?.getTask(taskId);
+      const task = await this._taskStore?.getTask(taskId, sessionId);
       if (task?.pollInterval) {
         interval = task.pollInterval;
       }
@@ -43443,6 +43634,42 @@ var ExperimentalMcpServerTasks = class {
 };
 
 // services/state-mcp/node_modules/@modelcontextprotocol/sdk/dist/esm/server/mcp.js
+function toolInputElementCount(value, max) {
+  let count = 0;
+  const stack = [value];
+  while (stack.length > 0) {
+    const node2 = stack.pop();
+    if (node2 === null || typeof node2 !== "object")
+      continue;
+    if (Array.isArray(node2)) {
+      for (const child of node2) {
+        if (++count > max)
+          return count;
+        if (child !== null && typeof child === "object")
+          stack.push(child);
+      }
+    } else {
+      for (const key in node2) {
+        if (!Object.prototype.hasOwnProperty.call(node2, key))
+          continue;
+        if (++count > max)
+          return count;
+        const child = node2[key];
+        if (child !== null && typeof child === "object")
+          stack.push(child);
+      }
+    }
+  }
+  return count;
+}
+function resolveMaxToolInputElements(value) {
+  if (value === void 0 || value === Infinity)
+    return void 0;
+  if (typeof value !== "number" || Number.isNaN(value) || value < 1) {
+    throw new RangeError(`maxToolInputElements must be a number of at least 1, or Infinity, got ${String(value)}`);
+  }
+  return value;
+}
 var McpServer = class {
   constructor(serverInfo, options) {
     this._registeredResources = {};
@@ -43454,6 +43681,16 @@ var McpServer = class {
     this._resourceHandlersInitialized = false;
     this._promptHandlersInitialized = false;
     this.server = new Server(serverInfo, options);
+    this._maxToolInputElements = resolveMaxToolInputElements(options?.maxToolInputElements);
+    if (options?.capabilities?.tools) {
+      this.setToolRequestHandlers();
+    }
+    if (options?.capabilities?.resources) {
+      this.setResourceRequestHandlers();
+    }
+    if (options?.capabilities?.prompts) {
+      this.setPromptRequestHandlers();
+    }
   }
   /**
    * Access experimental features.
@@ -43584,12 +43821,15 @@ var McpServer = class {
    * Validates tool input arguments against the tool's input schema.
    */
   async validateToolInput(tool, args, toolName) {
+    if (this._maxToolInputElements !== void 0 && toolInputElementCount(args, this._maxToolInputElements) > this._maxToolInputElements) {
+      throw new McpError(ErrorCode.InvalidParams, `Invalid arguments for tool ${toolName}: arguments contain more than the maximum of ${this._maxToolInputElements} elements`);
+    }
     if (!tool.inputSchema) {
       return void 0;
     }
     const inputObj = normalizeObjectSchema(tool.inputSchema);
     const schemaToParse = inputObj ?? tool.inputSchema;
-    const parseResult = await safeParseAsync3(schemaToParse, args);
+    const parseResult = await safeParseAsync3(schemaToParse, args ?? {});
     if (!parseResult.success) {
       const error62 = "error" in parseResult ? parseResult.error : "Unknown error";
       const errorMessage = getParseErrorMessage(error62);
@@ -43827,7 +44067,7 @@ var McpServer = class {
       }
       if (prompt.argsSchema) {
         const argsObj = normalizeObjectSchema(prompt.argsSchema);
-        const parseResult = await safeParseAsync3(argsObj, request.params.arguments);
+        const parseResult = await safeParseAsync3(argsObj, request.params.arguments ?? {});
         if (!parseResult.success) {
           const error62 = "error" in parseResult ? parseResult.error : "Unknown error";
           const errorMessage = getParseErrorMessage(error62);
@@ -44234,6 +44474,25 @@ var EMPTY_COMPLETION_RESULT = {
   }
 };
 
+// services/state-mcp/src/ref.mjs
+import path5 from "node:path";
+var SEGMENT = /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/;
+var REF_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}(\/[A-Za-z0-9][A-Za-z0-9._-]{0,99})?$/;
+var REF_HINT = 'must be "org/project": letters, digits, ".", "_" and "-", nothing else';
+function parseRef(ref) {
+  const parts = String(ref ?? "").split("/");
+  if (parts.length !== 2 || !SEGMENT.test(parts[0]) || !SEGMENT.test(parts[1])) {
+    throw new Error(`project must be "org/project" (got "${String(ref ?? "").slice(0, 120)}")`);
+  }
+  return { org: parts[0], project: parts[1] };
+}
+function within(root, ...parts) {
+  const base = path5.resolve(root);
+  const p = path5.resolve(base, ...parts);
+  if (!p.startsWith(base + path5.sep)) throw new Error(`path escapes ${base}`);
+  return p;
+}
+
 // services/state-mcp/src/store.mjs
 function day2(v3) {
   if (v3 instanceof Date && !isNaN(v3)) return v3.toISOString().slice(0, 10);
@@ -44372,9 +44631,11 @@ var CANCELLED = /* @__PURE__ */ new Set(["cancelled", "canceled", "dropped"]);
 var COLUMNS = [
   { id: "planned", label: "Planned", statuses: ["planned", "proposed", "not_started", ""] },
   { id: "in_progress", label: "In progress", statuses: ["in_progress", "in-progress", "active", "started"] },
+  { id: "at_risk", label: "At risk", statuses: ["at_risk", "at-risk", "blocked"] },
   { id: "delivered", label: "Delivered", statuses: ["delivered"] },
   { id: "complete", label: "Complete", statuses: ["complete", "completed", "accepted", "done", "closed"] }
 ];
+var AT_RISK = /* @__PURE__ */ new Set(["at_risk", "at-risk", "blocked"]);
 var LEVEL = { low: 1, medium: 2, med: 2, moderate: 2, high: 3, critical: 3, realized: 3, certain: 3 };
 var todayUTC = () => (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
 var addDays = (d, n) => {
@@ -44419,14 +44680,27 @@ async function context(store2, ref) {
 }
 async function viewBoard(store2, ref, today = todayUTC()) {
   const { project: project2, db, as_of } = await context(store2, ref);
-  const ms = (await store2.byKind(db, project2, "milestone")).map((e) => milestone(e, today));
-  ms.sort((a, b) => String(a.id).localeCompare(String(b.id), void 0, { numeric: true }));
+  const ms = (await store2.byKind(db, project2, "milestone")).map((e) => {
+    const m = milestone(e, today);
+    const dl = (Array.isArray(e.data?.deliverables) ? e.data.deliverables : []).filter((d) => d && typeof d === "object").map((d) => ({ id: d.id != null ? String(d.id) : null, title: clip(d.title ?? d.name ?? "", 120) || null, status: d.status ?? null }));
+    return { ...m, deliverables: dl, deliverables_done: dl.filter((d) => DONE2.has(lc(d.status))).length };
+  });
+  const order = (a, b) => b.overdue - a.overdue || (a.overdue ? String(a.planned_end).localeCompare(String(b.planned_end)) : String(a.planned_end || "9").localeCompare(String(b.planned_end || "9"))) || String(a.id).localeCompare(String(b.id), void 0, { numeric: true });
+  ms.sort(order);
   const columns = COLUMNS.map((c) => ({ id: c.id, label: c.label, cards: ms.filter((m) => c.statuses.includes(lc(m.status))) }));
   const placed = new Set(columns.flatMap((c) => c.cards));
   const cancelled = ms.filter((m) => m.cancelled);
   const other = ms.filter((m) => !placed.has(m) && !m.cancelled);
-  if (other.length) columns[0].cards.push(...other);
-  return { project: ref, as_of, today, columns, cancelled, total: ms.length };
+  if (other.length) {
+    columns[0].cards.push(...other);
+    columns[0].cards.sort(order);
+  }
+  for (const c of columns) {
+    const p = c.cards.map((m) => m.done ? 100 : m.percent_complete).filter((n) => typeof n === "number");
+    c.avg_percent = p.length ? Math.round(p.reduce((x, y) => x + y, 0) / p.length) : null;
+  }
+  const owners = [...new Set(ms.filter((m) => !m.cancelled && m.owner).map((m) => m.owner))].sort();
+  return { project: ref, as_of, today, columns, cancelled, total: ms.length, owners };
 }
 async function viewDashboard(store2, ref, today = todayUTC()) {
   const { project: project2, db, as_of } = await context(store2, ref);
@@ -44438,7 +44712,9 @@ async function viewDashboard(store2, ref, today = todayUTC()) {
   const inProgress = active.filter((x) => ["in_progress", "in-progress", "active", "started"].includes(lc(x.status)));
   const overdue = active.filter((x) => x.overdue).sort((a, b) => a.planned_end < b.planned_end ? 1 : -1);
   const upcoming = active.filter((x) => !x.done && x.planned_end && x.planned_end >= today).sort((a, b) => a.planned_end < b.planned_end ? -1 : 1);
-  const risks = (await store2.byKind(db, project2, "risk")).map((e) => e.data || {}).filter((r) => lc(r.status) !== "closed");
+  const riskFiles = await store2.byKind(db, project2, "risk");
+  const riskPaths = new Map(riskFiles.map((e) => [e.data, e.path]));
+  const risks = riskFiles.map((e) => e.data || {}).filter((r) => lc(r.status) !== "closed");
   const riskLevel = (r) => {
     const l = LEVEL[lc(r.likelihood || r.probability)] || 0, i3 = LEVEL[lc(r.impact || r.severity)] || 0;
     const p = l * i3;
@@ -44446,7 +44722,9 @@ async function viewDashboard(store2, ref, today = todayUTC()) {
   };
   const riskCounts = { high: 0, medium: 0, low: 0, unrated: 0 };
   for (const r of risks) riskCounts[riskLevel(r)]++;
-  const decisions = (await store2.byKind(db, project2, "decision")).map((e) => e.data || {});
+  const decisionFiles = await store2.byKind(db, project2, "decision");
+  const decisionPaths = new Map(decisionFiles.map((e) => [e.data, e.path]));
+  const decisions = decisionFiles.map((e) => e.data || {});
   const openDecisions = decisions.filter((d) => ["open", "proposed"].includes(lc(d.status)));
   const objectives = (await store2.byKind(db, project2, "objective")).map((e) => e.data || {});
   const objByStatus = {};
@@ -44456,12 +44734,37 @@ async function viewDashboard(store2, ref, today = todayUTC()) {
   }
   const gantt = active.filter((x) => x.planned_start || x.planned_end).sort((a, b) => String(a.planned_start || a.planned_end).localeCompare(String(b.planned_start || b.planned_end)));
   const dates = gantt.flatMap((x) => [x.planned_start, x.planned_end, x.actual_end]).filter(Boolean).sort();
+  const atRisk = active.filter((x) => !x.done && AT_RISK.has(lc(x.status)));
+  const open2 = active.length - done.length;
+  const reasons = [];
+  if (overdue.length) reasons.push(`${overdue.length} of ${open2} open milestone${open2 === 1 ? " is" : "s are"} past ${open2 === 1 ? "its" : "their"} end date`);
+  if (atRisk.length) reasons.push(`${atRisk.length} milestone${atRisk.length === 1 ? " is" : "s are"} marked at risk`);
+  if (riskCounts.high) reasons.push(`${riskCounts.high} open risk${riskCounts.high === 1 ? " is" : "s are"} rated high`);
+  if (!reasons.length && riskCounts.medium) reasons.push(`${riskCounts.medium} open risk${riskCounts.medium === 1 ? " is" : "s are"} rated medium`);
+  const level = !active.length ? "unknown" : open2 && overdue.length / open2 >= 0.25 ? "off_track" : overdue.length || atRisk.length || riskCounts.high ? "at_risk" : riskCounts.medium ? "watch" : "on_track";
+  const scored = risks.map((r, i3) => {
+    const l = LEVEL[lc(r.likelihood || r.probability)] || 0, im = LEVEL[lc(r.impact || r.severity)] || 0;
+    return { r, i: i3, score: typeof r.score === "number" ? r.score : l * im || null, level: riskLevel(r) };
+  });
+  scored.sort((a, b) => (b.score ?? -1) - (a.score ?? -1) || a.i - b.i);
+  const recentDecisions = decisions.map((d) => ({ id: d.id ?? null, title: d.title ?? null, status: d.status || "decided", date: day2(d.date ?? d.decided), summary: clip(d.decision ?? d.summary ?? d.question ?? "", 200) || null, path: decisionPaths.get(d) ?? null })).sort((a, b) => String(b.date || "").localeCompare(String(a.date || ""))).slice(0, 4);
+  const activity = [];
+  for await (const sg of db.collection("log_events").find({ project: project2, stream: "logs/activity.ndjson" }, { projection: { raw: 1, _id: 0 } }).sort({ seq: -1 }).limit(8)) {
+    let e;
+    try {
+      e = JSON.parse(sg.raw);
+    } catch {
+      continue;
+    }
+    activity.push({ ts: e.ts || e.timestamp || null, actor: e.actor ?? e.skill ?? null, event: e.event ?? e.action ?? null, summary: clip(e.summary ?? e.detail ?? e.note ?? e.title ?? "", 160) || null });
+  }
   return {
     project: ref,
     as_of,
     today,
     name: m.project?.long_name ?? m.project?.name ?? null,
-    description: clip(m.project?.one_liner ?? m.project?.description ?? m.project?.summary ?? "", 400) || null,
+    description: clip(m.project?.one_liner ?? m.project?.description ?? m.project?.summary ?? "", 2e3) || null,
+    // whole; the page folds a long one
     current_phase: s.current_phase ?? null,
     phase_preset: s.phase_preset ?? null,
     lifecycle: s.lifecycle ?? null,
@@ -44471,14 +44774,17 @@ async function viewDashboard(store2, ref, today = todayUTC()) {
       done: done.length,
       in_progress: inProgress.length,
       overdue: overdue.length,
+      at_risk: atRisk.length,
       percent_done: active.length ? Math.round(100 * done.length / active.length) : 0,
       overdue_top: overdue.slice(0, 6),
       next_due: upcoming.slice(0, 6)
     },
-    risks: { open: risks.length, by_level: riskCounts },
-    decisions: { open: openDecisions.length, total: decisions.length },
+    health: { level, reasons },
+    risks: { open: risks.length, by_level: riskCounts, top: scored.slice(0, 5).map(({ r, score, level: lv }) => ({ id: r.id ?? null, title: r.title ?? null, owner: typeof r.owner === "string" ? r.owner : null, score, level: lv, path: riskPaths.get(r) ?? null })) },
+    decisions: { open: openDecisions.length, total: decisions.length, recent: recentDecisions },
+    activity,
     objectives: { total: objectives.length, by_status: objByStatus },
-    gantt: { start: dates[0] ?? null, end: dates.at(-1) ?? null, rows: gantt.map(({ id, title, status, planned_start, planned_end, actual_end, done: done2, overdue: overdue2, path: path38 }) => ({ id, title, status, planned_start, planned_end, actual_end, done: done2, overdue: overdue2, path: path38 })) }
+    gantt: { start: dates[0] ?? null, end: dates.at(-1) ?? null, rows: gantt.map(({ id, title, status, planned_start, planned_end, actual_end, done: done2, overdue: overdue2, path: path39, owner, percent_complete }) => ({ id, title, status, planned_start, planned_end, actual_end, done: done2, overdue: overdue2, path: path39, owner, percent_complete, at_risk: !done2 && AT_RISK.has(lc(status)) })) }
   };
 }
 async function viewRisks(store2, ref, today = todayUTC()) {
@@ -44588,9 +44894,9 @@ var CADENCE_TEXT = (c) => {
   if (k === "event-driven" || k === "ad-hoc" || k === "on-publish") return `On event: ${c.trigger || c.on_event || k}`;
   return k || null;
 };
-function anchorDate(manifest, path38) {
+function anchorDate(manifest, path39) {
   let v3 = manifest;
-  for (const p of String(path38 || "").split(".")) v3 = v3?.[p];
+  for (const p of String(path39 || "").split(".")) v3 = v3?.[p];
   return day2(v3) || (typeof v3 === "string" && /^\d{2}-\d{2}$/.test(v3) ? v3 : null);
 }
 function nextDeadline(c, manifest, today) {
@@ -44659,21 +44965,24 @@ async function viewToday(store2, ref, today = todayUTC()) {
     activity.push({ ts: e.ts || e.timestamp || null, actor: e.actor ?? null, event: e.event ?? e.action ?? null, id: e.id ?? e.entity_id ?? null, summary: clip(e.summary ?? e.detail ?? e.note ?? "", 160) || null });
     if (activity.length >= 15) break;
   }
-  const outbox = { queue: 0, approved: 0, sent: 0, dismissed: 0, waiting: [] };
+  const outbox = { queue: 0, approved: 0, sent: 0, dismissed: 0, waiting: [], files: [] };
   for (const o of await db.collection("entities").find({ project: project2, path: { $regex: "^outbox/(queue|approved|sent|dismissed)/[^/]+\\.md$" } }, { projection: { raw: 0 } }).toArray()) {
     const m = o.path.match(/^outbox\/(queue|approved|sent|dismissed)\/([^/]+)\.md$/);
     if (!m) continue;
     outbox[m[1]]++;
-    if (m[1] === "queue") outbox.waiting.push({ title: o.data?.title || m[2].replace(/[-_]/g, " "), path: o.path });
+    if (m[1] === "queue") {
+      outbox.waiting.push({ title: o.data?.title || m[2].replace(/[-_]/g, " "), path: o.path });
+      outbox.files.push(o.path);
+    }
   }
   outbox.waiting = outbox.waiting.slice(0, 6);
   const inbox = await db.collection("entities").countDocuments({ project: project2, path: { $regex: "^documents/inbox/[^/]+\\.md$" } });
   return { project: ref, as_of, today, week: { start, end }, due: due.items, overdue: due.overdue, not_computed: due.not_computed.length, decisions_open: decisions, activity, outbox, inbox_documents: inbox };
 }
 var FAMILY = (ev) => String(ev || "").split(".")[0] || "other";
-async function viewActivity(store2, ref, { days: days2 = 60, family = null, limit = 300 } = {}, today = todayUTC()) {
+async function viewActivity(store2, ref, { days: days3 = 60, family = null, limit = 300 } = {}, today = todayUTC()) {
   const { project: project2, db, as_of } = await context(store2, ref);
-  const from = addDays(today, -days2);
+  const from = addDays(today, -days3);
   const LATE = 200;
   const stream = { project: project2, stream: "logs/activity.ndjson" };
   const total_lines = await db.collection("log_events").countDocuments(stream);
@@ -44708,7 +45017,7 @@ async function viewActivity(store2, ref, { days: days2 = 60, family = null, limi
     project: ref,
     as_of,
     today,
-    window_days: days2,
+    window_days: days3,
     family,
     total_lines,
     events,
@@ -44834,9 +45143,122 @@ function personSideInputs(snap, { manifest = {}, lanes = [], now = /* @__PURE__ 
   };
 }
 
+// services/state-mcp/src/briefing.mjs
+var CRUCIAL = 60;
+var WORK = /* @__PURE__ */ new Set(["milestone", "risk", "decision", "report", "phase"]);
+var QUESTION = { accountable: "Accountable", "this-week": "This week", evidence: "Evidence", decisions: "Decisions", stop: "Stop doing" };
+var VIEW_OF = { "/risks": "risks", "/decisions": "decisions", "/inputs": "inputs", "/reporting-matrix": "matrix", "/milestones": "milestones" };
+var msId = (href) => (String(href || "").match(/^\/milestone\/(.+)$/) || [])[1] || null;
+var shortId = (id) => (String(id || "").match(/^([A-Z]+-?\d+)/) || [])[1] || id;
+var openOf = (item) => {
+  const id = msId(item.href);
+  if (id) return { path: `milestones/${id}.yaml`, id };
+  const view = VIEW_OF[item.href];
+  return view ? { view } : null;
+};
+var keyOf = (item) => msId(item.href) || item.id;
+var pctOf = (item) => Number(String(item.meta || "").replace("%", "")) || 0;
+var lateOf = (item) => {
+  const m = (item.reasons || item.score?.reasons || []).join(" ").match(/overdue (\d+)d/);
+  return m ? Number(m[1]) : 0;
+};
+var plural2 = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+function composeBriefing(snap, today, { inbox = null, drafts = 0 } = {}) {
+  const all = snap.sections.flatMap((s) => s.items);
+  const byKey = /* @__PURE__ */ new Map();
+  for (const it of all.filter((i3) => WORK.has(i3.type))) {
+    const k = keyOf(it), had = byKey.get(k);
+    if (!had) byKey.set(k, { ...it, reasons: [...it.score.reasons], score: it.score.score });
+    else {
+      if (it.score.score > had.score) Object.assign(had, { ...it, reasons: had.reasons, score: it.score.score });
+      for (const r of it.score.reasons) if (!had.reasons.includes(r)) had.reasons.push(r);
+    }
+  }
+  const ranked = [...byKey.values()].sort((a, b) => b.score - a.score || lateOf(b) - lateOf(a));
+  const crucial = ranked.filter((i3) => i3.score >= CRUCIAL);
+  const late2 = crucial.filter((i3) => lateOf(i3) > 0);
+  const unowned = crucial.filter((i3) => !i3.owner);
+  const person = snap.as !== "all" ? snap.people.find((p) => p.id === snap.as) : null;
+  const allMine = person && crucial.length && crucial.every((i3) => i3.owner === snap.as);
+  let title, advice;
+  if (!crucial.length) {
+    title = "Nothing crucial today";
+    advice = ranked.length ? `A good day to get ahead: ${plural2(ranked.length, "item is", "items are")} on the horizon.` : "A good day to get ahead.";
+  } else if (late2.length / crucial.length >= 0.5) {
+    const most = late2.length === crucial.length ? "all of it is late" : "most of it is late";
+    const half = late2.length * 2 === crucial.length;
+    title = allMine ? `Everything crucial is ${person.name.split(" ")[0]}'s, and ${half ? "half of it is late" : most}` : late2.length === crucial.length ? "Everything that matters is late" : half ? "Half of what matters is late" : "Most of what matters is late";
+    advice = "Triage before you build.";
+  } else if (unowned.length / crucial.length >= 0.3) {
+    title = "What matters has no owner";
+    advice = "Give each one an owner first.";
+  } else {
+    title = `${plural2(crucial.length, "thing needs", "things need")} attention this week`;
+    advice = "Start at the top.";
+  }
+  const lateWords = !crucial.length ? "" : late2.length === crucial.length ? crucial.length === 1 ? ", and it is late" : `, all ${late2.length} late` : late2.length ? `, ${late2.length} of them late` : "";
+  const ownerWords = unowned.length ? ` ${plural2(unowned.length, "has", "have")} no owner.` : "";
+  const sub = `${plural2(crucial.length, "crucial item", "crucial items")}${lateWords}.${ownerWords} ${plural2(snap.counts.overdue, "milestone is", "milestones are")} overdue across the project. ${advice}`;
+  const lead = crucial[0] || ranked[0] || null;
+  const wins = crucial.filter((i3) => msId(i3.href) && lateOf(i3) > 0 && pctOf(i3) > 0).sort((a, b) => pctOf(b) - pctOf(a));
+  const win = wins[0] && wins[0] !== lead ? wins[0] : wins[1] || null;
+  const card = (i3) => i3 && { key: keyOf(i3), short: shortId(msId(i3.href) || ""), title: i3.title, context: i3.context, owner: i3.owner || null, score: i3.score, reasons: i3.reasons.slice(0, 4), late: lateOf(i3), pct: msId(i3.href) ? pctOf(i3) : null, type: i3.type, open: openOf(i3) };
+  const stopItems = snap.sections.find((s) => s.question === "stop")?.items || [];
+  const stops = stopItems.slice(0, 8).map((i3) => ({ key: keyOf(i3), short: shortId(msId(i3.href) || ""), title: String(i3.title).replace(/^Descope or cut:\s*/, ""), late: Number((String(i3.context).match(/overdue (\d+)d/) || [])[1]) || 0, pct: Number((String(i3.context).match(/at (\d+)%/) || [])[1]) || 0, open: openOf(i3) }));
+  const top = crucial.slice(0, 6);
+  const both = top.filter((i3) => stops.some((s) => s.key === keyOf(i3)));
+  const breakdown = snap.sections.map((s) => ({ question: s.question, label: QUESTION[s.question] || s.title, n: s.items.length })).filter((b) => b.n);
+  const evidenceWaiting = (snap.sections.find((s) => s.question === "evidence")?.items || []).reduce((n, i3) => n + (Number((i3.score.reasons.join(" ").match(/(\d+) waiting/) || [])[1]) || 0), 0);
+  const decisionsOwed = snap.sections.find((s) => s.question === "decisions")?.items.length || 0;
+  const next = [];
+  if (snap.counts.overdue) next.push({ label: `Triage the ${snap.counts.overdue} overdue`, open: { view: "milestones" }, primary: true });
+  const names = (xs) => {
+    const a = xs.map((i3) => shortId(msId(i3.href)) || i3.title);
+    return a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`;
+  };
+  if (both.length) next.push({ label: `Commit or cut ${names(both.slice(0, 3))}`, open: { view: "milestones" } });
+  if (win) next.push({ label: `Fastest win: ${shortId(msId(win.href)) || win.title}`, title: win.title, open: openOf(win) });
+  const waiting = inbox ?? evidenceWaiting;
+  if (waiting) next.push({ label: `Settle ${plural2(waiting, "inbox item", "inbox items")}`, open: { view: "inputs" } });
+  if (decisionsOwed) next.push({ label: plural2(decisionsOwed, "decision owed", "decisions owed"), open: { view: "decisions" } });
+  const questions = [];
+  const label = (i3) => {
+    const s = shortId(msId(i3.href) || "");
+    return s ? `${s} (${i3.title})` : `\u201C${i3.title}\u201D`;
+  };
+  if (lead) questions.push(lateOf(lead) && pctOf(lead) < 25 ? { q: `${label(lead)} is ${lateOf(lead)} days late at ${pctOf(lead)}%. Is it still worth finishing, and what would cutting it cost?`, about: keyOf(lead) } : lateOf(lead) ? { q: `What is ${label(lead)} waiting on, and what is a realistic finish date?`, about: keyOf(lead) } : { q: `What has to happen this week for ${label(lead)} to stay on track?`, about: keyOf(lead) });
+  if (both.length) questions.push({ q: `${names(both.slice(0, 3))} ${both.length === 1 ? "is both crucial and a candidate to stop. Do we commit to it, or cut it?" : "are both crucial and candidates to stop. Which should we commit to, and which cut?"}`, about: "tension" });
+  else if (unowned.length) questions.push({ q: `Who should own ${unowned.slice(0, 2).map(label).join(" and ")}?`, about: "owners" });
+  if (snap.counts.overdue > 3) questions.push({ q: `Of the ${snap.counts.overdue} overdue milestones, which could we drop without hurting what this project has to deliver?`, about: "overdue" });
+  if (decisionsOwed) questions.push({ q: decisionsOwed === 1 ? "What do we need to settle the decision that is owed, and who makes it?" : `Which of the ${decisionsOwed} owed decisions is holding up the most work?`, about: "decisions" });
+  if (drafts) questions.push({ q: `Summarise the ${plural2(drafts, "draft", "drafts")} waiting for review: what does each say, and is any wrong?`, about: "drafts" });
+  if (!questions.length) questions.push({ q: "What changed in this project in the last seven days?", about: "week" });
+  return {
+    as: snap.as,
+    as_name: person ? person.name : "Everyone",
+    people: snap.people,
+    today,
+    verdict: { title, sub },
+    counts: { crucial: crucial.length, overdue: snap.counts.overdue, unowned: unowned.length },
+    start: lead ? card(lead) : null,
+    win: card(win),
+    crucial: top.map(card),
+    more_crucial: Math.max(0, crucial.length - top.length),
+    stops,
+    tension: both.length ? { items: both.map((i3) => ({ short: shortId(msId(i3.href) || ""), title: i3.title })) } : null,
+    breakdown,
+    next: next.slice(0, 4),
+    questions: questions.slice(0, 4)
+  };
+}
+function pressureOf(overdue, today) {
+  const DAY4 = 864e5;
+  return overdue.filter((i3) => i3.kind !== "report" && i3.date && i3.id).map((i3) => ({ id: shortId(i3.id), title: i3.title, days: Math.round((Date.parse(today) - Date.parse(i3.date)) / DAY4), path: i3.path || null })).filter((p) => p.days > 0).sort((a, b) => b.days - a.days).slice(0, 7);
+}
+
 // services/state-mcp/src/kanban.mjs
 import fs25 from "node:fs";
-import path28 from "node:path";
+import path29 from "node:path";
 
 // services/state-mcp/vendor/kanban-lib.mjs
 var kanban_lib_exports = {};
@@ -44886,6 +45308,7 @@ __export(kanban_lib_exports, {
   readTasks: () => readTasks,
   readTeam: () => readTeam,
   readTechState: () => readTechState,
+  readToday: () => readToday,
   substrateStorage: () => substrateStorage,
   transition: () => transition,
   updateDocument: () => updateDocument,
@@ -44900,7 +45323,7 @@ import fs16 from "fs";
 import path17 from "path";
 import os2 from "os";
 import fs4 from "fs";
-import path5 from "path";
+import path6 from "path";
 import { AsyncLocalStorage } from "async_hooks";
 import fs22 from "fs";
 import path22 from "path";
@@ -44910,7 +45333,7 @@ import path52 from "path";
 import fs42 from "fs";
 import path42 from "path";
 import fs5 from "fs";
-import path6 from "path";
+import path62 from "path";
 import fs6 from "fs";
 import path7 from "path";
 import fs7 from "fs";
@@ -44947,9 +45370,10 @@ import fs222 from "fs";
 import path25 from "path";
 import fs23 from "fs";
 import path26 from "path";
+import path27 from "path";
 import fs24 from "fs";
 import { execFileSync as execFileSync2 } from "child_process";
-import path27 from "path";
+import path28 from "path";
 var require2 = __cr(import.meta.url);
 var __getOwnPropNames2 = Object.getOwnPropertyNames;
 var __esm = (fn, res, err) => function __init() {
@@ -44993,18 +45417,18 @@ function getStateDir() {
   let dir = process.cwd();
   for (let i22 = 0; i22 < 8; i22++) {
     for (const name of ["project-state", ".project-state"]) {
-      const candidate = path5.join(dir, name);
+      const candidate = path6.join(dir, name);
       if (fs4.existsSync(candidate) && fs4.statSync(candidate).isDirectory()) {
         return candidate;
       }
     }
-    const parent = path5.dirname(dir);
+    const parent = path6.dirname(dir);
     if (parent === dir) break;
     dir = parent;
   }
-  const preferred = path5.resolve(__dirname, "..", "..", "..", "..", "project-state");
+  const preferred = path6.resolve(__dirname, "..", "..", "..", "..", "project-state");
   if (fs4.existsSync(preferred)) return preferred;
-  return path5.resolve(__dirname, "..", "..", "..", "..", ".project-state");
+  return path6.resolve(__dirname, "..", "..", "..", "..", ".project-state");
 }
 var DEFAULT_TTL_S = 300;
 var POLL_MS = 100;
@@ -45662,15 +46086,15 @@ function resolveYamlTimestamp(data) {
   return false;
 }
 function constructYamlTimestamp(data) {
-  var match, year, month, day3, hour, minute, second, fraction = 0, delta = null, tz_hour, tz_minute, date5;
+  var match, year, month, day4, hour, minute, second, fraction = 0, delta = null, tz_hour, tz_minute, date5;
   match = YAML_DATE_REGEXP.exec(data);
   if (match === null) match = YAML_TIMESTAMP_REGEXP.exec(data);
   if (match === null) throw new Error("Date resolve error");
   year = +match[1];
   month = +match[2] - 1;
-  day3 = +match[3];
+  day4 = +match[3];
   if (!match[4]) {
-    return new Date(Date.UTC(year, month, day3));
+    return new Date(Date.UTC(year, month, day4));
   }
   hour = +match[4];
   minute = +match[5];
@@ -45688,7 +46112,7 @@ function constructYamlTimestamp(data) {
     delta = (tz_hour * 60 + tz_minute) * 6e4;
     if (match[9] === "-") delta = -delta;
   }
-  date5 = new Date(Date.UTC(year, month, day3, hour, minute, second, fraction));
+  date5 = new Date(Date.UTC(year, month, day4, hour, minute, second, fraction));
   if (delta) date5.setTime(date5.getTime() - delta);
   return date5;
 }
@@ -48118,8 +48542,19 @@ function readBlindspots(stateDir) {
 var DAY2 = 864e5;
 var SEV_ORDER2 = { clear: 0, watch: 1, "at-risk": 2, critical: 3 };
 var clampExp2 = (n) => Math.max(0, Math.min(100, Math.round(n)));
+var clipTo = (t, n) => {
+  const x = String(t ?? "").replace(/\s+/g, " ").trim();
+  return x.length > n ? x.slice(0, n - 1) + "\u2026" : x;
+};
+var quoteList = (xs, max = 3) => {
+  const q = xs.slice(0, max).map((x) => `\u201C${clipTo(x, 60)}\u201D`);
+  const rest = xs.length - q.length;
+  return q.length > 1 ? `${q.slice(0, -1).join(", ")}${rest ? ", " + q.at(-1) : " and " + q.at(-1)}${rest ? ` and ${rest} more` : ""}` : q[0] || "";
+};
+var days2 = (n) => `${Math.round(Math.abs(n))} day${Math.round(Math.abs(n)) === 1 ? "" : "s"}`;
+var sentences = (xs) => xs.filter(Boolean).join(" ");
 function readDir2(stateDir, dir) {
-  return loadYamlDir(path6.join(stateDir, dir)).map((e) => e.data);
+  return loadYamlDir(path62.join(stateDir, dir)).map((e) => e.data);
 }
 function isoDate2(v3) {
   if (v3 instanceof Date) return Number.isNaN(v3.getTime()) ? "" : v3.toISOString().slice(0, 10);
@@ -48139,12 +48574,12 @@ function daysUntil2(v3) {
 }
 var splitList = (v3) => Array.isArray(v3) ? v3.map(String) : typeof v3 === "string" ? v3.split(/[\n,]+/).map((s) => s.trim()).filter(Boolean) : [];
 function readFrontmatterDir(stateDir, dir) {
-  const d = path6.join(stateDir, dir);
+  const d = path62.join(stateDir, dir);
   if (!fs5.existsSync(d)) return [];
   const out = [];
   for (const f of fs5.readdirSync(d).filter((f2) => f2.endsWith(".md")).sort()) {
     try {
-      const raw = fs5.readFileSync(path6.join(d, f), "utf-8");
+      const raw = fs5.readFileSync(path62.join(d, f), "utf-8");
       const { data, body } = parseFrontmatter(raw);
       out.push({ name: f, data, body });
     } catch {
@@ -48199,7 +48634,13 @@ function readRiskIntel(stateDir) {
     ];
     const stale = !closed && (!Number.isFinite(reviewedAge) || reviewedAge > 30);
     const evaluation = closed ? "Closed \u2014 retained for the record." : `${severity === "critical" ? "Critical" : severity === "at-risk" ? "High" : severity === "watch" ? "Moderate" : "Low"} exposure${!hasMit ? ", no mitigation on file" : ""}${stale ? ", overdue a review" : ""}.`;
-    const how = closed ? "Closed. Re-open only if conditions change; capture what worked as a lesson." : `${!hasMit ? "Capture a concrete mitigation and an owner. " : ""}${stale ? "Re-review and re-score so the number reflects reality. " : ""}If it\u2019s materializing, escalate it as a change before it surprises a stakeholder.`;
+    const how = closed ? "" : sentences([
+      !hasMit && `Nothing on file says how \u201C${clipTo(r.title || r.id, 70)}\u201D will be reduced: write the mitigation${r.owner ? "" : " and name who owns it"}.`,
+      hasMit && !r.owner && "Name who owns the mitigation.",
+      hasMit && score >= 9 && `Check the mitigation is actually under way: \u201C${clipTo(r.mitigation, 110)}\u201D.`,
+      hasMit && score >= 16 && !hasCont && "At this score it needs a plan B too: write the contingency for if it happens.",
+      stale && (Number.isFinite(reviewedAge) ? `Last reviewed ${days2(reviewedAge)} ago: re-score likelihood and impact (now ${r.likelihood || "?"} \xD7 ${r.impact || "?"}).` : `Never reviewed: score its likelihood and impact (now ${r.likelihood || "?"} \xD7 ${r.impact || "?"}).`)
+    ]);
     const actions = [
       { kind: "link", href: "/today", label: "Review in Today" },
       ...closed ? [] : [
@@ -48286,7 +48727,14 @@ function readDecisionIntel(stateDir) {
         statusLabel: "open",
         evaluation: `Owed${overdue ? ", past its needed-by date" : d.needed_by ? `, due ${isoDate2(d.needed_by)}` : ""}${blocks.length ? `, blocking ${blocks.length}` : ""}.`,
         findings,
-        how: "Make the call \u2014 or at least assign an owner and a needed-by so it can\u2019t drift. A decision with a deadline gets made.",
+        how: sentences([
+          overdue && `It was needed by ${isoDate2(d.needed_by)}, ${days2(daysUntil2(d.needed_by))} ago${blocks.length ? `, and is holding up ${quoteList(blocks)}` : ""}.`,
+          !overdue && dueSoon && `It is needed by ${isoDate2(d.needed_by)}, in ${days2(daysUntil2(d.needed_by))}.`,
+          !overdue && !dueSoon && blocks.length > 0 && `It is holding up ${quoteList(blocks)}.`,
+          splitList(d.options).length > 1 ? `Choose between the ${splitList(d.options).length} options on file and record why.` : splitList(d.options).length === 1 ? `One option is on file (${quoteList(splitList(d.options), 1)}): record it as decided, or write down the alternative.` : "No options are written down yet: list them, then decide.",
+          !d.owner && "Name who decides.",
+          !d.needed_by && "Set a needed-by date."
+        ]),
         actions: [
           {
             kind: "intent",
@@ -48341,7 +48789,10 @@ function readDecisionIntel(stateDir) {
         statusLabel: "decided",
         evaluation: flags.length ? `Recorded, but ${flags.join(" and ")}.` : "Recorded with its reasoning \u2014 discoverable and settled.",
         findings,
-        how: flags.length ? `${!hasRationale ? "Capture the why while it\u2019s fresh, so it survives the person who knew it. " : ""}${material && !hasCO ? "Link the change order so the material change is traceable and isn\u2019t re-litigated." : ""}` : "Settled and discoverable. Revisit only if the conditions it rested on have changed.",
+        how: sentences([
+          !hasRationale && `Write down why \u201C${clipTo(d.title || d.id, 70)}\u201D was decided${d.made_by || d.requested_by ? `; ${d.made_by || d.requested_by} will know` : ""}.`,
+          material && !hasCO && `\u201C${clipTo(d.title || d.id, 70)}\u201D is marked as a material change${isoDate2(d.date) ? ` (${isoDate2(d.date)})` : ""} and no change order is linked: link the one that records it, or raise one.`
+        ]),
         actions,
         href: "/inventory",
         prompt: `Is the decision \u201C${d.title || d.id}\u201D still valid given what\u2019s changed since \u2014 and is its reasoning written somewhere a newcomer could find?`
@@ -48354,7 +48805,15 @@ function readMilestoneIntel(stateDir) {
   const items = [];
   for (const m of readDir2(stateDir, "milestones")) {
     const status = String(m.status || "planned");
-    const done = ["complete", "done", "cancelled"].includes(status);
+    const done = [
+      "complete",
+      "completed",
+      "done",
+      "delivered",
+      "accepted",
+      "closed",
+      "cancelled"
+    ].includes(status);
     const pct = Number(m.percent_complete) || 0;
     const dEnd = daysUntil2(m.planned_end);
     const overdue = !done && Number.isFinite(dEnd) && dEnd < 0;
@@ -48366,7 +48825,7 @@ function readMilestoneIntel(stateDir) {
     const delDone = dels.filter((d) => ["complete", "done"].includes(String(d.status))).length;
     const delBlocked = dels.filter((d) => String(d.status) === "blocked").length;
     const hasProgress = !!String(m.technical_progress || "").trim();
-    const owner = String(m.owner_person || m.owner_org || "");
+    const owner = String(m.owner || m.owner_person || m.owner_org || "");
     let exp = 0;
     if (!done) {
       if (overdue) exp += 42 + Math.min(30, Math.abs(dEnd) / 2);
@@ -48410,7 +48869,24 @@ ${delList}` : "none defined",
       }
     ];
     const evaluation = done ? status === "cancelled" ? "Cancelled." : "Complete." : `${overdue ? `Overdue ${Math.round(Math.abs(dEnd))}d at ${pct}%` : atRisk ? `At risk at ${pct}%` : stalled ? `Stalled \u2014 no update in ${Math.round(updAge)}d` : dueSoon ? `Due soon at ${pct}%` : `${status === "planned" ? "Planned" : "In progress"} at ${pct}%`}${delBlocked ? `, ${delBlocked} blocked` : ""}.`;
-    const how = done ? "Complete \u2014 capture any lessons while they\u2019re fresh." : `${overdue || dueSoon ? "Update the date or the scope so the plan reflects reality. " : ""}${stalled ? "Post a progress note with what it\u2019s waiting on. " : ""}${overdue && pct < 25 ? "If it\u2019s no longer worth finishing, propose a stop. " : ""}Keep an owner and a current progress narrative on it.`;
+    const openDels = dels.filter(
+      (d) => !["complete", "completed", "done", "delivered"].includes(String(d.status))
+    ).map((d) => String(d.title || d.id));
+    const blockedDels = dels.filter((d) => String(d.status) === "blocked").map((d) => String(d.title || d.id));
+    const dStart = daysUntil2(m.planned_start);
+    const notStarted = !done && status === "planned" && pct === 0 && Number.isFinite(dStart) && dStart < 0;
+    const how = done ? "" : sentences([
+      overdue && pct < 25 && `It ended ${days2(dEnd)} ago at ${pct}%. Decide whether it is still worth doing: give it a real end date, or propose a stop.`,
+      overdue && pct >= 25 && pct >= 75 && (openDels.length ? `It ended ${days2(dEnd)} ago but is ${pct}% done: finish ${quoteList(openDels)} and set the date you will.` : `It ended ${days2(dEnd)} ago but is ${pct}% done: set the date it will finish.`),
+      overdue && pct >= 25 && pct < 75 && (openDels.length ? `It ended ${days2(dEnd)} ago at ${pct}%, with ${openDels.length} of ${dels.length} deliverables open (${quoteList(openDels)}): set a new end date, or cut what can wait.` : `It ended ${days2(dEnd)} ago at ${pct}%: set a new end date, or cut what can wait.`),
+      !overdue && dueSoon && (openDels.length ? `Due ${dEnd <= 0 ? "today" : `in ${days2(dEnd)}`} at ${pct}%, with ${quoteList(openDels)} still open.${pct < 50 ? " At this pace it will slip; say so now and move the date." : ""}` : `Due ${dEnd <= 0 ? "today" : `in ${days2(dEnd)}`} at ${pct}%.${pct < 50 ? " At this pace it will slip; say so now and move the date." : ""}`),
+      notStarted && !overdue && `It was due to start on ${isoDate2(m.planned_start)} and nothing is done: start it, or move its dates.`,
+      blockedDels.length > 0 && `Unblock ${quoteList(blockedDels)}.`,
+      stalled && `No update in ${days2(updAge)}: post what it is waiting on.`,
+      !owner && "Give it an owner.",
+      status === "in_progress" && !hasProgress && "Write a line on what has been done so far.",
+      !dels.length && (status === "in_progress" || overdue) && "Break it into deliverables, so progress is more than a guess."
+    ]);
     const actions = [];
     if (!done)
       actions.push({
@@ -48471,7 +48947,7 @@ function readLessonIntel(stateDir) {
       }
     ];
     const evaluation = unapplied ? "Captured \u2014 but not yet turned into forward action." : linked.length ? "Captured and linked to live work." : "Captured for the record.";
-    const how = "Convert the recommendation into something the system tracks \u2014 a risk to watch, a change to register, or a practice to stop \u2014 so the lesson changes what we do, not just what we know.";
+    const how = unapplied ? `Nothing acts on \u201C${clipTo(l.recommended_action, 110)}\u201D yet: turn it into a risk to watch, a change, or a practice to stop.` : !hasRec ? "No recommended action is written: say what should change because of this, or leave it as a record." : "";
     const actions = [
       {
         kind: "intent",
@@ -48774,7 +49250,7 @@ function aggregate(entries, ratings) {
   };
   const skill = /* @__PURE__ */ new Map();
   const source = /* @__PURE__ */ new Map();
-  const day3 = /* @__PURE__ */ new Map();
+  const day4 = /* @__PURE__ */ new Map();
   for (const e of entries) {
     totals.runs++;
     totals.cost_usd += num(e.cost_usd);
@@ -48795,18 +49271,18 @@ function aggregate(entries, ratings) {
     so.cost_usd += num(e.cost_usd);
     source.set(e.source, so);
     const d = e.ts.slice(0, 10);
-    const dd = day3.get(d) || { runs: 0, cost_usd: 0, tokens: 0 };
+    const dd = day4.get(d) || { runs: 0, cost_usd: 0, tokens: 0 };
     dd.runs++;
     dd.cost_usd += num(e.cost_usd);
     dd.tokens += num(e.total_tokens);
-    day3.set(d, dd);
+    day4.set(d, dd);
   }
   totals.successRate = totals.runs ? Math.round(totals.success / totals.runs * 100) : 0;
   return {
     totals,
     bySkill: [...skill.entries()].map(([key, v3]) => ({ key, ...v3 })).sort((a, b) => b.cost_usd - a.cost_usd),
     bySource: [...source.entries()].map(([s, v3]) => ({ source: s, ...v3 })).sort((a, b) => b.cost_usd - a.cost_usd),
-    byDay: [...day3.entries()].map(([d, v3]) => ({ day: d, ...v3 })).sort((a, b) => a.day.localeCompare(b.day)).slice(-30)
+    byDay: [...day4.entries()].map(([d, v3]) => ({ day: d, ...v3 })).sort((a, b) => a.day.localeCompare(b.day)).slice(-30)
   };
 }
 var v = (x) => x == null || x === "~" || x === "" ? void 0 : String(x);
@@ -51539,6 +52015,383 @@ async function deleteKpi(stateDir, id, actor2) {
   if (ok) appendLog4(stateDir, "kpi.deleted", { id }, actor2);
   return ok;
 }
+var DAY3 = 864e5;
+var WEIGHTS = { urgency: 0.4, impact: 0.4, ownership: 0.2 };
+function readDir4(stateDir, dir) {
+  return loadYamlDir(path27.join(stateDir, dir)).map((e) => e.data);
+}
+function readManifest3(stateDir) {
+  return loadYamlFile(path27.join(stateDir, "manifest.yaml")) ?? {};
+}
+function readYaml22(stateDir, file2) {
+  return loadYamlFile(path27.join(stateDir, file2)) ?? {};
+}
+var clamp012 = (x) => Math.max(0, Math.min(1, x));
+var daysUntil3 = (iso2) => iso2 && Number.isFinite(Date.parse(iso2)) ? (Date.parse(iso2) - Date.now()) / DAY3 : NaN;
+var ageDays3 = (iso2) => iso2 && Number.isFinite(Date.parse(iso2)) ? (Date.now() - Date.parse(iso2)) / DAY3 : NaN;
+function urgencyDue(endIso, horizon, reasons) {
+  const d = daysUntil3(endIso);
+  if (!Number.isFinite(d)) return 0.3;
+  if (d <= 0) {
+    reasons.push(`overdue ${Math.round(-d)}d`);
+    return 1;
+  }
+  const u = clamp012(1 - d / horizon);
+  if (d <= horizon) reasons.push(`${Math.round(d)}d to due`);
+  return u;
+}
+function urgencyAge(iso2, horizon, label, reasons) {
+  const a = ageDays3(iso2);
+  if (!Number.isFinite(a)) {
+    reasons.push(`never ${label}`);
+    return 0.7;
+  }
+  const u = clamp012(a / horizon);
+  if (a >= horizon * 0.5) reasons.push(`${label} ${Math.round(a)}d ago`);
+  return u;
+}
+function ownership(owner, as, reasons) {
+  if (!owner) {
+    reasons.push("unowned");
+    return 0.8;
+  }
+  if (as === "all" || owner === as) {
+    if (owner === as) reasons.push("yours");
+    return 1;
+  }
+  return 0.4;
+}
+function finalize2(urgency, impact, ownership2, boost, reasons) {
+  const score = Math.round(
+    100 * (WEIGHTS.urgency * urgency + WEIGHTS.impact * impact + WEIGHTS.ownership * ownership2) * boost
+  );
+  return {
+    urgency: round2(urgency),
+    impact: round2(impact),
+    ownership: round2(ownership2),
+    evidenceBoost: round2(boost),
+    score: Math.min(100, score),
+    reasons
+  };
+}
+var round2 = (x) => Math.round(x * 100) / 100;
+var splitList2 = (v3) => Array.isArray(v3) ? v3.map(String) : typeof v3 === "string" ? v3.split(/[\n,]+/).map((s) => s.trim()).filter(Boolean) : [];
+var WEEKDAYS2 = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+function nextWeekday(day4) {
+  const target = WEEKDAYS2.indexOf(String(day4).toLowerCase());
+  if (target < 0) return void 0;
+  const d = /* @__PURE__ */ new Date();
+  const delta = (target - d.getDay() + 7) % 7 || 7;
+  d.setDate(d.getDate() + delta);
+  d.setHours(9, 0, 0, 0);
+  return d.toISOString();
+}
+var CANNED_REPORT_ACTION = { "project-lessons": "weekly-retro" };
+function readToday(stateDir, opts) {
+  const horizon = opts?.horizon ?? 7;
+  const manifest = readManifest3(stateDir);
+  const state = readYaml22(stateDir, "state.json");
+  const people = readDir4(stateDir, "people").map((p) => ({
+    id: String(p.id),
+    name: String(p.full_name || p.id)
+  }));
+  const lead = readDir4(stateDir, "people").find((p) => /lead/i.test(String(p.role_on_project || "")));
+  const operatorId = String(lead?.id || people[0]?.id || "operator");
+  const operator = {
+    id: operatorId,
+    name: String(lead?.full_name || people[0]?.name || "Operator")
+  };
+  const as = opts?.as || operatorId;
+  const milestones = readDir4(stateDir, "milestones");
+  const risks = readDir4(stateDir, "risks");
+  const decisions = readDir4(stateDir, "decisions");
+  const stops = readDir4(stateDir, "stops");
+  const matrix = readYaml22(stateDir, "reporting-matrix.yaml").entries || [];
+  const inputs = readInputs(stateDir);
+  const hasFreshEvidence = inputs.inputs.some(
+    (i22) => i22.status.freshness === "pending" || i22.status.freshness === "never" || i22.status.freshness === "stale"
+  );
+  const sections = [];
+  let unowned = 0, overdue = 0;
+  {
+    const items = [];
+    for (const m of milestones) {
+      const status = String(m.status || "planned");
+      if (status === "complete" || status === "done" || status === "cancelled") continue;
+      const owner = String(m.owner_person || "");
+      if (as !== "all" && owner && owner !== as) continue;
+      const reasons = [];
+      const end = m.planned_end || m.actual_end;
+      const u = urgencyDue(end, 30, reasons);
+      if (daysUntil3(end) <= 0 && Number.isFinite(daysUntil3(end))) overdue++;
+      const dels = Array.isArray(m.deliverables) ? m.deliverables.length : 0;
+      const impact = clamp012(0.4 + 0.15 * Math.min(dels, 4) + (status === "at_risk" ? 0.2 : 0));
+      if (status === "at_risk") reasons.push("at risk");
+      if (dels) reasons.push(`${dels} deliverables`);
+      const own2 = ownership(owner || void 0, as, reasons);
+      if (!owner) unowned++;
+      const boost = hasFreshEvidence && status !== "planned" ? 1.1 : 1;
+      if (boost > 1) reasons.push("fresh inbound");
+      items.push({
+        id: String(m.id),
+        question: "accountable",
+        type: "milestone",
+        title: String(m.title || m.id),
+        owner: owner || void 0,
+        context: `${m.percent_complete || 0}% complete \xB7 ${status.replace("_", " ")}${end ? ` \xB7 due ${String(end).slice(0, 10)}` : ""}`,
+        meta: `${m.percent_complete || 0}%`,
+        href: `/milestone/${m.id}`,
+        action: {
+          kind: "intent",
+          actionId: "update-milestone",
+          label: "Update progress",
+          fields: { id: String(m.id) },
+          create: true
+        },
+        score: finalize2(u, impact, own2, boost, reasons)
+      });
+    }
+    for (const r of risks) {
+      if (String(r.status || "open") === "closed") continue;
+      const owner = String(r.owner || "");
+      if (as !== "all" && owner && owner !== as) continue;
+      const reasons = [];
+      const u = urgencyAge(r.last_reviewed, 30, "reviewed", reasons);
+      const impact = clamp012((Number(r.score) || 4) / 16);
+      reasons.push(`risk ${r.score || "?"}`);
+      const own2 = ownership(owner || void 0, as, reasons);
+      if (!owner) unowned++;
+      items.push({
+        id: String(r.id),
+        question: "accountable",
+        type: "risk",
+        title: String(r.title || r.id),
+        owner: owner || void 0,
+        context: `${r.likelihood || "?"} \xD7 ${r.impact || "?"} \xB7 ${r.mitigation ? String(r.mitigation).slice(0, 90) : "no mitigation"}`,
+        meta: `score ${r.score || "?"}`,
+        href: "/risks",
+        action: { kind: "link", href: "/risks", label: "Review" },
+        score: finalize2(u, impact, own2, 1, reasons)
+      });
+    }
+    items.sort((a, b) => b.score.score - a.score.score);
+    sections.push({
+      question: "accountable",
+      tier: "01",
+      title: "Accountable",
+      prompt: "What am I accountable for?",
+      items: items.slice(0, 6)
+    });
+  }
+  {
+    const items = [];
+    for (const e of matrix) {
+      const cad = e.cadence || {};
+      let due;
+      if (cad.kind === "weekly") due = nextWeekday(cad.day || "monday");
+      else if (cad.kind === "sprint-aligned") due = nextWeekday("friday");
+      else continue;
+      const d = daysUntil3(due);
+      if (!Number.isFinite(d) || d > horizon) continue;
+      const reasons = [];
+      const u = urgencyDue(due, horizon, reasons);
+      const group = String(e.stakeholder_group || "");
+      const impact = /funder|board|investor|steering|sc/i.test(group + " " + (e.report || "")) ? 0.8 : 0.55;
+      reasons.push(impact >= 0.8 ? "external stakeholder" : "internal");
+      const actId = matrixActionId(e.id, e.generator) ?? CANNED_REPORT_ACTION[String(e.generator || "")] ?? null;
+      items.push({
+        id: `report:${e.id}`,
+        question: "this-week",
+        type: "report",
+        title: String(e.report || e.id),
+        context: `${group || "report"} \xB7 ${cad.kind} \xB7 ${e.surface || "surface"} \xB7 due ${String(due).slice(0, 10)}`,
+        meta: e.format ? String(e.format) : void 0,
+        href: "/reporting-matrix",
+        action: actId ? { kind: "intent", actionId: actId, label: "Draft" } : { kind: "link", href: "/reporting-matrix", label: "Open the matrix" },
+        score: finalize2(u, impact, 1, 1, reasons)
+      });
+    }
+    for (const m of milestones) {
+      const status = String(m.status || "planned");
+      if (status === "complete" || status === "done" || status === "cancelled") continue;
+      const end = m.planned_end || m.actual_end;
+      const d = daysUntil3(end);
+      if (!Number.isFinite(d) || d > horizon) continue;
+      const reasons = [];
+      const u = urgencyDue(end, horizon, reasons);
+      items.push({
+        id: `ms-week:${m.id}`,
+        question: "this-week",
+        type: "milestone",
+        title: String(m.title || m.id),
+        owner: String(m.owner_person || "") || void 0,
+        context: `milestone lands ${String(end).slice(0, 10)} \xB7 ${m.percent_complete || 0}% complete`,
+        meta: `${m.percent_complete || 0}%`,
+        href: `/milestone/${m.id}`,
+        action: { kind: "link", href: `/milestone/${m.id}`, label: "Open" },
+        score: finalize2(u, 0.6, 1, 1, reasons)
+      });
+    }
+    items.sort((a, b) => b.score.score - a.score.score);
+    sections.push({
+      question: "this-week",
+      tier: "02",
+      title: "This week",
+      prompt: "What matters this week?",
+      items: items.slice(0, 6)
+    });
+  }
+  {
+    const items = [];
+    for (const i22 of inputs.inputs) {
+      const v3 = i22.status.freshness;
+      if (v3 === "fresh" || v3 === "ingested") continue;
+      const reasons = [];
+      const waiting = i22.status.items_ingested;
+      const u = clamp012(
+        0.4 + (v3 === "never" ? 0.5 : v3 === "pending" ? 0.35 : 0.25) + Math.min(waiting, 5) * 0.04
+      );
+      reasons.push(v3 === "never" ? "not yet ingested" : v3);
+      if (waiting) reasons.push(`${waiting} waiting`);
+      const impact = clamp012(0.4 + Math.min(waiting, 6) * 0.05);
+      const act = i22.canIngest ? { kind: "inputs", op: "ingest", id: i22.id, label: i22.kind === "inbox" ? "Ingest" : "Pull" } : i22.canCheck ? { kind: "inputs", op: "check", id: i22.id, label: "Sync" } : { kind: "link", href: "/inputs", label: "Open" };
+      items.push({
+        id: `ev:${i22.id}`,
+        question: "evidence",
+        type: "evidence",
+        title: i22.name,
+        context: `${i22.kind} \xB7 ${waiting ? `${waiting} item(s) waiting in inbox` : "update pending"}`,
+        meta: v3,
+        href: "/inputs",
+        action: act,
+        score: finalize2(u, impact, 1, 1, reasons)
+      });
+    }
+    items.sort((a, b) => b.score.score - a.score.score);
+    sections.push({
+      question: "evidence",
+      tier: "03",
+      title: "Evidence",
+      prompt: "What evidence are we learning from?",
+      items: items.slice(0, 6),
+      create: { kind: "intent", actionId: "inbox-triage", label: "Triage inbox" }
+    });
+  }
+  {
+    const items = [];
+    for (const d of decisions) {
+      if (String(d.status || "decided") !== "open") continue;
+      const reasons = [];
+      const owner = String(d.owner || "");
+      const u = urgencyDue(d.needed_by, horizon, reasons);
+      const blocks = splitList2(d.blocks);
+      const impact = clamp012(0.5 + blocks.length * 0.1 + (d.material_change ? 0.2 : 0));
+      if (blocks.length) reasons.push(`blocks ${blocks.length}`);
+      if (d.material_change) reasons.push("material");
+      const own2 = ownership(owner || void 0, as, reasons);
+      if (!owner) unowned++;
+      items.push({
+        id: String(d.id),
+        question: "decisions",
+        type: "decision",
+        title: String(d.title || d.question || d.id),
+        owner: owner || void 0,
+        context: `${d.question ? String(d.question).slice(0, 110) : "decision owed"}${d.needed_by ? ` \xB7 needed by ${String(d.needed_by).slice(0, 10)}` : ""}${blocks.length ? ` \xB7 blocks ${blocks.join(", ")}` : ""}`,
+        meta: "open",
+        href: "/decisions",
+        action: {
+          kind: "intent",
+          actionId: "record-decision",
+          label: "Record decision",
+          fields: { title: String(d.title || d.id) },
+          create: true
+        },
+        score: finalize2(u, impact, own2, 1, reasons)
+      });
+    }
+    items.sort((a, b) => b.score.score - a.score.score);
+    sections.push({
+      question: "decisions",
+      tier: "04",
+      title: "Decisions",
+      prompt: "What decisions need to be made?",
+      items,
+      create: { kind: "intent", actionId: "open-decision", label: "Open a decision", create: true }
+    });
+  }
+  {
+    const items = [];
+    for (const s of stops) {
+      if (String(s.status || "proposed") !== "proposed") continue;
+      const reasons = [];
+      const owner = String(s.owner || "");
+      const u = urgencyAge(s.created, horizon, "proposed", reasons);
+      const own2 = ownership(owner || void 0, as, reasons);
+      items.push({
+        id: String(s.id),
+        question: "stop",
+        type: "stop",
+        title: String(s.title || s.id),
+        owner: owner || void 0,
+        context: `${s.target ? `stop: ${String(s.target).slice(0, 90)}` : ""}${s.why ? ` \u2014 ${String(s.why).slice(0, 90)}` : ""}`,
+        meta: "proposed",
+        href: "/decisions",
+        action: { kind: "link", href: "/decisions", label: "Review" },
+        score: finalize2(u, 0.6, own2, 1, reasons)
+      });
+    }
+    for (const m of milestones) {
+      const status = String(m.status || "planned");
+      if (status === "complete" || status === "done" || status === "cancelled") continue;
+      const end = m.planned_end || m.actual_end;
+      const d = daysUntil3(end);
+      const pct = Number(m.percent_complete) || 0;
+      if (Number.isFinite(d) && d < -14 && pct < 25) {
+        const reasons = [`${Math.round(-d)}d overdue`, `${pct}% complete`, "candidate"];
+        items.push({
+          id: `stop-cand:${m.id}`,
+          question: "stop",
+          type: "stop",
+          title: `Descope or cut: ${m.title || m.id}`,
+          owner: String(m.owner_person || "") || void 0,
+          context: `overdue ${Math.round(-d)}d at ${pct}% \u2014 is this still worth finishing?`,
+          meta: "suggested",
+          href: `/milestone/${m.id}`,
+          action: {
+            kind: "intent",
+            actionId: "propose-stop",
+            label: "Propose a stop",
+            fields: { title: `Cut ${m.title || m.id}`, target: String(m.title || m.id) },
+            create: true
+          },
+          score: finalize2(0.6, 0.55, 0.7, 1, reasons)
+        });
+      }
+    }
+    items.sort((a, b) => b.score.score - a.score.score);
+    sections.push({
+      question: "stop",
+      tier: "05",
+      title: "Stop doing",
+      prompt: "What should we stop doing?",
+      items: items.slice(0, 6),
+      create: { kind: "intent", actionId: "propose-stop", label: "Propose a stop", create: true }
+    });
+  }
+  const crucial = sections.reduce((n, s) => n + s.items.filter((i22) => i22.score.score >= 60).length, 0);
+  void manifest;
+  void state;
+  return {
+    operator,
+    as,
+    people,
+    horizon,
+    weights: WEIGHTS,
+    sections,
+    counts: { crucial, unowned, overdue },
+    generated_at: (/* @__PURE__ */ new Date()).toISOString()
+  };
+}
 init_registry();
 var DOW = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
 var DAY_MS = 864e5;
@@ -51630,9 +52483,9 @@ function runStateScript(stateDir, capId, surfaces) {
   const rel = surfaces?.enablement?.state_script;
   const root = capabilitiesDir();
   if (!rel || !root) return;
-  const capRoot = path27.resolve(root, capId);
-  const script = path27.resolve(capRoot, rel);
-  if (!script.startsWith(capRoot + path27.sep) || !fs24.existsSync(script)) return;
+  const capRoot = path28.resolve(root, capId);
+  const script = path28.resolve(capRoot, rel);
+  if (!script.startsWith(capRoot + path28.sep) || !fs24.existsSync(script)) return;
   try {
     execFileSync2(process.execPath, [script, stateDir], { timeout: 15e3, stdio: "ignore" });
   } catch {
@@ -51644,7 +52497,7 @@ function loadSurfaces(capId) {
   if (!/^[a-z0-9][a-z0-9-]*$/.test(capId)) return null;
   try {
     const raw = jsYaml2.load(
-      fs24.readFileSync(path27.join(root, capId, "surfaces.yaml"), "utf-8")
+      fs24.readFileSync(path28.join(root, capId, "surfaces.yaml"), "utf-8")
     );
     if (!raw || !Array.isArray(raw.entities)) return null;
     return raw;
@@ -51675,7 +52528,7 @@ function listInstalledCapabilities() {
 function enableCapability(stateDir, capId, actor2 = "operator") {
   const surfaces = loadSurfaces(capId);
   if (!surfaces) return { ok: false, error: "Capability is not installed on this appliance" };
-  const manifestPath2 = path27.join(stateDir, "manifest.yaml");
+  const manifestPath2 = path28.join(stateDir, "manifest.yaml");
   const lock = manifestPath2 + ".lock";
   try {
     const fd = fs24.openSync(lock, "wx");
@@ -51700,19 +52553,19 @@ function enableCapability(stateDir, capId, actor2 = "operator") {
       "state"
     ]);
     for (const rel of paths) {
-      const abs = path27.join(stateDir, rel);
+      const abs = path28.join(stateDir, rel);
       if (/\.(ndjson|json|yaml|md)$/.test(rel)) {
-        fs24.mkdirSync(path27.dirname(abs), { recursive: true });
+        fs24.mkdirSync(path28.dirname(abs), { recursive: true });
         if (!fs24.existsSync(abs)) fs24.writeFileSync(abs, "");
       } else fs24.mkdirSync(abs, { recursive: true });
     }
-    const statePath2 = path27.join(stateDir, "state", `${capId}.json`);
+    const statePath2 = path28.join(stateDir, "state", `${capId}.json`);
     if (!fs24.existsSync(statePath2))
       fs24.writeFileSync(statePath2, JSON.stringify(surfaces.enablement?.state_init ?? {}, null, 2));
     runStateScript(stateDir, capId, surfaces);
     try {
       fs24.appendFileSync(
-        path27.join(stateDir, "logs", "activity.ndjson"),
+        path28.join(stateDir, "logs", "activity.ndjson"),
         // the memory layer's event (skills/project-state/SKILL.md, Enable step 10): capability.enabled with
         // {id, version, pack}; this line used to say action: capability_enabled, which no reader keyed on
         JSON.stringify({
@@ -51741,16 +52594,19 @@ function enableCapability(stateDir, capId, actor2 = "operator") {
 // services/state-mcp/src/kanban.mjs
 var CACHE_ROOT = null;
 var building = /* @__PURE__ */ new Map();
-var cacheBase = (ref) => path28.join(CACHE_ROOT, ref.replace("/", "__"));
-var cacheDirFor = (ref, asOf) => path28.join(cacheBase(ref), String(asOf || "none").replace(/[:.]/g, "-"), "project-state");
+var cacheBase = (ref) => {
+  const { org, project: project2 } = parseRef(ref);
+  return within(CACHE_ROOT, `${org}__${project2}`);
+};
+var cacheDirFor = (ref, asOf) => within(cacheBase(ref), String(asOf || "none").replace(/[^A-Za-z0-9_-]/g, "-"), "project-state");
 function adoptWorkingCopy(ref, asOf, workDir, previousDir) {
   const dir = cacheDirFor(ref, asOf);
-  fs25.mkdirSync(path28.dirname(dir), { recursive: true });
-  fs25.writeFileSync(path28.join(workDir, ".complete"), asOf);
+  fs25.mkdirSync(path29.dirname(dir), { recursive: true });
+  fs25.writeFileSync(path29.join(workDir, ".complete"), asOf);
   fs25.renameSync(workDir, dir);
-  const keep = /* @__PURE__ */ new Set([path28.dirname(dir), previousDir && path28.dirname(previousDir)]);
+  const keep = /* @__PURE__ */ new Set([path29.dirname(dir), previousDir && path29.dirname(previousDir)]);
   for (const d of fs25.readdirSync(cacheBase(ref))) {
-    const full = path28.join(cacheBase(ref), d);
+    const full = path29.join(cacheBase(ref), d);
     if (!keep.has(full)) fs25.rmSync(full, { recursive: true, force: true });
   }
   return dir;
@@ -51761,15 +52617,15 @@ async function substrateDir(store2, ref) {
   const asOf = await store2.lastRun(db, project2) || "none";
   const base = cacheBase(ref);
   const dir = cacheDirFor(ref, asOf);
-  if (fs25.existsSync(path28.join(dir, ".complete"))) return dir;
+  if (fs25.existsSync(path29.join(dir, ".complete"))) return dir;
   const key = dir;
   if (!building.has(key)) {
     building.set(key, (async () => {
       const tmp = dir + ".tmp-" + process.pid;
       fs25.rmSync(tmp, { recursive: true, force: true });
       for await (const e of db.collection("entities").find({ project: project2 })) {
-        const p = path28.join(tmp, e.path);
-        fs25.mkdirSync(path28.dirname(p), { recursive: true });
+        const p = path29.join(tmp, e.path);
+        fs25.mkdirSync(path29.dirname(p), { recursive: true });
         if (e.kind === "log-stream") {
           const segs = await db.collection("log_events").find({ project: project2, stream: e.path }).sort({ seq: 1 }).project({ raw: 1, _id: 0 }).toArray();
           fs25.writeFileSync(p, segs.map((s) => s.raw).join("\n"));
@@ -51779,16 +52635,16 @@ async function substrateDir(store2, ref) {
       const { GridFSBucket } = await import("mongodb");
       const bucket = new GridFSBucket(db, { bucketName: "blobs" });
       for await (const f of db.collection("blobs.files").find({ "metadata.project": project2 })) {
-        const p = path28.join(tmp, f.metadata.path);
-        fs25.mkdirSync(path28.dirname(p), { recursive: true });
+        const p = path29.join(tmp, f.metadata.path);
+        fs25.mkdirSync(path29.dirname(p), { recursive: true });
         await new Promise((resolve, reject) => bucket.openDownloadStream(f._id).pipe(fs25.createWriteStream(p)).on("finish", resolve).on("error", reject));
         if (f.metadata.mtime) fs25.utimesSync(p, f.metadata.mtime, f.metadata.mtime);
       }
-      fs25.writeFileSync(path28.join(tmp, ".complete"), asOf);
-      fs25.mkdirSync(path28.dirname(dir), { recursive: true });
+      fs25.writeFileSync(path29.join(tmp, ".complete"), asOf);
+      fs25.mkdirSync(path29.dirname(dir), { recursive: true });
       fs25.rmSync(dir, { recursive: true, force: true });
       fs25.renameSync(tmp, dir);
-      for (const d of fs25.readdirSync(base)) if (path28.join(base, d) !== path28.dirname(dir)) fs25.rmSync(path28.join(base, d), { recursive: true, force: true });
+      for (const d of fs25.readdirSync(base)) if (path29.join(base, d) !== path29.dirname(dir)) fs25.rmSync(path29.join(base, d), { recursive: true, force: true });
       return dir;
     })().finally(() => building.delete(key)));
   }
@@ -51807,6 +52663,14 @@ var viewIntel = (store2, ref, kind) => wrap(store2, ref, (dir) => {
   if (!f) throw new Error(`kind must be one of ${Object.keys(INTEL).join(", ")}`);
   return { intel: f(dir) };
 });
+async function todaySnapshot(store2, ref, as = "all") {
+  const dir = await substrateDir(store2, ref);
+  return substrateStorage.run(dir, () => readToday(dir, { as, horizon: 7 }));
+}
+async function outboxCards(store2, ref) {
+  const dir = await substrateDir(store2, ref);
+  return substrateStorage.run(dir, () => listOutbox({ withExcerpt: false }));
+}
 var viewQueue = (store2, ref) => wrap(store2, ref, () => ({ queue: listOutbox({ withExcerpt: true }) }));
 var viewCosts = (store2, ref) => wrap(store2, ref, (dir) => {
   const entries = readLedger(dir, 500);
@@ -51827,15 +52691,15 @@ var viewDocuments = (store2, ref) => wrap(store2, ref, (dir) => {
   const reg = readRegistry(dir);
   const walk3 = (sub) => {
     const out = [];
-    const root = path28.join(dir, sub);
+    const root = path29.join(dir, sub);
     if (!fs25.existsSync(root)) return out;
     const rec = (d, rel) => {
       for (const e of fs25.readdirSync(d, { withFileTypes: true })) {
         if (e.name.startsWith(".")) continue;
         const r = rel ? `${rel}/${e.name}` : e.name;
-        if (e.isDirectory()) rec(path28.join(d, e.name), r);
+        if (e.isDirectory()) rec(path29.join(d, e.name), r);
         else {
-          const st = fs25.statSync(path28.join(d, e.name));
+          const st = fs25.statSync(path29.join(d, e.name));
           out.push({ path: `${sub}/${r}`, name: e.name, bytes: st.size, mtime: st.mtime.toISOString() });
         }
       }
@@ -51868,12 +52732,12 @@ var viewOutputs = (store2, ref) => wrap(store2, ref, () => {
   return { counts: o.counts, items: o.items.slice(0, 200), bundles: o.bundles.slice(0, 30) };
 });
 var viewJobs = (store2, ref) => wrap(store2, ref, (dir) => {
-  const jd = path28.join(dir, "outbox", "jobs");
+  const jd = path29.join(dir, "outbox", "jobs");
   const jobs = [];
   for (const f of fs25.existsSync(jd) ? fs25.readdirSync(jd) : []) {
     if (!f.endsWith(".json")) continue;
     try {
-      const j = JSON.parse(fs25.readFileSync(path28.join(jd, f), "utf8"));
+      const j = JSON.parse(fs25.readFileSync(path29.join(jd, f), "utf8"));
       jobs.push({ id: j.id, label: j.label ?? j.id, kind: j.kind ?? null, skill: j.skill ?? null, status: j.status, started_at: j.started_at ?? null, finished_at: j.finished_at ?? null, actor: j.actor ?? j.requested_by ?? null, error: j.error ?? null, cost_usd: j.cost_usd ?? j.cost?.usd ?? null, output: j.output ?? j.report ?? null });
     } catch {
     }
@@ -51886,7 +52750,7 @@ var viewJobs = (store2, ref) => wrap(store2, ref, (dir) => {
 // services/state-mcp/src/capabilities.mjs
 import fs26 from "node:fs";
 import os3 from "node:os";
-import path29 from "node:path";
+import path30 from "node:path";
 import { execFile } from "node:child_process";
 import { fileURLToPath as fileURLToPath2 } from "node:url";
 
@@ -51894,12 +52758,202 @@ import { fileURLToPath as fileURLToPath2 } from "node:url";
 var PYTHON = process.env.PROJECT_STATE_PYTHON || (process.platform === "win32" ? "python" : "python3");
 var PYTHON_ENV = { PYTHONUTF8: "1" };
 
+// services/state-mcp/src/portfolio-view.mjs
+var LIVE = /* @__PURE__ */ new Set(["active", "paused", "closing"]);
+var DONE3 = /* @__PURE__ */ new Set(["complete", "completed", "done", "cancelled", "canceled", "withdrawn"]);
+var PENDING = /* @__PURE__ */ new Set(["pending", "proposed", "open", "draft"]);
+var CLOSED_RISK = /* @__PURE__ */ new Set(["closed", "retired", "resolved"]);
+var STAGES = ["hopper", "propose", "build", "release", "closed"];
+var day3 = (v3) => {
+  if (v3 instanceof Date) return Number.isNaN(+v3) ? null : v3.toISOString().slice(0, 10);
+  const m = /^\d{4}-\d{2}-\d{2}/.exec(String(v3 ?? ""));
+  return m ? m[0] : null;
+};
+var since = (today, d) => day3(d) ? Math.round((Date.parse(today) - Date.parse(day3(d))) / 864e5) : null;
+var RULES = {
+  attention: { label: "Which project first", rule: "Ranked by: overdue milestones (3 each), deadlines in the next 14 days (2 each), open urgent findings (4 each), pending decisions (1 each), and 6 for a P0. A paused or closing project is ranked the same way." },
+  stage: { label: "Stage", rule: "Declared on the member row when it is there. Otherwise read from the registry status (proposed is the hopper; closed or retired is closed) and the words in the project's own phase name. Each project says which." },
+  value: { label: "Value", rule: `Declared on the portfolio's member row, 1 (low) to 5 (high), by the partners. It is the one thing about a project the portfolio is told and does not read; a project with none declared is drawn on the "not declared" line.` },
+  identity: { label: "One person across projects", rule: "A person is joined across projects by portfolio/people-aliases.yaml first (declared), then by the name on each project's people file (inferred from the name), then left as written. An owner written as several people is split." },
+  collision: { label: "Collision", rule: "Five or more deadlines from two or more projects inside five days." },
+  findings: { label: "Computed findings", rule: "Seven rules run on every collect: overdue, a near deadline with no owner, one person loaded across projects, a deadline collision, a high risk not reviewed in 90 days, declared funding about to lapse, and a risk tag shared by the top risks of several projects. Each is a question for a person; none changes a project." }
+};
+function portfolioView({ name, cfg = {}, today, members: members3 = [], snapshots = [], index = {}, findings = [], dependencies = [], state = {} }) {
+  const silence = Number(cfg.silence_threshold_days ?? 14), stale = Number(cfg.harvest_stale_after_days ?? 3);
+  const rowsOf = (k) => Array.isArray(index[k]?.rows) ? index[k].rows : [];
+  const hist = {};
+  for (const s of [...snapshots].sort((a, b) => a.path.localeCompare(b.path))) (hist[s.path.split("/")[2]] ||= []).push(s.data || {});
+  const idxMember = Object.fromEntries(rowsOf("members").map((r) => [r.member, r]));
+  const real3 = (x) => x && (x.id || x.summary);
+  findings = findings.filter(real3);
+  dependencies = dependencies.filter(real3);
+  const checks = [];
+  const rows = members3.filter((m) => m && (m.id || m.slug)).map((m) => {
+    const slug = m.id || m.slug, all = hist[slug] || [], snap = all[all.length - 1] || {}, prev = all[all.length - 2] || null;
+    const ms = snap.milestones || {};
+    if (LIVE.has(String(m.status)) && snap.reachable === false) checks.push({ id: "portfolio.member-unreachable", severity: "urgent", member: m.name || slug, member_id: slug, reason: snap.unreachable?.reason || "unreachable" });
+    if (m.status === "active") {
+      const quiet = since(today, snap.activity?.last_event_at);
+      if (quiet != null && quiet >= silence) checks.push({ id: "portfolio.member-silent", severity: "soon", member: m.name || slug, member_id: slug, reason: `${quiet} days since the last event` });
+      for (const h of snap.harvest?.surfaces || []) if (h.cursor_age_days > stale) checks.push({ id: "portfolio.harvest-stale", severity: "soon", member: m.name || slug, member_id: slug, reason: `${h.surface} ${h.cursor_age_days} d`, surface: h.surface, days: h.cursor_age_days });
+    }
+    const moved = [];
+    if (prev) {
+      const before = Object.fromEntries((prev.milestones?.next_due || []).map((x) => [x.id, x.percent_complete]));
+      for (const x of ms.next_due || []) if (before[x.id] != null && before[x.id] !== x.percent_complete) moved.push(`${String(x.id).split("-")[0]} ${before[x.id]} \u2192 ${x.percent_complete}%`);
+    }
+    const stage = idxMember[slug]?.stage || stageOf(m, snap);
+    const declared = m.declared && typeof m.declared === "object" ? m.declared : null;
+    return {
+      id: slug,
+      name: m.name || slug,
+      status: m.status || null,
+      priority: m.priority || null,
+      owner: m.owner || null,
+      kind: m.member_kind || null,
+      captured_at: snap.captured_at || null,
+      reachable: snap.reachable !== false,
+      phase: snap.project?.current_phase || null,
+      milestones: { total: ms.total ?? 0, complete: ms.complete ?? 0, in_progress: ms.in_progress ?? 0, at_risk: (ms.at_risk ?? 0) + (ms.blocked ?? 0), overdue: ms.overdue ?? 0, next_due: (ms.next_due || []).slice(0, 4) },
+      risks: { open: snap.risks?.open ?? 0, high: (snap.risks?.high || []).slice(0, 3) },
+      decisions_pending: (snap.decisions?.pending || []).length,
+      deadlines: (snap.deadlines || []).filter((d) => day3(d.date) && day3(d.date) >= today).sort((a, b) => String(a.date).localeCompare(String(b.date))).slice(0, 6),
+      activity: snap.activity || {},
+      people: (snap.people || []).slice(0, 6),
+      harvest: snap.harvest?.surfaces || [],
+      moved,
+      // 1.1
+      relationship: m.relationship || null,
+      one_liner: snap.project?.one_liner || null,
+      added: day3(m.added),
+      stage: stage.stage,
+      stage_basis: stage.basis,
+      value: Number.isFinite(Number(declared?.value)) && declared?.value != null ? Number(declared.value) : null,
+      declared,
+      objectives: snap.objectives ? { total: snap.objectives.total ?? 0, by_status: snap.objectives.by_status || {}, rows: (snap.objectives.rows || []).slice(0, 12) } : null,
+      kpis: Array.isArray(snap.kpis) ? snap.kpis.slice(0, 12) : null,
+      budget: snap.budget && typeof snap.budget === "object" ? snap.budget : null,
+      // one point per collect, for the map's scrubber: what the collector saw that day, never interpolated
+      history: all.filter((s) => s.reachable !== false && day3(s.captured_at)).map((s) => ({ date: day3(s.captured_at), phase: s.project?.current_phase || null, stage: stageOf(m, s).stage, total: s.milestones?.total ?? 0, complete: s.milestones?.complete ?? 0, in_progress: s.milestones?.in_progress ?? 0, overdue: s.milestones?.overdue ?? 0, risks_open: s.risks?.open ?? 0, events_7d: s.activity?.events_7d ?? 0 }))
+    };
+  });
+  const byId = Object.fromEntries(rows.map((r) => [r.id, r]));
+  const live = rows.filter((r) => LIVE.has(String(r.status)));
+  const liveIds = new Set(live.map((r) => r.id));
+  const deadlines = rows.flatMap((r) => r.deadlines.map((d) => ({ ...d, member: r.name, member_id: r.id, date: day3(d.date) }))).sort((a, b) => a.date.localeCompare(b.date));
+  const fromIndex = rowsOf("milestones").length > 0;
+  let items = fromIndex ? rowsOf("milestones").filter((x) => liveIds.has(x.member) && day3(x.planned_end) && !DONE3.has(String(x.status || "planned"))).map((x) => ({ member: x.member, id: x.id, title: x.title || null, date: day3(x.planned_end), status: x.status || "planned", percent_complete: x.percent_complete ?? null, owners: Array.isArray(x.owners) ? x.owners : x.owner ? [String(x.owner)] : [], path: x.path || null })) : live.flatMap((r) => [...hist[r.id]?.at(-1)?.milestones?.next_due || []].filter((x) => day3(x.planned_end)).map((x) => ({ member: r.id, id: x.id, title: x.title || null, date: day3(x.planned_end), status: x.status || "planned", percent_complete: x.percent_complete ?? null, owners: x.owner ? [String(x.owner)] : [], path: x.path || null })));
+  items = items.map((x) => ({ ...x, overdue: x.date < today })).sort((a, b) => a.date.localeCompare(b.date) || a.member.localeCompare(b.member) || String(a.id).localeCompare(String(b.id)));
+  for (const r of live) r.overdue_items = items.filter((x) => x.member === r.id && x.overdue);
+  const ahead = items.filter((x) => !x.overdue), collisions = [];
+  for (let i3 = 0; i3 < ahead.length; ) {
+    const end = new Date(Date.parse(ahead[i3].date) + 4 * 864e5).toISOString().slice(0, 10);
+    const grp = ahead.slice(i3).filter((x) => x.date <= end);
+    if (grp.length >= 5 && new Set(grp.map((x) => x.member)).size >= 2) {
+      collisions.push({ from: grp[0].date, to: grp[grp.length - 1].date, count: grp.length, members: [...new Set(grp.map((x) => x.member))] });
+      i3 += grp.length;
+    } else i3++;
+  }
+  const people = rowsOf("people").filter((p) => (p.commitments || []).some((c) => liveIds.has(c.member)) || (p.members || []).length > 1).map((p) => ({ person: p.person || null, name: p.name || p.person || null, basis: p.basis || null, written_as: p.written_as || [], members: [.../* @__PURE__ */ new Set([...(p.members || []).map((m) => m.member), ...(p.commitments || []).map((c) => c.member)])].filter((m) => liveIds.has(m)), roles: (p.members || []).filter((m) => m.role).map((m) => ({ member: m.member, role: m.role })), commitments: (p.commitments || []).filter((c) => liveIds.has(c.member)).map((c) => ({ member: c.member, ref: c.ref, title: c.title || null, date: day3(c.date), overdue: day3(c.date) < today, percent_complete: c.percent_complete ?? null })) })).sort((a, b) => (a.person ? 0 : 1) - (b.person ? 0 : 1) || b.commitments.length - a.commitments.length || String(a.name).localeCompare(String(b.name)));
+  const risks = rowsOf("risks").filter((r) => liveIds.has(r.member) && !CLOSED_RISK.has(String(r.status || "open")) && (r.score || 0) >= 6).map((r) => ({ member: r.member, id: r.id, title: r.title || null, score: r.score, owner: r.owner || null, last_reviewed: day3(r.last_reviewed), review_age: since(today, r.last_reviewed), tags: r.tags || [], path: r.path || null })).sort((a, b) => b.score - a.score || a.member.localeCompare(b.member) || String(a.id).localeCompare(String(b.id)));
+  const risksFallback = risks.length || fromIndex ? risks : live.flatMap((r) => r.risks.high.map((x) => ({ member: r.id, id: x.id, title: x.title || null, score: x.score, owner: x.owner || null, last_reviewed: day3(x.last_reviewed), review_age: since(today, x.last_reviewed), tags: [], path: x.path || null })));
+  const decisions = (rowsOf("decisions").length ? rowsOf("decisions").filter((d) => liveIds.has(d.member) && PENDING.has(String(d.status || "").toLowerCase())).map((d) => ({ member: d.member, id: d.id, title: d.title || null, date: day3(d.date), needed_by: day3(d.needed_by), path: d.path || null })) : live.flatMap((r) => (hist[r.id]?.at(-1)?.decisions?.pending || []).map((d) => ({ member: r.id, id: d.id, title: d.title || null, date: null, needed_by: day3(d.needed_by), path: d.path || null })))).map((d) => ({ ...d, age: since(today, d.date || (/^\d{4}-\d{2}-\d{2}/.exec(String(d.id)) || [])[0]) })).sort((a, b) => String(a.needed_by || "9999").localeCompare(String(b.needed_by || "9999")) || (b.age ?? -1) - (a.age ?? -1));
+  const groups = [];
+  for (const c of checks) {
+    let g = groups.find((x) => x.id === c.id && x.member_id === c.member_id);
+    if (!g) groups.push(g = { id: c.id, severity: c.severity, member: c.member, member_id: c.member_id, count: 0, reasons: [], days: [] });
+    g.count++;
+    g.reasons.push(c.reason);
+    if (c.days != null) g.days.push(c.days);
+  }
+  for (const g of groups) {
+    g.summary = g.id === "portfolio.harvest-stale" ? g.count === 1 ? `${g.reasons[0]} since the last harvest` : `${g.count} sources not harvested, ${Math.min(...g.days) === Math.max(...g.days) ? Math.min(...g.days) : `${Math.min(...g.days)} to ${Math.max(...g.days)}`} days` : g.reasons[0];
+    delete g.days;
+  }
+  const openF = findings.filter((f) => ["open", "acknowledged"].includes(String(f.status)));
+  const urgentBy = {};
+  for (const f of openF) if (f.severity === "urgent") for (const m of f.members || []) urgentBy[m] = (urgentBy[m] || 0) + 1;
+  const in14 = new Date(Date.parse(today) + 14 * 864e5).toISOString().slice(0, 10);
+  for (const r of live) {
+    r.due_14d = ahead.filter((x) => x.member === r.id && x.date <= in14).length;
+    r.attention = r.milestones.overdue * 3 + r.due_14d * 2 + (urgentBy[r.id] || 0) * 4 + r.decisions_pending + (r.priority === "P0" ? 6 : 0);
+  }
+  const sevRank = { urgent: 0, soon: 1, ondeck: 2 };
+  return {
+    name,
+    subject: cfg.subject || null,
+    counts: {
+      members: rows.length,
+      active: rows.filter((m) => m.status === "active").length,
+      proposed: rows.filter((m) => m.status === "proposed").length,
+      checks: checks.length,
+      open_findings: openF.length,
+      live: live.length,
+      overdue: live.reduce((n, r) => n + r.milestones.overdue, 0),
+      due_14d: ahead.filter((x) => x.date <= in14).length,
+      decisions_pending: decisions.length,
+      urgent_findings: openF.filter((f) => f.severity === "urgent").length,
+      soon_findings: openF.filter((f) => f.severity === "soon").length
+    },
+    next_deadline: deadlines[0] || null,
+    members: rows,
+    deadlines: deadlines.slice(0, 20),
+    checks,
+    findings: findings.sort((a, b) => (sevRank[a.severity] ?? 3) - (sevRank[b.severity] ?? 3) || String(a.id).localeCompare(String(b.id))).map((f) => ({
+      id: f.id,
+      type: f.type,
+      severity: f.severity,
+      status: f.status,
+      summary: f.summary,
+      members: f.members || [],
+      last_seen: day3(f.last_seen),
+      rule: f.rule || null,
+      question: f.question || null,
+      basis: f.basis || null,
+      observation: f.last_observation || null,
+      first_seen: day3(f.first_seen),
+      suggested: f.suggested || [],
+      evidence: (f.evidence || []).slice(0, 12),
+      became: f.became || [],
+      dismissed_reason: f.dismissed_reason || null,
+      logged_by: f.logged_by || null
+    })),
+    dependencies: dependencies.map((d) => ({ id: d.id, type: d.type, from: d.from?.member ?? d.from, to: d.to?.member ?? d.to, status: d.status, summary: d.summary })),
+    last_collect: state.last_collect || null,
+    // 1.1
+    version: 2,
+    stages: STAGES,
+    from_index: fromIndex,
+    order: [...live].sort((a, b) => b.attention - a.attention || String(a.priority || "P9").localeCompare(String(b.priority || "P9")) || a.name.localeCompare(b.name)).map((r) => r.id),
+    hopper: rows.filter((r) => r.status === "proposed").map((r) => ({ id: r.id, name: r.name, added: r.added, waiting: since(today, r.added), relationship: r.relationship })),
+    closed: rows.filter((r) => ["closed", "retired"].includes(String(r.status))).map((r) => ({ id: r.id, name: r.name, status: r.status })),
+    items,
+    collisions,
+    people,
+    risks: risksFallback,
+    decisions,
+    check_groups: groups,
+    collects: [...new Set(live.flatMap((r) => r.history.map((h) => h.date)))].sort(),
+    rules: RULES
+  };
+}
+function stageOf(m, snap) {
+  const d = m.declared && typeof m.declared === "object" ? m.declared : {};
+  if (STAGES.includes(d.stage)) return { stage: d.stage, basis: "declared" };
+  if (m.status === "proposed") return { stage: "hopper", basis: "registry-status" };
+  if (m.status === "closed" || m.status === "retired") return { stage: "closed", basis: "registry-status" };
+  const phase = String(snap?.project?.current_phase || "").toLowerCase();
+  if (/propos|define|discover|plan|prepar|initiat|loi|intake|scop|pursuit|concept/.test(phase)) return { stage: "propose", basis: "phase-name" };
+  if (/releas|launch|deliver|deploy|rollout|handover|closeout|close|sustain|operate/.test(phase)) return { stage: "release", basis: "phase-name" };
+  return { stage: "build", basis: phase ? "phase-name" : "default" };
+}
+
 // services/state-mcp/src/capabilities.mjs
-var HERE2 = path29.dirname(fileURLToPath2(import.meta.url));
+var HERE2 = path30.dirname(fileURLToPath2(import.meta.url));
 function builder(rel) {
-  const dirs = [process.env.PROJECT_STATE_CAPABILITIES_DIR, path29.join(HERE2, "..", "capabilities"), path29.join(HERE2, "..", "vendor"), path29.join(HERE2, "..", "..", "..", "capabilities")].filter(Boolean);
+  const dirs = [process.env.PROJECT_STATE_CAPABILITIES_DIR, path30.join(HERE2, "..", "capabilities"), path30.join(HERE2, "..", "vendor"), path30.join(HERE2, "..", "..", "..", "capabilities")].filter(Boolean);
   for (const d of dirs) {
-    const f = path29.join(d, rel);
+    const f = path30.join(d, rel);
     if (fs26.existsSync(f)) return f;
   }
   throw new Error(`the ${rel.split("/")[0]} view builder was not found (${rel}; looked in ${dirs.join(", ")})`);
@@ -51907,22 +52961,23 @@ function builder(rel) {
 var CACHE = /* @__PURE__ */ new Map();
 var TTL_MS = 10 * 60 * 1e3;
 var RUNNERS = {
-  sred: { prefixes: ["manifest.yaml", "state/", "sred/", "milestones/"], cmd: (dir, asOf, out) => ["node", [builder("sred/views/build-sred-dashboard.mjs"), dir, "--as-of", asOf, "--out", path29.join(out, "x.html"), "--json", path29.join(out, "data.json")]] },
-  intel: { prefixes: ["manifest.yaml", "state/", "intel/"], cmd: (dir, asOf, out) => [PYTHON, [builder("intel/views/build-intel-glance.py"), dir, "--as-of", asOf, "--out", path29.join(out, "x.html"), "--json", path29.join(out, "data.json")]] },
-  "intel-competitive": { prefixes: ["manifest.yaml", "state/", "intel/"], cmd: (dir, asOf, out) => [PYTHON, [builder("intel/views/build-intel-competitive.py"), dir, "--as-of", asOf, "--out", path29.join(out, "x.html"), "--json", path29.join(out, "data.json")]] },
+  // sred reads the log and objectives for the theme map (SRED-CAPABILITY-SPEC Addendum D)
+  sred: { prefixes: ["manifest.yaml", "state/", "sred/", "milestones/", "objectives/", "logs/activity.ndjson"], cmd: (dir, asOf, out) => ["node", [builder("sred/views/build-sred-dashboard.mjs"), dir, "--as-of", asOf, "--out", path30.join(out, "x.html"), "--json", path30.join(out, "data.json")]] },
+  intel: { prefixes: ["manifest.yaml", "state/", "intel/"], cmd: (dir, asOf, out) => [PYTHON, [builder("intel/views/build-intel-glance.py"), dir, "--as-of", asOf, "--out", path30.join(out, "x.html"), "--json", path30.join(out, "data.json")]] },
+  "intel-competitive": { prefixes: ["manifest.yaml", "state/", "intel/"], cmd: (dir, asOf, out) => [PYTHON, [builder("intel/views/build-intel-competitive.py"), dir, "--as-of", asOf, "--out", path30.join(out, "x.html"), "--json", path30.join(out, "data.json")]] },
   // intel 1.2.2: every battlecard drawn with its evidence ledger, and the Wardley maps (docs/INTEL-COMPARE-AND-MAP-SPEC.md)
-  "intel-battlecards": { prefixes: ["manifest.yaml", "state/", "intel/"], cmd: (dir, asOf, out) => [PYTHON, [builder("intel/views/build-intel-battlecards.py"), dir, "--as-of", asOf, "--out", path29.join(out, "x.html"), "--json", path29.join(out, "data.json")]] },
-  "intel-map": { prefixes: ["manifest.yaml", "state/", "intel/"], cmd: (dir, asOf, out) => [PYTHON, [builder("intel/views/build-intel-map.py"), dir, "--as-of", asOf, "--out", path29.join(out, "x.html"), "--json", path29.join(out, "data.json")]] },
+  "intel-battlecards": { prefixes: ["manifest.yaml", "state/", "intel/"], cmd: (dir, asOf, out) => [PYTHON, [builder("intel/views/build-intel-battlecards.py"), dir, "--as-of", asOf, "--out", path30.join(out, "x.html"), "--json", path30.join(out, "data.json")]] },
+  "intel-map": { prefixes: ["manifest.yaml", "state/", "intel/"], cmd: (dir, asOf, out) => [PYTHON, [builder("intel/views/build-intel-map.py"), dir, "--as-of", asOf, "--out", path30.join(out, "x.html"), "--json", path30.join(out, "data.json")]] },
   // research reads its records, its runtime state, the research.* slice of the log and the curator's registry (spec §10)
-  research: { prefixes: ["manifest.yaml", "state/", "research/", "logs/activity.ndjson", "documents/index.yaml"], cmd: (dir, asOf, out) => [PYTHON, [builder("research/views/build-research-glance.py"), dir, "--as-of", asOf, "--out", path29.join(out, "x.html"), "--json", path29.join(out, "data.json")]] },
-  tender: { prefixes: ["manifest.yaml", "state/", "tenders/"], cmd: (dir, asOf, out) => [PYTHON, [builder("tender/views/build-tender-glance.py"), dir, "--as-of", asOf, "--out", path29.join(out, "x.html"), "--json", path29.join(out, "data.json")]] }
+  research: { prefixes: ["manifest.yaml", "state/", "research/", "logs/activity.ndjson", "documents/index.yaml"], cmd: (dir, asOf, out) => [PYTHON, [builder("research/views/build-research-glance.py"), dir, "--as-of", asOf, "--out", path30.join(out, "x.html"), "--json", path30.join(out, "data.json")]] },
+  tender: { prefixes: ["manifest.yaml", "state/", "tenders/"], cmd: (dir, asOf, out) => [PYTHON, [builder("tender/views/build-tender-glance.py"), dir, "--as-of", asOf, "--out", path30.join(out, "x.html"), "--json", path30.join(out, "data.json")]] }
 };
 async function materialize(db, project2, prefixes, dir) {
   const re = new RegExp("^(" + prefixes.map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")");
   let n = 0;
   for await (const e of db.collection("entities").find({ project: project2, path: { $regex: re } })) {
-    const p = path29.join(dir, e.path);
-    fs26.mkdirSync(path29.dirname(p), { recursive: true });
+    const p = path30.join(dir, e.path);
+    fs26.mkdirSync(path30.dirname(p), { recursive: true });
     if (e.kind === "log-stream") {
       const segs = await db.collection("log_events").find({ project: project2, stream: e.path }).sort({ seq: 1 }).project({ raw: 1, _id: 0 }).toArray();
       fs26.writeFileSync(p, segs.map((s) => s.raw).join("\n"));
@@ -51932,7 +52987,7 @@ async function materialize(db, project2, prefixes, dir) {
   return n;
 }
 function run(bin, args) {
-  return new Promise((resolve, reject) => execFile(bin, args, { env: { ...process.env, ...PYTHON_ENV }, timeout: 6e4, maxBuffer: 8 << 20 }, (err, stdout, stderr) => err ? reject(new Error(`${path29.basename(args[0])}: ${String(stderr || err.message).trim().split("\n").slice(-2).join(" ")}`)) : resolve(stdout)));
+  return new Promise((resolve, reject) => execFile(bin, args, { env: { ...process.env, ...PYTHON_ENV }, timeout: 6e4, maxBuffer: 8 << 20 }, (err, stdout, stderr) => err ? reject(new Error(`${path30.basename(args[0])}: ${String(stderr || err.message).trim().split("\n").slice(-2).join(" ")}`)) : resolve(stdout)));
 }
 function enabledCapabilities(manifest) {
   return Object.entries(manifest?.capabilities || {}).filter(([, v3]) => v3 && typeof v3 === "object" && v3.enabled !== false).map(([id, v3]) => ({ id, version: v3.version ?? null, pack: v3.pack ?? null }));
@@ -51951,15 +53006,15 @@ async function capabilityGlance(store2, ref, cap, today = (/* @__PURE__ */ new D
   else {
     const r = RUNNERS[cap];
     if (!r) throw new Error(`no glance for capability "${cap}"`);
-    const dir = fs26.mkdtempSync(path29.join(os3.tmpdir(), "ps-cap-"));
+    const dir = fs26.mkdtempSync(path30.join(os3.tmpdir(), "ps-cap-"));
     try {
-      const fac = path29.join(dir, "project-state"), out = path29.join(dir, "out");
+      const fac = path30.join(dir, "project-state"), out = path30.join(dir, "out");
       fs26.mkdirSync(fac, { recursive: true });
       fs26.mkdirSync(out);
       await materialize(db, project2, r.prefixes, fac);
       const [bin, args] = r.cmd(fac, today, out);
       await run(bin, args);
-      data = JSON.parse(fs26.readFileSync(path29.join(out, "data.json"), "utf8"));
+      data = JSON.parse(fs26.readFileSync(path30.join(out, "data.json"), "utf8"));
     } finally {
       fs26.rmSync(dir, { recursive: true, force: true });
     }
@@ -51971,68 +53026,22 @@ async function capabilityGlance(store2, ref, cap, today = (/* @__PURE__ */ new D
 async function portfolio(store2, db, project2, manifest, today) {
   const cfg = manifest.capabilities?.portfolio || {};
   const all = await db.collection("entities").find({ project: project2, path: { $regex: "^portfolio/" } }, { projection: { raw: 0 } }).toArray();
-  const members3 = all.filter((e) => /^portfolio\/members\/[^/]+\.ya?ml$/.test(e.path)).map((e) => e.data || {});
-  const snaps = all.filter((e) => /^portfolio\/snapshots\/[^/]+\/\d{4}-\d{2}-\d{2}\.ya?ml$/.test(e.path));
-  const latestBy = {}, prevBy = {};
-  for (const s of snaps.sort((a, b) => a.path.localeCompare(b.path))) {
-    const slug = s.path.split("/")[2];
-    prevBy[slug] = latestBy[slug];
-    latestBy[slug] = s.data || {};
+  const index = {};
+  for (const e of all) {
+    const m = /^portfolio\/index\/([a-z]+)\.ya?ml$/.exec(e.path);
+    if (m) index[m[1]] = e.data || {};
   }
-  const findings = all.filter((e) => /^portfolio\/findings\//.test(e.path)).map((e) => e.data || {});
-  const deps = all.filter((e) => /^portfolio\/dependencies\//.test(e.path)).map((e) => e.data || {});
-  const state = (await store2.entity(db, project2, "state/portfolio.json"))?.data || {};
-  const silence = Number(cfg.silence_threshold_days ?? 14), stale = Number(cfg.harvest_stale_after_days ?? 3);
-  const since = (d) => d ? Math.round((Date.parse(today) - Date.parse(day2(d) || d)) / 864e5) : null;
-  const checks = [];
-  const rows = members3.map((m) => {
-    const slug = m.id || m.slug, snap = latestBy[slug] || {}, prev = prevBy[slug] || null;
-    const ms = snap.milestones || {};
-    const live = ["active", "paused", "closing"].includes(String(m.status));
-    if (live && snap.reachable === false) checks.push({ id: "portfolio.member-unreachable", severity: "urgent", member: m.name || slug, reason: snap.unreachable?.reason || "unreachable" });
-    if (m.status === "active") {
-      const quiet = since(snap.activity?.last_event_at);
-      if (quiet != null && quiet >= silence) checks.push({ id: "portfolio.member-silent", severity: "soon", member: m.name || slug, reason: `${quiet} days since the last event` });
-      for (const h of snap.harvest?.surfaces || []) if (h.cursor_age_days > stale) checks.push({ id: "portfolio.harvest-stale", severity: "soon", member: m.name || slug, reason: `${h.surface} ${h.cursor_age_days} d` });
-    }
-    const moved = [];
-    if (prev) {
-      const before = Object.fromEntries((prev.milestones?.next_due || []).map((x) => [x.id, x.percent_complete]));
-      for (const x of ms.next_due || []) if (before[x.id] != null && before[x.id] !== x.percent_complete) moved.push(`${String(x.id).split("-")[0]} ${before[x.id]} \u2192 ${x.percent_complete}%`);
-    }
-    return {
-      id: slug,
-      name: m.name || slug,
-      status: m.status || null,
-      priority: m.priority || null,
-      owner: m.owner || null,
-      kind: m.member_kind || null,
-      captured_at: snap.captured_at || null,
-      reachable: snap.reachable !== false,
-      phase: snap.project?.current_phase || null,
-      milestones: { total: ms.total ?? 0, complete: ms.complete ?? 0, in_progress: ms.in_progress ?? 0, at_risk: (ms.at_risk ?? 0) + (ms.blocked ?? 0), overdue: ms.overdue ?? 0, next_due: (ms.next_due || []).slice(0, 4) },
-      risks: { open: snap.risks?.open ?? 0, high: (snap.risks?.high || []).slice(0, 3) },
-      decisions_pending: (snap.decisions?.pending || []).length,
-      deadlines: (snap.deadlines || []).filter((d) => day2(d.date) && day2(d.date) >= today).sort((a, b) => String(a.date).localeCompare(String(b.date))).slice(0, 6),
-      activity: snap.activity || {},
-      people: (snap.people || []).slice(0, 6),
-      harvest: snap.harvest?.surfaces || [],
-      moved
-    };
-  });
-  const deadlines = rows.flatMap((r) => r.deadlines.map((d) => ({ ...d, member: r.name, date: day2(d.date) }))).sort((a, b) => a.date.localeCompare(b.date));
-  return {
+  return portfolioView({
     name: manifest.project?.name || project2,
-    subject: cfg.subject || null,
-    counts: { members: members3.length, active: members3.filter((m) => m.status === "active").length, proposed: members3.filter((m) => m.status === "proposed").length, checks: checks.length, open_findings: findings.filter((f) => ["open", "acknowledged"].includes(String(f.status))).length },
-    next_deadline: deadlines[0] || null,
-    members: rows,
-    deadlines: deadlines.slice(0, 20),
-    checks,
-    findings: findings.sort((a, b) => String(a.id).localeCompare(String(b.id))).map((f) => ({ id: f.id, type: f.type, severity: f.severity, status: f.status, summary: f.summary, members: f.members || [], last_seen: day2(f.last_seen) })),
-    dependencies: deps.map((d) => ({ id: d.id, type: d.type, from: d.from?.member ?? d.from, to: d.to?.member ?? d.to, status: d.status, summary: d.summary })),
-    last_collect: state.last_collect || null
-  };
+    cfg,
+    today,
+    index,
+    members: all.filter((e) => /^portfolio\/members\/[^/]+\.ya?ml$/.test(e.path)).map((e) => e.data || {}),
+    snapshots: all.filter((e) => /^portfolio\/snapshots\/[^/]+\/\d{4}-\d{2}-\d{2}(-\d{4})?\.ya?ml$/.test(e.path)).map((e) => ({ path: e.path, data: e.data || {} })),
+    findings: all.filter((e) => /^portfolio\/findings\/[^/]+\.ya?ml$/.test(e.path)).map((e) => e.data || {}),
+    dependencies: all.filter((e) => /^portfolio\/dependencies\/[^/]+\.ya?ml$/.test(e.path)).map((e) => e.data || {}),
+    state: (await store2.entity(db, project2, "state/portfolio.json"))?.data || {}
+  });
 }
 var KIND_DIRS = { sred: { "uncertainties": "sred/uncertainties/", "experiments": "sred/experiments/", "advancements": "sred/advancements/" }, intel: { entities: "intel/entities/", signals: "intel/signals/", claims: "intel/claims/", mandates: "intel/mandates/" }, tender: { tenders: "tenders/t-", profiles: "tenders/profiles/" }, portfolio: { members: "portfolio/members/", snapshots: "portfolio/snapshots/", findings: "portfolio/findings/" }, research: { mandates: "research/mandates/", findings: "research/findings/", challenges: "research/challenges/", changes: "research/changes/" } };
 var LABEL = { sred: "SR&ED", intel: "Competitive intelligence", tender: "Tenders", portfolio: "Portfolio", research: "Research" };
@@ -52058,21 +53067,21 @@ async function viewCapabilities(store2, ref) {
 
 // services/state-mcp/src/tools-write.mjs
 import fs30 from "node:fs";
-import path34 from "node:path";
+import path35 from "node:path";
 
 // services/state-mcp/src/writer.mjs
 import fs28 from "node:fs";
-import path31 from "node:path";
+import path33 from "node:path";
 
 // services/state-mcp/src/entitlements.mjs
 import fs27 from "node:fs";
 import os4 from "node:os";
-import path30 from "node:path";
+import path31 from "node:path";
 import crypto2 from "node:crypto";
 import { fileURLToPath as fileURLToPath3 } from "node:url";
 var CAPABILITIES = ["sred", "intel", "tender", "portfolio"];
 var fmtBytes = (b) => b == null ? "unlimited" : b >= 1e9 ? `${+(b / 1e9).toFixed(2)} GB` : b >= 1e6 ? `${+(b / 1e6).toFixed(1)} MB` : `${Math.round(b / 1e3)} KB`;
-var HERE3 = path30.dirname(fileURLToPath3(import.meta.url));
+var HERE3 = path31.dirname(fileURLToPath3(import.meta.url));
 function canonical(v3) {
   if (Array.isArray(v3)) return `[${v3.map(canonical).join(",")}]`;
   if (v3 && typeof v3 === "object") return `{${Object.keys(v3).sort().map((k) => `${JSON.stringify(k)}:${canonical(v3[k])}`).join(",")}}`;
@@ -52082,9 +53091,9 @@ var kidOf = (jwk) => crypto2.createHash("sha256").update(jwk.n).digest("hex").sl
 function trustedKeys() {
   const env = process.env.PROJECT_STATE_ENTITLEMENT_KEYS;
   const files = env ? [env] : [];
-  if (!env) for (let d = HERE3; ; d = path30.dirname(d)) {
-    files.push(path30.join(d, "keys", "entitlement-keys.json"));
-    if (path30.dirname(d) === d) break;
+  if (!env) for (let d = HERE3; ; d = path31.dirname(d)) {
+    files.push(path31.join(d, "keys", "entitlement-keys.json"));
+    if (path31.dirname(d) === d) break;
   }
   for (const f of files) {
     if (!fs27.existsSync(f)) continue;
@@ -52106,7 +53115,7 @@ function verify(ent, keys = trustedKeys(), today = (/* @__PURE__ */ new Date()).
   if (p.expires && p.expires < today) return { ok: false, reason: `expired on ${p.expires}` };
   return { ok: true };
 }
-var entitlementsDir = () => process.env.PROJECT_STATE_ENTITLEMENTS_DIR || path30.join(os4.homedir(), ".config", "project-state", "entitlements");
+var entitlementsDir = () => process.env.PROJECT_STATE_ENTITLEMENTS_DIR || path31.join(os4.homedir(), ".config", "project-state", "entitlements");
 function localStatus(capability, today) {
   const keys = trustedKeys();
   if (!keys.length) return { enforced: false, entitled: true, reason: "this install has no trusted entitlement key yet, so nothing is checked" };
@@ -52115,7 +53124,7 @@ function localStatus(capability, today) {
   for (const f of fs27.existsSync(dir) ? fs27.readdirSync(dir).filter((x) => x.endsWith(".json")) : []) {
     let ent;
     try {
-      ent = JSON.parse(fs27.readFileSync(path30.join(dir, f), "utf8"));
+      ent = JSON.parse(fs27.readFileSync(path31.join(dir, f), "utf8"));
     } catch {
       continue;
     }
@@ -52132,7 +53141,7 @@ function saveLocal(ent) {
   if (!v3.ok) throw new Error(`refused: ${v3.reason}`);
   const dir = entitlementsDir();
   fs27.mkdirSync(dir, { recursive: true, mode: 448 });
-  const f = path30.join(dir, `${String(ent.payload.org).replace(/[^a-z0-9-]/g, "-")}.json`);
+  const f = path31.join(dir, `${String(ent.payload.org).replace(/[^a-z0-9-]/g, "-")}.json`);
   fs27.writeFileSync(f, JSON.stringify(ent, null, 2) + "\n", { mode: 384 });
   return f;
 }
@@ -52142,7 +53151,7 @@ var REGISTRY = loadRegistry(registry_default);
 function validateAll(changes, before, after, workDir) {
   let caps = [];
   try {
-    const m = yaml.load(fs28.readFileSync(path31.join(workDir, "manifest.yaml"), "utf8"));
+    const m = yaml.load(fs28.readFileSync(path33.join(workDir, "manifest.yaml"), "utf8"));
     caps = Object.entries(m?.capabilities || {}).filter(([, v3]) => v3 && v3.enabled !== false).map(([k]) => k);
   } catch {
   }
@@ -52176,7 +53185,7 @@ function walk2(root) {
   const rec = (dir, rel) => {
     for (const e of fs28.readdirSync(dir, { withFileTypes: true })) {
       if (isNoise(e.name)) continue;
-      const r = rel ? `${rel}/${e.name}` : e.name, abs = path31.join(dir, e.name);
+      const r = rel ? `${rel}/${e.name}` : e.name, abs = path33.join(dir, e.name);
       if (e.isDirectory()) {
         if (!EXCLUDE_DIRS.has(e.name)) rec(abs, r);
         continue;
@@ -52210,7 +53219,7 @@ function diff(before, after) {
 }
 function attribute(workDir, beforeDir, email3) {
   const rel = "logs/activity.ndjson";
-  const a = path31.join(workDir, rel), b = path31.join(beforeDir, rel);
+  const a = path33.join(workDir, rel), b = path33.join(beforeDir, rel);
   if (!fs28.existsSync(a)) return;
   const oldText = fs28.existsSync(b) ? fs28.readFileSync(b, "utf8") : "";
   const text = fs28.readFileSync(a, "utf8");
@@ -52244,8 +53253,8 @@ async function lockFiles(root, rels, actor2, { ttl = LOCK_TTL_S, wait = LOCK_WAI
   const held = [];
   try {
     for (const rel of [...rels].sort()) {
-      const lp = path31.join(root, rel) + ".lock", deadline = Date.now() + wait;
-      fs28.mkdirSync(path31.dirname(lp), { recursive: true });
+      const lp = path33.join(root, rel) + ".lock", deadline = Date.now() + wait;
+      fs28.mkdirSync(path33.dirname(lp), { recursive: true });
       for (; ; ) {
         try {
           const fd = fs28.openSync(lp, "wx");
@@ -52285,7 +53294,7 @@ async function commitToDisk(root, workDir, changes, before, after, { result: res
     held = await lockFiles(root, changes.map((c) => c.rel), email3);
     const conflicts = [], merged = /* @__PURE__ */ new Map();
     for (const c of changes) {
-      const abs = path31.join(root, c.rel), b = before.get(c.rel);
+      const abs = path33.join(root, c.rel), b = before.get(c.rel);
       let st = null;
       try {
         st = fs28.statSync(abs);
@@ -52310,7 +53319,7 @@ async function commitToDisk(root, workDir, changes, before, after, { result: res
     }
     if (conflicts.length) throw new WriteRefused(`refused: ${conflicts.join(", ")} while this change was being made; read it again and retry`);
     for (const c of changes) {
-      const abs = path31.join(root, c.rel);
+      const abs = path33.join(root, c.rel);
       if (c.op === "remove") {
         fs28.rmSync(abs, { force: true });
         continue;
@@ -52318,14 +53327,14 @@ async function commitToDisk(root, workDir, changes, before, after, { result: res
       const f = after.get(c.rel), t = new Date(f.mtimeMs);
       if (merged.has(c.rel)) fs28.writeFileSync(abs, merged.get(c.rel));
       else if (c.op !== "touch") {
-        fs28.mkdirSync(path31.dirname(abs), { recursive: true });
+        fs28.mkdirSync(path33.dirname(abs), { recursive: true });
         fs28.copyFileSync(f.abs, abs);
       }
       fs28.utimesSync(abs, t, t);
     }
   } finally {
     unlockFiles(held);
-    fs28.rmSync(path31.dirname(workDir), { recursive: true, force: true });
+    fs28.rmSync(path33.dirname(workDir), { recursive: true, force: true });
   }
   return { result: result2, as_of: (/* @__PURE__ */ new Date()).toISOString(), changed: changes.map((c) => ({ path: c.rel, op: c.op })), ...warnings.length ? { warnings: warnings.slice(0, 20) } : {} };
 }
@@ -52348,7 +53357,7 @@ async function write(store2, ref, { email: email3, control, label, L, drop, outs
     const folder = local ? await lockFiles(root, [FOLDER_LOCK], email3, { ttl: FOLDER_LOCK_TTL_S, wait: FOLDER_LOCK_WAIT_MS }) : [];
     try {
       const baseDir = local ? root : await substrateDir(store2, ref);
-      const workDir = local ? path31.join(tmpRoot(), "project-state") : path31.join(cacheBase(ref), `.write-${process.pid}-${Date.now()}`, "project-state");
+      const workDir = local ? path33.join(tmpRoot(), "project-state") : path33.join(cacheBase(ref), `.write-${process.pid}-${Date.now()}`, "project-state");
       const before = walk2(baseDir);
       privateCopy(baseDir, workDir);
       let result2;
@@ -52356,7 +53365,7 @@ async function write(store2, ref, { email: email3, control, label, L, drop, outs
         result2 = L ? await L.substrateStorage.run(workDir, () => fn(workDir)) : await fn(workDir);
         attribute(workDir, baseDir, email3);
       } catch (err) {
-        fs28.rmSync(path31.dirname(workDir), { recursive: true, force: true });
+        fs28.rmSync(path33.dirname(workDir), { recursive: true, force: true });
         throw err;
       }
       return await commit(ctx, { baseDir, workDir, before, result: result2 });
@@ -52366,9 +53375,9 @@ async function write(store2, ref, { email: email3, control, label, L, drop, outs
   });
 }
 function privateCopy(from, to) {
-  fs28.mkdirSync(path31.dirname(to), { recursive: true });
-  fs28.cpSync(from, to, { recursive: true, preserveTimestamps: true, filter: (src) => src === from || !(EXCLUDE_DIRS.has(path31.basename(src)) || isNoise(path31.basename(src))) });
-  fs28.rmSync(path31.join(to, ".complete"), { force: true });
+  fs28.mkdirSync(path33.dirname(to), { recursive: true });
+  fs28.cpSync(from, to, { recursive: true, preserveTimestamps: true, filter: (src) => src === from || !(EXCLUDE_DIRS.has(path33.basename(src)) || isNoise(path33.basename(src))) });
+  fs28.rmSync(path33.join(to, ".complete"), { force: true });
 }
 var sameBytes = (a, b) => {
   const ea = fs28.existsSync(a), eb = fs28.existsSync(b);
@@ -52377,14 +53386,14 @@ var sameBytes = (a, b) => {
 async function writeOutsideLock(ctx, { L }, fn) {
   const { store: store2, ref, db, project: project2, email: email3 } = ctx;
   const scratch = `${cacheBase(ref)}.long-${process.pid}-${Date.now()}`;
-  const snapDir = path31.join(scratch, "base", "project-state"), jobDir = path31.join(scratch, "job", "project-state");
+  const snapDir = path33.join(scratch, "base", "project-state"), jobDir = path33.join(scratch, "job", "project-state");
   let result2, own2;
   try {
     const startDir = await substrateDir(store2, ref);
     privateCopy(startDir, snapDir);
     privateCopy(startDir, jobDir);
     result2 = L ? await L.substrateStorage.run(jobDir, () => fn(jobDir)) : await fn(jobDir);
-    if (!fs28.existsSync(path31.join(jobDir, "manifest.yaml")) || !fs28.existsSync(path31.join(snapDir, "manifest.yaml"))) throw new WriteRefused("refused: the private copy this job worked on disappeared before it finished; run it again");
+    if (!fs28.existsSync(path33.join(jobDir, "manifest.yaml")) || !fs28.existsSync(path33.join(snapDir, "manifest.yaml"))) throw new WriteRefused("refused: the private copy this job worked on disappeared before it finished; run it again");
     attribute(jobDir, snapDir, email3);
     own2 = diff(walk2(snapDir), walk2(jobDir));
   } catch (err) {
@@ -52397,18 +53406,18 @@ async function writeOutsideLock(ctx, { L }, fn) {
   }
   return serialize(async () => {
     const baseDir = await substrateDir(store2, ref);
-    const workDir = path31.join(cacheBase(ref), `.write-${process.pid}-${Date.now()}`, "project-state");
+    const workDir = path33.join(cacheBase(ref), `.write-${process.pid}-${Date.now()}`, "project-state");
     try {
       privateCopy(baseDir, workDir);
       const conflicts = [];
       for (const c of own2) {
-        const cur = path31.join(baseDir, c.rel), snap = path31.join(snapDir, c.rel), mine = path31.join(jobDir, c.rel), dst = path31.join(workDir, c.rel);
+        const cur = path33.join(baseDir, c.rel), snap = path33.join(snapDir, c.rel), mine = path33.join(jobDir, c.rel), dst = path33.join(workDir, c.rel);
         if (sameBytes(cur, snap)) {
           if (c.op === "remove") {
             fs28.rmSync(dst, { force: true });
             continue;
           }
-          fs28.mkdirSync(path31.dirname(dst), { recursive: true });
+          fs28.mkdirSync(path33.dirname(dst), { recursive: true });
           fs28.copyFileSync(mine, dst);
           const t = fs28.statSync(mine).mtime;
           fs28.utimesSync(dst, t, t);
@@ -52427,7 +53436,7 @@ async function writeOutsideLock(ctx, { L }, fn) {
       }
       if (conflicts.length) throw new WriteRefused(`refused: ${conflicts.slice(0, 8).join(", ")}${conflicts.length > 8 ? ` and ${conflicts.length - 8} more` : ""} changed while this ran; run it again`);
     } catch (err) {
-      fs28.rmSync(path31.dirname(workDir), { recursive: true, force: true });
+      fs28.rmSync(path33.dirname(workDir), { recursive: true, force: true });
       fs28.rmSync(scratch, { recursive: true, force: true });
       throw err;
     }
@@ -52442,17 +53451,17 @@ async function commit({ store: store2, ref, org, project: project2, db, local, r
     if (drop) {
       const real3 = changes.filter((c) => c.op !== "touch");
       if (real3.length !== 1 || real3[0].rel !== drop.path || real3[0].op !== drop.op) {
-        fs28.rmSync(path31.dirname(workDir), { recursive: true, force: true });
+        fs28.rmSync(path33.dirname(workDir), { recursive: true, force: true });
         throw new WriteRefused(`refused: a drop may only ${drop.op} ${drop.path}; this change touched ${real3.map((c) => `${c.op} ${c.rel}`).join(", ") || "nothing"}`);
       }
     }
     if (!changes.length) {
-      fs28.rmSync(path31.dirname(workDir), { recursive: true, force: true });
+      fs28.rmSync(path33.dirname(workDir), { recursive: true, force: true });
       return { result: result2, as_of: await store2.lastRun(db, project2), changed: [] };
     }
     const checked = validateAll(changes, before, after, workDir);
     if (checked.errors.length) {
-      fs28.rmSync(path31.dirname(workDir), { recursive: true, force: true });
+      fs28.rmSync(path33.dirname(workDir), { recursive: true, force: true });
       throw new WriteRefused(`refused: the change would break the project's schema \u2014
 - ${checked.errors.slice(0, 12).join("\n- ")}${checked.errors.length > 12 ? `
 (and ${checked.errors.length - 12} more)` : ""}`);
@@ -52472,7 +53481,7 @@ async function commit({ store: store2, ref, org, project: project2, db, local, r
         try {
           storage = await control.storageCheck(org, adding);
         } catch (err) {
-          fs28.rmSync(path31.dirname(workDir), { recursive: true, force: true });
+          fs28.rmSync(path33.dirname(workDir), { recursive: true, force: true });
           throw new WriteRefused(`refused: ${err.message}`);
         }
       }
@@ -52486,7 +53495,7 @@ async function commit({ store: store2, ref, org, project: project2, db, local, r
     const uploaded = /* @__PURE__ */ new Map();
     let baseAsOf = "";
     try {
-      baseAsOf = fs28.readFileSync(path31.join(baseDir, ".complete"), "utf8").trim().replace(/^none$/, "");
+      baseAsOf = fs28.readFileSync(path33.join(baseDir, ".complete"), "utf8").trim().replace(/^none$/, "");
     } catch {
     }
     let interleaved = false;
@@ -52560,7 +53569,7 @@ async function commit({ store: store2, ref, org, project: project2, db, local, r
         await db.collection("fences").updateOne({ _id: project2 }, { $set: { last_write_at: at, last_write_by: email3 } }, o);
       });
     } catch (err) {
-      fs28.rmSync(path31.dirname(workDir), { recursive: true, force: true });
+      fs28.rmSync(path33.dirname(workDir), { recursive: true, force: true });
       for (const id of uploaded.values()) await bucket.delete(id).catch(() => {
       });
       throw err;
@@ -52568,7 +53577,7 @@ async function commit({ store: store2, ref, org, project: project2, db, local, r
       await session.endSession();
     }
     if (!interleaved) adoptWorkingCopy(ref, at, workDir, baseDir);
-    fs28.rmSync(path31.dirname(workDir), { recursive: true, force: true });
+    fs28.rmSync(path33.dirname(workDir), { recursive: true, force: true });
     const changed = changes.map((c) => ({ path: c.rel, op: c.op }));
     await control?.audit(email3, "substrate.write", { org, project: project2, detail: { label, changed: changed.slice(0, 50) } });
     return { result: result2, as_of: at, changed, ...checked.warnings.length ? { warnings: checked.warnings.slice(0, 20) } : {} };
@@ -52730,7 +53739,7 @@ ${ind}${JSON.stringify(k)}: ${render2(v3, ind)}` + out.slice(last.valueEnd);
 
 // services/state-mcp/src/id-reserve.mjs
 import fs29 from "node:fs";
-import path33 from "node:path";
+import path34 from "node:path";
 import { execFile as execFile2 } from "node:child_process";
 import { randomBytes } from "node:crypto";
 var REGISTRY2 = loadRegistry(registry_default);
@@ -52863,19 +53872,20 @@ async function reserveForCreate(store2, ref, rel, actor2) {
   if (store2.driver !== "fs" || reservationOff() || !actor2 || !numberedKey(rel)) return null;
   const { root, db, access } = store2.resolve(ref);
   if (access !== "editor" || !(await store2.fence(db)).writable) return null;
-  if (fs29.existsSync(path33.join(root, rel))) return null;
+  if (fs29.existsSync(path34.join(root, rel))) return null;
   return reserve(root, rel, actor2);
 }
 
 // services/state-mcp/src/tools-write.mjs
 var ACT = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false };
 var DESTRUCTIVE = { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false };
-var PROJECT = external_exports.string().describe('"org/project" \u2014 the project must live on the server and you need editor access');
-var MILESTONE_STATUSES = ["planned", "in_progress", "delivered", "complete", "cancelled"];
+var PROJECT = external_exports.string().regex(REF_RE, REF_HINT).describe('"org/project" \u2014 the project must live on the server and you need editor access');
+var MILESTONE_STATUSES = ["planned", "in_progress", "at_risk", "delivered", "complete", "cancelled"];
+var DELIVERABLE_STATUSES = ["planned", "in_progress", "delivered", "complete", "cancelled"];
 function safeRel(p) {
   const rel = String(p || "").replace(/^\.?\/+/, "").replace(/^project-state\//, "");
-  const norm = path34.posix.normalize(rel);
-  if (!rel || norm.startsWith("..") || path34.posix.isAbsolute(norm) || norm !== rel) throw new Error(`"${p}" is not a path inside the project`);
+  const norm = path35.posix.normalize(rel);
+  if (!rel || norm.startsWith("..") || path35.posix.isAbsolute(norm) || norm !== rel) throw new Error(`"${p}" is not a path inside the project`);
   if (EXCLUDE_DIRS.has(norm.split("/")[0]) || norm.split("/").some((s) => s.startsWith(".") && s !== ".index")) throw new Error(`"${p}" is not substrate`);
   if (norm.endsWith(".lock")) throw new Error("lockfiles are managed by the server");
   return norm;
@@ -52893,7 +53903,7 @@ async function resolveTarget(store2, ref, { path: p, kind, id }, { existing = fa
 var KIND = external_exports.string().optional().describe(`instead of path: the entity kind, e.g. "decision", "risk", "milestone" (see the project-state skill's kinds reference)`);
 var ID = external_exports.string().optional().describe('with kind: the entity id, e.g. "2026-09-26-pricing" or "R-07-vendor-delay"');
 function checkParses(rel, text) {
-  const ext = path34.extname(rel).toLowerCase();
+  const ext = path35.extname(rel).toLowerCase();
   if (ext === ".yaml" || ext === ".yml") yaml.load(text);
   else if (ext === ".json") JSON.parse(text);
   else if (ext === ".ndjson") {
@@ -52935,7 +53945,7 @@ function stampMeta(text, d, email3, isNew) {
 function stamp(rel, text, email3, isNew) {
   const now = (/* @__PURE__ */ new Date()).toISOString();
   const set4 = { last_modified: now, last_modified_by: email3, ...isNew ? { created: now, created_by: email3 } : {} };
-  const ext = path34.extname(rel).toLowerCase();
+  const ext = path35.extname(rel).toLowerCase();
   try {
     if (ext === ".yaml" || ext === ".yml") {
       const d = yaml.load(text);
@@ -52953,15 +53963,15 @@ function stamp(rel, text, email3, isNew) {
   return text;
 }
 function findMilestone(dir, id) {
-  const mdir = path34.join(dir, "milestones");
+  const mdir = path35.join(dir, "milestones");
   for (const f of fs30.existsSync(mdir) ? fs30.readdirSync(mdir) : []) {
     if (!f.endsWith(".yaml")) continue;
     try {
-      if (yaml.load(fs30.readFileSync(path34.join(mdir, f), "utf8"))?.id === id) return path34.join(mdir, f);
+      if (yaml.load(fs30.readFileSync(path35.join(mdir, f), "utf8"))?.id === id) return path35.join(mdir, f);
     } catch {
     }
   }
-  const direct = path34.join(mdir, `${id}.yaml`);
+  const direct = path35.join(mdir, `${id}.yaml`);
   return fs30.existsSync(direct) ? direct : null;
 }
 function registerWriteTools(server2, { store: store2, control, principal: principal2, wrap: wrap2 }) {
@@ -52984,25 +53994,72 @@ function registerWriteTools(server2, { store: store2, control, principal: princi
   })));
   server2.registerTool("milestone_update", {
     title: "Move or update a milestone",
-    description: `Set a milestone's status (${MILESTONE_STATUSES.join(", ")}) and/or percent complete, as the Kanban board does when a card is moved. Stamps last_modified and logs milestone.updated.`,
-    inputSchema: { project: PROJECT, id: external_exports.string().describe('Milestone id, e.g. "M03"'), status: external_exports.enum(MILESTONE_STATUSES).optional(), percent_complete: external_exports.number().int().min(0).max(100).optional(), base_last_modified: external_exports.string().optional().describe("The last_modified you read; the change is refused if the milestone has changed since") },
+    description: `Update a milestone, as the Kanban board and the Console's milestone form do: status (${MILESTONE_STATUSES.join(", ")}), percent complete, a new planned end date, deliverable statuses, and a progress note appended to technical_progress under today's date. Send only what changes. Stamps last_modified and logs milestone.updated.`,
+    inputSchema: {
+      project: PROJECT,
+      id: external_exports.string().describe('Milestone id, e.g. "M03"'),
+      status: external_exports.enum(MILESTONE_STATUSES).optional(),
+      percent_complete: external_exports.number().int().min(0).max(100).optional(),
+      planned_end: external_exports.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().describe("A new planned end date (YYYY-MM-DD): a re-baseline, logged as such"),
+      deliverables: external_exports.array(external_exports.object({ id: external_exports.string().max(40), status: external_exports.enum(DELIVERABLE_STATUSES) })).max(60).optional().describe("Deliverable statuses to set, by deliverable id; others are kept"),
+      note: external_exports.string().max(2e3).optional().describe('What changed and what it is waiting on; appended to technical_progress as "YYYY-MM-DD: note"'),
+      base_last_modified: external_exports.string().optional().describe("The last_modified you read; the change is refused if the milestone has changed since")
+    },
     annotations: ACT
-  }, wrap2("milestone_update", async ({ project: project2, id, status, percent_complete, base_last_modified }) => w(project2, `milestone ${id}`, async (dir) => {
-    if (status === void 0 && percent_complete === void 0) throw new Error("nothing to change");
+  }, wrap2("milestone_update", async ({ project: project2, id, status, percent_complete, planned_end, deliverables, note, base_last_modified }) => w(project2, `milestone ${id}`, async (dir) => {
+    note = note?.trim() || void 0;
+    if (status === void 0 && percent_complete === void 0 && planned_end === void 0 && !deliverables?.length && !note) throw new Error("nothing to change");
     const file2 = findMilestone(dir, id);
     if (!file2) throw new Error(`no milestone ${id}`);
     return withLock(file2, email3, () => {
       const text = fs30.readFileSync(file2, "utf8"), cur = yaml.load(text) || {};
       if (base_last_modified && cur.last_modified && String(cur.last_modified instanceof Date ? cur.last_modified.toISOString() : cur.last_modified) !== base_last_modified) throw new Error(`${id} was changed since you loaded it (last_modified ${cur.last_modified}); reload and try again`);
-      const set4 = {};
-      if (status !== void 0) set4.status = status;
-      if (percent_complete !== void 0) set4.percent_complete = percent_complete;
+      const today = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+      const set4 = {}, said = [];
+      if (status !== void 0 && status !== cur.status) {
+        set4.status = status;
+        said.push(`status \u2192 ${status}`);
+      }
+      if (percent_complete !== void 0 && percent_complete !== cur.percent_complete) {
+        set4.percent_complete = percent_complete;
+        said.push(`${percent_complete}%`);
+      }
+      const was = cur.planned_end instanceof Date ? cur.planned_end.toISOString().slice(0, 10) : cur.planned_end ? String(cur.planned_end).slice(0, 10) : null;
+      if (planned_end !== void 0 && planned_end !== was) {
+        if (cur.planned_start && planned_end < String(cur.planned_start instanceof Date ? cur.planned_start.toISOString() : cur.planned_start).slice(0, 10)) throw new Error(`the end date ${planned_end} is before the planned start`);
+        set4.planned_end = planned_end;
+        said.push(`planned end ${was || "unset"} \u2192 ${planned_end}`);
+      }
+      if (deliverables?.length) {
+        const list = Array.isArray(cur.deliverables) ? cur.deliverables.map((d) => d && typeof d === "object" ? { ...d } : d) : [];
+        const unknown2 = deliverables.filter((x) => !list.some((d) => d && String(d.id) === x.id)).map((x) => x.id);
+        if (unknown2.length) throw new Error(`${id} has no deliverable ${unknown2.join(", ")}`);
+        let n = 0;
+        for (const x of deliverables) {
+          const d = list.find((d2) => d2 && String(d2.id) === x.id);
+          if (d.status !== x.status) {
+            d.status = x.status;
+            n++;
+          }
+        }
+        if (n) {
+          set4.deliverables = list;
+          said.push(`${n} deliverable${n === 1 ? "" : "s"} updated`);
+        }
+      }
+      if (note) {
+        const prev = typeof cur.technical_progress === "string" ? cur.technical_progress.replace(/\s+$/, "") : "";
+        set4.technical_progress = `${prev ? prev + "\n" : ""}${today}: ${note}
+`;
+        said.push("progress note");
+      }
+      if (!said.length) return { id, status: cur.status, percent_complete: cur.percent_complete ?? null, planned_end: was, updated: [], path: path35.relative(dir, file2) };
       set4.last_modified = (/* @__PURE__ */ new Date()).toISOString();
       set4.last_modified_by = email3;
       fs30.writeFileSync(file2, patchYamlText(text, set4));
-      const detail = [status !== void 0 && `status \u2192 ${status}`, percent_complete !== void 0 && `${percent_complete}%`].filter(Boolean).join(", ");
-      appendActivity(dir, { actor: email3, event: "milestone.updated", id, detail });
-      return { id, status: status ?? cur.status, percent_complete: percent_complete ?? cur.percent_complete ?? null, path: path34.relative(dir, file2) };
+      const detail = said.join(", ");
+      appendActivity(dir, { actor: email3, event: "milestone.updated", id, detail, ...note ? { summary: note.slice(0, 240) } : {} });
+      return { id, status: set4.status ?? cur.status, percent_complete: set4.percent_complete ?? cur.percent_complete ?? null, planned_end: set4.planned_end ?? was, updated: said, path: path35.relative(dir, file2) };
     });
   })));
   server2.registerTool("kpi_reading", {
@@ -53011,17 +54068,17 @@ function registerWriteTools(server2, { store: store2, control, principal: princi
     inputSchema: { project: PROJECT, kpi: external_exports.string().describe('KPI id, e.g. "KPI-03-weekly-active-teams"'), value: external_exports.number(), date: external_exports.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(), note: external_exports.string().max(500).optional() },
     annotations: ACT
   }, wrap2("kpi_reading", async ({ project: project2, kpi, value, date: date5, note }) => w(project2, `kpi reading ${kpi}`, async (dir) => {
-    const file2 = path34.join(dir, "kpis", `${path34.basename(kpi)}.yaml`);
+    const file2 = path35.join(dir, "kpis", `${path35.basename(kpi)}.yaml`);
     if (!fs30.existsSync(file2)) throw new Error(`no KPI ${kpi}`);
     const d = date5 || (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
     return withLock(file2, email3, () => {
       const doc = yaml.load(fs30.readFileSync(file2, "utf8")) || {};
-      const day3 = (v3) => v3 instanceof Date ? v3.toISOString().slice(0, 10) : String(v3).slice(0, 10);
-      const history = (Array.isArray(doc.history) ? doc.history : []).filter((r) => day3(r.date) !== d);
+      const day4 = (v3) => v3 instanceof Date ? v3.toISOString().slice(0, 10) : String(v3).slice(0, 10);
+      const history = (Array.isArray(doc.history) ? doc.history : []).filter((r) => day4(r.date) !== d);
       history.push({ date: d, value, ...note ? { note } : {} });
-      history.sort((a, b) => day3(a.date).localeCompare(day3(b.date)));
+      history.sort((a, b) => day4(a.date).localeCompare(day4(b.date)));
       Object.assign(doc, { history, current: value, as_of: d, last_modified: (/* @__PURE__ */ new Date()).toISOString(), last_modified_by: email3 });
-      fs30.writeFileSync(file2, emitFor(path34.relative(dir, file2), doc));
+      fs30.writeFileSync(file2, emitFor(path35.relative(dir, file2), doc));
       appendActivity(dir, { actor: email3, event: "kpi.reading.added", id: kpi, value, date: d });
       return { kpi, current: value, as_of: d, readings: history.length };
     });
@@ -53033,7 +54090,7 @@ function registerWriteTools(server2, { store: store2, control, principal: princi
     annotations: ACT
   }, wrap2("objective_status", async ({ project: project2, id, status, confidence }) => w(project2, `objective ${id}`, async (dir) => {
     if (status === void 0 && confidence === void 0) throw new Error("nothing to change");
-    const file2 = path34.join(dir, "objectives", `${path34.basename(id)}.yaml`);
+    const file2 = path35.join(dir, "objectives", `${path35.basename(id)}.yaml`);
     if (!fs30.existsSync(file2)) throw new Error(`no objective ${id}`);
     return withLock(file2, email3, () => {
       const set4 = { ...status ? { status } : {}, ...confidence != null ? { confidence } : {}, last_modified: (/* @__PURE__ */ new Date()).toISOString(), last_modified_by: email3 };
@@ -53053,7 +54110,7 @@ function registerWriteTools(server2, { store: store2, control, principal: princi
     description: "Meetings on the Calendar (events/). Without id: create (title and date required). With id: update the given fields, or delete with delete: true.",
     inputSchema: {
       project: PROJECT,
-      id: external_exports.string().optional(),
+      id: external_exports.string().regex(/^[A-Za-z0-9][A-Za-z0-9._-]{0,80}$/, "an event id from the Calendar").optional(),
       delete: external_exports.boolean().optional(),
       title: external_exports.string().max(200).optional(),
       date: external_exports.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
@@ -53143,13 +54200,13 @@ function registerWriteTools(server2, { store: store2, control, principal: princi
     checkParses(rel, content);
     const reservation = await reserveForCreate(store2, project2, rel, email3);
     return w(project2, `put ${rel}`, async (dir) => {
-      const abs = path34.join(dir, rel), exists = fs30.existsSync(abs);
+      const abs = path35.join(dir, rel), exists = fs30.existsSync(abs);
       if (exists) {
         const cur = sha256(fs30.readFileSync(abs));
         if (!base_sha256) throw new Error(`${rel} already exists; read it with get_entity and pass its sha256 as base_sha256 to replace it`);
         if (cur !== base_sha256) throw new Error(`${rel} has changed since you read it; read it again`);
       }
-      fs30.mkdirSync(path34.dirname(abs), { recursive: true });
+      fs30.mkdirSync(path35.dirname(abs), { recursive: true });
       fs30.writeFileSync(abs, stamp(rel, content, email3, !exists));
       return { path: rel, created: !exists, sha256: sha256(fs30.readFileSync(abs)), ...reservation ? { reserved: reservation.ref } : {} };
     });
@@ -53165,12 +54222,12 @@ function registerWriteTools(server2, { store: store2, control, principal: princi
       delete set4[k];
     }
     return w(project2, `patch ${rel}`, async (dir) => {
-      const abs = path34.join(dir, rel);
+      const abs = path35.join(dir, rel);
       if (!fs30.existsSync(abs)) throw new Error(`no file ${rel}`);
       const text = fs30.readFileSync(abs, "utf8");
       if (base_sha256 && sha256(Buffer.from(text)) !== base_sha256) throw new Error(`${rel} has changed since you read it; read it again`);
       const full = { ...set4, last_modified: (/* @__PURE__ */ new Date()).toISOString(), last_modified_by: email3 };
-      const ext = path34.extname(rel).toLowerCase();
+      const ext = path35.extname(rel).toLowerCase();
       const yamlNext = () => {
         const d = yaml.load(text);
         if (!metaStamped(d)) return patchYamlText(text, full, unset);
@@ -53193,7 +54250,7 @@ function registerWriteTools(server2, { store: store2, control, principal: princi
     const rel = await resolveTarget(store2, project2, { path: p, kind, id }, { existing: true });
     if (rel.startsWith("logs/")) throw new Error("logs are append-only");
     return w(project2, `delete ${rel}: ${reason}`, async (dir) => {
-      const abs = path34.join(dir, rel);
+      const abs = path35.join(dir, rel);
       if (!fs30.existsSync(abs)) throw new Error(`no file ${rel}`);
       if (sha256(fs30.readFileSync(abs)) !== base_sha256) throw new Error(`${rel} has changed since you read it; read it again`);
       fs30.rmSync(abs);
@@ -53235,8 +54292,8 @@ function registerWriteTools(server2, { store: store2, control, principal: princi
     const need = k.def.line_requires_one_of;
     if (need && !need.some((f) => own2[f] != null)) throw new Error(`a line in ${rel} needs one of ${need.join(", ")}`);
     return w(project2, `log ${rel}`, async (dir) => {
-      const abs = path34.join(dir, rel);
-      fs30.mkdirSync(path34.dirname(abs), { recursive: true });
+      const abs = path35.join(dir, rel);
+      fs30.mkdirSync(path35.dirname(abs), { recursive: true });
       const prev = fs30.existsSync(abs) ? fs30.readFileSync(abs, "utf8") : "";
       fs30.appendFileSync(abs, (prev && !prev.endsWith("\n") ? "\n" : "") + text + "\n");
       return { path: rel, logged: true, lines: prev.split("\n").filter((l) => l.trim()).length + 1 };
@@ -53259,7 +54316,7 @@ var isRefusal = (err) => err instanceof Refusal || err && err.name === "Refusal"
 // services/state-mcp/src/tools.mjs
 var pathForKind = (kind, id) => pathFor(REGISTRY, kind, id);
 var READ = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
-var PROJECT2 = external_exports.string().describe('Project id as "org/project", from project_list (e.g. "worksona/project-state")');
+var PROJECT2 = external_exports.string().regex(REF_RE, REF_HINT).describe('Project id as "org/project", from project_list (e.g. "worksona/project-state")');
 var DATE = external_exports.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe("YYYY-MM-DD");
 var MAX_RAW = 6e4;
 var MAX_LOG = 2e6;
@@ -53407,26 +54464,26 @@ function buildServer(store2, { audit, control, principal: principal2, transfer, 
     description: 'Read one substrate file by its path (as returned by other tools), e.g. "milestones/M03-foo.yaml", or by kind and id (e.g. kind "decision", id "2026-09-26-pricing"). Returns the raw text, the parsed fields and the sha256 to pass when replacing it. A file over 60,000 characters comes back in pieces: truncated is true and next_offset says where the next piece starts; pass it as offset to read on. An NDJSON log (logs/activity.ndjson) comes back as its lines; pass since to get only the lines from that time on.',
     inputSchema: { project: PROJECT2, path: external_exports.string().optional().describe("Path relative to project-state/"), kind: external_exports.string().optional().describe("instead of path: the entity kind"), id: external_exports.string().optional().describe("with kind: the entity id"), since: external_exports.string().regex(/^\d{4}-\d{2}-\d{2}/).optional().describe("for an NDJSON log: only lines whose ts is at or after this date or time"), offset: external_exports.number().int().min(0).optional().describe("for a file over 60,000 characters: where to start (next_offset from the previous piece)"), rev: REV },
     annotations: READ
-  }, wrap2("get_entity", unlessChanged("get_entity", async ({ project: ref, path: p, kind, id, since, offset = 0 }) => {
+  }, wrap2("get_entity", unlessChanged("get_entity", async ({ project: ref, path: p, kind, id, since: since2, offset = 0 }) => {
     const { project: project2, db } = store2.resolve(ref);
-    let path38 = p;
-    if (!path38) {
+    let path39 = p;
+    if (!path39) {
       if (!kind) throw new Error("give a path, or a kind and an id");
       const hit = await db.collection("entities").findOne({ project: project2, kind, ...id ? { "data.id": String(id) } : {} }, { projection: { path: 1 } });
-      path38 = hit?.path || pathForKind(kind, id);
+      path39 = hit?.path || pathForKind(kind, id);
     }
-    const e = await store2.entity(db, project2, path38);
-    if (!e) throw new Error(`no entity at ${path38}`);
-    if (e.kind === "log-stream") return logStream(ref, db, project2, e, since);
+    const e = await store2.entity(db, project2, path39);
+    if (!e) throw new Error(`no entity at ${path39}`);
+    if (e.kind === "log-stream") return logStream(ref, db, project2, e, since2);
     const raw = e.raw ?? null, len = (raw || "").length;
     let end = Math.min(len, offset + MAX_RAW);
     if (end < len && end > offset && /[\uD800-\uDBFF]/.test(raw[end - 1])) end--;
     const truncated = end < len;
-    return { project: ref, path: path38, kind: e.kind, as_of: await store2.lastRun(db, project2), sha256: e.sha256 ?? null, raw: raw == null ? null : raw.slice(offset, end), truncated, ...truncated ? { next_offset: end, length: len } : {}, ...offset ? {} : { data: e.data ?? null }, parse_error: e.parse_error ?? null };
+    return { project: ref, path: path39, kind: e.kind, as_of: await store2.lastRun(db, project2), sha256: e.sha256 ?? null, raw: raw == null ? null : raw.slice(offset, end), truncated, ...truncated ? { next_offset: end, length: len } : {}, ...offset ? {} : { data: e.data ?? null }, parse_error: e.parse_error ?? null };
   })));
-  async function logStream(ref, db, project2, e, since) {
+  async function logStream(ref, db, project2, e, since2) {
     const segs = await db.collection("log_events").find({ project: project2, stream: e.path }).sort({ seq: 1 }).toArray();
-    const from = since ? Date.parse(since.length === 10 ? `${since}T00:00:00Z` : since) : null;
+    const from = since2 ? Date.parse(since2.length === 10 ? `${since2}T00:00:00Z` : since2) : null;
     let lines = segs.map((x) => x.raw).filter((l) => l != null && l !== "");
     if (from != null) lines = lines.filter((l) => {
       try {
@@ -53439,14 +54496,14 @@ function buildServer(store2, { audit, control, principal: principal2, transfer, 
     let size = lines.reduce((n, l) => n + l.length + 1, 0), cut = 0;
     while (size > MAX_LOG && cut < lines.length) size -= lines[cut++].length + 1;
     const kept = lines.slice(cut);
-    return { project: ref, path: e.path, kind: e.kind, as_of: await store2.lastRun(db, project2), sha256: e.sha256 ?? null, raw: kept.length ? kept.join("\n") + "\n" : "", truncated: cut > 0, lines: kept.length, total_lines: segs.length, since: since ?? null, data: null, parse_error: null };
+    return { project: ref, path: e.path, kind: e.kind, as_of: await store2.lastRun(db, project2), sha256: e.sha256 ?? null, raw: kept.length ? kept.join("\n") + "\n" : "", truncated: cut > 0, lines: kept.length, total_lines: segs.length, since: since2 ?? null, data: null, parse_error: null };
   }
   server2.registerTool("recent_activity", {
     title: "Recent activity",
     description: "The most recent entries from the project activity log (logs/activity.ndjson), newest first.",
     inputSchema: { project: PROJECT2, limit: external_exports.number().int().min(1).max(200).optional().describe("Default 30"), since: DATE.optional(), rev: REV, unless_as_of: UNLESS },
     annotations: READ
-  }, wrap2("recent_activity", unlessChanged("recent_activity", async ({ project: ref, limit, since }) => {
+  }, wrap2("recent_activity", unlessChanged("recent_activity", async ({ project: ref, limit, since: since2 }) => {
     const { project: project2, db } = store2.resolve(ref);
     const want = limit ?? 30;
     const segs = db.collection("log_events").find({ project: project2, stream: "logs/activity.ndjson" }, { projection: { raw: 1, _id: 0 }, batchSize: want + 20 }).sort({ seq: -1 }).limit(1e3);
@@ -53460,7 +54517,7 @@ function buildServer(store2, { audit, control, principal: principal2, transfer, 
         continue;
       }
       const ts = e.ts || e.timestamp || "";
-      if (since && ts.slice(0, 10) < since) break;
+      if (since2 && ts.slice(0, 10) < since2) break;
       events.push({ ts, actor: e.actor ?? null, event: e.event ?? e.action ?? null, id: e.id ?? e.entity_id ?? null, summary: e.summary ?? e.detail ?? e.note ?? null });
       if (events.length >= want) break;
     }
@@ -53469,17 +54526,48 @@ function buildServer(store2, { audit, control, principal: principal2, transfer, 
   const TODAY = DATE.optional().describe("Treat this date as today (YYYY-MM-DD); defaults to the server date");
   const views = [
     ["view_today", "Today screen", "Everything the Today screen shows: this week's due items, overdue items, open decisions, recent activity, the outbox queue and the inbox count.", viewToday],
-    ["view_dashboard", "Project at a glance", "Dashboard numbers: phase, milestone progress (done, in progress, overdue, next due), open risks by level, open decisions, objectives by status, and Gantt rows.", viewDashboard],
-    ["view_board", "Milestones board", "Milestones grouped into board columns (planned, in progress, delivered, complete) with dates, owner and an overdue flag.", viewBoard],
+    ["view_dashboard", "Project at a glance", "Dashboard: a health level with its reasons, phase, milestone progress (done, in progress, at risk, overdue, next due), open risks by level and the top five, open and recent decisions, objectives by status, the latest activity, and Gantt rows with progress.", viewDashboard],
+    ["view_board", "Milestones board", "Milestones grouped into board columns (planned, in progress, at risk, delivered, complete), late cards first, each with dates, owner, percent complete, deliverables and an overdue flag; each column gives its average percent done.", viewBoard],
     ["view_risks", "Risks and decisions", "Open risks with likelihood and impact on a 3x3 scale, the heatmap cells, and decisions split into open and recently decided.", viewRisks],
     ["view_goals", "Goals and KPIs", "Objectives with their linked KPIs (current, target, attainment, trend, dated history) and linked milestones.", viewGoals],
     ["view_matrix", "Reporting matrix", "Each reporting-matrix entry with audience, format, surface, a readable cadence and its next due date.", viewMatrix]
   ];
-  for (const [name, title, description, fn] of views) {
+  for (const [name, title, description, fn] of views.filter(([n]) => n !== "view_today")) {
     server2.registerTool(
       name,
       { title, description, inputSchema: { project: PROJECT2, today: TODAY, rev: REV, unless_as_of: UNLESS }, annotations: READ },
       wrap2(name, unlessChanged(name, async ({ project: project2, today }) => fn(store2, project2, today)))
+    );
+  }
+  {
+    const [name, title, description] = views.find(([n]) => n === "view_today");
+    const AS = external_exports.string().max(120).optional().describe(`Whose day: a person id from the project's people/, or "all" for the whole team (the default)`);
+    server2.registerTool(
+      name,
+      { title, description: `${description} Plus a briefing: a one-line verdict, the item to start with, the crucial few ranked by the app's score, stop-doing candidates and next moves.`, inputSchema: { project: PROJECT2, today: TODAY, as: AS, rev: REV, unless_as_of: UNLESS }, annotations: READ },
+      wrap2(name, unlessChanged(name, async ({ project: project2, today, as }) => {
+        const v3 = await viewToday(store2, project2, today);
+        try {
+          const cards = await outboxCards(store2, project2);
+          const carded = new Set(cards.queued.map((c) => c.artifact).filter(Boolean));
+          const uncarded = (v3.outbox.files || []).filter((p) => !carded.has(p.split("/").pop()));
+          v3.outbox = {
+            queue: cards.queued.length,
+            approved: cards.approved.length,
+            sent: cards.sent.length,
+            dismissed: cards.dismissed.length,
+            waiting: cards.queued.slice(0, 6).map((c) => ({ title: c.title || c.id, path: c.artifact ? `outbox/queue/${c.artifact}` : null })),
+            uncarded: uncarded.map((p) => p.split("/").pop())
+          };
+        } catch {
+        }
+        try {
+          const snap = await todaySnapshot(store2, project2, as || "all");
+          return { ...v3, briefing: { ...composeBriefing(snap, v3.today, { inbox: v3.inbox_documents, drafts: v3.outbox?.queue || 0 }), pressure: pressureOf(v3.overdue, v3.today) } };
+        } catch (err) {
+          return { ...v3, briefing: null, briefing_error: String(err?.message || err).slice(0, 200) };
+        }
+      }))
     );
   }
   const P = { project: PROJECT2 };
@@ -53493,7 +54581,7 @@ function buildServer(store2, { audit, control, principal: principal2, transfer, 
     ["view_wiki_page", "Wiki page", "One wiki page with its body and the pages and entities that link to it.", { project: PROJECT2, slug: external_exports.string() }, ({ project: project2, slug }) => viewWikiPage(store2, project2, slug)],
     ["view_tech_reports", "Tech reports", "The technical report catalog: which reports exist, how fresh, latest version and history.", P, ({ project: project2 }) => viewTechReports(store2, project2)],
     ["view_documents", "Documents", "The document library: registered documents, the inbox with triage state, working and source-of-truth documents, and generated reports.", P, ({ project: project2 }) => viewDocuments(store2, project2)],
-    ["view_activity", "Activity", "The activity log as a timeline: events per day, event families, actors and the latest events, optionally filtered to one family.", { project: PROJECT2, days: external_exports.number().int().min(1).max(365).optional(), family: external_exports.string().optional().describe("Event family, e.g. decision, job, outbox, wiki") }, ({ project: project2, days: days2, family }) => viewActivity(store2, project2, { days: days2 ?? 60, family: family ?? null })],
+    ["view_activity", "Activity", "The activity log as a timeline: events per day, event families, actors and the latest events, optionally filtered to one family.", { project: PROJECT2, days: external_exports.number().int().min(1).max(365).optional(), family: external_exports.string().optional().describe("Event family, e.g. decision, job, outbox, wiki") }, ({ project: project2, days: days3, family }) => viewActivity(store2, project2, { days: days3 ?? 60, family: family ?? null })],
     ["view_substrate", "Substrate", "Every file in the substrate with kind, size and date, grouped by top-level folder.", P, ({ project: project2 }) => viewSubstrate(store2, project2)],
     ["view_feedback", "Feedback", "The feedback register: every FB item with type, component, severity, status and resolution, plus tallies.", P, ({ project: project2 }) => viewFeedback(store2, project2)],
     ["view_capabilities", "Capabilities", "Which capability plugins are enabled on the project, what each holds, and which are available.", P, ({ project: project2 }) => viewCapabilities(store2, project2)],
@@ -53551,22 +54639,22 @@ function buildServer(store2, { audit, control, principal: principal2, transfer, 
 // services/state-mcp/src/tools-portfolio.mjs
 import fs31 from "node:fs";
 import os5 from "node:os";
-import path35 from "node:path";
+import path36 from "node:path";
 import { execFile as execFile3 } from "node:child_process";
 import { fileURLToPath as fileURLToPath4 } from "node:url";
-var HERE4 = path35.dirname(fileURLToPath4(import.meta.url));
-var LIVE = ["active", "paused", "closing"];
+var HERE4 = path36.dirname(fileURLToPath4(import.meta.url));
+var LIVE2 = ["active", "paused", "closing"];
 var CLOSED = ["resolved", "dismissed"];
 function template() {
-  const dirs = [process.env.PROJECT_STATE_CAPABILITIES_DIR, path35.join(HERE4, "..", "capabilities"), path35.join(HERE4, "..", "..", "..", "capabilities"), path35.join(HERE4, "..", "vendor")].filter(Boolean);
+  const dirs = [process.env.PROJECT_STATE_CAPABILITIES_DIR, path36.join(HERE4, "..", "capabilities"), path36.join(HERE4, "..", "..", "..", "capabilities"), path36.join(HERE4, "..", "vendor")].filter(Boolean);
   for (const d of dirs) {
-    const f = path35.join(d, "portfolio", "templates", "inbox-proposal.md");
+    const f = path36.join(d, "portfolio", "templates", "inbox-proposal.md");
     if (fs31.existsSync(f)) return fs31.readFileSync(f, "utf8");
   }
   throw new Error("the portfolio capability's inbox-proposal template was not found (capabilities/portfolio/templates/inbox-proposal.md)");
 }
 function collector() {
-  for (const f of [path35.join(HERE4, "..", "..", "..", "capabilities", "portfolio", "skills", "portfolio-collector", "scripts", "collect.py"), path35.join(HERE4, "..", "vendor", "portfolio", "collector", "collect.py")]) if (fs31.existsSync(f)) return f;
+  for (const f of [path36.join(HERE4, "..", "..", "..", "capabilities", "portfolio", "skills", "portfolio-collector", "scripts", "collect.py"), path36.join(HERE4, "..", "vendor", "portfolio", "collector", "collect.py")]) if (fs31.existsSync(f)) return f;
   throw new Error("the portfolio collector was not found (capabilities/portfolio/skills/portfolio-collector/scripts/collect.py)");
 }
 var python = (args, env) => new Promise((resolve, reject) => execFile3(
@@ -53594,8 +54682,8 @@ function memberRef(store2, pfRoot, row) {
   if (loc.type === "server") return { why: `member ${row.id} lives in the cloud (${loc.ref}); drop through the Project State connector` };
   if (loc.ref) hit = served.find((f) => f.ref === loc.ref);
   else if (typeof loc.path === "string" && loc.path) {
-    const abs = path35.resolve(pfRoot, loc.path);
-    hit = served.find((f) => f.root === abs || path35.dirname(f.root) === abs);
+    const abs = path36.resolve(pfRoot, loc.path);
+    hit = served.find((f) => f.root === abs || path36.dirname(f.root) === abs);
   }
   hit ||= served.find((f) => f.name === row.id);
   if (!hit) return { why: `member ${row.id} is not among the projects this server serves (the workspace registry, within the portfolio's workspace_root)` };
@@ -53647,7 +54735,7 @@ function registerPortfolioTools(server2, { store: store2, control, principal: pr
     const me = await db.collection("entities").findOne({ project: project2, kind: "portfolio-member", "data.id": mid });
     if (!me) throw new Error(`no member ${mid} in portfolio/members/`);
     const m = me.data || {};
-    if (!LIVE.includes(m.status)) throw new Error(`member ${mid} is ${m.status}; proposals go only to active, paused or closing members`);
+    if (!LIVE2.includes(m.status)) throw new Error(`member ${mid} is ${m.status}; proposals go only to active, paused or closing members`);
     const target = memberRef(store2, pfRoot, m);
     if (!target.ref) throw new Error(target.why);
     let mem;
@@ -53674,14 +54762,14 @@ function registerPortfolioTools(server2, { store: store2, control, principal: pr
       proposal: { kind: as, body: proposal.trim() }
     });
     await write(store2, target.ref, { email: email3, label: `portfolio proposal ${fid}`, drop: { path: rel, op: "add" } }, async (dir) => {
-      const abs = path35.join(dir, rel);
+      const abs = path36.join(dir, rel);
       if (fs31.existsSync(abs)) throw new Error(`${target.ref} already has ${rel}; the portfolio never re-drops a finding`);
-      fs31.mkdirSync(path35.dirname(abs), { recursive: true });
+      fs31.mkdirSync(path36.dirname(abs), { recursive: true });
       fs31.writeFileSync(abs, text, { flag: "wx" });
     });
     try {
       const done = await write(store2, ref, { email: email3, label: `promote ${fid} to ${mid}`, L: kanban_lib_exports }, async (dir) => {
-        const abs = path35.join(dir, fe.path);
+        const abs = path36.join(dir, fe.path);
         const cur = yaml.load(fs31.readFileSync(abs, "utf8")) || {};
         const became = [...cur.became || [], { member: mid, entity: rel, at, kind: "proposal-dropped" }];
         fs31.writeFileSync(abs, patchYamlText(fs31.readFileSync(abs, "utf8"), { status: "promoted", became, last_modified: at, last_modified_by: email3 }));
@@ -53691,7 +54779,7 @@ function registerPortfolioTools(server2, { store: store2, control, principal: pr
       return { ...done.result, as_of: done.as_of, changed: done.changed, warnings: done.warnings };
     } catch (err) {
       await write(store2, target.ref, { email: email3, label: `take back portfolio proposal ${fid}`, drop: { path: rel, op: "remove" } }, async (dir) => {
-        fs31.rmSync(path35.join(dir, rel), { force: true });
+        fs31.rmSync(path36.join(dir, rel), { force: true });
       }).catch(() => {
       });
       throw err;
@@ -53728,8 +54816,8 @@ function registerPortfolioTools(server2, { store: store2, control, principal: pr
       }
     }
     for (const p of await store2.projects()) if (p.project.startsWith(`${org}/`) && p.project !== ref && !rows.some((r) => r.ref === p.project)) rows.push({ ref: p.project, name: p.name, home: p.home });
-    const tmp = fs31.mkdtempSync(path35.join(os5.tmpdir(), "ps-collect-"));
-    const reg = path35.join(tmp, "registry.json");
+    const tmp = fs31.mkdtempSync(path36.join(os5.tmpdir(), "ps-collect-"));
+    const reg = path36.join(tmp, "registry.json");
     fs31.writeFileSync(reg, JSON.stringify({ projects: [], cloud: { ok: true, projects: rows } }));
     const core3 = !!await paid(org);
     try {
@@ -53814,9 +54902,9 @@ var entitlementTools = ({ key } = {}) => (server2, { store: store2, control, pri
 // services/state-mcp/src/surfaces.mjs
 import fs33 from "node:fs";
 import os6 from "node:os";
-import path36 from "node:path";
-var SNAPSHOT_DIR = path36.join(os6.homedir(), ".project-state", "snapshots");
-var SNAPSHOT_INDEX = path36.join(SNAPSHOT_DIR, "index.json");
+import path37 from "node:path";
+var SNAPSHOT_DIR = path37.join(os6.homedir(), ".project-state", "snapshots");
+var SNAPSHOT_INDEX = path37.join(SNAPSHOT_DIR, "index.json");
 var KANBAN_URL = "http://localhost:3355";
 var readIndex = (file2) => {
   try {
@@ -53848,7 +54936,7 @@ function localSurfaces(rows, { index = SNAPSHOT_INDEX } = {}) {
 }
 
 // services/state-mcp/src/local.mjs
-if (!process.env.PROJECT_STATE_CAPABILITIES_DIR && process.env.CLAUDE_PLUGIN_ROOT) process.env.PROJECT_STATE_CAPABILITIES_DIR = path37.join(process.env.CLAUDE_PLUGIN_ROOT, "capabilities");
+if (!process.env.PROJECT_STATE_CAPABILITIES_DIR && process.env.CLAUDE_PLUGIN_ROOT) process.env.PROJECT_STATE_CAPABILITIES_DIR = path38.join(process.env.CLAUDE_PLUGIN_ROOT, "capabilities");
 var argv = process.argv.slice(2);
 var i2 = argv.indexOf("--root");
 var store = await new FsStore(i2 >= 0 ? { root: argv[i2 + 1] } : {}).connect();

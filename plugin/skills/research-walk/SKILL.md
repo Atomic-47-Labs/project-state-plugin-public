@@ -44,7 +44,8 @@ person may ask for.
 1. **Open.** `python3 <plugin>/capabilities/research/scripts/walk.py <facility> open --json`.
    Exit 1 means another run holds the marker: stop, write nothing. Otherwise write the returned
    `{run_id, started, expires_at, host}` to `state/research.json → walk.active`, write the run
-   record with `status: running`, and log `research.walk.opened` `{ref: run_id}`. If the result
+   record (the contract below) with `status: running` and `started_at`, and log
+   `research.walk.opened` `{ref: run_id}`. If the result
    carries `previous_expired`, that run never closed: log `research.walk.abandoned` for it and
    set its record's `status: abandoned`.
 2. **Plan.** `… walk.py <facility> plan --json`. **`status: halted`** (the facility does not
@@ -55,7 +56,7 @@ person may ask for.
    `args`, unattended (no questions): `drain-inbox` → `research-ingest`; `start`, `next-step` →
    `research-step` / `research-longlist` / `research-deepweb` by `methodology_type`;
    `fetch-named-source`, `work-challenge`, `raise-primary-share`, `replan-standing` →
-   `research-step`; `file-objections` → `research-redteam`; `compose-draft` →
+   `research-step`; `establish-corroborated` → `research-step establish` with the plan's `findings`; `file-objections` → `research-redteam`; `compose-draft` →
    `research-brief draft`; `retro` → `research-retro`. Before each, check the clock: stop starting
    actions when the budget is spent or `max_actions` is reached; what remains, and the plan's
    `deferred`, are recorded as deferred and carried to the next night. After each, append to the
@@ -65,14 +66,45 @@ person may ask for.
    `… walk.py <facility> landed --since <started> --json` and write it to the run record's
    `landed`. A long action records nothing until it finishes; this is how "working" is told from
    "hung".
-5. **Park the gates.** Every `gate` in the plan, plus any the actions surfaced (a new candidate,
-   a material change detected tonight), goes into the record as `{mandate_id, question, why,
-   status: open, skill}` — `question` phrased for a person ("Rule on RES-C-001: accept or reject
-   with a reason?"), `why` including what tonight's work found on the same target. Log
-   `research.walk.gated` `{ref: run_id, mandate}` once per gate.
-6. **Close.** Record `status: finished` (or `halted`), `finished`, and `summary: {actions,
-   gates_raised, deferred}`; set `walk.active: null` and `walk.last_run: <run_id>`; log
-   `research.walk.closed` `{ref: run_id}`. Then `render`.
+5. **Park the gates.** Every `gate` in the plan, plus any decision tonight's work surfaced (a
+   candidate that changes the shortlist, a material change, a contradiction only a person or an
+   email can settle), goes into the record's `parked[]` as one decision:
+   `{id: "<run_id>#<n>", mandate_id, subject, what, why, options: [...], settle, skill, status: open}`.
+   `what` is the decision in one line, phrased for a person ("Vadium: pilot partner, or off the
+   list for size?"); `subject` is the record it is about (a candidate, finding, challenge or
+   question id); `options` are the two or three choices; `settle` is the one action that would
+   settle it (a call, an email, a register check) when there is one; `why` holds what tonight
+   found. Log `research.walk.gated` `{ref: run_id, mandate}` once per decision. A person's ruling
+   is logged as `research.approval.logged` `{ref: <parked id>, choice, actor}` — never by editing
+   the record — and the screen reads the decision's state from that event.
+6. **Write the working answers** (spec Addendum A.4). For every question of an in-progress or
+   standing mandate that has live findings, rewrite `research/answers/<RES-M-NNN>-<Qn>.md` whole:
+   frontmatter `{kind: research-answer, mandate_id, question, generated_at, generator: research-walk,
+   run_id, lean, confidence, settle: [...]}`, then two to five plain sentences that say what the
+   evidence says so far, every claim cited inline `[RES-F-NNN]` from **that mandate's** findings
+   only, the strongest sources first, and what is still provisional or contradicted said plainly.
+   `lean` is the answer in a few words; `confidence` is high, medium or low from the tiers and
+   corroboration; `settle` lists what would firm it up. A working answer is a projection: it is
+   never edited, never shipped, and never stands in for the study, which `research-brief` still
+   refuses below the gate. A question with no live findings has no answer file.
+7. **Close.** Record `status: finished` (or `halted`), `finished_at`, `note` — one or two plain
+   sentences on what tonight found that matters, written for the person who reads the Briefing —
+   and `steps`, `findings`, `candidates_new`, `candidates_updated`, `mandates_worked`,
+   `searches_run` and, when anything was blocked, `searches_note`. Set `walk.active: null` and
+   `walk.last_run: <run_id>`; log `research.walk.closed` `{ref: run_id}`. Then `render`.
+
+### The run record (spec Addendum A.2)
+
+```json
+{"run_id": "RUN-2026-11-10-1", "status": "finished", "started_at": "…", "finished_at": "…",
+ "note": "…", "mandates_worked": [], "steps": [], "findings": [], "candidates_new": [],
+ "candidates_updated": [], "searches_run": 0, "searches_note": "…", "actions": [ … ],
+ "landed": { … }, "parked": [ {"id": "RUN-2026-11-10-1#1", "mandate_id": "…", "subject": "…",
+ "what": "…", "why": "…", "options": ["…", "…"], "settle": "…", "skill": "…", "status": "open"} ]}
+```
+
+Records written before 0.1.1 (`started`, `finished`, `gates`, or a list of sentences in
+`parked_for_david`) are still read, and the validator warns that new runs write `parked[]`.
 
 The walk never writes the digest and never schedules. Its gates reach a person through
 `research.walk-gated`.
@@ -88,6 +120,8 @@ The walk never writes the digest and never schedules. Its gates reach a person t
    page showed as evidence (or a barren step), set the challenge's `proposed_resolution`, and put
    the result in the gate's `why`. The walk proposes; a person rules.
 3. **Show work in flight** — step 4.
+4. **Say what was found** — step 6 and step 7's `note`. A night that parks six decisions and
+   says nothing about what it learned has done half its job.
 
 ## `replan RES-M-NNN` — a standing mandate against stale evidence (§4.8)
 

@@ -56,6 +56,23 @@ defaults:
       (active EX with no evidence in 14+ days) · unconfirmed sred/inbox/ count ·
       deadline countdown line. Route to Slack via project-notifier if desired.
 
+  # ── Monthly theme review (time-fired, Addendum D) ────────────────
+  - id: "sred.monthly-theme-review"
+    stakeholder_group: "internal.sred-lead"
+    report: "sred-theme-review"
+    cadence: { kind: monthly, day: "first-monday", lead_time_days: 0 }
+    format: md
+    surface: substrate
+    generator: project-sred-tracker          # monthly_review op
+    profile: "sred-canada.innovation-criteria"
+    description: |
+      Steer the research, half a page: what each theme (candidate uncertainty area)
+      achieved this month, what moved in the field, a proposed placement on the
+      evolution map with a cited reason, and a verdict per theme (push · pivot · close
+      as achieved · retire as routine · new theme). Only placements the PL confirms are
+      written (sred.criteria.updated with placements); pivots, closes and retirements
+      are recorded as decisions. Never an eligibility argument.
+
   # ── Quarterly review (time-fired) ────────────────────────────────
   - id: "sred.quarterly-log-review"
     stakeholder_group: "internal.sred-lead"

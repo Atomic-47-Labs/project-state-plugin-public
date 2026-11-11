@@ -9,7 +9,7 @@
   },
   "homepage": "https://github.com/Atomic-47-Labs/project-state-plugin",
   "repository": "https://github.com/Atomic-47-Labs/project-state-plugin",
-  "license": "SEE LICENSE IN LICENSE",
+  "license": "MIT",
   "keywords": [
     "project-management",
     "milestones",

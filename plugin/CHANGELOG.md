@@ -1,5 +1,41 @@
 # Changelog
 
+## v5.7.5 - 2026-11-11
+
+Three capabilities now show what they found instead of how they work: SR&ED, Portfolio and Research each get a
+status page first and a page per record. The Console pages carry the cloud UX upgrade, the local server answers
+repeat reads faster and refuses path tricks, and the plugin carries the root keys and the licence.
+
+### Added
+- **Research 0.1.1** (#157, spec Addendum A). The Console's Research screen opens on a **Briefing** (last night's
+  note, the decisions the walk parked, where each line of research stands, the agenda), then **Answers** (each
+  question's working answer, its evidence for and against, how firm it is, what would settle it), **Shortlist** (the
+  ranked candidates, a page each with every score's reason and findings), **Decisions**, Library, Evidence and
+  **Soundness**. Records open as pages, not raw data. Read-only: each action copies a request for Claude.
+  - The nightly walk writes a **working answer** per question with evidence (`research/answers/`), cited and
+    provisional, never the study; a `note`; and `parked[]` decisions with options and what would settle each.
+    Run records in the older shape are still read.
+  - A question with evidence and none established reads **evidence in**; the evidence gate is unchanged.
+  - The walk **establishes** provisional findings that already have two independent sources
+    (`research-step establish`); `research-longlist` re-ranks whenever a total moves.
+  - A `record` category (ten-year half-life) for dated facts; the validator checks working answers and run records.
+- **Portfolio 1.1** (#157, spec Addendum A). Seven computed findings in the append-only ledger (overdue, unowned
+  deadline, load, collision, stale risk review, funding lapse, shared risk tag), one person joined across members,
+  and Console screens for Status, Map, Roadmap, People, Risks, Decisions, Value, Findings and each member.
+- **SR&ED on the Console** (#142 to #144, spec Addenda D to F): themes on an evolution map with a month scrubber,
+  read-only drill-downs (claim year, E, F, G, evidence, inbox, findings, gates, effort, how it works) and a Criteria
+  and setup page with its history. The state file's dated fields are computed by a declared state script.
+
+### Changed
+- **The Console pages** carry the cloud UX upgrade (#148): Today leads with a verdict and the crucial few, the
+  Dashboard says how the project stands, the Kanban shows progress and lateness, milestones update through a form,
+  empty states say what to do next, and menus show count badges. Pages name the publishing org's own connector (#135).
+- **The local server answers repeat reads of an unchanged project from memory.**
+
+### Fixed
+- **Security** (#139): a path in a reference can no longer reach outside the project folder (SEC-01).
+- The local and snapshot tests make their scratch copies writable before editing them (#136, #137).
+
 ## v5.7.4 - 2026-10-27
 
 A plugin-only project can run its daily tick on its own, SR&ED records can be checked by a script, and the harvester

@@ -56,6 +56,8 @@ at a different enforcement strength.
 | `criteria.layer0` | fail | §7 #16 | a candidate area naming an activity Layer 0 rules out (phrase match against not_eligible_regardless_of_criteria) |
 | `criteria.stale` | warn | §7 #17 | criteria still draft after 90 days, or last refreshed more than two quarters ago |
 | `criteria.routine-milestone` | warn | §7 #18 | a TU whose linked_milestones belong to a declared-routine entry |
+| `criteria.clarification` | fail | Add. F | a clarification without a date, an about or its text, an about naming no part of the criteria, or text that argues eligibility |
+| `criteria.placement` | fail | Add. D.5 | a theme placement with an unknown evolution, stage_position or theme_status, a placed area without evolution_why or placed_on, or an evolution_why that argues eligibility |
 | `evidence.excerpt` | fail | §7 #19 | tier-2 entry (slack_message, gdoc, meeting_note, email) without a verbatim excerpt and a record_reference |
 | `inbox.label-ref` | fail | §7 #20 | a stub carrying a sred-ex-NN / sred-tu-NN label for an entity that does not exist |
 | `ex.tier2-only` | warn | §7 #21 | EX whose evidence is entirely tier-2 |

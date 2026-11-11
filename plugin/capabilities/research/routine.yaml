@@ -7,7 +7,7 @@
 # research-default pack's matrix entries carry the nightly walk, the weekly delta and the weekly sweep.
 schema_version: 1
 capability: research
-version: "0.1.0"
+version: "0.1.1"
 
 state:
   runtime: "state/research.json"

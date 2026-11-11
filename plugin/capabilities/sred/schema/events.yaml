@@ -37,8 +37,11 @@ events:
     emitted: "reviewer verdict produced"
     payload: [verdict, fy]
   - id: "sred.criteria.updated"
-    emitted: "innovation criteria authored or refreshed (drift is audit-relevant)"
-    payload: [layer, status, areas_added, areas_removed]
+    emitted: "innovation criteria authored or refreshed (drift is audit-relevant); a monthly theme review's confirmed placements ride on it (Addendum D)"
+    payload: [layer, status, areas_added, areas_removed, placements, review]
+  - id: "sred.criteria.clarified"
+    emitted: "a clarification added to the criteria (Addendum F): appended to sred/criteria.yaml clarifications, never rewritten"
+    payload: [about, text]
   - id: "sred.claim.status-changed"
     emitted: "per-FY claim status transition (human-driven for filed/waived)"
     payload: [fy, from, to]

@@ -4,7 +4,7 @@
 capabilities:
   research:
     enabled: true
-    version: "0.1.0"               # plugin version at enable time; validator checks drift
+    version: "0.1.1"               # plugin version at enable time; validator checks drift
     pack: research-default         # bundled default; swappable
     defaults:
       primary_source_min_ratio: 0.5
@@ -22,6 +22,7 @@ capabilities:
       event: 60
       literature: 730
       method: 1095
+      record: 3650                 # a dated fact that stays true (a contract awarded on a date) — Addendum A.6
     walk:
       budget_seconds: 14400
       max_actions: 40

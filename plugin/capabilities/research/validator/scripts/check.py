@@ -26,6 +26,10 @@ What the whole check covers (spec §7):
   walk            an expired walk marker; version drift of the manifest block
   library         every citation in a study (research/reports/RES-M-*.md) or article (research/topics/*.md)
                   resolves; a study cites only its own mandate's findings
+  answers         a working answer (research/answers/RES-M-NNN-QN.md) names a question its mandate has, cites
+                  at least one finding, and cites only that mandate's findings (Addendum A.4)
+  runs            a run record is named for its run_id, its status is known, and every parked decision says
+                  what is to be decided; parked ids are unique (Addendum A.2)
 Reads only.
 """
 from __future__ import annotations
@@ -441,6 +445,55 @@ def check(fx: Facility, strict: bool = False, history: bool = True) -> dict:
                 P.error(d["path"], "ref.citation", f"cites {c['id']}, which belongs to {c.get('mandate')} — a study cites its own mandate's findings; an article compiles across mandates")
         if not d["citations"]:
             P.warn(d["path"], "citation.none", "cites no finding — a research document keeps its evidence")
+
+    # ── working answers (Addendum A.4) ──────────────────────────────────────
+    from _research import CITE  # noqa: E402
+    for (mid, qid), a in fx.answers.items():
+        m = fx.mandate.get(mid)
+        front = a["front"]
+        if front.get("kind") not in (None, "research-answer"):
+            P.error(a["path"], "answer.kind", f"kind is {front.get('kind')!r}, not research-answer")
+        if not m:
+            P.error(a["path"], "ref.mandate", f"mandate {mid} does not exist")
+            continue
+        if qid not in {str(q.get("id")) for q in m.get("questions") or [] if isinstance(q, dict)}:
+            P.error(a["path"], "answer.question", f"{mid} has no question {qid}")
+        cited = [i.strip() for mm in CITE.finditer(a["body"]) for i in mm.group(1).split(",")]
+        if not cited:
+            P.error(a["path"], "answer.citation", "cites no finding — a working answer is made of its evidence")
+        for fid in dict.fromkeys(cited):
+            f = fx.by_id.get(fid)
+            if not f:
+                P.error(a["path"], "ref.citation", f"cites {fid}, which does not exist")
+            elif f.get("mandate_id") != mid:
+                P.error(a["path"], "ref.citation", f"cites {fid}, which belongs to {f.get('mandate_id')} — an answer cites its own mandate's findings")
+
+    # ── run records (Addendum A.2) ───────────────────────────────────────────
+    seen = set()
+    for p in sorted((R / "runs").glob("RUN-*.json")) if (R / "runs").is_dir() else []:
+        rel = p.relative_to(fx.fac).as_posix()
+        try:
+            r = json.loads(p.read_text())
+        except ValueError:
+            P.error(rel, "run.json", "not valid JSON")
+            continue
+        if r.get("run_id") != p.stem:
+            P.error(rel, "run.id", f"run_id {r.get('run_id')!r} does not match the file name")
+        if r.get("status") not in (None, "running", "finished", "halted", "abandoned"):
+            P.error(rel, "run.status", f"status {r.get('status')!r} is not running, finished, halted or abandoned")
+        if not (r.get("started_at") or r.get("started")):
+            P.warn(rel, "run.started", "no started_at")
+        if r.get("parked_for_david") or r.get("gates"):
+            P.warn(rel, "run.legacy", "parked decisions in the 0.1 shape (gates / parked_for_david) — new runs write parked[] (Addendum A.2)")
+        raw = r.get("parked") if r.get("parked") is not None else (r.get("gates") or r.get("parked_for_david") or [])
+        for n, g in enumerate(raw if isinstance(raw, list) else [], 1):
+            text = g if isinstance(g, str) else (g.get("what") or g.get("question") or g.get("text")) if isinstance(g, dict) else None
+            if not text:
+                P.error(rel, "run.parked", f"parked item {n} does not say what is to be decided")
+            pid = (g.get("id") if isinstance(g, dict) else None) or f"{p.stem}#{n}"
+            if pid in seen:
+                P.error(rel, "run.parked", f"parked id {pid} is used twice")
+            seen.add(pid)
 
     # ── the gate, as a warning; the walk marker ──────────────────────────────
     for m in fx.mandates:

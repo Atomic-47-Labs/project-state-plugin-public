@@ -80,7 +80,11 @@ mandate's questions, `logged_by: research-longlist`. Fill `profile` only from th
 ## `rank <RES-M-NNN>`
 
 Order scored candidates by `total`, highest first; equal totals share a rank. Patch `rank`; log
-`research.candidate.ranked` `{mandate_id, ranked: n}`.
+`research.candidate.ranked` `{mandate_id, ranked: n}`. **Re-rank whenever a total changes** (a
+score added, a re-score, an enrichment that moves coverage): a rank left behind its total is what
+the Shortlist screen flags as "ranked N on file". Rank only candidates that are `scored` or
+`shortlisted` and, where coverage is recorded, scored on at least 70% of the criteria; the rest
+are listed as not yet scorable.
 
 ## `shortlist <RES-L-NNN…>` · `exclude <RES-L-NNN> --reason "…"`
 

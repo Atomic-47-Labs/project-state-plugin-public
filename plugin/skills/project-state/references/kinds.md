@@ -75,7 +75,8 @@ memory layer turns that into a place:
 | `portfolio-member` | `portfolio/members/<member-slug>.yaml` | file name (or its prefix before a dash) | id, name, member_kind, status, priority, location, added |  |
 | `portfolio-snapshot` | `portfolio/snapshots/<member-slug>/<YYYY-MM-DD>.yaml` | — | kind, member_id, captured_at, reachable | append-only: supersede, never edit |
 | `portfolio-dependency` | `portfolio/dependencies/PF-D-NNN.yaml` | file name (or its prefix before a dash) | id, type, from, to, status, summary |  |
-| `portfolio-finding` | `portfolio/findings/PF-F-NNN.yaml` | file name (or its prefix before a dash) | id, type, question, severity, members, summary, basis, evidence, first_seen, last_seen, status, logged_by | append-only except `last_seen`, `status`, `became`, `dismissed_reason` |
+| `portfolio-finding` | `portfolio/findings/PF-F-NNN.yaml` | file name (or its prefix before a dash) | id, type, question, severity, members, summary, basis, evidence, first_seen, last_seen, status, logged_by | append-only except `last_seen`, `last_observation`, `status`, `became`, `dismissed_reason` |
+| `portfolio:people-aliases.yaml` | `portfolio/people-aliases.yaml` | — | — |  |
 | `portfolio:registry.yaml` | `portfolio/registry.yaml` | — | — | derived: rebuilt, never written |
 | `portfolio:portfolio.json` | `state/portfolio.json` | — | — |  |
 | `research-mandate` | `research/mandates/RES-M-NNN.yaml` | file name (or its prefix before a dash) | id, status, iteration, headline, questions, methodology_type, methodology, deliverable, success_criteria, created |  |

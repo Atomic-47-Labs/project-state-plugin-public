@@ -5,8 +5,8 @@ map:
   tier: capability
   stage: keep
   requires: [memory]
-  reads: [sred, log]
-  writes: [sred]
+  reads: [sred, log, milestones, objectives]
+  writes: [sred, decisions]
   produces: [t661-narrative]
 ---
 
@@ -43,6 +43,8 @@ Plus the **evidence log** (`sred/evidence-log.ndjson`) — the contemporaneous r
 - "confirm the SR&ED evidence" / "go through the SR&ED inbox" / "reject that proposal"
 - "update TU-02" / "correct the date on EX-01" / "mark EX-03 complete"
 - "roll up SR&ED costs" / "reconcile the cost worksheet" / "move FY2026 to costing"
+- "run the SR&ED theme review" / "monthly SR&ED review" / "where are our themes on the map"
+- "clarify the SR&ED criteria" / "add a note to the capture lens" / "make the routine list clearer"
 - Any milestone completion that involved experimental development
 
 ## Entity schemas
@@ -413,6 +415,51 @@ Run `gap_analysis()` and produce a structured quarterly review report:
 
 Save to `reports/adhoc/sred-quarterly-YYYY-QN.md`. Offer to route to SR&ED lead via `project-notifier`.
 
+### `monthly_review()` — steer the themes (Addendum D)
+
+Fired by matrix entry `sred.monthly-theme-review` (first Monday) or "run the SR&ED theme
+review". A theme is a `candidate_uncertainty_areas` entry in `sred/criteria.yaml`; bigger
+themes are the objectives whose `milestones:` include an area's `linked_milestones`. One
+conversation, half a page of report:
+
+1. **What each theme achieved** since the last review: TUs, EXs and ADVs under it (the
+   area's `linked_tus` and their experiments) and evidence entries by month. Quiet themes
+   say so in one line.
+2. **What moved in the field**: developments the team noticed, and Research or Intel findings
+   if those capabilities are on. Text with a link; never an evidence-log entry.
+3. **Proposed placement** per active theme, beside last month's: `evolution` (genesis |
+   custom | product | commodity — where the *field's* practice stands), `stage_position`
+   (early | mid | late) and `evolution_why`, citing an entity id, an evidence entry or a
+   public source. Never phrase a reason in eligibility terms; the validator fails
+   *eligible*, *qualifies* and *new to us*.
+4. **A verdict per theme**: *push* (more experiments) · *pivot* (open a new uncertainty) ·
+   *close as achieved* (`theme_status: achieved`) · *retire as routine*
+   (`theme_status: routine`; the field caught up — the area stays, greyed, and is NOT moved
+   to `declared_routine`) · and *new theme* for work outside every area (the weekly digest's
+   "uncaptured but candidate" list).
+5. **Crossing check.** A theme proposed to move from custom into product: list every open TU
+   under it — "the field may have caught up; re-check the standard-practice gap."
+6. **The PL confirms.** Write only what is confirmed: the area fields plus
+   `placed_on` (the review date) and `placed_by`, through the substrate; then emit
+   `sred.criteria.updated` with `placements: [{area, evolution, stage_position,
+   theme_status, why, verdict}]` and `review: "YYYY-MM"`. Record each pivot, close and
+   retire as a decision (`decisions/YYYY-MM-DD-<slug>.yaml`). Unconfirmed proposals are
+   left in the report only.
+
+Save to `reports/adhoc/sred-theme-review-YYYY-MM.md`, then `render_dashboard()` so the
+theme map shows the month. The first review of a quarter also runs `quarterly_review()`.
+
+### `clarify_criteria(about, text)` — add clarity without rewriting history (Addendum F)
+
+"Clarify the capture lens", "add a note to the late-arrivals theme", "make the routine list
+clearer". Appends `{date, by, about, text}` to `clarifications:` in `sred/criteria.yaml`
+(entity_patch of that one member, with the base_sha256 you read), then log_append
+`sred.criteria.clarified` with `about` and `text`. `about` is `lens`, `standard_practice`,
+`routine`, `hints`, `evidence` or `area:<id>`. Never edit or remove an earlier clarification;
+a correction is a new one. If what the person wants changes an area, a placement or the routine
+list itself, that is a criteria change: run it through `monthly_review()` or `define_criteria()`
+(`sred.criteria.updated`). Clarifications describe what is captured, never eligibility.
+
 ### `traceability_map()`
 
 Generate the full uncertainty → experiment → advancement chain for a given fiscal year:
@@ -543,7 +590,7 @@ render, banded "Template" — never mistake it for this project's data.
 - **project-milestone-manager** — calls `milestone_sred_check()` on completion; milestones link to TU/EX records
 - **project-funder-reporting** — consumes TU/EX/ADV entities to generate T661 narrative via sred-canada pack profile
 - **project-sred-reviewer** — receives the T661 draft for audit-risk review before advisor handoff
-- **project-orchestrator** — quarterly review triggered via reporting matrix `sred.quarterly-log-review` entry
+- **project-orchestrator** — quarterly review triggered via reporting matrix `sred.quarterly-log-review` entry; monthly theme review via `sred.monthly-theme-review`
 - **project-change-register** — significant scope changes may affect SR&ED eligibility; flag for advisor review
 
 ## Reference schema files

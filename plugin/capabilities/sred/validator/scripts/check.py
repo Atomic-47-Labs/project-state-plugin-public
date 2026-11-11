@@ -72,6 +72,8 @@ RULES = {
     "criteria.layer0":         ("fail", "§7 #16", "a candidate area naming an activity Layer 0 rules out (phrase match against not_eligible_regardless_of_criteria)"),
     "criteria.stale":          ("warn", "§7 #17", "criteria still draft after 90 days, or last refreshed more than two quarters ago"),
     "criteria.routine-milestone": ("warn", "§7 #18", "a TU whose linked_milestones belong to a declared-routine entry"),
+    "criteria.clarification": ("fail", "Add. F", "a clarification without a date, an about or its text, an about naming no part of the criteria, or text that argues eligibility"),
+    "criteria.placement":      ("fail", "Add. D.5", "a theme placement with an unknown evolution, stage_position or theme_status, a placed area without evolution_why or placed_on, or an evolution_why that argues eligibility"),
     "evidence.excerpt":        ("fail", "§7 #19", "tier-2 entry (slack_message, gdoc, meeting_note, email) without a verbatim excerpt and a record_reference"),
     "inbox.label-ref":         ("fail", "§7 #20", "a stub carrying a sred-ex-NN / sred-tu-NN label for an entity that does not exist"),
     "ex.tier2-only":           ("warn", "§7 #21", "EX whose evidence is entirely tier-2"),
@@ -902,6 +904,39 @@ def _names(item):
     return set()
 
 
+# Addendum D — theme placements on the evolution map. The axis is field-relative; a placement is a capture
+# lens and its reason must never argue eligibility (§1.2 rule 2), so the reason is phrase-matched like Layer 0.
+EVOLUTION = ("genesis", "custom", "product", "commodity")
+STAGE_POSITION = ("early", "mid", "late")
+THEME_STATUS = ("active", "achieved", "routine")
+CLARIFY_ABOUT = ("lens", "standard_practice", "routine", "hints", "evidence")
+PLACEMENT_ELIGIBILITY_PHRASES = ("eligible", "ineligible", "qualifies", "qualify for", "new to us")
+
+
+def placement_problems(a):
+    placed = any(a.get(k) is not None for k in ("evolution", "stage_position", "evolution_why", "placed_on"))
+    out = []
+    if a.get("evolution") is not None and a.get("evolution") not in EVOLUTION:
+        out.append(f"evolution {a.get('evolution')!r} is not one of {' | '.join(EVOLUTION)}")
+    if a.get("stage_position") is not None and a.get("stage_position") not in STAGE_POSITION:
+        out.append(f"stage_position {a.get('stage_position')!r} is not one of {' | '.join(STAGE_POSITION)}")
+    if a.get("theme_status") is not None and a.get("theme_status") not in THEME_STATUS:
+        out.append(f"theme_status {a.get('theme_status')!r} is not one of {' | '.join(THEME_STATUS)}")
+    if placed:
+        if a.get("evolution") is None:
+            out.append("placed without an evolution stage")
+        if not str(a.get("evolution_why") or "").strip():
+            out.append("placed without evolution_why: every placement cites its reason")
+        if to_date(a.get("placed_on")) is None:
+            out.append("placed without placed_on: the review month that set it")
+        why = str(a.get("evolution_why") or "").lower()
+        for phrase in PLACEMENT_ELIGIBILITY_PHRASES:
+            if re.search(r"\b" + re.escape(phrase) + r"\b", why):
+                out.append(f"evolution_why says {phrase!r}: a placement describes the field, it never argues eligibility")
+                break
+    return out
+
+
 def check_criteria(F, sred, TU, as_of):
     p = sred / "criteria.yaml"
     if p.exists():
@@ -952,6 +987,31 @@ def check_criteria(F, sred, TU, as_of):
                 for t in as_list(a.get("linked_tus")):
                     if t not in TU:
                         F.add("ref.dangling", rel, aid, f"linked TU {t} does not exist")
+                for msg in placement_problems(a):
+                    F.add("criteria.placement", rel, aid, msg)
+            # Addendum F — clarifications: added, never rewritten, each tied to a part of the criteria
+            area_ids = {str(a.get("id")) for a in areas if isinstance(a, dict) and a.get("id")}
+            cl = c.get("clarifications")
+            if cl is not None and not isinstance(cl, list):
+                F.add("criteria.clarification", rel, "criteria", "clarifications must be a list")
+                cl = []
+            for i, x in enumerate(cl or []):
+                where = f"clarifications[{i}]"
+                if not isinstance(x, dict):
+                    F.add("criteria.clarification", rel, where, "must be {date, about, text, by}")
+                    continue
+                if to_date(x.get("date")) is None:
+                    F.add("criteria.clarification", rel, where, "has no date")
+                if not str(x.get("text") or "").strip():
+                    F.add("criteria.clarification", rel, where, "has no text")
+                ab = str(x.get("about") or "")
+                if not (ab in CLARIFY_ABOUT or (ab.startswith("area:") and ab[5:] in area_ids)):
+                    F.add("criteria.clarification", rel, where, f"about {ab!r} names no part of the criteria ({' | '.join(CLARIFY_ABOUT)} | area:<id>)")
+                txt = str(x.get("text") or "").lower()
+                for phrase in PLACEMENT_ELIGIBILITY_PHRASES:
+                    if re.search(r"\b" + re.escape(phrase) + r"\b", txt):
+                        F.add("criteria.clarification", rel, where, f"says {phrase!r}: criteria clarify what is captured, never argue eligibility")
+                        break
             # §7 #17 — staleness
             rv = c.get("review") if isinstance(c.get("review"), dict) else {}
             refreshed = to_date(rv.get("last_refreshed")) or to_date(c.get("reviewed_date")) or to_date(c.get("reviewed_on"))

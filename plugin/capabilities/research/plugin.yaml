@@ -1,7 +1,7 @@
 plugin:
   id: "research"
   name: "Research — question-driven, evidence-graded research"
-  version: "0.1.0"
+  version: "0.1.1"
   # one sentence for a buyer (Admin → Capabilities; admin_capability returns it as `pitch`)
   pitch: "Answer a strategic question with graded evidence, and get told when the answer goes stale."
   type: capability

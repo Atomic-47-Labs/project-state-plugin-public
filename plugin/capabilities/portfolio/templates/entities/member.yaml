@@ -24,3 +24,13 @@ created: ""
 created_by: ""
 last_modified: ""
 last_modified_by: ""
+
+# What the portfolio is TOLD about this member (spec Addendum A.4) — the one hand-entered exception; everything else
+# is read from the member. Leave out what is not known; nothing is estimated.
+# declared:
+#   value: 4                      # 1 (low) .. 5 (high): how much this project matters to the portfolio
+#   stage: build                  # hopper | propose | build | release | closed — only to override the reading of its phase
+#   thesis_fit: core              # core | adjacent | exploratory
+#   investment: { amount: 0, currency: CAD }
+#   funding: [{ label: "", amount: 0, currency: CAD, lapses: null }]   # a lapse date inside 180 days becomes a finding
+#   note: ""

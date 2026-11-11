@@ -24,6 +24,8 @@ directories:
     kind: none                   # the weekly change note — regenerable
 
 files:
+  - path: "portfolio/people-aliases.yaml"
+    optional: true               # hand-kept: one person, however each member writes them (spec Addendum A.3)
   - path: "portfolio/registry.yaml"
     derived: true                # compiled by portfolio-collector from members + latest snapshots
   - path: "state/portfolio.json"
@@ -39,6 +41,12 @@ kinds:
       status: [proposed, active, paused, closing, closed, retired]
       priority: [P0, P1, P2, P3]
       location.type: [local, registry, server, hub, appliance, none]   # registry / server carry location.ref: "org/project"
+      declared.stage: [hopper, propose, build, release, closed]
+      declared.thesis_fit: [core, adjacent, exploratory]
+    optional:
+      # the ONE thing about a member the portfolio is told and does not read (spec Addendum A.4):
+      # declared: { value: 1..5, stage, thesis_fit, investment: {amount, currency}, funding: [{label, amount, currency, lapses}], note }
+      - declared
     invariants:
       - "status in [active, paused, closing] requires location.type != none"
       - "status == retired requires retired: <date>"
@@ -70,12 +78,12 @@ kinds:
     file: "portfolio/findings/PF-F-NNN.yaml"
     required: [id, type, question, severity, members, summary, basis, evidence, first_seen, last_seen, status, logged_by]
     enums:
-      type: [synthesis, emerging-project]
+      type: [synthesis, emerging-project, computed]      # computed: written by the collector's rules (Addendum A.5); carries rule + key
       severity: [urgent, soon, ondeck]
       basis: [declared, inferred-from-owners, inferred-from-activity]
       status: [open, acknowledged, promoted, resolved, dismissed]
-      logged_by: [portfolio-reviewer, manual]
-    lifecycle_fields: [last_seen, status, became, dismissed_reason]   # the only fields that change after creation
+      logged_by: [portfolio-reviewer, portfolio-check, manual]
+    lifecycle_fields: [last_seen, last_observation, status, became, dismissed_reason]   # the only fields that change after creation
     references:
       - "members[] resolve to portfolio-member ids"
       - "evidence[].member resolves; evidence[].path is relative to that member's project-state/"

@@ -138,11 +138,15 @@ def plan(fx: Facility) -> dict:
         props = redteam.attacks(fx, [f for f in fx.findings if f.get("mandate_id") == mid])
         if props:
             add(mid, "file-objections", "research-redteam", "auto", f"{len(props)} mechanical objection(s) to judge and file", args={"proposals": [p["finding_id"] + ":" + p["kind"] for p in props]})
+        ready = [f["id"] for f in fx.findings if f.get("mandate_id") == mid and fx.corroborated(f)]
+        if ready:
+            add(mid, "establish-corroborated", "research-step", "auto", f"{len(ready)} provisional finding(s) already have a second independent source: establish them (spec §4.4)",
+                args={"mode": "validate", "findings": ready[:60]})
         share, thr, verdict = fx.gate(m)
         if verdict == "below":
             add(mid, "raise-primary-share", "research-step", "auto", f"primary share {round(100 * share)}% below the {round(100 * thr)}% gate — find primary sources for the secondary findings", args={"mode": "validate"})
         qstate = {q.get("id"): fx.question_state(m, q) for q in m.get("questions") or []}
-        open_q = [q for q, s in qstate.items() if s in ("open", "reopened", "stale")]
+        open_q = [q for q, s in qstate.items() if s in ("open", "evidence", "reopened", "stale")]
         streak = barren_streak(fx, mid)
         if open_q and streak >= barren_run:
             add(mid, "reopen-or-close-negative", "research-mandate", "gate", f"{streak} barren step(s) in a row with {', '.join(open_q)} still open: reopen with a new method, or close negative with a null-result statement")

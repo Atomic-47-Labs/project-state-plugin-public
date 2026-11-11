@@ -1,7 +1,7 @@
 capability: portfolio
 label: Portfolio
 description: Understand, query and synthesize across a set of member projects — registry, dated snapshots, a compiled cross-member index, findings.
-version: 1.0.0
+version: 1.1.0
 entities:
 - kind: portfolio-member
   label: Members

@@ -1,0 +1,7 @@
+# portfolio/people-aliases.yaml — one person, however each member writes them (spec Addendum A.3).
+# Hand-kept at the portfolio; the collector reads it before it joins people by the name on their people file.
+# Needed only where the names differ ("Jen Boger" / "Dr. Jennifer Boger") or a member writes a nickname.
+people:
+  - id: jen-boger                 # the id the portfolio uses
+    name: Jen Boger
+    aliases: [jennifer-boger, jen-boger-a47, "Dr. Jennifer Boger", jen]

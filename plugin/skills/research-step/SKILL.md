@@ -102,6 +102,14 @@ its `run_id` and set it on the step and every finding; no questions are asked in
 Only on a person's word in this session, never unattended. Patch `status: established` and log
 `research.finding.established` with the person as actor and what they read in `detail`. Then step 6.
 
+## `establish <RES-M-NNN> [--findings RES-F…]` — the walk's `establish-corroborated`
+
+Unattended or attended. For each named finding (default: every live provisional finding of the
+mandate), apply step 5's rule to the finding as it stands: `independent_sources ≥ 2`, no
+`derives_from`, no open challenge. Where it holds, patch `status: established` and log
+`research.finding.established` with `detail: "corroborated: N independent sources"`. Where it does
+not, leave it. Then step 6. Nothing else about the finding changes.
+
 ## `abandon <RES-S-NNN> --reason "…"`
 
 An in-progress step that cannot finish: `status: abandoned`, the reason in `summary`; log

@@ -34,7 +34,7 @@ from pathlib import Path
 import yaml
 
 READ_SET_FILES = ("manifest.yaml", "state.json", "reporting-matrix.yaml", "logs/activity.ndjson", "documents/index.yaml")
-READ_SET_DIRS = ("milestones", "risks", "decisions", "people", "harvest/cursors")
+READ_SET_DIRS = ("milestones", "risks", "decisions", "people", "harvest/cursors", "objectives", "kpis")
 PROTOCOL = "2025-06-18"
 TIMEOUT_S = 60
 

@@ -24,6 +24,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process';
 import { parseYaml } from './lib-yaml.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -121,6 +122,61 @@ for (const { data } of listYaml(path.join(FAC, 'milestones'))) {
   if (data && data.id) milestones[shortId(data.id)] = data;
 }
 
+// ── themes on the evolution map (docs/SRED-CAPABILITY-SPEC.md Addendum D) ──────
+// A theme is a candidate uncertainty area. Its history is the log: every sred.criteria.updated event that
+// carries `placements` is one confirmed monthly review. Bigger themes are the objectives that list an area's
+// milestones. Nothing here is written; nothing is reconstructed for months before placements began.
+const STAGES = ['genesis', 'custom', 'product', 'commodity'];
+const POSITIONS = ['early', 'mid', 'late'];
+const monthOf = (d) => s(d).slice(0, 7);
+const activity = (readText(path.join(FAC, 'logs', 'activity.ndjson')) || '')
+  .split('\n').map((l) => l.trim()).filter(Boolean)
+  .map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
+const objectives = listYaml(path.join(FAC, 'objectives')).map((x) => x.data).filter((o) => o && o.id);
+const themes = (() => {
+  const areas = arr(criteria?.candidate_uncertainty_areas).filter((a) => a && typeof a === 'object');
+  if (!areas.length) return null;
+  const asOfMonth = monthOf(asOf);
+  const reviews = activity
+    .filter((e) => s(e.event) === 'sred.criteria.updated' && Array.isArray(e.placements) && s(e.ts || e.timestamp).slice(0, 10) <= asOf)
+    .map((e) => ({ month: s(e.review) || monthOf(e.ts || e.timestamp), at: s(e.ts || e.timestamp).slice(0, 10), placements: e.placements }))
+    .sort((a, b) => a.at.localeCompare(b.at));
+  const out = areas.map((a) => {
+    const id = s(a.id) || s(a.label) || s(a.area);
+    const tusHere = arr(a.linked_tus).map(s);
+    const msHere = arr(a.linked_milestones).map(s);
+    const history = [];
+    for (const r of reviews) {
+      const p = r.placements.find((x) => s(x?.area) === id);
+      if (p && STAGES.includes(s(p.evolution))) history.push({ month: r.month, at: r.at, evolution: s(p.evolution), position: POSITIONS.includes(s(p.stage_position)) ? s(p.stage_position) : 'mid', status: s(p.theme_status) || 'active', why: s(p.why), verdict: s(p.verdict) || null });
+    }
+    // placed in the file but never logged (hand-edited, or placed before Addendum D): one point, at placed_on
+    if (!history.length && STAGES.includes(s(a.evolution)) && s(a.placed_on)) {
+      history.push({ month: monthOf(a.placed_on), at: s(a.placed_on).slice(0, 10), evolution: s(a.evolution), position: POSITIONS.includes(s(a.stage_position)) ? s(a.stage_position) : 'mid', status: s(a.theme_status) || 'active', why: s(a.evolution_why), verdict: null, unlogged: true });
+    }
+    const advsHere = advs.filter((x) => tusHere.includes(s(x.linked_tu)) || arr(x.linked_tus).some((t) => tusHere.includes(s(t))));
+    const evByMonth = {};
+    for (const e of evidence) if (tusHere.includes(s(e.tu_id))) evByMonth[monthOf(e.date)] = (evByMonth[monthOf(e.date)] || 0) + 1;
+    const objs = objectives.filter((o) => arr(o.milestones).some((m) => msHere.some((x) => shortId(x) === shortId(m)))).map((o) => s(o.id));
+    const openTus = tusHere.filter((t) => { const r = tus.find((x) => s(x.id) === t); return r && !['resolved', 'abandoned', 'closed'].includes(s(r.status)); });
+    const crossings = history.map((h, i) => (i && STAGES.indexOf(history[i - 1].evolution) <= 1 && STAGES.indexOf(h.evolution) >= 2 ? { month: h.month, at: h.at } : null)).filter(Boolean);
+    return {
+      id, label: s(a.label) || s(a.area) || id, tus: tusHere, milestones: msHere, objectives: objs, openTus,
+      current: history.length ? history[history.length - 1] : null, history,
+      advancements: advsHere.map((x) => ({ id: s(x.id), title: s(x.advancement_statement), date: s(x.established_date), month: monthOf(x.established_date) })),
+      evidenceByMonth: evByMonth, evidenceTotal: Object.values(evByMonth).reduce((n, v) => n + v, 0), crossings,
+    };
+  });
+  const first = [...out.flatMap((t) => t.history.map((h) => h.month))].sort()[0] || null;
+  const months = [];
+  if (first) { let [y, m] = first.split('-').map(Number); const [ey, em] = asOfMonth.split('-').map(Number); while (y < ey || (y === ey && m <= em)) { months.push(`${y}-${String(m).padStart(2, '0')}`); m += 1; if (m > 12) { m = 1; y += 1; } } }
+  return {
+    stages: STAGES, positions: POSITIONS, months, reviews: reviews.map((r) => ({ month: r.month, at: r.at, count: r.placements.length })),
+    objectives: objectives.filter((o) => out.some((t) => t.objectives.includes(s(o.id)))).map((o) => ({ id: s(o.id), title: s(o.title) || s(o.id) })),
+    areas: out, placed: out.filter((t) => t.history.length).length,
+  };
+})();
+
 // ── index ──────────────────────────────────────────────────────────────────
 const byId = {};
 [...tus, ...exs, ...advs].forEach((e) => { if (e && e.id) byId[e.id] = e; });
@@ -140,7 +196,7 @@ const exDays = (e) => arr(e.people_involved).reduce((n, p) => n + (Number(p?.eli
 // ── findings (the gap analysis from project-sred-tracker) ───────────────────
 const findings = [];
 const finding = (severity, code, title, entity, detail, action) =>
-  findings.push({ severity, code, title, entity, detail, action });
+  findings.push({ severity, code, title, entity, detail, action, rule: `finding.${code}`, ids: String(entity).match(/\b(TU|EX|ADV)-\d+/g) || [] });
 
 for (const tu of tus) {
   const linked = exsForTu(tu.id);
@@ -273,25 +329,32 @@ findings.sort((a, b) => sevRank[a.severity] - sevRank[b.severity] || a.code.loca
 
 // ── advisor-handoff gates ──────────────────────────────────────────────────
 const gates = [];
-const gate = (label, clear, detail) => gates.push({ label, clear, detail });
+const gate = (label, clear, detail, blocking = [], action = null) => gates.push({ label, clear, detail, blocking: clear ? [] : blocking, action: clear ? null : action, rule: `gate.${label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}` });
 
 gate('Innovation criteria reviewed', s(criteria?.status) === 'reviewed',
-  criteria ? `sred/criteria.yaml is ${s(criteria.status) || 'unset'}${s(criteria.reviewed_by) ? ` · reviewed by ${s(criteria.reviewed_by)}` : ''}` : 'No sred/criteria.yaml found');
+  criteria ? `sred/criteria.yaml is ${s(criteria.status) || 'unset'}${s(criteria.reviewed_by) ? ` · reviewed by ${s(criteria.reviewed_by)}` : ''}` : 'No sred/criteria.yaml found',
+  ['sred/criteria.yaml'], 'The project lead reviews the criteria (ideally with the advisor) and signs them off: status reviewed.');
 gate('SR&ED advisor engaged', capSred?.advisor?.engaged === true,
-  capSred?.advisor?.engaged === true ? s(capSred.advisor.contact) || 'engaged' : 'No qualified advisor named in the manifest — nothing here is an eligibility determination');
+  capSred?.advisor?.engaged === true ? s(capSred.advisor.contact) || 'engaged' : 'No qualified advisor named in the manifest — nothing here is an eligibility determination',
+  ['manifest.yaml'], 'Engage a qualified SR&ED advisor and record them in the manifest (capabilities.sred.advisor).');
 gate('Every uncertainty has an experiment', tus.length > 0 && tus.every((t) => exsForTu(t.id).length > 0),
-  `${tus.filter((t) => exsForTu(t.id).length > 0).length} of ${tus.length} uncertainties have at least one linked experiment`);
+  `${tus.filter((t) => exsForTu(t.id).length > 0).length} of ${tus.length} uncertainties have at least one linked experiment`,
+  tus.filter((t) => exsForTu(t.id).length === 0).map((t) => s(t.id)), 'Record the experiment that investigates each, or exclude the uncertainty from the claim.');
 const hasEvidence = (e) => arr(e.evidence_records).length > 0 || evidenceFor(s(e.id), 'ex_id').length > 0;
 gate('Every experiment has evidence', exs.length > 0 && exs.every(hasEvidence),
-  `${exs.filter(hasEvidence).length} of ${exs.length} experiments cite records or appear in the evidence log`);
+  `${exs.filter(hasEvidence).length} of ${exs.length} experiments cite records or appear in the evidence log`,
+  exs.filter((e) => !hasEvidence(e)).map((e) => s(e.id)), 'Cite commits, test output or meeting notes dated at the time of the work, or log an evidence entry.');
 gate('Section G has a claim', advs.length > 0,
-  advs.length ? `${advs.length} advancement${advs.length === 1 ? '' : 's'} recorded` : 'No advancement recorded — correct only while the core hypotheses stay untested');
+  advs.length ? `${advs.length} advancement${advs.length === 1 ? '' : 's'} recorded` : 'No advancement recorded — correct only while the core hypotheses stay untested',
+  [], 'Record advancements proportionate to the results already observed, or note deliberately that none is claimable yet.');
 gate('Effort from prospective time records', !effortBasis,
-  effortBasis ? `Current figures are reconstruction: ${s(effortBasis.title)}` : 'No reconstruction basis on file');
+  effortBasis ? `Current figures are reconstruction: ${s(effortBasis.title)}` : 'No reconstruction basis on file',
+  ['sred/cost-tracking/'], 'Move effort onto prospective records: eligible days kept on each experiment as the work happens.');
 const clusterCount = inbox.filter((r) => Array.isArray(r.records)).length;
 gate('Evidence candidates all confirmed', inbox.length === 0,
   inbox.length ? `${inbox.length} unconfirmed candidate${inbox.length === 1 ? '' : 's'} in sred/inbox/` +
-    (clusterCount ? ` (${clusterCount} cluster${clusterCount === 1 ? '' : 's'} of correlated records)` : '') : 'sred/inbox/ is empty');
+    (clusterCount ? ` (${clusterCount} cluster${clusterCount === 1 ? '' : 's'} of correlated records)` : '') : 'sred/inbox/ is empty',
+  inbox.map((r) => `sred/inbox/${s(r._file)}`), 'Go through the inbox with project-sred-tracker: confirm each candidate into the evidence log, or reject it with a reason.');
 
 // unresolved annotations the manifest itself carries on the claim identity
 const manifestFlags = [];
@@ -393,6 +456,103 @@ const inboxRecord = (r) => (r && typeof r === 'object' ? {
   description: reflow(r.description_draft || r.description || r.title || r.excerpt),
 } : { date: '', tier: null, source: '', ref: s(r), description: '' });
 
+// the candidate area (theme, Addendum D) a record sits under: a TU directly, an EX or ADV through its TU
+const areaForTu = (tuId) => arr(criteria?.candidate_uncertainty_areas).find((a) => a && arr(a.linked_tus).map(s).includes(tuId));
+const themeOf = (e, kind) => {
+  const tuId = kind === 'tu' ? s(e.id) : s(e.linked_tu) || s(arr(e.linked_tus)[0]);
+  const a = tuId ? areaForTu(tuId) : null;
+  return a ? { id: s(a.id), label: s(a.label) || s(a.area) || s(a.id), evolution: s(a.evolution) || null, position: s(a.stage_position) || null, status: s(a.theme_status) || 'active' } : null;
+};
+
+// ── the claim year: stages and the annual chain (pack matrix defaults, overridden by the project's matrix) ──
+const CLAIM_STAGES = [
+  { id: 'capturing', label: 'Capturing', what: 'Record uncertainties, experiments, advancements and evidence while the work happens. Runs until the fiscal year ends.' },
+  { id: 'costing', label: 'Costing', what: 'Roll up eligible days per person per experiment and reconcile the cost worksheet.', entry: 'sred.annual-cost-categorization' },
+  { id: 'drafting', label: 'Drafting', what: 'Draft T661 Sections E, F and G from the records, for review.', entry: 'sred.t661-narrative-draft' },
+  { id: 'in-review', label: 'In review', what: 'Audit-risk review of the draft. A weak verdict blocks the handoff until re-reviewed.', entry: 'sred.t661-review' },
+  { id: 'advisor-handoff', label: 'Advisor handoff', what: 'The package goes to your SR&ED advisor as a Gmail draft. A person sends it.', entry: 'sred.advisor-handoff' },
+  { id: 'filed', label: 'Filed', what: 'Recorded by a person once the claim is filed. The system never files.' },
+];
+const chainEntries = (() => {
+  const packId = s(capSred.pack) || 'sred-canada';
+  // read quietly: neither file is an SR&ED record, so a parse failure must not become a 'could not be read' finding
+  const quiet = (p) => { const t = readText(p); try { return t ? parseYaml(t) : null; } catch { return null; } };
+  const pack = quiet(path.join(HERE, '..', 'packs', packId, 'reporting-matrix-defaults.yaml'));
+  const local = quiet(path.join(FAC, 'reporting-matrix.yaml'));
+  const byId = {};
+  for (const e of arr(pack?.defaults || pack?.entries)) if (e && e.id) byId[s(e.id)] = e;
+  for (const e of arr(local?.entries)) if (e && e.id && byId[s(e.id)]) byId[s(e.id)] = e;
+  return byId;
+})();
+const addMonthsIso = (d, n) => { if (!d) return null; const x = new Date(Date.parse(d + 'T00:00:00Z')); const day = x.getUTCDate(); x.setUTCDate(1); x.setUTCMonth(x.getUTCMonth() + n); const last = new Date(Date.UTC(x.getUTCFullYear(), x.getUTCMonth() + 1, 0)).getUTCDate(); x.setUTCDate(Math.min(day, last)); return x.toISOString().slice(0, 10); };
+const addDaysIso = (d, n) => (d ? new Date(Date.parse(d + 'T00:00:00Z') + n * dayMs).toISOString().slice(0, 10) : null);
+const claimLog = activity.filter((e) => /^sred\.(claim\.status-changed|deadline\.|costs\.rolled-up|review\.completed|fiscal-year\.opened)/.test(s(e.event)) && s(e.ts || e.timestamp).slice(0, 10) <= asOf)
+  .map((e) => ({ at: s(e.ts || e.timestamp).slice(0, 10), event: s(e.event), fy: s(e.fy) || null, from: s(e.from) || null, to: s(e.to) || null, verdict: s(e.verdict) || null, summary: s(e.summary) || null }));
+const claimYear = (fy) => {
+  const cur = Math.max(0, CLAIM_STAGES.findIndex((st) => st.id === s(fy.claim_status)));
+  return CLAIM_STAGES.map((st, i) => {
+    const e = st.entry ? chainEntries[st.entry] : null;
+    const c = e?.cadence || {};
+    const due = e && c.kind === 'deadline' ? addMonthsIso(fy.fy_end, Number(c.offset_months) || 0) : st.id === 'capturing' ? fy.fy_end : st.id === 'filed' ? fy.hard_deadline : null;
+    const opens = due && c.lead_time_days ? addDaysIso(due, -Number(c.lead_time_days)) : null;
+    return {
+      ...st, state: i < cur ? 'done' : i === cur ? 'current' : 'upcoming', due, opens,
+      daysToDue: due ? daysBetween(asOf, due) : null,
+      escalation: arr(c.escalation_days).map(Number), after: s(e?.after) || null,
+      generator: s(e?.generator) || null, surface: s(e?.surface) || null, gate: e?.review_gate ? arr(e.review_gate.pass_on).map(s) : null,
+      events: claimLog.filter((x) => (!x.fy || x.fy === fy.fy) && ((st.id === 'costing' && x.event === 'sred.costs.rolled-up') || (st.id === 'in-review' && x.event === 'sred.review.completed') || (x.event === 'sred.claim.status-changed' && x.to === st.id))),
+    };
+  });
+};
+
+// ── how each number is made: the rules the views link to ──
+const RULES = {
+  'deadline.dates': { label: 'Target and hard deadline', rule: 'Target date = fiscal year end + 15 months (a 3-month buffer). Hard deadline = fiscal year end + 18 months: statutory; missing it forfeits the year\'s claim.' },
+  'deadline.tier': { label: 'Escalation tier', rule: 'More than 180 days to the hard deadline: on track. 180 or fewer: warning. 90 or fewer: critical. Past it: forfeited. Tiers fired are recorded in state/sred.json.' },
+  'tile.tu': { label: 'Section E · uncertainties', rule: 'One per file in sred/uncertainties/. "With no experiment" counts uncertainties no experiment links to (an experiment\'s linked_tu, or the uncertainty\'s linked_experiments).' },
+  'tile.ex': { label: 'Section F · experiments', rule: 'One per file in sred/experiments/. "Cite evidence" counts experiments with evidence_records on the record; "going stale" counts active experiments whose last evidence-log entry is more than 30 days old.' },
+  'tile.adv': { label: 'Section G · advancements', rule: 'One per file in sred/advancements/. Each must link at least one uncertainty and one experiment.' },
+  'tile.evidence': { label: 'Evidence entries', rule: 'Lines in sred/evidence-log.ndjson, append-only. Back-filled: logged more than 7 days after the work date, flagged backfilled: true, and disclosed rather than hidden.' },
+  'tile.effort': { label: 'Recorded effort', rule: 'The sum of people_involved[].eligible_days across experiments. A floor estimate from the records, not timesheets.' },
+  'tile.findings': { label: 'Open findings', rule: 'Gap checks run by this view over the records (below). Severity is audit risk to the record, never eligibility. The validator (check.py) runs a further rule set.' },
+  'evidence.fresh': { label: 'Evidence freshness', rule: 'An active experiment with no evidence-log entry for more than 14 days is slowing (low); more than 30 days, going stale (medium).' },
+  'evidence.backfill': { label: 'Back-filled entry', rule: 'An entry whose logged_at is more than 7 days after its work date. It must carry backfilled: true; the validator fails one that does not.' },
+  'chain.state': { label: 'Chain state', rule: 'Complete: every experiment under the uncertainty has an advancement. Partial: some do. Broken: no experiment at all.' },
+  'tu.identified': { label: 'Identified before the work', rule: 'An uncertainty should be recorded before the experiments that test it. A gap is flagged; a capture_note explaining when the record was written lowers it to low.' },
+  'finding.tu-no-ex': { label: 'Uncertainty with no experiment', rule: 'High: no experiment record links to the uncertainty.' },
+  'finding.tu-after-ex': { label: 'Uncertainty identified after the work began', rule: 'Medium, or low with a capture note: identified_date is after a linked experiment\'s start_date.' },
+  'finding.anchor-mismatch': { label: 'Anchored to a milestone that has not started', rule: 'Medium: a linked milestone is planned or at 0% while the record is active or cites dated work.' },
+  'finding.ex-no-tu': { label: 'Experiment with no uncertainty', rule: 'High: no linked_tu.' },
+  'finding.ex-no-evidence': { label: 'Experiment with no evidence', rule: 'Medium: no evidence_records and no evidence-log entry names it.' },
+  'finding.ex-no-results': { label: 'Experiment with no documented outcome', rule: 'High: observations_and_results is empty.' },
+  'finding.ex-no-adv': { label: 'Completed experiment with no advancement', rule: 'Low; medium once complete for more than 90 days.' },
+  'finding.ex-no-log': { label: 'Active experiment absent from the evidence log', rule: 'Medium: active, and no evidence-log entry names it.' },
+  'finding.ex-stale': { label: 'Evidence capture slowing or stale', rule: 'Low after 14 days without an evidence entry; medium after 30.' },
+  'finding.adv-no-ex': { label: 'Advancement with no experimental basis', rule: 'High: linked_experiments is empty.' },
+  'finding.adv-no-tu': { label: 'Advancement with no uncertainty', rule: 'High: linked_tu is empty.' },
+  'finding.no-adv-at-all': { label: 'Section G is empty', rule: 'High: experiments recorded, no advancement anywhere.' },
+  'finding.nothing-recorded': { label: 'Nothing recorded yet', rule: 'Medium: no uncertainty and no experiment. An empty facility passes every check, so this says it is not reviewable.' },
+  'finding.yaml-unreadable': { label: 'Record could not be read', rule: 'High: the file does not parse; every other check is incomplete until it does.' },
+  'finding.counter-drift': { label: 'State counters drifted', rule: 'Medium: state/sred.json counters differ from the files on disk.' },
+  'gate.innovation-criteria-reviewed': { label: 'Innovation criteria reviewed', rule: 'Clear when sred/criteria.yaml has status: reviewed (the project lead signed it off).' },
+  'gate.sr-ed-advisor-engaged': { label: 'SR&ED advisor engaged', rule: 'Clear when the manifest names an engaged advisor (capabilities.sred.advisor.engaged: true).' },
+  'gate.every-uncertainty-has-an-experiment': { label: 'Every uncertainty has an experiment', rule: 'Clear when each uncertainty has at least one linked experiment.' },
+  'gate.every-experiment-has-evidence': { label: 'Every experiment has evidence', rule: 'Clear when each experiment cites records or appears in the evidence log.' },
+  'gate.section-g-has-a-claim': { label: 'Section G has a claim', rule: 'Clear when at least one advancement is recorded.' },
+  'gate.effort-from-prospective-time-records': { label: 'Effort from prospective time records', rule: 'Clear when no reconstruction basis (cost_effort_basis) is on file: the effort figures come from records kept at the time.' },
+  'gate.evidence-candidates-all-confirmed': { label: 'Evidence candidates all confirmed', rule: 'Clear when sred/inbox/ is empty: every harvested proposal confirmed or rejected by a person.' },
+  'inbox.confirm': { label: 'Proposed, never appended', rule: 'The harvester drops candidates into sred/inbox/. None reaches the evidence log until a person confirms it (confirm_evidence); a rejection is logged with its reason. The work date comes from the source, not the day of confirming.' },
+  'inbox.tier': { label: 'Source tiers', rule: 'Tier 1 (commits, builds, Jira, Confluence versions) carries server-side timestamps and stands as primary evidence. Tier 2 (Slack, Docs, email, notes) is author-editable: it must keep a verbatim excerpt and permalink, and corroborates rather than stands alone.' },
+  'inbox.corroboration': { label: 'Corroboration', rule: 'For a cluster: the number of distinct tier-1 source types in it (an issue, a commit and a build make 3). Tier-2 members join a cluster but never raise the count.' },
+  'cost.rollup': { label: 'Cost roll-up', rule: 'rollup_costs sums people_involved[].eligible_days per person per experiment into the fiscal year\'s worksheet rollup block. It never overwrites the lines a person entered; it writes beside them and lists the differences.' },
+  'cost.categories': { label: 'Cost categories', rule: 'Three, from the pack: eligible experimental, partially eligible support, non-eligible routine. Which line belongs where is settled with the advisor.' },
+  'criteria.layers': { label: 'Three layers', rule: 'Layer 0 is CRA\'s test, shipped with the capability and not editable. Layer 1 is the company lens (sred/company-criteria.yaml, or a filled pack profile). Layer 2 is this project\'s criteria (sred/criteria.yaml). Each narrows what gets captured; none may contradict Layer 0, and none is an eligibility argument.' },
+  'criteria.clarify': { label: 'Clarifications', rule: 'Added, never rewritten: each is dated, tied to the part it clarifies and logged as sred.criteria.clarified. Changing an area, a placement or the routine list is a criteria change instead: it goes through the monthly theme review or define_criteria and is logged as sred.criteria.updated. Criteria drift is audit-relevant.' },
+  'criteria.signoff': { label: 'Sign-off', rule: 'The criteria are a draft until the project lead reviews them (status: reviewed). The handoff gate "Innovation criteria reviewed" reads this.' },
+  'validator.run': { label: 'The validator', rule: 'capabilities/sred/validator/scripts/check.py: pass/fail/warn rules over the sred records (traceability, schema, evidence, criteria, inbox). A fail blocks nothing by itself; it names a record an assessor would question.' },
+  'gate.claim-identity-confirmed': { label: 'Claim identity confirmed', rule: 'Shown when the manifest\'s sred block still carries ASSUMED, CONFIRM, TODO or UNCONFIRMED notes.' },
+};
+
 const entity = (e, kind) => ({
   kind, id: s(e.id), slug: s(e.slug), status: s(e.status) || null,
   claim_fy: s(e.claim_fy) || (s(e.fiscal_year) ? 'FY' + s(e.fiscal_year) : null),
@@ -430,7 +590,123 @@ const entity = (e, kind) => ({
   evidenceGap: kind === 'ex' ? (lastEvidenceDate(e.id) ? sinceAsOf(lastEvidenceDate(e.id)) : null) : null,
   logCount: evidenceFor(s(e.id), kind === 'tu' ? 'tu_id' : kind === 'ex' ? 'ex_id' : 'adv_id').length,
   figure: kind === 'ex' ? effortFigure(s(e.id)) : null,
+  // drill-down (read-only views): the theme it sits under, its chain, its revisions and its findings
+  theme: themeOf(e, kind),
+  experiments: kind === 'tu' ? exsForTu(s(e.id)).map((x) => s(x.id)) : kind === 'adv' ? arr(e.linked_experiments).map(s) : [],
+  advancements: kind === 'tu' ? [...new Set(exsForTu(s(e.id)).flatMap((x) => advsForEx(x.id).map((a) => s(a.id))))] : kind === 'ex' ? advsForEx(s(e.id)).map((a) => s(a.id)) : [],
+  identifiedLagDays: kind === 'tu' ? (() => { const firstEx = exsForTu(s(e.id)).map((x) => s(x.start_date)).filter(Boolean).sort()[0]; const d = firstEx ? daysBetween(firstEx, s(e.identified_date)) : null; return d; })() : null,
+  revisions: arr(e.revisions).map((r) => ({ date: s(r?.date || r?.at), by: s(r?.by), reason: s(r?.reason), fields: Array.isArray(r?.fields) ? r.fields.map(s) : Object.keys(r?.changes || r?.prior || {}) })),
+  evidenceKey: kind === 'tu' ? 'tu' : kind === 'ex' ? 'ex' : 'adv',
 });
+
+// ── criteria and setup (Addendum F): what the project is looking for, the strategy in play, and how it changed ──
+const setup = (() => {
+  const quiet = (p) => { const t = readText(p); try { return t ? parseYaml(t) : null; } catch { return null; } };
+  const blank = (v) => !s(v) || /^<.*>$/.test(s(v)) || /^\[.*\]$/.test(s(v).replace(/\s+/g, ' ').trim());
+  const list = (v) => arr(v).map((x) => (typeof x === 'string' ? x : s(x?.label || x?.text || x?.id || JSON.stringify(x)))).filter((x) => !blank(x));
+  const baseline = quiet(path.join(HERE, '..', 'schema', 'eligibility-baseline.yaml')) || {};
+  // Layer 1 resolution (pack profile innovation-criteria.yaml): the substrate's company file, else a filled profile, else none
+  const packId = s(capSred.pack) || 'sred-canada';
+  const companyFile = path.join(SRED, 'company-criteria.yaml');
+  const profile = quiet(path.join(HERE, '..', 'packs', packId, 'profiles', 'innovation-criteria.yaml'));
+  const companyRaw = fs.existsSync(companyFile) ? quiet(companyFile) : (profile && !blank(profile.company) ? profile : null);
+  const company = companyRaw && !blank(companyRaw.company) ? {
+    source: fs.existsSync(companyFile) ? 'sred/company-criteria.yaml' : `pack ${packId} · profiles/innovation-criteria.yaml`,
+    company: s(companyRaw.company),
+    fields: arr(companyRaw.fields_of_science).filter((f) => f && !blank(f.code)).map((f) => ({ code: s(f.code), label: s(f.label) })),
+    baseline: list(companyRaw.technology_baseline),
+    accepted: list(companyRaw?.exemplars?.accepted), withdrawn: list(companyRaw?.exemplars?.withdrawn_or_rejected),
+    riskyPatterns: list(companyRaw?.house_language?.additional_risky_patterns),
+    advisorGuidance: blank(companyRaw.advisor_guidance) ? null : reflow(companyRaw.advisor_guidance),
+  } : null;
+  const c = criteria || {};
+  const hints = c.harvester_hints && typeof c.harvester_hints === 'object' ? c.harvester_hints : {};
+  const hintRows = [];
+  for (const [k, v] of Object.entries(hints)) {
+    if (Array.isArray(v)) { if (list(v).length) hintRows.push({ where: k, what: list(v) }); }
+    else if (v && typeof v === 'object') for (const [kk, vv] of Object.entries(v)) { const vals = Array.isArray(vv) ? list(vv) : blank(vv) ? [] : [s(vv)]; if (vals.length) hintRows.push({ where: `${k} · ${kk}`, what: vals }); }
+  }
+  // the latest confirmed verdict per theme, from the monthly reviews' placements
+  const verdicts = {};
+  for (const e of activity) if (s(e.event) === 'sred.criteria.updated' && Array.isArray(e.placements) && s(e.ts || e.timestamp).slice(0, 10) <= asOf) for (const pl of e.placements) if (pl?.verdict) verdicts[s(pl.area)] = { verdict: s(pl.verdict), at: s(e.ts || e.timestamp).slice(0, 10), why: s(pl.why) };
+  const clar = arr(c.clarifications).filter((x) => x && typeof x === 'object').map((x) => ({ date: s(x.date), by: s(x.by) || null, about: s(x.about) || 'lens', text: reflow(x.text) }));
+  const areas = arr(c.candidate_uncertainty_areas).filter((a) => a && typeof a === 'object').map((a) => {
+    const id = s(a.id) || s(a.label) || s(a.area);
+    return {
+      id, label: s(a.label) || s(a.area) || id, description: blank(a.description) ? null : reflow(a.description),
+      tus: arr(a.linked_tus).map(s), milestones: arr(a.linked_milestones).map(shortId),
+      evolution: s(a.evolution) || null, position: s(a.stage_position) || null, status: s(a.theme_status) || 'active',
+      why: s(a.evolution_why) || null, placedOn: s(a.placed_on) || null, placedBy: s(a.placed_by) || null,
+      strategy: verdicts[id] || null, clarifications: clar.filter((x) => x.about === `area:${id}`),
+    };
+  });
+  const history = activity.filter((e) => /^sred\.criteria\.(updated|clarified)$/.test(s(e.event)) && s(e.ts || e.timestamp).slice(0, 10) <= asOf)
+    .map((e) => ({
+      at: s(e.ts || e.timestamp).slice(0, 10), by: s(e.actor) || null, event: s(e.event), review: s(e.review) || null, status: s(e.status) || null,
+      added: arr(e.areas_added).map(s), removed: arr(e.areas_removed).map(s),
+      placements: arr(e.placements).map((pl) => ({ area: s(pl?.area), evolution: s(pl?.evolution), position: s(pl?.stage_position), verdict: s(pl?.verdict) || null })),
+      about: s(e.about || e?.fields?.about) || null, text: s(e.text || e?.fields?.text) || null, summary: s(e.summary) || null,
+    })).sort((a, b) => b.at.localeCompare(a.at));
+  const cadences = (() => {
+    const pack = quiet(path.join(HERE, '..', 'packs', packId, 'reporting-matrix-defaults.yaml'));
+    const local = quiet(path.join(FAC, 'reporting-matrix.yaml'));
+    const byId = {};
+    for (const e of arr(pack?.defaults || pack?.entries)) if (e && e.id) byId[s(e.id)] = { ...e, _from: 'pack default' };
+    for (const e of arr(local?.entries)) if (e && e.id && /^sred\./.test(s(e.id))) byId[s(e.id)] = { ...e, _from: 'this project' };
+    const say = (cad) => { const k = s(cad?.kind); if (k === 'deadline') return `${s(cad.offset_months) || 0} months after the fiscal year end`; if (cad?.on_event || cad?.on) return `when ${s(cad.on_event || cad.on)} happens`; return [k, s(cad?.day || cad?.alignment)].filter(Boolean).join(' · ') || '—'; };
+    return Object.values(byId).map((e) => ({ id: s(e.id), report: s(e.report), when: say(e.cadence || {}), description: s(e.description).split('\n')[0] || null, generator: s(e.generator), surface: s(e.surface), from: e._from }));
+  })();
+  return {
+    path: 'sred/criteria.yaml', exists: !!criteria,
+    claim: {
+      claimant: s(capSred.claimant_org) || null, bn: s(capSred.claimant_bn) || null, fiscalYearEnd: s(capSred.fiscal_year_end).replace(/^--/, '') || null,
+      fieldOfScience: s(capSred.field_of_science_default) || null, pack: packId, version: s(capSred.version) || null,
+      advisor: capSred?.advisor?.engaged === true ? (s(capSred.advisor.contact) || 'engaged') : null,
+    },
+    status: s(c.status) || null, reviewedBy: s(c.reviewed_by) || null, reviewedOn: s(c.reviewed_on || c.reviewed_date) || null,
+    refresh: s(c?.review?.refresh_cadence) || null, lastRefreshed: s(c?.review?.last_refreshed) || null,
+    lens: blank(c.capture_lens) ? null : reflow(c.capture_lens), standardPractice: blank(c.standard_practice) ? null : reflow(c.standard_practice),
+    evidenceExpected: list(c.evidence_expected), routine: list(c.declared_routine), hints: hintRows, areas, clarifications: clar,
+    company, cadences,
+    layer0: { questions: arr(baseline.five_questions).map((q) => ({ id: s(q.id), question: s(q.question) })), fieldRule: reflow(baseline.field_level_rule), neverEligible: list(baseline.not_eligible_regardless_of_criteria) },
+    history,
+  };
+})();
+
+// ── the validator's verdict (check.py), when Python is on hand; the view says so when it is not ──
+const validator = (() => {
+  const script = path.join(HERE, '..', 'validator', 'scripts', 'check.py');
+  if (!fs.existsSync(script)) return { available: false, reason: 'check.py is not installed beside this builder' };
+  const py = process.env.PROJECT_STATE_PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
+  const env = { ...process.env, PYTHONUTF8: '1' };
+  const run = (args) => spawnSync(py, [script, ...args], { encoding: 'utf8', timeout: 30000, env, maxBuffer: 8 << 20 });
+  const r = run([FAC, '--as-of', asOf, '--json']);
+  if (r.error || ![0, 1].includes(r.status)) return { available: false, reason: r.error ? `${py} could not run (${r.error.code || r.error.message})` : `check.py exited ${r.status}: ${s(r.stderr).split('\n').filter(Boolean).slice(-1)[0] || ''}` };
+  let res, catalogue = [];
+  try { res = JSON.parse(r.stdout); } catch { return { available: false, reason: 'check.py did not return JSON' }; }
+  try { catalogue = JSON.parse(run(['--rules', '--json']).stdout); } catch { catalogue = []; }
+  return {
+    available: true, fails: res.fails, warns: res.warns, notChecked: arr(res.not_checked).map((x) => (typeof x === 'string' ? x : s(x.rule || x.name) + (x.why ? ` — ${s(x.why)}` : ''))),
+    findings: arr(res.findings).map((f) => ({ severity: s(f.severity), rule: s(f.rule), path: s(f.path), entity: s(f.entity), message: s(f.message), ids: [...new Set((s(f.entity) + ' ' + s(f.path)).match(/\b(TU|EX|ADV)-\d+/g) || [])] })),
+    rules: arr(catalogue).filter((x) => x && x.rule).map((x) => ({ rule: s(x.rule), severity: s(x.severity), source: s(x.source), checks: s(x.checks) })),
+  };
+})();
+
+// ── effort and costs: eligible days by person and experiment, and each fiscal year's worksheet ──
+const costs = (() => {
+  const byEx = exs.map((e) => ({ ex: s(e.id), title: s(e.slug).replace(/-/g, ' '), fy: s(e.claim_fy) || null, days: exDays(e), people: arr(e.people_involved).map((p) => ({ name: s(p?.name), days: Number(p?.eligible_days) || 0 })) }));
+  const people = {};
+  for (const x of byEx) for (const p of x.people) { const k = p.name || '—'; people[k] = people[k] || { name: k, days: 0, experiments: {} }; people[k].days += p.days; people[k].experiments[x.ex] = (people[k].experiments[x.ex] || 0) + p.days; }
+  const worksheets = costFiles.filter((x) => x.data && (x.data.categories || x.data.rollup || x.data.fiscal_year)).map((x) => {
+    const cats = x.data.categories && typeof x.data.categories === 'object' ? x.data.categories : {};
+    return {
+      file: `sred/cost-tracking/${x.file}`, fy: s(x.data.fiscal_year) || x.file.replace(/-costs\.ya?ml$/, ''),
+      categories: Object.entries(cats).map(([k, v]) => ({ id: k, label: k.replace(/_/g, ' '), lines: arr(v).map((l) => ({ person: s(l?.person || l?.name), role: s(l?.role), days: l?.days ?? null, amount: l?.amount ?? null, experiments: arr(l?.linked_ex || l?.experiments || l?.linked_experiments).map(s), basis: s(l?.basis || l?.basis_note) })) })),
+      rollup: x.data.rollup && typeof x.data.rollup === 'object' ? { computedAt: s(x.data.rollup.computed_at) || null, totals: x.data.rollup.totals || null, discrepancies: arr(x.data.rollup.discrepancies).map((d) => (typeof d === 'string' ? d : JSON.stringify(d))) } : null,
+    };
+  });
+  return { byEx, byPerson: Object.values(people).sort((a, b) => b.days - a.days), worksheets, totalDays: byEx.reduce((n, x) => n + x.days, 0) };
+})();
 
 const DATA = {
   meta: {
@@ -450,7 +726,12 @@ const DATA = {
     sredLead: (arr(manifest?.stakeholders).find((x) => /sred-lead/.test(s(x?.id)))?.contacts?.lead) || null,
     manifestFlags,
   },
-  fiscalYears: fyEntries,
+  fiscalYears: fyEntries.map((fy) => ({ ...fy, stages: claimYear(fy) })),
+  claimLog,
+  rules: RULES,
+  validator,
+  costs,
+  setup,
   counters: { declared, actual, drift },
   reviewable: tus.length + exs.length > 0,
   unreadable,
@@ -485,6 +766,9 @@ const DATA = {
     adv: s(e.adv_id) || null, description: s(e.description), record: s(e.record_reference),
     recordType: s(e.record_type), milestone: s(e.milestone_id) || null, people: arr(e.people).map(s),
     backfilled: e.backfilled === true || /BACK-?FILL/i.test(s(e.description)) || /back-?fill/i.test(s(e.logged_by)),
+    loggedAt: s(e.logged_at || e.timestamp).slice(0, 10) || null,
+    lagDays: s(e.date) && s(e.logged_at || e.timestamp) ? daysBetween(s(e.date), s(e.logged_at || e.timestamp).slice(0, 10)) : null,
+    tier: e.tier ?? null, excerpt: s(e.excerpt) || null, corrects: s(e.corrects) || null,
   })),
   inbox: inbox.map((r) => {
     const records = Array.isArray(r.records) ? r.records.map(inboxRecord) : null;
@@ -496,6 +780,8 @@ const DATA = {
       suggested: s(r.suggested_ex) || s(r.suggested_tu) || null, people: arr(r.people).map(s),
       source: s(r?.source?.surface), ref: s(r?.source?.ref), proposedBy: s(r.proposed_by),
       records, window,
+      waitingDays: (() => { const d0 = (s(r._file).match(/^(\d{4}-\d{2}-\d{2})/) || [])[1] || s(r.date); return d0 ? daysBetween(d0, asOf) : null; })(),
+      tier: r.tier ?? null, excerpt: s(r.excerpt) || null,
       corroboration: r.corroboration === undefined || r.corroboration === null ? null : Number(r.corroboration),
     };
   }),
@@ -507,6 +793,7 @@ const DATA = {
     })),
     routine: arr(criteria.declared_routine).map(s),
   } : null,
+  themes,
 };
 
 // ── render ─────────────────────────────────────────────────────────────────

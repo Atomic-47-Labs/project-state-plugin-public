@@ -21,6 +21,14 @@ map:
 >
 > Snapshot, index and understand the member projects of a portfolio. For each active member, resolves its location (local path, pulled hub clone, or appliance read API), reads that member's own project-state/ — manifest, state, milestones, risks, decisions, matrix, people, activity tail, harvest cursors, document index incl. dismissed items, capability strips — and writes one dated, never-edited snapshot. Then compiles the cross-member index (one flat file per entity kind, every row tagged with member and path), recompiles the registry, regenerates one cited understanding page per member, and on the scheduled run writes the weekly change note. Skips unchanged members; records unreachable ones honestly. Trigger on '/portfolio-collector all', 'collect the portfolio', 'refresh the index', 'regenerate the understanding pages', or when the digest reports a member unreachable or a harvest stale; scheduled weekly by the portfolio-default pack. Unattended, idempotent, read-only toward members. Never harvests.
 
+> **1.1 (spec Addendum A).** Each collect now also reads every member's objectives, KPIs and manifest budget
+> into the snapshot and the index; joins one person across members (`portfolio/people-aliases.yaml` first, then
+> the name on each people file; every row says which); reads each member's stage; and runs seven rules
+> (`scripts/check_findings.py`) whose results land in `portfolio/findings/` as `type: computed` findings.
+> A computed finding is a question for a person. Report the collect's `findings` counts (new, seen, resolved)
+> with the rest of the summary, and never act on one: acknowledging, dismissing and promoting stay with
+> `portfolio-reviewer` and a person.
+
 The portfolio's eyes and its memory. It reads each member's substrate as it is, writes what it
 saw dated, compiles the index the reviewer queries, and writes the page the model reads
 before it answers anything about a member. It narrates nothing beyond the files and changes

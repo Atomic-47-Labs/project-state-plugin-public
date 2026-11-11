@@ -1,21 +1,24 @@
-# portfolio-finding — append-only. After creation only last_seen, status, became and
-# dismissed_reason change. Same fingerprint on a later review == same finding.
+# portfolio-finding — append-only. After creation only last_seen, last_observation, status, became and
+# dismissed_reason change. Written by portfolio-reviewer (synthesis, emerging-project) or by the collector's
+# rules (computed — spec Addendum A.5; the same `key` on a later collect is the same finding).
 id: PF-F-000
 kind: portfolio-finding
-type: deadline-collision          # deadline-collision | capacity-conflict | cross-project-risk |
-                                  # dependency-at-risk | member-silent | phase-drift | registry-drift
+type: synthesis                   # synthesis | emerging-project | computed
+# rule: overdue                   # computed only: overdue | unowned-deadline | load | collision | stale-risk-review | funding-lapse | shared-risk-tag
+# key: "overdue:<member>"         # computed only: rule + subject, stable across collects
+question: ""
 severity: soon                    # urgent | soon | ondeck
 members: []
-window: { from: null, to: null }
-summary: ""
+summary: ""                       # names the condition; never a number that drifts
 basis: declared                   # declared | inferred-from-owners | inferred-from-activity
-evidence: []                      # [{member, snapshot: YYYY-MM-DD, ref}]
-fingerprint: ""                   # "<type>|<member>:<ref>|<member>:<ref>" — sorted, stable
+evidence: []                      # [{member, path, ref, note}] — path relative to that member's project-state/
+suggested: []                     # asks, phrased as questions
 first_seen: ""
 last_seen: ""
+# last_observation: ""            # computed only: this collect's numbers
 status: open                      # open | acknowledged | promoted | resolved | dismissed
 became: []                        # [{member, entity, at}] — accepted proposals, computed by the collector
 dismissed_reason: null
-logged_by: portfolio-reviewer
+logged_by: portfolio-reviewer     # portfolio-reviewer | portfolio-check | manual
 created: ""
 created_by: ""

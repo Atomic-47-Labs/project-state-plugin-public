@@ -13,6 +13,7 @@ directories:
   - { path: "research/changes",    kind: research-change }
   - { path: "research/runs",       kind: none }   # unattended walk records
   - { path: "research/topics",     kind: none }   # compiled topic pages — projections, never edited
+  - { path: "research/answers",    kind: none }   # working answers, one per question — projections rewritten by the walk (Addendum A.4)
   - { path: "research/reports",    kind: none }   # deliverables and the declared reports
   - { path: "research/learned",    kind: none }   # query yield, domain tiers, calibration
 

@@ -14,6 +14,16 @@ map:
 
 # portfolio-reviewer — query, synthesize, keep
 
+> **1.1 (spec Addendum A).** The ledger now also holds `type: computed` findings the collector's rules write
+> on every collect (overdue, a near deadline with no owner, load, collision, stale risk review, funding lapse,
+> shared risk tag). `findings list` shows them beside syntheses. `ack`, `dismiss --reason` and `resolve` work
+> on them as on any finding; a dismissed computed finding stays dismissed while its condition lasts, and the
+> collector resolves one itself when the condition clears. `promote` is unchanged and still human-gated.
+> **Declaring.** `declare <member> value|stage|thesis_fit|investment|funding …` writes the `declared:` block on
+> the portfolio's own member row (never into the member) and logs `portfolio.member.updated`; ask for each
+> value, never infer one. `alias <person> = <other spellings>` edits `portfolio/people-aliases.yaml`.
+
+
 > **When to use — full trigger description.** The frontmatter carries a short, trigger-first
 > description so all of the suite's skills fit Claude Code's skill-listing budget (see
 > docs/SKILL-SPEC.md, *Description budget*). The complete version, kept here:

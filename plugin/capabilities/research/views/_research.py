@@ -6,7 +6,8 @@ about what "stale", "answered" or "counts toward the gate" means:
   freshness        fresh < half-life ≤ aging ≤ 2× half-life < stale   (spec §4.4, OCI §3.3)
   superseded       another finding names this one in `supersedes`
   gate-eligible    established, not superseded, not withdrawn          (spec §4.4)
-  question state   open · answered · aging · stale · reopened · dropped  (spec §4.8)
+  question state   open · evidence · answered · aging · stale · reopened · dropped  (spec §4.8, Addendum A)
+  run record       the walk's night, normalised from every shape on disk (Addendum A.2)
 
 Read-only. Nothing here writes into the substrate.
 """
@@ -15,6 +16,7 @@ from __future__ import annotations
 import datetime as dt
 import html
 import json
+import re
 from collections import Counter, defaultdict
 from pathlib import Path
 from urllib.parse import urlparse
@@ -25,7 +27,8 @@ except ImportError:  # pragma: no cover
     raise SystemExit("research views: PyYAML is required (pip install pyyaml)")
 
 DEFAULT_HALF_LIVES = {"statistic": 365, "market": 365, "organisation": 365, "offering": 270, "pricing": 90,
-                      "programme": 180, "regulation": 180, "technology": 270, "event": 60, "literature": 730, "method": 1095}
+                      "programme": 180, "regulation": 180, "technology": 270, "event": 60, "literature": 730, "method": 1095,
+                      "record": 3650}   # record: a dated fact that stays true (a contract awarded on a date) — Addendum A.6
 TIERS = ["primary", "secondary", "tertiary", "speculative"]
 EPISTEMIC = ["verified", "reported", "inferred", "hypothesis", "unknown"]
 TERMINAL = ("complete", "closed-negative", "killed")
@@ -105,6 +108,17 @@ class Facility:
                 if str(e.get("event", "")).startswith("research."):
                     self.events.append(e)
         self.reports = sorted(p.name for p in (R / "reports").glob("RES-M-*")) if (R / "reports").is_dir() else []
+        self.agenda = yload(R / "agenda.yaml") or {}
+        self.answers = {}   # (mandate, question) → the working answer (Addendum A.4): research/answers/RES-M-NNN-QN.md
+        for p in sorted((R / "answers").glob("RES-M-*.md")) if (R / "answers").is_dir() else []:
+            front_raw, body = split_front(p.read_text(encoding="utf-8"))
+            try:
+                front = yaml.safe_load(front_raw) if front_raw else {}
+            except yaml.YAMLError:
+                front = {}
+            front = front if isinstance(front, dict) else {}
+            key = (front.get("mandate_id") or p.stem[:9], str(front.get("question") or p.stem[10:]))
+            self.answers[key] = {"path": f"research/answers/{p.name}", "front": front, "body": body}
 
         self.by_id = {f["id"]: f for f in self.findings}
         self.superseded_by = {}
@@ -142,6 +156,12 @@ class Facility:
     def gate_eligible(self, f) -> bool:
         return self.live(f) and f.get("status") == "established"
 
+    def corroborated(self, f) -> bool:
+        """Provisional, and an independent origin already agrees: two or more independent sources, not an echo, and no
+        open challenge. The walk establishes these (spec §4.4, Addendum A.5); a person may confirm any finding."""
+        return (self.live(f) and f.get("status") == "provisional" and int(f.get("independent_sources") or 0) >= 2
+                and not f.get("derives_from") and not any(c.get("status") == "open" for c in self.challenged(f["id"])))
+
     def not_triangulated(self, f) -> bool:
         refs = [e for e in (f.get("evidence") or []) if isinstance(e, dict)]
         return bool(f.get("derives_from")) or (len(refs) >= 2 and int(f.get("independent_sources") or 0) < 2)
@@ -153,14 +173,22 @@ class Facility:
     def findings_for(self, mid):
         return [f for f in self.findings if f.get("mandate_id") == mid]
 
+    def evidence_for(self, m, q) -> list[dict]:
+        """Every live finding that bears on a question: named in its answered_by, or naming it in `answers` (the same
+        relation from the finding's side, which is the one the writers fill in — Addendum A.1)."""
+        ids = set(q.get("answered_by") or [])
+        return [f for f in self.findings if f.get("mandate_id") == m["id"] and self.live(f)
+                and (f["id"] in ids or q.get("id") in (f.get("answers") or []))]
+
     def question_state(self, m, q) -> str:
-        """open · answered · aging · stale · reopened · dropped — only open/answered/dropped are stored."""
+        """open · evidence · answered · aging · stale · reopened · dropped — only open/answered/dropped are stored.
+        evidence: live findings bear on it, none established yet. It still counts as open for the walk and the gate."""
         if q.get("state") == "dropped":
             return "dropped"
-        ans = [self.by_id[i] for i in (q.get("answered_by") or []) if i in self.by_id]
-        ans = [f for f in ans if self.gate_eligible(f)]
+        ev = self.evidence_for(m, q)
+        ans = [f for f in ev if self.gate_eligible(f)]
         if not ans:
-            return "open"
+            return "evidence" if ev else "open"
         fr = {self.freshness(f) for f in ans}
         if "fresh" in fr or "undated" in fr:
             return "answered"
@@ -271,17 +299,99 @@ def family(e) -> str | None:
     return None
 
 
+# ── the run record (Addendum A.2) ──────────────────────────────────────────
+# One contract for the walk's night, read from every shape already on disk: the spec's own (started, finished, actions,
+# gates, summary) and what unattended routines wrote (started_at, finished_at, note, findings, parked_for_david). A parked
+# item becomes a decision with a stable id, <run_id>#<n>; a person's ruling on it is a research.approval.logged event
+# naming that id, so the decision's state comes from the log and no record is ever edited.
+REF = re.compile(r"\bRES-[MFSCLX]-\d{3,}\b")
+
+
+def _split_title(text: str) -> tuple[str, str]:
+    t = " ".join(str(text or "").split())
+    cuts = sorted((i, sep) for sep in (": ", ". ", " — ", "? ", "; ") for i in [t.find(sep, 25)] if 25 <= i <= 200)
+    if cuts:
+        i, sep = cuts[0]
+        return t[:i + (1 if sep == "? " else 0)], t[i + len(sep):].strip()
+    return (t, "") if len(t) <= 200 else (t[:190].rsplit(" ", 1)[0] + "…", t)
+
+
+def decisions_logged(fx: "Facility") -> dict:
+    out = {}
+    for e in fx.events:
+        if e.get("event") == "research.approval.logged" and (e.get("ref") or e.get("id")):
+            out[str(e.get("ref") or e.get("id"))] = {"choice": e.get("choice") or e.get("decision") or e.get("detail"), "by": e.get("actor") or e.get("by"),
+                                                      "at": str(e.get("ts") or "")[:16], "note": e.get("note")}
+    return out
+
+
+def parked_items(fx: "Facility", r: dict, decided: dict | None = None) -> list[dict]:
+    decided = decisions_logged(fx) if decided is None else decided
+    rid = str(r.get("run_id") or "RUN")
+    raw = r.get("parked")
+    if raw is None:
+        raw = r.get("gates")
+    if raw is None:
+        raw = r.get("parked_for_david") or []
+    cand = {c["id"]: c for c in fx.candidates}
+    step = {x["id"]: x for x in fx.steps}
+    out = []
+    for n, g in enumerate(raw if isinstance(raw, list) else [], 1):
+        g = g if isinstance(g, dict) else {"text": g}
+        text = g.get("what") or g.get("question") or g.get("text") or ""
+        what, rest = _split_title(text)
+        why = g.get("why") or rest
+        refs = list(dict.fromkeys(REF.findall(" ".join(str(x) for x in (text, why, g.get("subject") or "", g.get("target") or "")))))
+        mid = g.get("mandate_id") or g.get("mandate")
+        if not mid:
+            for x in refs:
+                if x.startswith("RES-M-"):
+                    mid = x
+                elif x in fx.by_id:
+                    mid = fx.by_id[x].get("mandate_id")
+                elif x in cand:
+                    mid = cand[x].get("mandate_id")
+                elif x in step:
+                    mid = step[x].get("mandate_id")
+                if mid:
+                    break
+        pid = str(g.get("id") or f"{rid}#{n}")
+        d = decided.get(pid)
+        status = "decided" if d else str(g.get("status") or "open")
+        sev = g.get("severity") or ("urgent" if "blocking" in str(why).lower() or "RES-C" in str(what) else "soon")
+        out.append({"id": pid, "run": rid, "mandate": mid, "subject": g.get("subject") or (refs[0] if refs else None), "refs": refs,
+                    "what": what, "why": why, "options": [str(o) for o in g.get("options") or []], "settle": g.get("settle") or g.get("settled_by"),
+                    "skill": g.get("skill") or "research-mandate", "severity": sev, "status": status, "decision": d})
+    return out
+
+
+def run_view(fx: "Facility", r: dict, decided: dict | None = None) -> dict:
+    started = r.get("started_at") or r.get("started") or ""
+    finished = r.get("finished_at") or r.get("finished") or ""
+    summ = r.get("summary") if isinstance(r.get("summary"), dict) else {}
+    note = r.get("note") or (r.get("summary") if isinstance(r.get("summary"), str) else None)
+    acts = [a for a in r.get("actions") or [] if isinstance(a, dict)]
+    parked = parked_items(fx, r, decided)
+    return {"run_id": r.get("run_id"), "started": str(started)[:10], "started_at": str(started) or None, "finished_at": str(finished) or None,
+            "status": r.get("status") or ("finished" if finished else "unknown"), "note": note,
+            "actions": len(acts) or int(summ.get("actions") or 0), "action_list": [{"mandate": a.get("mandate_id"), "action": a.get("action"), "target": a.get("target"),
+                                                                                      "outcome": a.get("outcome"), "note": a.get("note")} for a in acts][:60],
+            "steps": [str(x) for x in r.get("steps") or []], "findings": [str(x) for x in r.get("findings") or []],
+            "candidates_new": [str(x) for x in r.get("candidates_new") or []], "candidates_updated": [str(x) for x in r.get("candidates_updated") or []],
+            "mandates_worked": [str(x) for x in r.get("mandates_worked") or []], "searches_run": r.get("searches_run"), "searches_note": r.get("searches_note"),
+            "gates": len(parked), "parked": parked, "why": r.get("why")}
+
+
 def needs(fx: "Facility") -> list[dict]:
     """What is waiting on a person, most urgent first (the glance's picture 2 and the digest's walk-gated check)."""
     need, gated_text = [], ""
     run = fx.last_run()
     if run:
-        for g in run.get("gates") or []:
-            if g.get("status", "open") == "open":
-                need.append({"severity": "urgent" if "blocking" in str(g.get("why", "")).lower() or "RES-C" in str(g.get("question")) else "soon",
-                             "what": g.get("question"), "why": g.get("why"), "mandate": g.get("mandate_id"), "handler": g.get("skill") or "—",
-                             "source": f"parked by {run['run_id']}"})
-                gated_text += " " + str(g.get("question"))
+        for g in parked_items(fx, run):
+            if g["status"] == "open":
+                need.append({"severity": g["severity"], "what": g["what"], "why": g["why"], "mandate": g["mandate"], "handler": g["skill"],
+                             "source": f"parked by {g['run']}", "id": g["id"], "refs": g["refs"]})
+                gated_text += " " + str(g["what"]) + " " + " ".join(g["refs"])
     for m in fx.mandates:
         if m.get("status") in ("killed",):
             continue
@@ -293,10 +403,16 @@ def needs(fx: "Facility") -> list[dict]:
             need.append({"severity": "soon", "what": f"Lock or kill {m['id']}", "why": f"A draft for {m.get('iteration')} iterations.",
                          "mandate": m["id"], "handler": "research-mandate", "source": "drifting"})
         prov = [f for f in fx.findings_for(m["id"]) if fx.live(f) and f.get("status") == "provisional" and f.get("material")]
-        if prov and m.get("status") not in TERMINAL:
-            need.append({"severity": "soon", "what": f"{len(prov)} material finding{'s wait' if len(prov) != 1 else ' waits'} for corroboration",
-                         "why": "Provisional findings do not count toward the gate until an independent origin agrees or a person confirms: " + ", ".join(f["id"] for f in prov),
-                         "mandate": m["id"], "handler": "research-step validate", "source": "provisional"})
+        ready = [f for f in prov if fx.corroborated(f)]
+        if ready and m.get("status") not in TERMINAL:
+            need.append({"severity": "soon", "what": f"{len(ready)} finding{'s have' if len(ready) != 1 else ' has'} a second independent source and can be established",
+                         "why": "An independent origin already agrees, so each may count toward the evidence gate once established: " + ", ".join(f["id"] for f in ready),
+                         "mandate": m["id"], "handler": "research-step validate", "source": "corroborated", "refs": [f["id"] for f in ready]})
+        if len(prov) > len(ready) and m.get("status") not in TERMINAL:
+            rest = [f for f in prov if not fx.corroborated(f)]
+            need.append({"severity": "ondeck", "what": f"{len(rest)} material finding{'s rest' if len(rest) != 1 else ' rests'} on one source",
+                         "why": "Single-sourced findings do not count toward the gate until a second independent origin agrees or a person who has read the source confirms them.",
+                         "mandate": m["id"], "handler": "research-step validate", "source": "provisional", "refs": [f["id"] for f in rest]})
         for q in m.get("questions") or []:
             if fx.question_state(m, q) in ("reopened", "stale"):
                 need.append({"severity": "soon", "what": f"{q.get('id')} reopened: the evidence that answered it has gone stale", "why": q.get("text"),
@@ -335,6 +451,54 @@ def lifecycle(fx: "Facility", m) -> list[dict]:
     return spans
 
 
+def candidates_view(fx: "Facility") -> list[dict]:
+    """Every candidate with its profile and its scores, each score with its reason and its findings. `place` is the order
+    by total among candidates that have one; `rank` is what the file says. They differ when a total moved and the
+    ranking was not redone (Addendum A.5) — the Shortlist shows both."""
+    crit = {m["id"]: {c.get("id"): c for c in m.get("longlist_criteria") or [] if isinstance(c, dict)} for m in fx.mandates}
+    out = []
+    for c in fx.candidates:
+        prof = c.get("profile") if isinstance(c.get("profile"), dict) else {}
+        cm = crit.get(c.get("mandate_id"), {})
+        out.append({"id": c["id"], "mandate": c.get("mandate_id"), "name": c.get("name"), "status": c.get("status"), "total": c.get("total"), "rank": c.get("rank"),
+                    "raw_total": c.get("raw_total"), "coverage": c.get("coverage"), "aliases": c.get("aliases") or [], "type": c.get("type"),
+                    "discovered_via": c.get("discovered_via"), "created": str(c.get("created") or "")[:10],
+                    "profile": {k: (v if isinstance(v, (str, int, float, bool)) or v is None else [str(x) for x in v] if isinstance(v, list) else str(v)) for k, v in prof.items()},
+                    "scores": [{"criterion": s.get("criterion"), "label": (cm.get(s.get("criterion")) or {}).get("label") or str(s.get("criterion") or "").replace("_", " "),
+                                "weight": (cm.get(s.get("criterion")) or {}).get("weight"), "score": s.get("score"), "justification": s.get("justification"),
+                                "findings": [str(x) for x in s.get("finding_ids") or []]} for s in c.get("scores") or [] if isinstance(s, dict)]})
+    for mid in {c["mandate"] for c in out}:
+        # placed: scored or shortlisted, and (where it says) scored on at least 70% of the criteria — the rest are not yet scorable
+        ranked = sorted((c for c in out if c["mandate"] == mid and isinstance(c["total"], (int, float)) and c["status"] in ("scored", "shortlisted")
+                         and (c["coverage"] is None or float(c["coverage"]) >= 0.7)), key=lambda c: -c["total"])
+        for i, c in enumerate(ranked, 1):
+            c["place"] = i
+    return sorted(out, key=lambda c: (c["mandate"] or "", c.get("place") or 999, c["id"]))
+
+
+def agenda_view(fx: "Facility") -> dict:
+    a = fx.agenda if isinstance(fx.agenda, dict) else {}
+    tiers = a.get("tiers") if isinstance(a.get("tiers"), dict) else {}
+    return {"region_note": a.get("region_note"), "region_order": [str(x) for x in a.get("region_order") or []],
+            "tiers": [{"tier": t, "items": [{"q": i.get("q"), "mandate": i.get("mandate"), "cadence": i.get("cadence"), "findings": i.get("findings")}
+                                           for i in items if isinstance(i, dict)]} for t, items in tiers.items() if isinstance(items, list)],
+            "last_modified": str(a.get("last_modified") or "")[:10] or None}
+
+
+def answer_view(fx: "Facility", m: dict, q: dict) -> dict | None:
+    """The working answer to one question (Addendum A.4): provisional, cited, rewritten whole by the walk each run, never the
+    deliverable. Every citation is read against today's evidence, as the Library reads a study."""
+    a = fx.answers.get((m["id"], str(q.get("id"))))
+    if not a:
+        return None
+    cited = list(dict.fromkeys(i.strip() for mm in CITE.finditer(a["body"]) for i in mm.group(1).split(",")))
+    cites = [citation_state(fx, i) for i in cited]
+    f = a["front"]
+    return {"path": a["path"], "markdown": a["body"][:20000], "generated_at": str(f.get("generated_at") or "")[:16] or None, "run_id": f.get("run_id"),
+            "lean": f.get("lean"), "confidence": f.get("confidence"), "settle": [str(x) for x in f.get("settle") or []],
+            "citations": cites, "health": dict(Counter(c["state"] for c in cites))}
+
+
 def model(fx: "Facility", window_days: int = 120) -> dict:
     live = [m for m in fx.mandates if m.get("status") != "killed"]
     accepted = {c.get("finding_id") for c in fx.challenges if c.get("status") == "accepted"}
@@ -362,33 +526,65 @@ def model(fx: "Facility", window_days: int = 120) -> dict:
                          "open_challenges": [c["id"] for c in fx.challenged(f["id"]) if c.get("status") == "open"],
                          "hosts": sorted({host(str(e.get("ref"))) if str(e.get("ref", "")).startswith("http") else "documents" for e in f.get("evidence") or [] if isinstance(e, dict) and e.get("ref")})})
     mandates = []
+    step_done = Counter((s.get("mandate_id"), s.get("methodology_step")) for s in fx.steps if s.get("status") == "complete")
     for m in sorted(live, key=lambda m: m["id"]):
         mf = [f for f in fx.findings_for(m["id"]) if fx.live(f)]
         est = [f for f in mf if f.get("status") == "established"]
         share, thr, verdict = fx.gate(m)
         qs = []
         for q in m.get("questions") or []:
-            ans = [fx.by_id[i] for i in q.get("answered_by") or [] if i in fx.by_id and fx.gate_eligible(fx.by_id[i])]
+            ev = fx.evidence_for(m, q)
+            ans = [f for f in ev if fx.gate_eligible(f)]
+            prov = [f for f in ev if f.get("status") == "provisional"]
+            ids = {f["id"] for f in ev}
+            contra = sorted({(f["id"], o) for f in ev for o in f.get("contradicts") or [] if o in ids or o in fx.by_id})
             qs.append({"id": q.get("id"), "text": q.get("text"), "state": fx.question_state(m, q), "answered_by": q.get("answered_by") or [],
-                       "tiers": dict(Counter(f.get("source_tier") for f in ans)), "moved": fx.changed_recently(m["id"], q.get("id")),
-                       "stale_on": max((stale_on(f) for f in ans if stale_on(f)), default=None)})
+                       "tiers": dict(Counter(f.get("source_tier") for f in ans)), "tiers_provisional": dict(Counter(f.get("source_tier") for f in prov)),
+                       "findings": len(ev), "established": len(ans), "provisional": len(prov), "corroborated": sum(1 for f in prov if fx.corroborated(f)),
+                       "evidence": [f["id"] for f in sorted(ev, key=lambda f: ({"primary": 0, "secondary": 1, "tertiary": 2}.get(f.get("source_tier"), 3), str(f.get("created"))))],
+                       "contradictions": [list(x) for x in contra], "moved": fx.changed_recently(m["id"], q.get("id")),
+                       "stale_on": max((stale_on(f) for f in ans if stale_on(f)), default=None),
+                       "first_stale": min((stale_on(f) for f in ev if stale_on(f) and stale_on(f) >= fx.today.isoformat()), default=None),
+                       "answer": answer_view(fx, m, q)})
         mandates.append({"id": m["id"], "headline": m.get("headline"), "status": m.get("status"), "type": m.get("methodology_type"), "iteration": m.get("iteration"),
                          "cadence": (m.get("standing") or {}).get("cadence"), "created": str(m.get("created") or "")[:10],
                          "gate": {"share": None if share is None else round(share, 3), "threshold": thr, "verdict": verdict},
                          "tiers": dict(Counter(f.get("source_tier") for f in est)), "epistemic": dict(Counter(f.get("epistemic_status") for f in mf)),
                          "established": len(est), "provisional": sum(1 for f in mf if f.get("status") == "provisional"),
-                         "not_triangulated": sum(1 for f in est if fx.not_triangulated(f)), "blocking": [c["id"] for c in fx.open_blocking(m["id"])],
+                         "not_triangulated": sum(1 for f in mf if fx.not_triangulated(f)), "corroborated": sum(1 for f in mf if fx.corroborated(f)),
+                         "blocking": [c["id"] for c in fx.open_blocking(m["id"])],
                          "questions": qs, "lifecycle": lifecycle(fx, m), "null_result": m.get("null_result_statement"),
                          "steps": sum(1 for s in fx.steps if s.get("mandate_id") == m["id"]),
-                         "barren": sum(1 for s in fx.steps if s.get("mandate_id") == m["id"] and s.get("status") == "complete" and not s.get("findings_produced"))})
+                         "barren": sum(1 for s in fx.steps if s.get("mandate_id") == m["id"] and s.get("status") == "complete" and not s.get("findings_produced")),
+                         "methodology": [{"step": x.get("step"), "description": x.get("description"), "done": step_done.get((m["id"], x.get("step")), 0)}
+                                         for x in m.get("methodology") or [] if isinstance(x, dict)],
+                         "success_criteria": [str(x) for x in m.get("success_criteria") or []], "deliverable": m.get("deliverable") or {},
+                         "also_types": m.get("also_types") or [], "owner": m.get("owner"), "locked_at": str(m.get("locked_at") or "")[:10] or None,
+                         "delta_audience": (m.get("standing") or {}).get("delta_audience"),
+                         "criteria": [{"id": c.get("id"), "label": c.get("label") or c.get("id"), "weight": c.get("weight")} for c in m.get("longlist_criteria") or [] if isinstance(c, dict)],
+                         "candidates": sum(1 for c in fx.candidates if c.get("mandate_id") == m["id"])})
     start = fx.today - dt.timedelta(days=window_days)
     spine = Counter()
+    # Findings, steps, challenges, changes and parked decisions are counted from their own records, so the picture is
+    # true whether or not the writer logged the event (Addendum A.7); mandate moves and shipping come from the log.
     for e in fx.events:
         d, fam = to_date(e.get("ts")), family(e)
-        if d and fam and start <= d <= fx.today:
+        if d and fam in ("mandate", "ship") and start <= d <= fx.today:
+            spine[(d.isoformat(), fam)] += 1
+    marks = [(f.get("created"), "finding") for f in fx.findings]
+    marks += [(s.get("completed_at") or s.get("started_at"), "barren" if s.get("status") == "complete" and not s.get("findings_produced") else "step") for s in fx.steps]
+    marks += [(c.get("created"), "red") for c in fx.challenges]
+    marks += [(x.get("detected_at"), "change") for x in fx.changes if x.get("significance") != "noise"]
+    for r in fx.runs:
+        marks += [(r.get("finished_at") or r.get("finished") or r.get("started_at") or r.get("started"), "gate")] * len(parked_items(fx, r))
+    for when, fam in marks:
+        d = to_date(when)
+        if d and start <= d <= fx.today:
             spine[(d.isoformat(), fam)] += 1
     open_ch = [c for c in fx.challenges if c.get("status") == "open"]
     need = needs(fx)
+    decided = decisions_logged(fx)
+    runs = [run_view(fx, r, decided) for r in fx.runs]
     return {
         "generator": "capabilities/research/views/_research.py model", "as_of": fx.today.isoformat(), "project": fx.name, "scope": fx.scope,
         "fixture": is_fixture(fx), "half_lives": fx.half, "last_brief": fx.state.get("last_brief"), "last_sweep": fx.state.get("last_sweep"),
@@ -396,6 +592,11 @@ def model(fx: "Facility", window_days: int = 120) -> dict:
         # a draft's questions are not yet committed to, so they do not count (as the glance counts them)
         "counts": {"mandates_active": sum(1 for m in live if m.get("status") not in TERMINAL), "questions": sum(len(m["questions"]) for m in mandates if m["status"] != "draft"),
                    "answered": sum(1 for m in mandates if m["status"] != "draft" for q in m["questions"] if q["state"] in ("answered", "aging")),
+                   "evidence_in": sum(1 for m in mandates if m["status"] != "draft" for q in m["questions"] if q["state"] == "evidence"),
+                   "corroborated": sum(1 for f in fx.findings if fx.corroborated(f)),
+                   "candidates": len(fx.candidates), "scored": sum(1 for c in fx.candidates if c.get("status") in ("scored", "shortlisted")),
+                   "shortlisted": sum(1 for c in fx.candidates if c.get("status") == "shortlisted"),
+                   "decisions": sum(1 for g in (runs[-1]["parked"] if runs else []) if g["status"] == "open"),
                    "established": sum(1 for f in findings if f["live"] and f["status"] == "established"),
                    "provisional": sum(1 for f in findings if f["live"] and f["status"] == "provisional"),
                    "open_challenges": len(open_ch), "blocking": sum(1 for c in open_ch if c.get("severity") == "blocking"), "waiting": len(need),
@@ -410,9 +611,10 @@ def model(fx: "Facility", window_days: int = 120) -> dict:
         "steps": [{"id": s["id"], "mandate": s.get("mandate_id"), "mode": s.get("mode"), "description": s.get("description"), "status": s.get("status"),
                    "started": str(s.get("started_at") or "")[:10], "completed": str(s.get("completed_at") or "")[:10] or None,
                    "findings": len(s.get("findings_produced") or []), "barren": s.get("status") == "complete" and not s.get("findings_produced"), "run": s.get("run_id")} for s in fx.steps],
-        "runs": [{"run_id": r.get("run_id"), "started": str(r.get("started") or "")[:10], "status": r.get("status"), "actions": len(r.get("actions") or []),
-                  "gates": len(r.get("gates") or [])} for r in fx.runs],
-        "candidates": [{"id": c["id"], "mandate": c.get("mandate_id"), "name": c.get("name"), "status": c.get("status"), "total": c.get("total"), "rank": c.get("rank")} for c in fx.candidates],
+        "runs": runs,
+        "last_run": runs[-1] if runs else None,
+        "candidates": candidates_view(fx),
+        "agenda": agenda_view(fx),
         "waiting": need,
         "spine": [{"date": d, "family": fam, "n": n} for (d, fam), n in sorted(spine.items())],
         "families": [{"id": k, "label": l} for k, l in FAMILIES],
