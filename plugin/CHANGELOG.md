@@ -1,5 +1,15 @@
 # Changelog
 
+## v5.7.6 - 2026-11-11
+
+### Fixed
+- **Research retrospective no longer invents a cause** (#153, reported by Jordan Stevenson). When half or more of a
+  mandate's steps recorded no new findings, `learn.py` proposed a lesson blaming broad searches run before a pinned
+  source list, without checking that this had happened. A verification step that confirms an existing finding could
+  trigger it. The lesson now states the count and the step modes ("2 of 3 steps recorded no new findings (1 query,
+  1 validate)") and says such a step is not wasted work. A regression test covers a verification step with no new
+  finding.
+
 ## v5.7.5 - 2026-11-11
 
 Three capabilities now show what they found instead of how they work: SR&ED, Portfolio and Research each get a

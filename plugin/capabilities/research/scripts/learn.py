@@ -13,8 +13,10 @@ never code"). The skill writes the three records it proposes into `capabilities.
                         withdrawn or challenged — a prior for the next mandate's source choice, not a verdict
   calibration.ndjson    per confidence level: findings stated, how many later held (established and never
                         superseded by a contradicting finding), and how many fell (withdrawn, or an accepted challenge)
-Also: the barren steps (activity that produced nothing), challenges by kind and outcome, and candidate lessons —
-each tied to its evidence, for a person to keep or drop.
+Also: the barren steps (complete, but no new finding recorded — a check that confirms or rules something out is
+often one, so a barren step is not wasted work), challenges by kind and outcome, and candidate lessons — each tied
+to its evidence, for a person to keep or drop. A lesson states what the records show; it never names a cause the
+records do not hold.
 """
 from __future__ import annotations
 
@@ -64,7 +66,9 @@ def learn(fx: Facility, mid: str) -> dict:
     ch = Counter((c.get("kind"), c.get("status")) for c in fx.challenges if c.get("mandate_id") == mid)
     lessons = []
     if barren and len(barren) * 2 >= len(steps):
-        lessons.append({"lesson": f"{len(barren)} of {len(steps)} steps produced nothing — the method front-loaded broad searches before a pinned source list.", "evidence": [b["step_id"] for b in barren]})
+        modes = ", ".join(f"{n} {k}" for k, n in sorted(Counter(b["mode"] or "?" for b in barren).items()))
+        lessons.append({"lesson": f"{len(barren)} of {len(steps)} steps recorded no new findings ({modes}). A step that confirms or rules out "
+                                  "something records none, so read each before drawing a lesson about method from it.", "evidence": [b["step_id"] for b in barren]})
     for h, c in sorted(hosts.items(), key=lambda kv: -sum(kv[1][t] for t in ("primary", "secondary", "tertiary"))):
         if c["challenged"] or c["withdrawn"]:
             lessons.append({"lesson": f"{h} fed {c['challenged'] + c['withdrawn']} finding(s) that did not hold — treat it as leads, not evidence.", "evidence": [h]})
@@ -95,9 +99,9 @@ def main(argv=None) -> int:
     if a.json:
         print(json.dumps(out, indent=1))
     else:
-        print(f"{out['mandate_id']} ({out['status']}): {out['productive_steps']} of {out['steps']} steps produced evidence")
+        print(f"{out['mandate_id']} ({out['status']}): {out['productive_steps']} of {out['steps']} steps recorded new findings")
         for b in out["barren_steps"]:
-            print(f"  barren  {b['step_id']} {b['mode']}: {b['description']}")
+            print(f"  no new findings  {b['step_id']} {b['mode']}: {b['description']}")
         for c in out["calibration"]:
             print(f"  calibration  {c['confidence']}: {c['held']} of {c['stated']} held")
         for l in out["lessons"]:
