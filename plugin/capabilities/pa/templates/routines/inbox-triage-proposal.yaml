@@ -1,0 +1,15 @@
+id: inbox-triage-proposal
+title: Triage proposal when a project inbox fills up
+trigger:
+  type: threshold
+  signal: inbox-over-10       # projects you own with more than 10 unsettled inbox documents
+  gt: 0
+  label: "When a project you own has more than 10 unsettled inbox documents"
+work:
+  lane: hygiene
+  kind: inbox-triage
+  context: owner-project
+  skill: project-inbox
+output: "A proposed filing for each document, for your decision; nothing is filed until you agree"
+class: internal-consequential
+budget_usd_per_run: 0.50

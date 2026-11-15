@@ -1,6 +1,6 @@
 ---
 name: project-funder-reporting
-description: "Draft reports for whoever the project answers to — funder claims, sponsor updates, customer invoices — 'draft the quarterly claim', 'sponsor update', 'funder report'. Format comes from the pack's profile."
+description: "Draft reports for whoever the project answers to — 'draft the quarterly claim', 'sponsor update', 'funder report', customer invoices. Format from the pack's profile."
 map:
   tier: P2
   stage: generate

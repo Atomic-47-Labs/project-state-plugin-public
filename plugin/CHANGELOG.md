@@ -1,5 +1,27 @@
 # Changelog
 
+## v5.7.7 - 2026-11-14
+
+Ad hoc walkthroughs, the PA capability's server side, and the Console fix for records whose id is not their file name.
+
+### Added
+- **`project-walkthrough`**: narrated walkthroughs of the fictional demonstration project, made on request and
+  published to the public /demo hub through the cloud's walkthrough tools. 74 skills.
+- **The PA capability (server side)**: `capabilities/pa` — My day, Weekly, Themes and Stats in the Console, work
+  orders, decisions and run states in the kind registry, and its bundled `ta-operating` pack (22 packs). It is gated:
+  a server lists it only with `PS_PA_CAPABILITY=on` and an org that offers it. The PA's own skills ship in the separate
+  `atomic-pa` plugin, never in this one.
+- **Projects board** in the Console: a per-person board of the projects you work on, in themed groups.
+
+### Fixed
+- **The Console opens a record by the file it came from, not by a path rebuilt from its id.** The kind registry lets
+  an id be the file name or its prefix before a dash (`risks/R-01-leaked-credentials.yaml`, id `R-01`); the Risks,
+  Decisions, Milestones, Lessons, Team and Calendar screens rebuilt `risks/R-01.yaml` and the drawer said no entity
+  was there. `view_intel`, `view_team` and `view_meetings` rows now carry `path`, the pages open that path and fall
+  back to the id-built one only against an older server, and the milestone form reloads the file it was opened from.
+  Projects whose ids equal the file stem behave as before. The Console pages are rebuilt (`PS.BUILD` changes);
+  republish them after deploying the server.
+
 ## v5.7.6 - 2026-11-11
 
 ### Fixed

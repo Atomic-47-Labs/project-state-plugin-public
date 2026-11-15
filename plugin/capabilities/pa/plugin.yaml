@@ -1,0 +1,54 @@
+plugin:
+  id: "pa"
+  name: "PA — a personal assistant per person, on a private Project State project"
+  version: "0.4.1"
+  pitch: "A personal assistant for each person: it ranks their next ten days, prepares drafts for them to send, and never sends anything itself."
+  type: capability
+  description: |
+    Turns a personal project into one person's assistant. Each morning it reads the
+    projects that person works on, the CRM and their own calendar, ranks the next ten
+    days, asks for owners where nothing has one, prepares drafts in sandboxed lanes,
+    and records what the person did with each draft. Repeated tasks the person keeps
+    approving unchanged are proposed for automation, one step at a time. A tutorial
+    pack teaches one operating step a day. It also builds the weekly flight log.
+    It never sends, shares, pays, commits or deletes, and it reads only its owner's
+    accounts. Development work is handed to cc4ps; the PA never edits a repository. The project it runs on is private: org admins cannot read it.
+  authors:
+    - "David Olsson <david@atomic47.co>"
+  spec: "docs/09-capability-and-private-projects.md"
+  released: null
+
+compatibility:
+  substrate: ">=5.7"
+  requires_server_features:
+    - private-projects      # owner-only visibility that admin rights do not override
+    - owner-consented-promotion
+
+namespace:
+  prefix: "pa"
+  skills:
+    - pa-state
+    - pa-ask
+    - pa-dev
+    - pa-orchestrator
+    - pa-brief
+    - pa-prepare
+    - pa-review
+    - pa-learn
+    - pa-ta
+    - pa-weekly
+    - pa-themes
+    - pa-routines
+
+hosting:
+  project_visibility: private   # enable refuses on a team project
+  one_per_person: true
+  requires_setting: PS_PA_CAPABILITY   # offered only on servers that set it to on (the cloud); never on customer servers by default
+
+payload:
+  schema: "schema/"
+  templates: "templates/"
+  validator: "validator/validate-pa.md"
+  views: "views/"
+  packs:
+    bundled: [ta-operating]

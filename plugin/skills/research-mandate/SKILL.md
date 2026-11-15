@@ -1,6 +1,6 @@
 ---
 name: research-mandate
-description: "Draft, lock or close a research question — 'draft a mandate', 'lock RES-M-002', 'kill this mandate', 'close it negative', 'make it standing', 'promote RES-F-017 to intel'. Locking runs the checklist; a person decides."
+description: "Draft, lock or close a research question — 'draft a mandate', 'lock RES-M-002', 'kill this mandate', 'make it standing', 'promote RES-F-017 to intel'. A person decides."
 map:
   tier: capability
   stage: control

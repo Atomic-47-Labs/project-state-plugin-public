@@ -1,6 +1,6 @@
 ---
 name: research-step
-description: "Run one research action on a locked mandate — 'run a step on RES-M-001', 'validate RES-F-012', 'compare the formats', 'extract prices from these pages', 'confirm RES-F-009'. Writes the step, then append-only findings."
+description: "Run one research action on a locked mandate — 'run a step on RES-M-001', 'validate RES-F-012', 'compare the formats', 'confirm RES-F-009'. Append-only findings."
 map:
   tier: capability
   stage: ingest

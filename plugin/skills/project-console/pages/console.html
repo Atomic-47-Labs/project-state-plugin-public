@@ -767,6 +767,154 @@ details summary { cursor: pointer; color: var(--mid); font-family: var(--ps-seri
 .pf-find .chips { align-content: start; } .pf-find h3 { font-size: 15px; font-weight: 600; } .pf-find p { margin: 3px 0 0; font-size: 13.5px; color: var(--ink-2); } .pf-find .ask { color: var(--terra-deep); }
 @media (max-width: 620px) { .pf-find { grid-template-columns: 1fr; } }
 
+/* compact stat cards (PA): the number beside its label and note, one line high */
+.stats.compact { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 6px; }
+.stats.compact .stat { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "v l" "v s"; column-gap: 10px; row-gap: 1px; align-items: center; padding: 6px 10px; }
+.stats.compact .stat .v { grid-area: v; font-size: 22px; min-width: 1.5em; text-align: center; }
+.stats.compact .stat .l { grid-area: l; order: 0; align-self: end; }
+.stats.compact .stat .s { grid-area: s; align-self: start; }
+
+/* ── PA screen (views/pa.js): every line item is a button that opens the detail panel ─────────────────────────── */
+.pa .pa-btn { width: 100%; text-align: left; background: transparent; border: 0; border-top: 1px solid var(--rule-soft); font: inherit; color: inherit; cursor: pointer; min-height: 44px; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
+.pa .rows > .pa-btn:first-child { border-top: 0; }
+.pa .pa-btn.nowhen { grid-template-columns: minmax(0, 1fr) auto; }
+.pa .pa-btn:hover, .pa .pa-btn:focus-visible { background: var(--terra-wash); }
+.pa .pa-end { display: inline-flex; align-items: center; gap: 8px; justify-self: end; }
+.pa .pa-chev { color: var(--terra-deep); font: 700 16px var(--ps-serif); }
+.pa .pa-tile { text-align: left; font: inherit; color: inherit; cursor: pointer; min-height: 44px; }
+.pa .pa-tile:hover, .pa .pa-tile:focus-visible { border-color: var(--terra); }
+.pa .pa-steps li, .pa .stepper li { list-style: none; display: grid; }
+.pa .pa-steps .step, .pa .pa-stepbtn { width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; min-height: 44px; }
+.pa .pa-steps .step:hover, .pa .pa-stepbtn:hover { border-color: var(--terra); }
+.pa .pa-themes { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 12px; }
+.pa .pa-theme { display: grid; gap: 8px; padding: 14px 16px; text-align: left; font: inherit; color: inherit; background: var(--raised); border: 1px solid var(--rule); border-radius: 8px; cursor: pointer; }
+.pa .pa-theme:hover, .pa .pa-theme:focus-visible { border-color: var(--terra); }
+.pa .pa-theme-top { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+.pa .pa-theme-top b { font: 600 17px/1.25 var(--ps-serif); }
+.pa .pa-theme-desc { color: var(--ink-2); font-size: 13.5px; }
+.pa .pa-next { border-left: 3px solid var(--terra); padding: 4px 0 4px 10px; font-size: 13.5px; }
+.pa .pa-meta { font-size: 12px; color: var(--mid-2); }
+.pa .pa-more { color: var(--terra-deep); font-weight: 600; }
+.pa .pa-bar { grid-template-columns: minmax(7em, 11em) minmax(0, 1fr) auto; }
+.pa .pa-track { height: 8px; border-radius: 4px; background: var(--rule-soft); overflow: hidden; }
+.pa .pa-track i { display: block; height: 100%; background: var(--terra); }
+.pa .pa-days { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 6px; height: 130px; align-items: end; }
+.pa .pa-day { display: grid; grid-template-rows: 1fr auto; align-items: end; height: 100%; padding: 0; border: 0; background: transparent; cursor: pointer; font: 11px var(--ps-mono); color: var(--mid); gap: 4px; }
+.pa .pa-day i { display: block; border-radius: 3px 3px 0 0; background: var(--terra); min-height: 4px; align-self: end; }
+.pa .pa-day.missed i { background: var(--rose, #c0563b); } .pa .pa-day.weekend i, .pa .pa-day.before i { background: var(--rule); }
+.pa .pa-legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--ink-2); }
+.pa .pa-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.pa .pa-legend i.pa-day { display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: var(--terra); }
+.pa .pa-legend i.pa-day.missed { background: var(--rose, #c0563b); } .pa .pa-legend i.pa-day.weekend, .pa .pa-legend i.pa-day.before { background: var(--rule); }
+.pa .pa-mix { display: flex; height: 14px; border-radius: 7px; overflow: hidden; margin: 14px 18px 6px; }
+.pa .pa-mix i.approved { background: var(--green); } .pa .pa-mix i.edited { background: var(--amber, #c8861a); } .pa .pa-mix i.dismissed { background: var(--mid); } .pa .pa-mix i.expired { background: var(--rose, #c0563b); }
+.pa-detail .pa-blk { display: grid; gap: 6px; }
+.pa-detail .pa-lbl { font: 700 11px var(--ps-serif); letter-spacing: .1em; text-transform: uppercase; color: var(--mid); }
+.pa-detail p { margin: 0; color: var(--ink-2); }
+.pa-detail .pa-facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; margin: 0; font-size: 13.5px; }
+.pa-detail .pa-facts dt { color: var(--mid); } .pa-detail .pa-facts dd { margin: 0; overflow-wrap: anywhere; }
+.pa-detail .pa-ev { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.pa-detail .pa-ev li { display: grid; grid-template-columns: 7em minmax(0, 1fr); gap: 10px; font-size: 13.5px; }
+.pa-detail .pa-ev li span { color: var(--mid); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+.pa-detail .pa-src { font: 12px var(--ps-mono); background: var(--raised-2); border-radius: 6px; padding: 8px 10px; overflow-wrap: anywhere; display: block; }
+.pa-detail .pa-prompt { min-height: 110px; word-break: normal; font-family: inherit; font-size: 13.5px; }
+.pa-detail .pa-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.pa-detail .pa-acts .btn { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; }
+.pa-kicker { font: 12px var(--ps-mono); }
+@media (max-width: 640px) { .pa .pa-bar { grid-template-columns: 1fr auto; } .pa .pa-bar .pa-track { grid-column: 1 / -1; } .pa .pa-btn { grid-template-columns: minmax(0, 1fr) auto; } .pa .pa-btn .when { grid-column: 1 / -1; } }
+
+/* ── the Projects board (views/projects.js): a person's own groups as columns, one card per project ── */
+.pb { display: grid; gap: 16px; }
+.pb-sum { display: flex; flex-wrap: wrap; }
+.pb-stat { flex: 1 1 130px; padding: 10px 16px; border-right: 1px solid var(--rule-soft); display: grid; gap: 1px; }
+.pb-stat:last-child { border-right: 0; }
+.pb-stat .n { font-family: var(--ps-serif); font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.15; color: var(--ink); }
+.pb-stat .l { font-size: 12px; color: var(--mid); }
+.pb-stat.crit .n { color: var(--rose-deep); } .pb-stat.warn .n { color: var(--amber-deep); }
+.pb-tools { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
+.pb-find { display: flex; align-items: center; gap: 6px; background: var(--raised); border: 1px solid var(--rule); padding: 0 9px; height: 32px; flex: 1 1 200px; max-width: 300px; min-width: 0; color: var(--mid); }
+.pb-find input { border: 0; background: none; outline: 0; width: 100%; min-width: 0; color: var(--ink); }
+.pb-find:focus-within { border-color: var(--terra); }
+.pb-sel { height: 32px; background: var(--raised); border: 1px solid var(--rule); padding: 0 8px; font-size: 13px; color: var(--ink-2); max-width: 100%; }
+.pb-spacer { flex: 1 1 0; }
+.pb-tools .btn { height: 32px; }
+.pb-tools .btn.ghost[aria-pressed="true"] { background: var(--terra-wash); color: var(--terra-deep); border-color: var(--terra-soft); }
+.pb-wrap { overflow-x: auto; padding-bottom: 8px; }
+.pb-board { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(250px, 1fr); gap: 12px; align-items: start; }
+.pb-col { min-width: 0; position: relative; --gc: var(--mid-2); background: color-mix(in srgb, var(--raised-2) 60%, transparent); }
+.pb-col.over { box-shadow: inset 0 0 0 2px var(--gc); }
+.pb-col-head { display: flex; align-items: center; gap: 4px; padding: 7px 6px 7px 12px; border-top: 2px solid var(--gc); background: color-mix(in srgb, var(--gc) 9%, var(--raised)); }
+.pb-col-head h3 { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.12em; color: var(--ink-2); flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.pb-col-head .ct { font-family: var(--ps-serif); font-size: 11px; font-weight: 700; color: var(--mid); font-variant-numeric: tabular-nums; padding-right: 2px; }
+.pb-col-head input { flex: 1 1 auto; min-width: 0; height: 26px; border: 1px solid var(--terra); background: var(--raised); padding: 0 6px; font-family: var(--ps-serif); font-size: 12px; font-weight: 700; color: var(--ink); }
+.pb-col.ungrouped .pb-col-head { border-top-style: dashed; background: var(--raised-2); }
+.pb-col.hidden-col .pb-card { background: var(--raised-2); box-shadow: none; }
+.pb-roll { padding: 5px 12px; font-size: 11.5px; color: var(--mid); border-bottom: 1px solid var(--rule-soft); display: flex; gap: 10px; flex-wrap: wrap; }
+.pb-roll b { color: var(--ink-2); } .pb-roll .crit, .pb-roll .crit b { color: var(--rose-deep); }
+.pb-col-body { display: grid; gap: 8px; padding: 8px; min-height: 64px; align-content: start; }
+.pb-drop { border: 1px dashed var(--rule); color: var(--mid); font-size: 12.5px; padding: 14px 10px; text-align: center; }
+.pb-line { height: 3px; background: var(--terra); border-radius: 2px; margin: -3px 0; }
+.pb-confirm { padding: 10px 12px; background: var(--rose-wash); border-bottom: 1px solid var(--rose-soft); font-size: 12.5px; color: var(--ink-2); display: grid; gap: 8px; }
+.pb-confirm div { display: flex; gap: 6px; flex-wrap: wrap; }
+.pb-ib { width: 26px; height: 26px; display: grid; place-items: center; background: none; border: 0; color: var(--mid); cursor: pointer; border-radius: 4px; flex: none; padding: 0; }
+.pb-ib:hover, .pb-ib[aria-expanded="true"] { background: var(--rule-soft); color: var(--ink); }
+.pb-card { position: relative; text-align: left; padding: 9px 8px 8px 12px; display: grid; gap: 6px; cursor: pointer; background: var(--raised); border: 1px solid var(--rule); box-shadow: var(--card-shadow); min-width: 0; }
+.pb-card:hover { border-color: var(--terra-soft); box-shadow: var(--hot-shadow); }
+.pb-card:focus-visible { outline: 2px solid var(--terra); outline-offset: 1px; }
+.pb-card.dragging { opacity: 0.45; }
+.pb-card-top { display: flex; align-items: flex-start; gap: 7px; }
+.pb-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 6px; flex: none; background: var(--rule); }
+.pb-dot.clear { background: var(--sev-clear); } .pb-dot.watch { background: var(--sev-watch); } .pb-dot.atrisk { background: var(--sev-atrisk); } .pb-dot.critical { background: var(--sev-critical); }
+.pb-title { font-weight: 700; font-size: 14px; line-height: 1.3; overflow-wrap: anywhere; flex: 1 1 auto; min-width: 0; padding-top: 1px; }
+.pb-pin { color: var(--terra); margin-top: 3px; display: inline-flex; }
+.pb-pin svg { fill: currentColor; }
+.pb-meta { font-size: 12px; color: var(--mid-2); padding-left: 15px; overflow-wrap: anywhere; }
+.pb-chips { padding-left: 15px; gap: 5px; }
+.pb-chips .chip svg { width: 11px; height: 11px; }
+.pb-cap { font-family: var(--ps-mono); font-size: 10.5px; font-weight: 700; color: var(--ink-2); background: var(--stone-chip); padding: 2px 5px; border-radius: 3px; }
+.pb-foot { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; font-size: 11.5px; color: var(--mid-2); padding-left: 15px; border-top: 1px solid var(--rule-soft); padding-top: 6px; }
+.pb-foot .gap { flex: 1 1 0; }
+.pb-foot .quiet { color: var(--amber-deep); font-weight: 700; }
+.menu.pb-menu { top: 36px; left: auto; right: 6px; width: 228px; z-index: 30; }
+.pb-menu .mrow { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 8px; font-size: 13px; }
+.pb-menu .mrow[aria-current="true"] { color: var(--terra-deep); font-weight: 700; }
+.pb-menu .mrow:disabled { color: var(--mid-2); cursor: default; background: none; }
+.pb-menu .mrow.danger { color: var(--rose-deep); }
+.pb-sw { width: 9px; height: 9px; border-radius: 2px; flex: none; background: var(--gc, var(--mid-2)); }
+.pb-k { font-family: var(--ps-serif); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--mid-2); padding: 7px 8px 3px; }
+.pb-swatches { display: flex; gap: 6px; padding: 4px 8px 6px; }
+.pb-swatches button { width: 22px; height: 22px; border-radius: 4px; border: 2px solid transparent; cursor: pointer; padding: 0; }
+.pb-swatches button[aria-pressed="true"] { border-color: var(--ink); }
+.pb-table { overflow-x: auto; }
+.pb-table table.t { min-width: 760px; }
+.pb-table tr.pb-grp td { background: color-mix(in srgb, var(--gc) 9%, var(--raised)); border-left: 3px solid var(--gc); font-family: var(--ps-serif); font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.12em; color: var(--ink-2); padding: 7px 12px; }
+.pb-table tr.pb-row { cursor: pointer; } .pb-table tr.pb-row:hover td { background: var(--raised-2); }
+.pb-table td { vertical-align: middle; } .pb-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.pb-nm { font-weight: 700; font-size: 13.5px; display: flex; align-items: center; gap: 8px; } .pb-nm .pb-dot { margin-top: 0; }
+.pb-sub { font-size: 12px; color: var(--mid-2); padding-left: 16px; }
+.pb-home { display: inline-flex; align-items: center; gap: 6px; color: var(--mid); white-space: nowrap; }
+.pb-drawer { width: min(460px, 100%); }
+.pb-drawer .drawer-head { border-top: 3px solid var(--gc, var(--mid-2)); }
+.pb-sec { display: grid; gap: 6px; }
+.pb-sec h3 { font-family: var(--ps-serif); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--mid-2); margin: 0; }
+.pb-sec p { margin: 0; }
+.pb-reasons { margin: 0; padding-left: 18px; color: var(--ink-2); font-size: 13px; display: grid; gap: 2px; }
+.pb-kv { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 5px 10px; font-size: 13.5px; margin: 0; }
+.pb-kv dt { color: var(--mid); } .pb-kv dd { margin: 0; overflow-wrap: anywhere; }
+.pb-due { list-style: none; margin: 0; padding: 0; border: 1px solid var(--rule-soft); }
+.pb-due li { display: flex; gap: 10px; align-items: baseline; padding: 7px 10px; border-bottom: 1px solid var(--rule-soft); font-size: 13.5px; }
+.pb-due li:last-child { border-bottom: 0; }
+.pb-due .w { font-family: var(--ps-serif); font-size: 11px; font-weight: 700; color: var(--mid); white-space: nowrap; flex: 0 0 82px; }
+.pb-due .w.late { color: var(--rose-deep); }
+.pb-drawer-foot { padding: 12px 18px calc(12px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--rule); display: flex; gap: 8px; flex-wrap: wrap; background: var(--raised-2); margin-top: auto; }
+@media (max-width: 760px) {
+  .pb-board { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: minmax(0, 1fr); }
+  .pb-wrap { overflow-x: visible; }
+  .pb-find { max-width: none; flex-basis: 100%; }
+  .pb-spacer { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) { .pb-card { transition: box-shadow 0.12s, border-color 0.12s; } }
+
 </style>
 <div id="app"><main class="page"><div class="panel state"><strong>Opening Project State</strong><span>Connecting to your Project State connector.</span></div></main></div>
 <script>
@@ -853,12 +1001,22 @@ const ICON = {
   plus: 'M12 5v14M5 12h14',
   cog: 'M12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6zM19 12l2-1-1-3-2.2.2-1.3-1.3L16.7 4.7 14 4l-1 2h-2l-1-2-2.7.7.2 2.2-1.3 1.3L4 7.9 3 11l2 1v1l-2 1 1 3 2.2-.2 1.3 1.3-.2 2.2L10 20l1-2h2l1 2 2.7-.7-.2-2.2 1.3-1.3 2.2.2 1-3-2-1z',
   arrow: 'M5 12h14M13 6l6 6-6 6',
+  // the Projects board (views/projects.js)
+  dots: 'M5 11.2a.8.8 0 1 0 0 1.6a.8.8 0 1 0 0-1.6zM12 11.2a.8.8 0 1 0 0 1.6a.8.8 0 1 0 0-1.6zM19 11.2a.8.8 0 1 0 0 1.6a.8.8 0 1 0 0-1.6z',
+  star: 'M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.8z',
+  cloud: 'M7 18a4 4 0 0 1-.5-7.97A6 6 0 0 1 18 9.5a4.25 4.25 0 0 1-.5 8.5z',
+  laptop: 'M5 5h14v10H5zM3 19h18',
+  lock: 'M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3',
+  eye: 'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 9.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5z',
+  search: 'M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14zM20 20l-3.5-3.5',
+  stack: 'M12 4l8 4-8 4-8-4zM4 12l8 4 8-4M4 16l8 4 8-4',
+  x: 'M6 6l12 12M18 6L6 18',
 }
 PS.icon = (name, size = 16) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('width', size); s.setAttribute('height', size); s.setAttribute('fill', 'none'); s.setAttribute('stroke', 'currentColor'); s.setAttribute('stroke-width', '1.6'); s.setAttribute('stroke-linecap', 'round'); s.setAttribute('stroke-linejoin', 'round'); s.setAttribute('aria-hidden', 'true'); const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', ICON[name] || ICON.info); s.append(p); return s }
 
 // ── navigation registry (mirrors kanban/src/lib/nav-registry.ts) ────────────
 PS.NAV = [
-  { id: 'top', items: [['today', true], ['dashboard']] },
+  { id: 'top', items: [['projects'], ['today', true], ['dashboard']] },
   { id: 'plan', label: 'Plan', icon: 'columns', tagline: 'what are we doing?', items: [['board'], ['calendar'], ['goals'], ['milestones']] },
   // every capability screen this page carries; the ones not switched on for the project are dimmed, not hidden
   { id: 'caps', label: 'Capabilities', icon: 'puzzle', tagline: 'what each capability adds', items: [], caps: true },
@@ -1102,7 +1260,7 @@ PS.closeModals = () => [...MODALS].reverse().forEach((m) => m.close())
 PS.boot = async function boot({ viewIds, single, title }) {
   const root = document.getElementById('app')
   for (const [id, names] of Object.entries(PS.NAV_NAMES)) if (PS.views[id]) Object.assign(PS.views[id], names)
-  if (PS.snapshot) viewIds = viewIds.filter((v) => !ADMIN_VIEWS.includes(v)) // org administration and the cloud scheduler have no meaning for a folder on disk
+  if (PS.snapshot) viewIds = viewIds.filter((v) => !ADMIN_VIEWS.includes(v) && v !== 'projects') // org administration, the cloud scheduler and a person's projects board have no meaning for a folder on disk
   const mcp = PS.snapshot ? snapshotMcp(PS.snapshot) : window.claude?.use ? await window.claude.use('mcp').catch(() => null) : null
   applyTheme(null)
   if (!mcp) { root.replaceChildren(noConnector('This page reads your projects through the Project State connector, which isn\'t available in this view.')); return }
@@ -1122,6 +1280,8 @@ PS.boot = async function boot({ viewIds, single, title }) {
     return
   }
   if (!projects.length) viewIds = viewIds.filter((v) => ADMIN_VIEWS.includes(v)) // an admin with no projects of their own
+  // one project needs no board: the Console opens on it, as before
+  if (projects.length < 2) viewIds = viewIds.filter((v) => v !== 'projects')
 
   // ?project=org/name (the link Admin hands out after creating a project) wins over the remembered one, once
   let asked = null
@@ -1219,13 +1379,22 @@ PS.boot = async function boot({ viewIds, single, title }) {
     if (map.board && viewIds.includes('milestones')) map.board = { ...map.board, menuSkip: true }
     shell.badges(map)
   }
-  shell.onProject((p) => { PS.project = p; store.set('ps.project', p); applyTheme(PS.current()); shell.refresh(); show(current || (viewIds.includes('today') ? 'today' : viewIds[0])); PS.refreshBadges() })
+  const firstScreen = () => (viewIds.includes('today') ? 'today' : viewIds.find((v) => v !== 'projects') || viewIds[0])
+  const switchTo = (p, view) => {
+    if (!projects.some((x) => x.project === p)) return
+    PS.project = p; store.set('ps.project', p); applyTheme(PS.current()); shell.setProject(p); shell.refresh()
+    show(view && viewIds.includes(view) ? view : current && current !== 'projects' ? current : firstScreen()); PS.refreshBadges()
+  }
+  shell.onProject((p) => switchTo(p))
+  // the Projects board opens a project on one of its screens (Today unless it says otherwise)
+  PS.openProject = (p, view) => switchTo(p, view || firstScreen())
   PS.shell = shell
   shell.onNav(show)
   shell.onTheme(() => applyTheme(PS.current()))
   // A link names its screen (#risks); with none the Console opens on Today, never on whatever was open last time.
   // A name that is not a screen says so inside the frame, with the menus kept, rather than showing another screen.
-  const home = viewIds.includes('today') ? 'today' : viewIds[0]
+  // with more than one project the Console opens on the Projects board (views/projects.js), otherwise on Today
+  const home = viewIds.includes('projects') ? 'projects' : viewIds.includes('today') ? 'today' : viewIds[0]
   const fromHash = hashParts().view
   const notFound = (name) => {
     unsub.forEach((u) => { try { u() } catch {} }); unsub = []
@@ -1482,6 +1651,7 @@ function buildShell({ viewIds, single, title }) {
       if (!single && id && hashParts().view !== id) history.replaceState(null, '', '#' + id) // id null: a screen-not-found page keeps its address
     },
     onProject(fn) { select.addEventListener('change', () => fn(select.value)) },
+    setProject(p) { if (select.value !== p) select.value = p },
     onNav(fn) { onNav = fn },
     onTheme(fn) { onTheme = fn },
   }
@@ -1558,13 +1728,15 @@ PS.canWrite = () => !!PS.current()?.can_write
 let toastTimer
 // Confirmations come and go politely (role=status, 3 s). An error stays until it is dismissed (role=alert), so a
 // refusal can be read, and acted on, at the reader's pace.
-PS.toast = (msg, kind = '') => {
+// action: { label, run } adds one button (Undo); a toast that carries one stays for 8 s, so there is time to use it.
+PS.toast = (msg, kind = '', { action } = {}) => {
   document.querySelector('.toast')?.remove(); clearTimeout(toastTimer)
   const err = kind === 'err'
   const t = h('div', { class: `toast ${kind}`, role: err ? 'alert' : 'status' }, h('span', {}, msg),
+    action ? h('button', { type: 'button', onclick: () => { t.remove(); action.run() } }, action.label) : null,
     err ? h('button', { type: 'button', class: 'toast-x', 'aria-label': 'Dismiss', onclick: () => t.remove() }, '×') : null)
   document.body.append(t)
-  if (!err) toastTimer = setTimeout(() => t.remove(), 3000)
+  if (!err) toastTimer = setTimeout(() => t.remove(), action ? 8000 : 3000)
 }
 
 // A small form in a modal. fields: [{ name, label, type: text|textarea|number|date|time|select, value, options, required, hint }]
@@ -1660,12 +1832,17 @@ PS.intelItems = (items, { onOpen, action } = {}) => h('div', { class: 'items' },
     it.how ? h('div', { class: 'find', style: 'margin-top:6px' }, h('span', { class: 'fl', style: 'color:var(--terra-deep)' }, 'How to act'), h('span', { class: 'fd', style: 'color:var(--ink)' }, it.how)) : null),
   h('div', { class: 'chips', style: 'align-content:start;justify-content:flex-end' }, PS.sev(it.severity), it.statusLabel ? PS.chip(it.statusLabel) : null, action ? action(it) : null))))
 
+// The file behind a row: the path the server returned with it, else one built from the id for a server older than
+// rows carrying path. An id may be the file stem or its prefix before a dash (skills/project-state/references/kinds.md),
+// so `risks/R-01-leaked-credentials.yaml` may carry id R-01 and the built path is only a guess.
+PS.fileOf = (row, dir, ext = 'yaml') => (typeof row?.path === 'string' && row.path) || `${dir}/${row?.id}.${ext}`
+
 // Open the milestone form for one milestone file, read fresh so the save checks against what is there now.
 PS.updateMilestone = async (path) => {
   try {
     const r = (await PS.mcp.callTool(PS.SERVER, 'get_entity', { project: PS.project, path, ...(PS.rev ? { rev: PS.rev } : {}) })).payload
     if (!r?.data || typeof r.data !== 'object') throw new Error(`couldn't read ${path}`)
-    return PS.milestoneForm(r.data)
+    return PS.milestoneForm(r.data, { file: path })
   } catch (err) { PS.toast(explain(err), 'err'); return false }
 }
 
@@ -1732,7 +1909,7 @@ function drawerActions(path, r, close) {
     if (v && v.content !== r.raw && await PS.act('entity_put', { path, content: v.content, base_sha256: r.sha256 }, { done: 'File saved' })) close()
   }
   const isMilestone = /^milestones\//.test(path) && r.data && typeof r.data === 'object'
-  const update = async () => { if (await PS.milestoneForm(r.data)) close() }
+  const update = async () => { if (await PS.milestoneForm(r.data, { file: path })) close() }
   return h('div', { class: 'drawer-actions' },
     h('div', { class: 'chips' },
       isMilestone && PS.canWrite() ? PS.actBtn('Update progress', update, { icon: 'pen' }) : null,
@@ -1773,8 +1950,9 @@ function milestoneSummary(d) {
 
 // The milestone form (docs/ux-study/INSIGHTS.md item 2): the decision being made, not the file. Writes through
 // milestone_update, which stamps who and when and refuses a save over someone else's change. Resolves true on save.
-PS.milestoneForm = (m0) => new Promise((resolve) => {
+PS.milestoneForm = (m0, { file } = {}) => new Promise((resolve) => {
   let m = m0 // the record the form compares against; replaced when someone else saved meanwhile
+  const mPath = file || PS.fileOf(m0, 'milestones') // the file it was read from: the id alone may not name it
   const fmt = PS.fmt, today = new Date().toISOString().slice(0, 10)
   const STATUSES = [['planned', 'Planned'], ['in_progress', 'In progress'], ['at_risk', 'At risk'], ['delivered', 'Delivered'], ['complete', 'Complete'], ['cancelled', 'Cancelled']]
   const DONE = /^(complete|completed|done|delivered)$/
@@ -1846,7 +2024,7 @@ PS.milestoneForm = (m0) => new Promise((resolve) => {
   }
   const reloadBase = async () => {
     try {
-      const r = (await PS.mcp.callTool(PS.SERVER, 'get_entity', { project: PS.project, path: `milestones/${m.id}.yaml`, rev: Date.now() })).payload
+      const r = (await PS.mcp.callTool(PS.SERVER, 'get_entity', { project: PS.project, path: mPath, rev: Date.now() })).payload
       if (r?.data) { m = r.data; summary(); err.replaceChildren(h('div', { class: 'mf-ok' }, `Loaded their version (saved ${fmt.stamp ? fmt.stamp(m.last_modified) : m.last_modified}${m.last_modified_by ? ' by ' + fmt.person(m.last_modified_by) : ''}). Check "Will save", then save again.`)) }
     } catch (x) { err.replaceChildren(h('div', {}, explain(x))) }
   }
@@ -1916,6 +2094,379 @@ PS.md = (src, { onWiki } = {}) => {
   }
   flush()
   return out
+}
+
+// ── views/projects.js
+// The Projects board: every project this person can open, in groups of their own. The level
+// above a project: the Console opens here when there is more than one project, and a card opens that project's Today.
+// Groups belong to the person, not the project (services/state-mcp/src/tools-projects.mjs): moving a card changes
+// nobody else's board and nothing in the project, so a viewer arranges theirs as freely as an editor.
+PS.views.projects = {
+  tab: 'Projects', title: 'Projects', icon: 'grid', desc: 'Every project you can open, in groups of your own', tools: ['view_projects', 'project_group'],
+  mount(el) {
+    const { h, fmt } = PS
+    const wrap = h('div', { class: 'page pb', style: 'padding:0' })
+    el.append(wrap)
+    const COLORS = 6
+    const gcolor = (g) => (g && g.id !== 'ungrouped' ? `var(--pf${(((g.color ?? 0) % COLORS) + COLORS) % COLORS + 1})` : 'var(--mid-2)')
+    const LEVEL = { on_track: ['clear', 'On track'], watch: ['watch', 'Watch'], at_risk: ['atrisk', 'At risk'], off_track: ['critical', 'Off track'], unknown: ['none', 'No milestones yet'] }
+    const pref = (k, d) => PS.store.get(`pb.${k}`) || d
+    const U = { view: pref('view', 'board'), sort: pref('sort', 'mine'), q: '', attn: false, home: 'all', showHidden: false, menu: null, colMenu: null, renaming: null, confirm: null, collapsed: new Set(JSON.parse(pref('collapsed', '[]'))) }
+    let B = null // the board: { groups, ungrouped, hidden, pinned, rev, projects, today, week, fallback }
+    let dragRef = null
+    // a menu box: clicks inside it stay inside (h() would make a box with onclick a button)
+    const menuBox = (...kids) => { const m = h('div', { class: 'menu pb-menu' }, ...kids); m.addEventListener('click', (e) => e.stopPropagation()); return m }
+
+    // menus close on a click anywhere else; one listener for the page, replaced when the screen mounts again
+    if (PS._pbClick) document.removeEventListener('click', PS._pbClick)
+    PS._pbClick = () => { if (!wrap.isConnected) return; if (U.menu || U.colMenu) { U.menu = U.colMenu = null; draw() } }
+    document.addEventListener('click', PS._pbClick)
+    wrap.addEventListener('keydown', (e) => { if (e.key === 'Escape' && (U.menu || U.colMenu)) { e.stopPropagation(); U.menu = U.colMenu = null; draw() } })
+
+    // ── loading ──────────────────────────────────────────────────────────────
+    wrap.replaceChildren(PS.loading('Loading your projects'))
+    load()
+    async function load() {
+      try {
+        const r = await PS.mcp.callTool(PS.SERVER, 'view_projects', PS.rev ? { rev: PS.rev } : {}, { cache: { staleTime: 30000 } })
+        const err = PS.toolError(r)
+        if (err) throw err
+        B = r.payload
+        if (B?.as_of) PS.setFresh?.(B.as_of)
+      } catch (err) {
+        // a server from before the board: every project, ungrouped, from the list the page already has
+        const old = /unknown tool|not found|not_on_page|-32601/i.test(`${err?.code} ${err?.message}`)
+        if (!old) { wrap.replaceChildren(PS.errorBlock('Couldn\'t load your projects', PS.explain(err))); return }
+        B = { fallback: true, groups: [], ungrouped: PS.projects.map((p) => p.project), hidden: [], pinned: [], rev: 0,
+          projects: Object.fromEntries(PS.projects.map((p) => [p.project, { project: p.project, name: p.name, org: p.project.split('/')[0], kind: p.kind, phase: p.current_phase, home: p.home, access: p.access, can_write: p.can_write, private: p.private, capabilities: p.capabilities || [], as_of: p.as_of }])) }
+      }
+      draw()
+    }
+
+    // ── changes: drawn at once, sent, and put right from the server's answer ────────────────────────
+    const groupOf = (ref) => B.groups.find((g) => g.projects.includes(ref)) || null
+    const placeOf = (ref) => { const g = groupOf(ref); return g ? { group: g.id, index: g.projects.indexOf(ref) } : { group: 'ungrouped', index: null } }
+    function local(a) {
+      const out = (ref) => { B.groups.forEach((g) => { g.projects = g.projects.filter((x) => x !== ref) }); B.hidden = B.hidden.filter((x) => x !== ref); B.ungrouped = B.ungrouped.filter((x) => x !== ref) }
+      if (a.action === 'move') {
+        out(a.project)
+        const g = B.groups.find((x) => x.id === a.group)
+        if (!g) { B.ungrouped.push(a.project); return }
+        const at = Number.isInteger(a.index) ? Math.max(0, Math.min(a.index, g.projects.length)) : g.projects.length
+        g.projects.splice(at, 0, a.project)
+      } else if (a.action === 'hide') { out(a.project); B.pinned = B.pinned.filter((x) => x !== a.project); B.hidden.push(a.project) }
+      else if (a.action === 'show') { B.hidden = B.hidden.filter((x) => x !== a.project); B.ungrouped.push(a.project) }
+      else if (a.action === 'pin') { if (!B.pinned.includes(a.project)) B.pinned.push(a.project) }
+      else if (a.action === 'unpin') B.pinned = B.pinned.filter((x) => x !== a.project)
+    }
+    // one change at a time: each is sent with the board version the one before it left, so two quick moves never
+    // claim the same version (the server refuses a change made on a version that is no longer current)
+    let queue = Promise.resolve()
+    const send = (a) => { const run = queue.then(() => sendNow(a)); queue = run.catch(() => {}); return run }
+    const sendNow = async (a) => {
+      const r = await PS.mcp.callTool(PS.SERVER, 'project_group', { ...a, base_rev: B.rev })
+      const err = PS.toolError(r)
+      if (err) throw err
+      const p = r.payload
+      Object.assign(B, { groups: p.groups, ungrouped: p.ungrouped, hidden: p.hidden, pinned: p.pinned, rev: p.rev })
+      return p
+    }
+    // one change, with its message and (when it can be undone) the steps that undo it
+    async function change(a, { msg, undo } = {}) {
+      if (B.fallback) { PS.toast('Groups need a newer Project State server. Ask an org admin to update it.', 'err'); return null }
+      const before = JSON.stringify({ g: B.groups, u: B.ungrouped, h: B.hidden, p: B.pinned })
+      U.menu = U.colMenu = null
+      local(a); draw()
+      try {
+        const p = await send(a)
+        draw()
+        if (msg) PS.toast(msg, 'ok', undo ? { action: { label: 'Undo', run: () => replay(typeof undo === 'function' ? undo(p) : undo) } } : {})
+        return p
+      } catch (err) {
+        const s = JSON.parse(before); Object.assign(B, { groups: s.g, ungrouped: s.u, hidden: s.h, pinned: s.p }); draw()
+        PS.toast(PS.explain(err), 'err')
+        if (err?.code === 'board_changed') { PS.rev++; load() }
+        return null
+      }
+    }
+    async function replay(steps) {
+      try { for (const a of steps) { local(a); await send(a) } draw(); PS.toast('Undone', 'ok') }
+      catch (err) { PS.toast(PS.explain(err), 'err'); PS.rev++; load() }
+    }
+    const nameOf = (ref) => B.projects[ref]?.name || ref
+    const move = (ref, group, index) => {
+      const was = placeOf(ref), g = B.groups.find((x) => x.id === group)
+      const same = was.group === group
+      return change({ action: 'move', project: ref, group, ...(Number.isInteger(index) ? { index } : {}) },
+        same ? {} : { msg: `Moved ${nameOf(ref)} to ${g ? g.name : 'Ungrouped'}`, undo: [{ action: 'move', project: ref, group: was.group, ...(was.index != null ? { index: was.index } : {}) }] })
+    }
+    const hide = (ref) => { const was = placeOf(ref), pinned = B.pinned.includes(ref); return change({ action: 'hide', project: ref }, { msg: `Hid ${nameOf(ref)} from your board`, undo: [{ action: 'show', project: ref }, ...(was.group !== 'ungrouped' ? [{ action: 'move', project: ref, group: was.group, index: was.index }] : []), ...(pinned ? [{ action: 'pin', project: ref }] : [])] }) }
+    const show = (ref) => change({ action: 'show', project: ref }, { msg: `${nameOf(ref)} is back on your board, in Ungrouped`, undo: [{ action: 'hide', project: ref }] })
+    const pin = (ref, on) => change({ action: on ? 'pin' : 'unpin', project: ref }, { msg: on ? `Pinned ${nameOf(ref)} to the top of its group` : `Unpinned ${nameOf(ref)}`, undo: [{ action: on ? 'unpin' : 'pin', project: ref }] })
+
+    // ── what to show ────────────────────────────────────────────────────────────
+    const card = (ref) => B.projects[ref] || { project: ref, name: ref, org: ref.split('/')[0] }
+    // where two projects share a name (a sandbox copy, a mirror) the card says which one by its id, as the switcher does
+    const where = (c) => { const same = Object.values(B.projects).filter((x) => x.name === c.name).length > 1; return [same ? c.project : c.org, c.kind ? fmt.label(c.kind) : null].filter(Boolean).join(' · ') }
+    const level = (c) => LEVEL[c.health] || (c.health ? ['none', fmt.label(c.health)] : null)
+    const needs = (c) => (c.overdue || 0) > 0 || c.health === 'at_risk' || c.health === 'off_track'
+    const quietDays = (c) => (c.as_of ? Math.floor((Date.now() - Date.parse(c.as_of)) / 864e5) : null)
+    const shown = (ref) => {
+      const c = card(ref), q = U.q
+      return (!q || `${c.name} ${c.project} ${c.kind || ''} ${c.phase || ''}`.toLowerCase().includes(q)) && (!U.attn || needs(c)) && (U.home === 'all' || (U.home === 'cloud' ? c.home === 'server' : c.home !== 'server'))
+    }
+    const ordered = (refs) => {
+      const v = refs.filter(shown).map((r, i) => [r, i])
+      const pinRank = (r) => (B.pinned.includes(r) ? 0 : 1)
+      const key = U.sort === 'due' ? ([r]) => -((card(r).overdue || 0) * 1000 + (card(r).due_week || 0)) : U.sort === 'recent' ? ([r]) => -(Date.parse(card(r).as_of || 0) || 0) : () => 0
+      return v.sort((a, b) => pinRank(a[0]) - pinRank(b[0]) || key(a) - key(b) || a[1] - b[1]).map(([r]) => r)
+    }
+    const onBoard = () => [...B.groups.flatMap((g) => g.projects), ...B.ungrouped]
+    const sum = (refs, k) => refs.reduce((n, r) => n + (card(r)[k] || 0), 0)
+
+    // ── the page ──────────────────────────────────────────────────────────────
+    function draw() {
+      if (!B) return
+      const all = onBoard(), cs = all.map(card), groups = B.groups.length
+      const orgs = new Set(cs.map((c) => c.org)).size
+      const filtered = U.q || U.attn || U.home !== 'all'
+      const head = h('div', { class: 'phead' },
+        h('div', { class: 'kicker' }, h('b', {}, 'Your projects'), h('span', { class: 'sl' }, '/'), 'Board'),
+        h('h1', {}, `${fmt.plural ? fmt.plural(all.length, 'project') : `${all.length} projects`} in `, h('em', {}, groups ? `${groups} ${groups === 1 ? 'group' : 'groups'}` : 'no groups yet')),
+        h('p', { class: 'lede' }, 'Every project you can open, arranged your way. Groups are yours alone: moving a card changes your board and nobody else\'s, and nothing in the project.'))
+      const tile = (n, label, cls = '') => h('div', { class: `pb-stat ${cls}` }, h('span', { class: 'n' }, String(n)), h('span', { class: 'l' }, label))
+      const stats = B.fallback ? null : h('div', { class: 'pb-sum panel' },
+        tile(all.length, `projects across ${orgs} ${orgs === 1 ? 'org' : 'orgs'}`),
+        tile(sum(all, 'overdue'), 'overdue', sum(all, 'overdue') ? 'crit' : ''),
+        tile(sum(all, 'due_week'), 'due this week', sum(all, 'due_week') ? 'warn' : ''),
+        tile(sum(all, 'drafts'), 'drafts to review'),
+        tile(cs.filter(needs).length, 'need attention'),
+        tile(B.ungrouped.length, 'not placed yet'))
+      const segBtn = (on, label, onclick) => h('button', { 'aria-pressed': String(on), onclick }, label)
+      const tools = h('div', { class: 'pb-tools' },
+        h('label', { class: 'pb-find' }, PS.icon('search', 14), h('input', { id: 'pb-q', type: 'search', placeholder: 'Find a project', 'aria-label': 'Find a project', value: U.q, oninput: (e) => { U.q = e.target.value.trim().toLowerCase(); drawStage() } })),
+        h('div', { class: 'seg', role: 'group', 'aria-label': 'Show' }, segBtn(!U.attn, 'All', () => { U.attn = false; draw() }), segBtn(U.attn, 'Needs attention', () => { U.attn = true; draw() })),
+        h('select', { class: 'pb-sel', id: 'pb-home', 'aria-label': 'Where it lives', onchange: (e) => { U.home = e.target.value; drawStage() } },
+          [['all', 'Cloud and local'], ['cloud', 'Lives in the cloud'], ['local', 'Local mirrors']].map(([v, l]) => h('option', { value: v, selected: U.home === v }, l))),
+        h('select', { class: 'pb-sel', id: 'pb-sort', 'aria-label': 'Order', onchange: (e) => { U.sort = e.target.value; PS.store.set('pb.sort', U.sort); drawStage() } },
+          [['mine', 'My order'], ['due', 'Most due first'], ['recent', 'Latest change first']].map(([v, l]) => h('option', { value: v, selected: U.sort === v }, l))),
+        h('span', { class: 'pb-spacer' }),
+        h('div', { class: 'seg', role: 'group', 'aria-label': 'View' }, segBtn(U.view === 'board', 'Board', () => { U.view = 'board'; PS.store.set('pb.view', 'board'); draw() }), segBtn(U.view === 'list', 'List', () => { U.view = 'list'; PS.store.set('pb.view', 'list'); draw() })),
+        U.view === 'board' && !B.fallback ? h('button', { class: 'btn ghost', 'aria-pressed': String(U.showHidden), onclick: () => { U.showHidden = !U.showHidden; draw() } }, `Hidden (${B.hidden.length})`) : null,
+        B.fallback ? null : h('button', { class: 'btn', onclick: addGroup }, PS.icon('plus', 13), 'New group'))
+      const note = B.fallback ? h('div', { class: 'callout warn' }, h('b', {}, 'Groups need a newer server. '), 'This Project State server does not keep a projects board yet, so every project shows ungrouped. Ask an org admin to update it.') : null
+      const stage = h('div', { id: 'pb-stage' })
+      PS.fill(wrap, head, stats, tools, note, stage)
+      drawStage()
+    }
+    function drawStage() {
+      const stage = wrap.querySelector('#pb-stage')
+      if (!stage) return
+      stage.replaceChildren(U.view === 'list' ? list() : board())
+    }
+
+    // ── board ─────────────────────────────────────────────────────────────────
+    function board() {
+      const cols = []
+      if (B.ungrouped.length || dragRef) cols.push(column({ id: 'ungrouped', name: 'Ungrouped', projects: B.ungrouped }, -1))
+      B.groups.forEach((g, i) => cols.push(column(g, i)))
+      if (U.showHidden) cols.push(h('section', { class: 'pb-col hidden-col', 'aria-label': `Hidden, ${B.hidden.length} projects` },
+        h('div', { class: 'pb-col-head' }, h('h3', {}, 'Hidden'), h('span', { class: 'ct' }, String(B.hidden.length))),
+        h('div', { class: 'pb-col-body' }, ordered(B.hidden).map((r) => pcard(r, true)), B.hidden.length ? null : h('div', { class: 'pb-drop' }, 'Nothing is hidden.'))))
+      if (!cols.length) return PS.empty('No groups yet.', { what: 'Make a group for each way you think about your work, then drag projects into it.', next: [{ label: 'New group', onclick: addGroup }] })
+      return h('div', { class: 'pb-wrap' }, h('div', { class: 'pb-board' }, cols))
+    }
+    function column(g, i) {
+      const refs = ordered(g.projects), real = g.id !== 'ungrouped', closed = U.collapsed.has(g.id)
+      const late = sum(g.projects, 'overdue'), due = sum(g.projects, 'due_week'), drafts = sum(g.projects, 'drafts')
+      const filtered = U.q || U.attn || U.home !== 'all'
+      const body = h('div', { class: 'pb-col-body' }, refs.map((r) => pcard(r)),
+        refs.length ? null : h('div', { class: 'pb-drop' }, g.projects.length ? 'No project here matches the filter.' : real ? 'Drop a project here.' : 'Everything is placed.'))
+      let at = null
+      const clearLine = () => { wrap.querySelectorAll('.pb-line').forEach((n) => n.remove()); wrap.querySelectorAll('.pb-col.over').forEach((n) => n.classList.remove('over')) }
+      const col = h('section', { class: `pb-col${real ? '' : ' ungrouped'}`, style: `--gc:${gcolor(g)}`, 'aria-label': `${g.name}, ${g.projects.length} ${g.projects.length === 1 ? 'project' : 'projects'}`,
+        ondragover: (e) => {
+          if (!dragRef) return
+          e.preventDefault(); clearLine(); col.classList.add('over')
+          at = null
+          if (U.sort !== 'mine' || closed || !real) return
+          const cards = [...body.querySelectorAll('.pb-card:not(.dragging)')]
+          const after = cards.find((c) => { const r = c.getBoundingClientRect(); return e.clientY < r.top + r.height / 2 })
+          const line = h('div', { class: 'pb-line' })
+          if (after) body.insertBefore(line, after); else body.append(line)
+          at = after ? g.projects.filter((x) => x !== dragRef).indexOf(after.dataset.ref) : null
+        },
+        ondragleave: (e) => { if (!col.contains(e.relatedTarget)) { col.classList.remove('over'); col.querySelectorAll('.pb-line').forEach((n) => n.remove()) } },
+        ondrop: (e) => { if (!dragRef) return; e.preventDefault(); const ref = dragRef; dragRef = null; clearLine(); move(ref, g.id, at == null ? undefined : at) } },
+        h('div', { class: 'pb-col-head' },
+          U.renaming === g.id
+            ? h('input', { id: `pb-rn-${g.id}`, value: g.name, maxlength: '40', 'aria-label': 'Group name',
+                onkeydown: (e) => { if (e.key === 'Enter') e.target.blur(); if (e.key === 'Escape') { e.target.value = g.name; e.target.blur() } },
+                onblur: (e) => { const v = e.target.value.trim(); U.renaming = null; if (v && v !== g.name) { const old = g.name; g.name = v; change({ action: 'group_rename', group: g.id, name: v }, { msg: `Renamed to ${v}`, undo: [{ action: 'group_rename', group: g.id, name: old }] }) } else draw() } })
+            : h('h3', {}, g.name),
+          h('span', { class: 'ct' }, filtered ? `${refs.length}/${g.projects.length}` : String(g.projects.length)),
+          real && !B.fallback ? h('button', { class: 'pb-ib', 'aria-label': `Group actions for ${g.name}`, 'aria-expanded': String(U.colMenu === g.id), onclick: (e) => { e.stopPropagation(); U.colMenu = U.colMenu === g.id ? null : g.id; U.menu = null; draw(); wrap.querySelector('.pb-menu .mrow')?.focus() } }, PS.icon('dots', 15)) : null,
+          h('button', { class: 'pb-ib', 'aria-label': closed ? `Expand ${g.name}` : `Collapse ${g.name}`, 'aria-expanded': String(!closed), style: closed ? 'transform:rotate(-90deg)' : null, onclick: () => { closed ? U.collapsed.delete(g.id) : U.collapsed.add(g.id); PS.store.set('pb.collapsed', JSON.stringify([...U.collapsed])); drawStage() } }, PS.icon('chev', 13))),
+        U.colMenu === g.id ? colMenu(g, i) : null,
+        U.confirm === g.id ? h('div', { class: 'pb-confirm' },
+          h('span', {}, g.projects.length ? `Delete ${g.name}? Its ${g.projects.length} ${g.projects.length === 1 ? 'project goes' : 'projects go'} back to Ungrouped.` : `Delete ${g.name}?`),
+          h('div', {}, h('button', { class: 'btn danger small', onclick: () => { U.confirm = null; deleteGroup(g, i) } }, 'Delete group'), h('button', { class: 'btn ghost small', onclick: () => { U.confirm = null; draw() } }, 'Keep it'))) : null,
+        !closed && (late || due || drafts) ? h('div', { class: 'pb-roll' },
+          late ? h('span', { class: 'crit' }, h('b', {}, String(late)), ' overdue') : null,
+          due ? h('span', {}, h('b', {}, String(due)), ' due this week') : null,
+          drafts ? h('span', {}, h('b', {}, String(drafts)), ' to review') : null) : null,
+        closed ? null : body)
+      return col
+    }
+    function colMenu(g, i) {
+      const n = B.groups.length
+      const mv = (to) => change({ action: 'group_move', group: g.id, index: to }, { undo: [{ action: 'group_move', group: g.id, index: i }] })
+      return menuBox(
+        h('button', { class: 'mrow', onclick: () => { U.colMenu = null; U.renaming = g.id; draw(); const inp = document.getElementById(`pb-rn-${g.id}`); inp?.focus(); inp?.select() } }, 'Rename'),
+        h('button', { class: 'mrow', disabled: i <= 0, onclick: () => mv(i - 1) }, 'Move left'),
+        h('button', { class: 'mrow', disabled: i >= n - 1, onclick: () => mv(i + 1) }, 'Move right'),
+        h('div', { class: 'pb-k' }, 'Colour'),
+        h('div', { class: 'pb-swatches' }, Array.from({ length: COLORS }, (_, c) => h('button', { 'aria-label': `Colour ${c + 1}`, 'aria-pressed': String((g.color ?? 0) % COLORS === c), style: `background:var(--pf${c + 1})`,
+          onclick: () => { const old = g.color ?? 0; g.color = c; change({ action: 'group_color', group: g.id, color: c }, { undo: [{ action: 'group_color', group: g.id, color: old }] }) } }))),
+        h('div', { class: 'menu-sep' }),
+        h('button', { class: 'mrow danger', onclick: () => { U.colMenu = null; U.confirm = g.id; draw() } }, 'Delete group'))
+    }
+    async function addGroup() {
+      if (B.fallback) return
+      const v = await PS.dialog({ title: 'New group', intro: 'A column on your board. Only you see it.', fields: [{ name: 'name', label: 'Name', value: '', required: true, hint: 'Atomic, Portfolio, Personal, Professional services…' }], submit: 'Add group' })
+      if (!v?.name?.trim()) return
+      U.view = 'board'
+      const p = await change({ action: 'group_add', name: v.name.trim() }, { msg: `Added ${v.name.trim()}`, undo: (res) => [{ action: 'group_delete', group: res.group }] })
+      if (p) wrap.querySelector('.pb-wrap')?.scrollTo({ left: 1e6, behavior: 'smooth' })
+    }
+    function deleteGroup(g, i) {
+      const keep = { name: g.name, color: g.color ?? 0, projects: [...g.projects] }
+      change({ action: 'group_delete', group: g.id }, { msg: `Deleted ${g.name}`, undo: [] }).then(async (p) => {
+        if (!p) return
+        // undo: the group again, in its place, with its projects in their order
+        const t = document.querySelector('.toast')
+        t?.remove()
+        PS.toast(`Deleted ${keep.name}`, 'ok', { action: { label: 'Undo', run: async () => {
+          try {
+            const r = await send({ action: 'group_add', name: keep.name, color: keep.color, index: i })
+            for (const ref of keep.projects) await send({ action: 'move', project: ref, group: r.group })
+            draw(); PS.toast('Undone', 'ok')
+          } catch (err) { PS.toast(PS.explain(err), 'err'); PS.rev++; load() }
+        } } })
+      })
+    }
+
+    // ── a card ────────────────────────────────────────────────────────────────
+    function pcard(ref, isHidden = false) {
+      const c = card(ref), lv = level(c), pinned = B.pinned.includes(ref), quiet = quietDays(c)
+      const open = () => detail(ref)
+      const el = h('article', { class: 'pb-card', tabindex: '0', 'data-ref': ref, draggable: isHidden || B.fallback ? null : 'true',
+        'aria-label': `${c.name}${lv ? `, ${lv[1]}` : ''}${c.overdue ? `, ${c.overdue} overdue` : ''}. Enter opens it; M opens its menu.`,
+        onclick: open,
+        onkeydown: (e) => { if (e.target !== el) return; if (e.key === 'Enter') { e.preventDefault(); open() } else if (e.key.toLowerCase() === 'm' && !B.fallback) { e.preventDefault(); U.menu = ref; U.colMenu = null; draw(); wrap.querySelector('.pb-menu .mrow')?.focus() } },
+        ondragstart: (e) => { dragRef = ref; e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', ref) } catch { /* some frames refuse it */ } setTimeout(() => el.classList.add('dragging'), 0) },
+        ondragend: () => { dragRef = null; el.classList.remove('dragging'); wrap.querySelectorAll('.pb-line').forEach((n) => n.remove()); wrap.querySelectorAll('.pb-col.over').forEach((n) => n.classList.remove('over')) } },
+        h('div', { class: 'pb-card-top' },
+          h('span', { class: `pb-dot ${lv ? lv[0] : 'none'}`, title: lv ? lv[1] : 'Health not read' }),
+          h('span', { class: 'pb-title' }, c.name),
+          pinned ? h('span', { class: 'pb-pin', title: 'Pinned' }, PS.icon('star', 12)) : null,
+          B.fallback ? null : h('button', { class: 'pb-ib', 'aria-label': `Actions for ${c.name}`, 'aria-expanded': String(U.menu === ref), onclick: (e) => { e.stopPropagation(); U.menu = U.menu === ref ? null : ref; U.colMenu = null; draw(); if (U.menu) wrap.querySelector('.pb-menu .mrow')?.focus() } }, PS.icon('dots', 15))),
+        h('div', { class: 'pb-meta' }, where(c)),
+        h('div', { class: 'chips pb-chips' },
+          c.phase ? PS.chip(fmt.label(c.phase)) : null,
+          c.overdue ? PS.chip(`${c.overdue} overdue`, 'crit') : null,
+          c.due_week ? h('span', { class: 'chip warn' }, PS.icon('clock', 11), `${c.due_week} due`) : null,
+          c.drafts ? h('span', { class: 'chip' }, PS.icon('inbox', 11), `${c.drafts} to review`) : null,
+          c.private ? h('span', { class: 'chip' }, PS.icon('lock', 11), 'Private') : null,
+          c.access === 'viewer' ? h('span', { class: 'chip' }, PS.icon('eye', 11), 'Viewer') : null,
+          c.error ? PS.chip('Couldn\'t read', 'crit') : null),
+        h('div', { class: 'pb-foot' },
+          PS.icon(c.home === 'server' ? 'cloud' : 'laptop', 13),
+          h('span', {}, c.home === 'server' ? 'Cloud' : 'Local mirror'),
+          quiet != null ? h('span', { class: quiet >= 14 ? 'quiet' : '' }, quiet >= 14 ? `· quiet ${quiet} d` : `· ${fmt.ago(c.as_of)}`) : null,
+          h('span', { class: 'gap' }),
+          (c.capabilities || []).slice(0, 3).map((x) => h('span', { class: 'pb-cap' }, x))),
+        U.menu === ref ? cardMenu(ref, isHidden) : null)
+      return el
+    }
+    function cardMenu(ref, isHidden) {
+      const cur = placeOf(ref).group, pinned = B.pinned.includes(ref)
+      if (isHidden) return menuBox(h('button', { class: 'mrow', onclick: () => show(ref) }, 'Put back on my board'))
+      return menuBox(
+        h('button', { class: 'mrow', onclick: () => { U.menu = null; PS.openProject(ref) } }, PS.icon('arrow', 14), 'Open Today'),
+        h('button', { class: 'mrow', onclick: () => { U.menu = null; draw(); detail(ref) } }, PS.icon('info', 14), 'Details'),
+        h('button', { class: 'mrow', onclick: () => pin(ref, !pinned) }, PS.icon('star', 14), pinned ? 'Unpin' : 'Pin to top of group'),
+        h('div', { class: 'menu-sep' }), h('div', { class: 'pb-k' }, 'Move to'),
+        [...(cur === 'ungrouped' ? [{ id: 'ungrouped', name: 'Ungrouped' }] : []), ...B.groups].map((g) => h('button', { class: 'mrow', 'aria-current': g.id === cur ? 'true' : null, style: `--gc:${gcolor(g)}`, onclick: () => (g.id === cur ? (U.menu = null, draw()) : move(ref, g.id)) },
+          h('span', { class: 'pb-sw' }), g.name, g.id === cur ? PS.icon('check', 13) : null)),
+        B.groups.length ? null : h('div', { class: 'pb-k', style: 'text-transform:none;letter-spacing:0;font-weight:400' }, 'Make a group first with New group.'),
+        h('div', { class: 'menu-sep' }),
+        h('button', { class: 'mrow', onclick: () => hide(ref) }, PS.icon('eye', 14), 'Hide from my board'))
+    }
+
+    // ── list ──────────────────────────────────────────────────────────────────
+    const groupSelect = (ref, id) => h('select', { class: 'pb-sel', id, 'aria-label': `Group for ${card(ref).name}`, disabled: B.fallback, onclick: (e) => e.stopPropagation(), onchange: (e) => move(ref, e.target.value) },
+      [{ id: 'ungrouped', name: 'Ungrouped' }, ...B.groups].map((g) => h('option', { value: g.id, selected: placeOf(ref).group === g.id }, g.name)))
+    function list() {
+      const rows = []
+      const sections = [...(B.ungrouped.length ? [{ id: 'ungrouped', name: 'Ungrouped', projects: B.ungrouped }] : []), ...B.groups]
+      for (const g of sections) {
+        const refs = ordered(g.projects)
+        if (!refs.length) continue
+        rows.push(h('tr', { class: 'pb-grp', style: `--gc:${gcolor(g)}` }, h('td', { colspan: '7' }, `${g.name} · ${refs.length}`)))
+        for (const ref of refs) {
+          const c = card(ref), lv = level(c)
+          rows.push(h('tr', { class: 'pb-row', tabindex: '0', onclick: () => detail(ref), onkeydown: (e) => { if (e.key === 'Enter' && e.target === e.currentTarget) detail(ref) } },
+            h('td', {}, h('div', { class: 'pb-nm' }, h('span', { class: `pb-dot ${lv ? lv[0] : 'none'}`, title: lv ? lv[1] : '' }), c.name, B.pinned.includes(ref) ? h('span', { class: 'pb-pin' }, PS.icon('star', 12)) : null), h('div', { class: 'pb-sub' }, where(c))),
+            h('td', {}, groupSelect(ref, `pb-gs-${ref.replace(/[^a-z0-9]/gi, '-')}`)),
+            h('td', {}, c.phase ? PS.chip(fmt.label(c.phase)) : '–'),
+            h('td', { class: 'num' }, c.overdue ? PS.chip(`${c.overdue} overdue`, 'crit') : '–'),
+            h('td', { class: 'num' }, c.due_week ? String(c.due_week) : '–'),
+            h('td', { class: 'num' }, c.drafts ? String(c.drafts) : '–'),
+            h('td', {}, h('span', { class: 'pb-home' }, PS.icon(c.home === 'server' ? 'cloud' : 'laptop', 13), c.home === 'server' ? 'Cloud' : 'Local mirror', c.as_of ? ` · ${fmt.ago(c.as_of)}` : ''))))
+        }
+      }
+      if (!rows.length) return PS.empty('No project matches.', { what: 'Clear the search or the filter to see every project.' })
+      return h('div', { class: 'pb-table panel' }, h('table', { class: 't' },
+        h('thead', {}, h('tr', {}, h('th', {}, 'Project'), h('th', {}, 'Group'), h('th', {}, 'Phase'), h('th', { class: 'num' }, 'Overdue'), h('th', { class: 'num' }, 'Due this week'), h('th', { class: 'num' }, 'To review'), h('th', {}, 'Lives'))),
+        h('tbody', {}, rows)))
+    }
+
+    // ── one project's panel ───────────────────────────────────────────────────────
+    function detail(ref) {
+      const c = card(ref), lv = level(c), g = groupOf(ref)
+      let closeModal = () => {}
+      const close = () => closeModal()
+      const go = (view) => { close(); PS.openProject(ref, view) }
+      const kv = (k, v) => [h('dt', {}, k), h('dd', {}, v)]
+      const back = h('div', { class: 'drawer-back', onclick: close })
+      const dr = h('aside', { class: 'drawer pb-drawer', role: 'dialog', 'aria-label': c.name, style: `--gc:${gcolor(g)}` },
+        h('div', { class: 'drawer-head' }, h('h2', {}, c.name), h('button', { class: 'close', onclick: close }, 'Close')),
+        h('div', { class: 'drawer-body' },
+          h('div', { class: 'chips' }, lv ? PS.chip(lv[1], { clear: 'good', watch: 'warn', atrisk: 'accent', critical: 'crit' }[lv[0]] || '') : null, c.phase ? PS.chip(fmt.label(c.phase)) : null,
+            c.private ? PS.chip('Private') : null, c.access === 'viewer' ? PS.chip('Viewer') : null),
+          (c.health_reasons || []).length ? h('ul', { class: 'pb-reasons' }, c.health_reasons.map((r) => h('li', {}, r))) : null,
+          B.hidden.includes(ref) ? h('div', { class: 'pb-sec' }, h('h3', {}, 'Your board'), h('p', { class: 'muted' }, 'Hidden from your board.'), h('button', { class: 'btn ghost small', onclick: () => { close(); show(ref) } }, 'Put back on my board'))
+            : B.fallback ? null : h('div', { class: 'pb-sec' }, h('h3', {}, 'Your group'), groupSelect(ref, 'pb-drawer-group')),
+          h('div', { class: 'pb-sec' }, h('h3', {}, B.week ? `Due ${fmt.date ? fmt.date(B.week.start) : B.week.start} to ${fmt.date ? fmt.date(B.week.end) : B.week.end}` : 'Due this week'),
+            (c.next || []).length ? h('ul', { class: 'pb-due' }, c.next.map((i) => h('li', {}, h('span', { class: `w${i.late ? ' late' : ''}` }, i.late ? 'Overdue' : i.date ? (fmt.date ? fmt.date(i.date) : i.date) : ''), h('span', {}, i.title || i.what || '')))) : h('p', { class: 'muted' }, B.fallback ? 'Open the project to see what is due.' : 'Nothing due this week.')),
+          h('div', { class: 'pb-sec' }, h('h3', {}, 'About'), h('dl', { class: 'pb-kv' },
+            kv('Project', h('span', { class: 'mono' }, c.project)),
+            c.kind ? kv('Kind', fmt.label(c.kind)) : null,
+            kv('Lives', c.home === 'server' ? 'In the cloud' : 'On a computer, mirrored here read-only'),
+            kv('Your access', c.access === 'viewer' ? 'Viewer' : c.can_write ? 'Editor' : c.home === 'server' ? 'Viewer' : 'Editor where it lives'),
+            c.inbox != null ? kv('Inbox', c.inbox ? `${c.inbox} ${c.inbox === 1 ? 'document' : 'documents'} waiting` : 'Empty') : null,
+            c.as_of ? kv('Last change', `${fmt.stamp(c.as_of)} (${fmt.ago(c.as_of)})`) : null,
+            kv('Capabilities', (c.capabilities || []).length ? h('span', { class: 'chips' }, c.capabilities.map((x) => h('span', { class: 'pb-cap' }, x))) : 'None switched on')))),
+        h('div', { class: 'pb-drawer-foot' },
+          h('button', { class: 'btn', onclick: () => go('today') }, 'Open Today', PS.icon('arrow', 13)),
+          PS.has('board') ? h('button', { class: 'btn ghost', onclick: () => go('board') }, 'Kanban') : null,
+          PS.has('goals') ? h('button', { class: 'btn ghost', onclick: () => go('goals') }, 'Goals') : null,
+          PS.has('queue') ? h('button', { class: 'btn ghost', onclick: () => go('queue') }, 'Queue') : null))
+      closeModal = PS.modal(dr, back)
+      dr.querySelector('.close').focus()
+    }
+  },
 }
 
 // ── views/today.js
@@ -2381,7 +2932,7 @@ PS.views.calendar = {
       if (v) PS.act('meeting_save', clean(v), { done: `${v.title} added on ${fmt.day(v.date)}` })
     }
     async function openMeeting(m) {
-      if (!PS.canWrite()) return PS.openEntity(`events/${m.id}.yaml`, m.title)
+      if (!PS.canWrite()) return PS.openEntity(PS.fileOf(m, 'events'), m.title)
       if (m.external) { PS.toast('This is a Google Calendar mirror: change it in Google Calendar.'); return }
       const v = await PS.dialog({ title: m.title, fields: meetingFields(m), submit: 'Save', also: [{ label: 'Delete', value: 'delete', danger: true }] })
       if (!v) return
@@ -2571,7 +3122,7 @@ PS.views.risks = {
       const items = cell ? intel.items.filter((it) => cell.ids.has(it.id)) : intel.items
       list.replaceChildren(h('div', { style: 'display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;gap:10px;flex-wrap:wrap' },
           h('h2', {}, cell ? `${scale[cell.l]} likelihood · ${scale[cell.i]} impact` : 'Every open risk, most exposed first'), cell ? h('button', { class: 'filter', onclick: () => { cell = null; drawGrid(); drawList() } }, 'Show all') : null),
-        items.length ? PS.intelItems(items, { onOpen: (it) => PS.openEntity(`risks/${it.id}.yaml`, it.title) }) : PS.empty('No risks in this cell.', { next: [{ label: 'Show every risk', onclick: () => { cell = null; drawGrid(); drawList() } }] }))
+        items.length ? PS.intelItems(items, { onOpen: (it) => PS.openEntity(PS.fileOf(it, 'risks'), it.title) }) : PS.empty('No risks in this cell.', { next: [{ label: 'Show every risk', onclick: () => { cell = null; drawGrid(); drawList() } }] }))
     }
     watch(grid, 'view_risks', { project }, (v) => { heat = v; drawGrid() })
     watch(list, 'view_intel', { project, kind: 'risks' }, (v) => {
@@ -2594,8 +3145,8 @@ PS.views.decisions = {
       const owed = items.filter((i) => /open|proposed|owed/i.test(i.statusLabel || '')), settled = items.filter((i) => !owed.includes(i))
       wrap.replaceChildren(
         PS.head({ section: 'Decisions', title: h('span', {}, `${owed.length} owed, `, h('em', {}, `${settled.length} settled`)), lede: 'Owed decisions turn critical when overdue and at-risk when due within a week or blocking other work. Settled decisions are flagged when a material change has no change order or no rationale.', stats: [[o.critical, 'critical', o.critical > 0], [o.atRisk, 'at risk', o.atRisk > 0], [o.watch, 'watch'], [o.clear, 'clear']] }),
-        h('h2', {}, 'Owed'), owed.length ? PS.intelItems(owed, { onOpen: (it) => PS.openEntity(`decisions/${it.id}.yaml`, it.title) }) : PS.empty('No decisions are owed.', { what: 'When something needs a call, record it as an open decision with who decides and by when; it turns critical when the date passes.', say: 'Open a decision for {project}: the question, the options, who decides and by when.' }),
-        h('h2', {}, 'Settled'), settled.length ? PS.intelItems(settled, { onOpen: (it) => PS.openEntity(`decisions/${it.id}.yaml`, it.title) }) : PS.empty('Nothing settled yet.', { what: 'Decisions land here once made, with the reasoning, so later changes can be checked against them.' }))
+        h('h2', {}, 'Owed'), owed.length ? PS.intelItems(owed, { onOpen: (it) => PS.openEntity(PS.fileOf(it, 'decisions'), it.title) }) : PS.empty('No decisions are owed.', { what: 'When something needs a call, record it as an open decision with who decides and by when; it turns critical when the date passes.', say: 'Open a decision for {project}: the question, the options, who decides and by when.' }),
+        h('h2', {}, 'Settled'), settled.length ? PS.intelItems(settled, { onOpen: (it) => PS.openEntity(PS.fileOf(it, 'decisions'), it.title) }) : PS.empty('Nothing settled yet.', { what: 'Decisions land here once made, with the reasoning, so later changes can be checked against them.' }))
     })
   },
 }
@@ -2612,7 +3163,7 @@ PS.views.milestones = {
       wrap.replaceChildren(
         PS.head({ section: 'Milestones', title: h('span', {}, 'Milestone ', h('em', {}, 'intelligence')), lede: 'Exposure grows with lateness, closeness to the due date, unfinished work, blocked deliverables and silence. The most exposed come first.', stats: [[o.critical, 'critical', o.critical > 0], [o.atRisk, 'at risk', o.atRisk > 0], [o.watch, 'watch'], [o.clear, 'clear']] }),
         h('div', { class: 'seg' }, [[null, 'All'], ['critical', 'Critical'], ['at-risk', 'At risk'], ['watch', 'Watch'], ['clear', 'Clear']].map(([k, l]) => h('button', { 'aria-pressed': String(sev === k), onclick: () => { sev = k; render(v) } }, l))),
-        items.length ? PS.intelItems(items, { onOpen: (it) => PS.openEntity(`milestones/${it.id}.yaml`, it.title), action: PS.canWrite() ? (it) => PS.actBtn('Update progress', () => PS.updateMilestone(`milestones/${it.id}.yaml`), { cls: 'ghost', icon: 'pen' }) : null }) : PS.empty('Nothing at this severity.', { next: [{ label: 'Show every milestone', onclick: () => { sev = null; render(v) } }] }))
+        items.length ? PS.intelItems(items, { onOpen: (it) => PS.openEntity(PS.fileOf(it, 'milestones'), it.title), action: PS.canWrite() ? (it) => PS.actBtn('Update progress', () => PS.updateMilestone(PS.fileOf(it, 'milestones')), { cls: 'ghost', icon: 'pen' }) : null }) : PS.empty('Nothing at this severity.', { next: [{ label: 'Show every milestone', onclick: () => { sev = null; render(v) } }] }))
     })
   },
 }
@@ -2626,7 +3177,7 @@ PS.views.lessons = {
       const o = v.intel.overall
       wrap.replaceChildren(
         PS.head({ section: 'Lessons', title: h('span', {}, `${v.intel.items.length} lessons, `, h('em', {}, `${o.critical + o.atRisk} not yet applied`)), lede: 'A lesson is unapplied when it recommends something but nothing links it to a risk, a change or a stop.', stats: [[o.critical, 'critical', o.critical > 0], [o.atRisk, 'at risk', o.atRisk > 0], [o.watch, 'watch'], [o.clear, 'clear']] }),
-        v.intel.items.length ? PS.intelItems(v.intel.items, { onOpen: (it) => PS.openEntity(`lessons-learned/${it.id}.md`, it.title) }) : PS.empty('No lessons recorded yet.', { what: 'A lesson is what the project learned and the change it should lead to; this screen flags the ones nothing has acted on.', say: 'Record a lesson for {project}: what happened, what we learned, and what we will do differently.' }))
+        v.intel.items.length ? PS.intelItems(v.intel.items, { onOpen: (it) => PS.openEntity(PS.fileOf(it, 'lessons-learned', 'md'), it.title) }) : PS.empty('No lessons recorded yet.', { what: 'A lesson is what the project learned and the change it should lead to; this screen flags the ones nothing has acted on.', say: 'Record a lesson for {project}: what happened, what we learned, and what we will do differently.' }))
     })
   },
 }
@@ -2668,7 +3219,7 @@ PS.views.team = {
       const t = v.team
       wrap.replaceChildren(
         PS.head({ section: 'Team', title: h('span', {}, `${t.total} ${t.total === 1 ? 'person' : 'people'} across `, h('em', {}, `${t.groups.length} ${t.groups.length === 1 ? 'organisation' : 'organisations'}`)) }),
-        ...t.groups.map((g) => { const s = PS.section(g.org || 'Unaffiliated', h('span', { class: 'sub' }, `${g.people.length}`)); s.body.replaceChildren(h('div', { class: 'grid-3', style: 'padding:14px 18px' }, g.people.map((p) => h('div', { style: 'display:flex;gap:12px;align-items:flex-start;cursor:pointer', onclick: () => PS.openEntity(`people/${p.id}.yaml`, p.full_name) },
+        ...t.groups.map((g) => { const s = PS.section(g.org || 'Unaffiliated', h('span', { class: 'sub' }, `${g.people.length}`)); s.body.replaceChildren(h('div', { class: 'grid-3', style: 'padding:14px 18px' }, g.people.map((p) => h('div', { style: 'display:flex;gap:12px;align-items:flex-start;cursor:pointer', onclick: () => PS.openEntity(PS.fileOf(p, 'people'), p.full_name) },
           avatar(p.full_name, p.id), h('div', { style: 'display:grid;gap:3px;min-width:0' }, h('b', { style: 'font-family:var(--ps-serif)' }, p.full_name || p.id), h('span', { class: 'muted', style: 'font-size:12.5px' }, p.role_on_project || p.role || ''), p.email ? h('span', { class: 'mono faint' }, p.email) : null,
             p.links?.length ? h('span', { class: 'chips' }, p.links.map((l) => h('a', { href: l.url, target: '_blank', rel: 'noopener', class: 'chip accent', onclick: (e) => e.stopPropagation() }, l.label || 'link'))) : null,
             PS.canWrite() ? h('span', { class: 'acts' }, PS.actBtn('Note', () => note(p), { cls: 'ghost', icon: 'plus', title: 'Add a note or a link' })) : null))))); return s.el }))
@@ -4385,7 +4936,7 @@ PS.views['cap-research'] = {
             box('Next', null, h('div', { class: 'rs-btns' },
               ask('Shortlist', `On ${pname()}, shortlist ${c.id} (${c.name}) for ${c.mandate}.`), ask('Exclude', `On ${pname()}, exclude ${c.id} (${c.name}) from ${c.mandate}, with this reason: <reason>.`, 'ghost'),
               ask('Send to intel', `On ${pname()}, promote ${c.name} (${c.id}) to intel as an entity to watch.`, 'ghost'),
-              PS.actBtn('Open the file', () => PS.openEntity(`research/candidates/${c.id}.yaml`, c.id), { cls: 'ghost', icon: 'file' })))),
+              PS.actBtn('Open the file', () => PS.openEntity(PS.fileOf(c, 'research/candidates'), c.id), { cls: 'ghost', icon: 'file' })))),
           h('div', { class: 'rs-col' },
             box('Scores', `${c.total != null ? `total ${Number(c.total).toFixed(2)}` : 'not scored'}${c.coverage != null ? ` · scored on ${Math.round(100 * c.coverage)}% of criteria` : ''}${m?.criteria?.length ? '' : ''}`,
               c.scores.length ? c.scores.map((s) => h('div', { class: 'rs-sc' }, h('span', {}, s.label, s.weight != null ? h('span', { class: 'faint rs-small' }, ` · weight ${s.weight}`) : null), pips(s.score),
@@ -4418,7 +4969,7 @@ PS.views['cap-research'] = {
       return page('Research',
         h('div', { class: 'rs-pagehead' }, h('div', { class: 'chips' }, h('span', { class: 'chip rs-ph', style: `--c:${PHASE[m.status] || 'var(--mid)'}` }, lineWord(m)), h('span', { class: 'mono faint' }, m.id),
           h('span', { class: 'faint rs-small' }, [m.locked_at ? `locked ${m.locked_at}` : null, m.owner ? `owner ${m.owner}` : null, `iteration ${m.iteration}`, m.type, ...(m.also_types || [])].filter(Boolean).join(' · ')),
-          PS.actBtn('Open the file', () => PS.openEntity(`research/mandates/${m.id}.yaml`, m.id), { cls: 'ghost', icon: 'file' })),
+          PS.actBtn('Open the file', () => PS.openEntity(PS.fileOf(m, 'research/mandates'), m.id), { cls: 'ghost', icon: 'file' })),
           h('h2', {}, m.headline), h('p', { class: 'faint' }, standing(d, m))),
         h('div', { class: 'rs-split' },
           h('div', { class: 'rs-col' },
@@ -4440,7 +4991,7 @@ PS.views['cap-research'] = {
       const f = fById(d)[p.id]
       if (!f) return page('Evidence', PS.empty('That finding is not on file.'))
       const evBox = h('div', {}, PS.loading('Reading the evidence'))
-      PS.mcp.callTool(PS.SERVER, 'get_entity', { project: PS.project, path: `research/findings/${f.id}.yaml` }, { cache: { staleTime: 60000 } }).then((x) => {
+      PS.mcp.callTool(PS.SERVER, 'get_entity', { project: PS.project, path: PS.fileOf(f, 'research/findings') }, { cache: { staleTime: 60000 } }).then((x) => {
         const items = (x.payload?.data?.evidence || []).filter((e) => e && typeof e === 'object')
         evBox.replaceChildren(items.length ? h('div', { class: 'rs-evl' }, items.map((e) => h('div', { class: 'rs-ev static' },
           e.excerpt ? h('q', {}, e.excerpt) : h('span', { class: 'faint' }, 'no excerpt recorded'),
@@ -4462,7 +5013,7 @@ PS.views['cap-research'] = {
             box('Next', null, h('div', { class: 'rs-btns' }, f.status === 'provisional' ? ask('Confirm it', `On ${pname()}, I have read the source for ${f.id}: confirm it (status established, research.finding.established with me as the person who confirmed).`) : null,
               f.status === 'provisional' ? ask('Find a second source', `On ${pname()}, find an independent second source for ${f.id}.`, 'ghost') : null,
               ask('Challenge it', `On ${pname()}, raise a challenge against ${f.id}: <why>.`, 'ghost'),
-              PS.actBtn('Open the file', () => PS.openEntity(`research/findings/${f.id}.yaml`, f.id), { cls: 'ghost', icon: 'file' }))))))
+              PS.actBtn('Open the file', () => PS.openEntity(PS.fileOf(f, 'research/findings'), f.id), { cls: 'ghost', icon: 'file' }))))))
     }
     function wireCites(t, cites) {
       const cs = Object.fromEntries((cites || []).map((c) => [c.id, c]))
@@ -4593,6 +5144,223 @@ const RS_CSS = `
 @keyframes rs-grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}@keyframes rs-rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@keyframes rs-fade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.rs *{animation:none!important;transition:none!important}}
 `
+
+// ── views/pa.js
+// The PA capability's screen (capabilities/pa; docs/PRIVATE-PROJECTS-SPEC.md). A PA lives on a private project, so only
+// its owner ever sees this screen. Four tabs, each drawn from its builder's data through view_capability:
+//   My day  ('pa', the brief the person's own run deposited), with its steps Look ahead, Assign, Review, Improve
+//   Weekly  ('pa-weekly', the flight log)      Themes ('pa-themes', personal themes)      Stats ('pa-stats', the PA itself)
+// Every line item opens the same detail panel: what it is, why it is here, the facts, the evidence, the source, a prompt
+// to copy into Claude, and Do it. Do it never acts from here: it files a request in the private project (pa/requests/)
+// and the PA does it at its next run or hourly tick, under its own rules; anything that would leave Atomic 47 is drafted.
+PS.views['cap-pa'] = {
+  tab: 'PA', title: 'PA', icon: 'sun', desc: 'Your day in five steps, the weekly flight log, your themes and how your PA is doing', pitch: 'An assistant that looks ahead, asks for owners and prepares the work, and never sends anything for you.', tools: ['view_capability', 'entity_put', 'whoami'],
+  mount(el, { project, watch }) {
+    const { h } = PS
+    const wrap = h('div', { class: 'page pa' }); el.append(wrap)
+    const TABS = [['day', 'My day'], ['weekly', 'Weekly'], ['themes', 'Themes'], ['stats', 'Stats']]
+    const STEPS = ['look', 'assign', 'review', 'improve']
+    const parse = (s) => { const [tab, step] = String(s || '').split('/'); return { tab: TABS.some(([k]) => k === tab) ? tab : 'day', step: STEPS.includes(step) ? step : 'look' } }
+    let { tab, step } = parse(PS.subHash?.())
+    const go = (t, st) => { tab = t; step = st || 'look'; PS.setSubHash?.(tab === 'day' && step !== 'look' ? `day/${step}` : tab); start() }
+    let stop = null
+
+    // ── the parts every tab uses ─────────────────────────────────────────────
+    const sec = (title, sub, content) => { const s = PS.section(title, sub ? h('span', { class: 'sub' }, sub) : null); s.body.replaceChildren(content); return s.el }
+    const pill = (sev, text) => h('span', { class: `sev ${sev || 'watch'}` }, text)
+    const btnRow = (r, { when = true } = {}) => h('button', { type: 'button', class: `row pa-btn${when ? '' : ' nowhen'}`, onclick: () => r.detail && openDetail(r.detail), 'aria-haspopup': r.detail ? 'dialog' : null },
+      when ? h('span', { class: 'when' }, r.when || '') : null,
+      h('span', { class: 'what' }, h('div', { class: 'title' }, r.title), r.sub ? h('div', { class: 'sub' }, r.sub) : null),
+      h('span', { class: 'pa-end' }, r.pill ? pill(r.sev, r.pill) : null, r.detail ? h('span', { class: 'pa-chev', 'aria-hidden': 'true' }, '›') : null))
+    const rows = (items, empty, opts) => items && items.length ? h('div', { class: 'rows' }, items.map((r) => btnRow(r, opts))) : PS.empty(empty)
+    const tile = (t) => h('button', { type: 'button', class: `stat pa-tile ${t.cls === 'crit' ? 'crit' : t.cls === 'warn' ? 'warn' : t.cls === 'good' ? 'good' : ''}`, onclick: () => t.detail && openDetail(t.detail) },
+      h('div', { class: 'v' }, String(t.v)), h('div', { class: 'l' }, t.l), t.s ? h('div', { class: 's' }, t.s) : null)
+    const stats = (list) => h('div', { class: 'stats compact' }, list.map(tile))
+    const tabs = () => h('div', { class: 'seg', role: 'tablist', 'aria-label': 'PA pages', style: 'flex-wrap:wrap' },
+      TABS.map(([k, l]) => h('button', { role: 'tab', 'aria-selected': String(tab === k), 'aria-pressed': String(tab === k), onclick: () => go(k) }, l)))
+    const verdict = (parts) => { const [pre, em, post] = parts || ['', '', '']; return h('span', {}, pre, h('em', {}, em), post) }
+
+    // ── the detail panel ────────────────────────────────────────────────────
+    function openDetail(d) {
+      let closeModal = () => {}
+      const close = () => closeModal()
+      const block = (label, ...kids) => h('div', { class: 'pa-blk' }, h('span', { class: 'pa-lbl' }, label), ...kids)
+      const ta = h('textarea', { class: 'copytext pa-prompt', readonly: true, rows: 5, 'aria-label': 'Prompt for Claude', onclick: (e) => e.target.select() }, d.prompt || '')
+      const status = h('div', { 'aria-live': 'polite' })
+      const doIt = async () => {
+        const a = d.act
+        const ok = await PS.dialog({ title: a.label, intro: `Your PA will ${a.note} It does this at its next run, or within the hour between 08:00 and 18:00.`, submit: 'Confirm' })
+        if (!ok) return
+        const at = new Date().toISOString()
+        const slug = String(d.title || 'request').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'request'
+        const req = { title: `${a.label}: ${d.title}`.slice(0, 200), lane: a.lane, kind: a.kind, note: a.note, prompt: d.prompt || '', asked_at: at, by: 'console',
+          item: { kind: d.kind, project: d.project, source: d.source } }
+        const r = await PS.act('entity_put', { path: `pa/requests/${at.replace(/[-:.TZ]/g, '').slice(0, 14)}-${slug}.json`, content: JSON.stringify(req, null, 2) }, { done: 'Asked your PA' })
+        if (r) status.replaceChildren(h('div', { class: 'callout good' }, h('b', {}, 'Asked. '), `Your PA will ${a.note} You will see it in Review.`))
+      }
+      const body = h('div', { class: 'drawer-body pa-detail' },
+        h('div', { style: 'display:flex;flex-wrap:wrap;gap:8px;align-items:center' }, pill(d.sev, d.pill), d.when ? h('span', { class: 'faint' }, d.when) : null),
+        d.what ? block('What it is', h('p', {}, d.what)) : null,
+        d.why ? block('Why it is here', h('p', {}, d.why)) : null,
+        d.facts?.length ? block('The facts', h('dl', { class: 'pa-facts' }, d.facts.flatMap((f) => [h('dt', {}, f.k), h('dd', {}, f.v)]))) : null,
+        d.evidence?.length ? block('The evidence', h('ul', { class: 'pa-ev' }, d.evidence.map((e) => h('li', {}, h('span', {}, e.k), e.v)))) : null,
+        d.source ? block('Source', h('code', { class: 'pa-src' }, d.source)) : null,
+        d.prompt ? block('Prompt for Claude', ta,
+          h('div', { class: 'pa-acts' },
+            h('button', { type: 'button', class: 'btn ghost', onclick: () => PS.copy(d.prompt, ta) }, PS.icon('file', 14), 'Copy prompt'),
+            d.act ? h('button', { type: 'button', class: 'btn', onclick: doIt }, PS.icon('bolt', 14), d.act.label) : null),
+          h('small', { class: 'faint' }, 'Copy prompt: paste it into Claude to do this together. ', d.act ? 'Do it: your PA does it at its next run, after you confirm.' : '')) : null,
+        status)
+      const back = h('div', { class: 'drawer-back', onclick: close })
+      const dr = h('aside', { class: 'drawer', role: 'dialog', 'aria-label': d.title },
+        h('div', { class: 'drawer-head' }, h('div', { style: 'flex:1;min-width:0;display:grid;gap:4px' }, h('span', { class: 'faint pa-kicker' }, [d.kind, d.project].filter(Boolean).join(' · ')), h('h2', {}, d.title)),
+          h('button', { class: 'close', onclick: close }, 'Close')), body)
+      closeModal = PS.modal(dr, back)
+      dr.querySelector('.close')?.focus()
+    }
+
+    // ── My day and its steps ────────────────────────────────────────────────
+    const stepper = (d) => h('ol', { class: 'stepper pa-steps', 'aria-label': 'Today\'s flow' }, (d.steps || []).map((s, i) => {
+      const target = [null, 'look', 'assign', 'review', 'improve'][i]
+      const here = target === step
+      return h('li', {}, h('button', { type: 'button', class: `step ${here ? 'current' : s.cls === 'done' ? 'done' : ''}`, 'aria-current': here ? 'step' : null, onclick: () => go('day', target || 'look') },
+        h('span', { class: 'kicker' }, s.n), h('b', { style: 'font-family:var(--ps-serif);font-size:20px' }, s.b), pill(s.sev, s.pill), h('span', { class: 'sub' }, s.s)))
+    }))
+    const nextCall = (d) => { const [t, b] = d.next || []; const target = { '#assign': 'assign', '#review': 'review', '#improve': 'improve' }[(d.next || [])[2]]
+      return t ? h('div', { class: 'callout warn', style: 'display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center' }, h('span', {}, h('b', {}, 'Next: '), t), target ? h('button', { class: 'btn', onclick: () => go('day', target) }, b) : null) : null }
+
+    const day = (d) => {
+      if (!d.ran) return PS.fill(wrap, PS.head({ section: 'PA', title: 'Your PA has not run yet', lede: 'In the Claude desktop app, say "set up my PA", then "run my PA". Each morning\'s run lands here.' }), tabs())
+      const head = (eyebrow, title, lede) => PS.head({ section: `PA · My day · ${eyebrow}`, title, lede })
+      const nd = (d.next_days || []).map((n) => ({ when: n.when, title: n.title, sub: n.sub, sev: n.sev, pill: n.label, detail: n.detail }))
+      const themes = d.themes?.top?.length ? sec('Your themes', `${d.themes.current ? 'this week' : `last week (${d.themes.label || d.themes.week})`} · only you see these`,
+        h('div', { class: 'rows' }, d.themes.top.map((t) => h('button', { type: 'button', class: 'row pa-btn nowhen', onclick: () => go('themes') },
+          h('span', { class: 'what' }, h('div', { class: 'title' }, t.name), h('div', { class: 'sub' }, t.so_what || t.description || '')),
+          h('span', { class: 'pa-end' }, pill(t.weight === 'primary' ? 'critical' : 'clear', `${t.weight} · ${t.trajectory}`), h('span', { class: 'pa-chev', 'aria-hidden': 'true' }, '›')))))) : null
+      if (step === 'assign') {
+        const house = (d.house || []).map((x) => ({ title: x.title, sub: `${x.sub} · Proposed: ${x.action}`, sev: x.sev, pill: 'Suggested', detail: x.detail }))
+        return PS.fill(wrap, head('Assign', verdict([`${d.assign_total || 0} crucial item${d.assign_total === 1 ? '' : 's'} ${d.assign_total === 1 ? 'has' : 'have'} `, 'no owner', '.']), 'Nothing gets prepared for an item nobody owns. Open one to see who could own it.'),
+          tabs(), stepper(d),
+          sec('Needs an owner', `${(d.assign || []).length} of ${d.assign_total || 0} shown`, rows(d.assign, 'Everything due has an owner.')),
+          sec('Tidying your PA suggests', 'nothing changes until you accept it', rows(house, 'Nothing to tidy.', { when: false })), nextCall(d))
+      }
+      if (step === 'review') {
+        const review = (d.review || []).map((r) => ({ when: r.when, title: r.title, sub: `${r.sub} · ${r.id}`, sev: 'at-risk', pill: 'To review', detail: r.detail }))
+        return PS.fill(wrap, head('Review', verdict([`${review.length} draft${review.length === 1 ? ' is' : 's are'} `, 'ready for you', ' to check and send.']), 'Your PA never sends anything. Sending a draft yourself counts as approving it.'),
+          tabs(), stepper(d), sec('Prepared for you', 'nothing is sent until you send it', rows(review, 'No drafts yet. Drafting starts when your PA is on tier B.')), nextCall(d))
+      }
+      if (step === 'improve') {
+        const props = (d.proposed || []).map((p) => ({ title: p.desc || p.key, sub: p.why, sev: 'watch', pill: 'Your decision', detail: p.detail }))
+        const routines = (d.routines || []).map((r) => ({ title: r.title, sub: r.sub, sev: r.sev, pill: r.pill, detail: r.detail }))
+        const ladder = h('ol', { class: 'stepper', 'aria-label': 'Automation ladder' }, (d.ladder || []).map((l) => h('li', { class: `step ${l.rung === 'proposed' && l.n ? 'current' : l.rung === 'automatic' && l.n ? 'done' : ''}` },
+          h('span', { class: 'kicker' }, l.rung), h('b', { style: 'font-family:var(--ps-serif);font-size:18px' }, String(l.n)))))
+        return PS.fill(wrap, head('Improve', verdict(props.length ? ['A repeated task has ', 'earned a promotion', '.'] : ['Nothing to decide. ', 'Today\'s lesson', ' takes two minutes.']), 'Your PA only does more on its own when your past decisions say it can. You decide each step up.'),
+          tabs(), stepper(d),
+          sec('Decide', 'tasks that earned the next step', rows(props, 'No task is waiting for a decision.', { when: false })),
+          sec('Where every repeated task stands', 'left needs you each time · right runs itself', ladder),
+          h('div', { class: 'grid-2' },
+            sec('Routines', 'checked every hour, 08:00 to 18:00', rows(routines, 'No routines yet. Ask Claude: "automate this".', { when: false })),
+            d.lesson ? sec(`Today's lesson · ${d.lesson.minutes} minutes`, d.lesson.title, h('div', { class: 'panel-pad', style: 'display:grid;gap:8px' }, h('div', {}, d.lesson.why_now),
+              (d.lesson.steps || []).length ? h('ol', { style: 'margin:0;padding-left:20px' }, d.lesson.steps.map((s) => h('li', {}, s))) : null)) : null))
+      }
+      // work the PA set in motion somewhere else; what needs the owner comes first. Absent in older briefs.
+      const needsYou = (d.running || []).filter((r) => r.state === 'waiting' || r.state === 'reported').length
+      const running = (d.running || []).length ? sec('Running for you', `${d.running.length} under way${needsYou ? ` · ${needsYou} need you` : ''}`, rows(d.running, '')) : null
+      const watched = (d.watch || []).length ? sec('Addressed to you', `${d.watch.length} from your watches · checked every hour`, rows(d.watch, '')) : null
+      const decisions = (d.decisions || []).length ? sec('Decisions', `${d.decisions.length} waiting on you · your PA recommends, you decide`, rows(d.decisions, '')) : null
+      return PS.fill(wrap, head('Look ahead', verdict(d.verdict), d.lede), tabs(), stepper(d), stats(d.stats || []), decisions, running, watched,
+        h('div', { class: 'grid-2' },
+          h('div', { style: 'display:grid;gap:16px;min-width:0' },
+            sec('Your day', 'in time order', rows(d.today, 'No meetings and nothing due today.')), themes),
+          h('div', { style: 'display:grid;gap:16px;min-width:0' },
+            sec('Late and yours', `${Math.min(4, d.late_total || 0)} of ${d.late_total || 0}`, rows(d.late, 'Nothing of yours is late.')),
+            sec('The next working days', 'meetings · due · no owner', rows(nd, 'Nothing dated.')))),
+        nextCall(d))
+    }
+
+    // ── Weekly ──────────────────────────────────────────────────────────────
+    const weekly = (w) => {
+      if (!w.week) return PS.fill(wrap, PS.head({ section: 'PA · Weekly', title: 'No flight log yet', lede: 'In the Claude desktop app, say "build this week\'s log", or switch on the weekly flight log routine.' }), tabs())
+      const list = (items, kind) => (items || []).slice(0, 8).map((i) => ({ title: i.title, sub: [i.thread, i.carried ? 'carried' : ''].filter(Boolean).join(' · '), detail: i.detail,
+        sev: kind === 'win' ? 'clear' : kind === 'challenge' ? 'at-risk' : i.sev === 'critical' ? 'critical' : i.carried ? 'watch' : 'clear',
+        pill: kind === 'win' ? 'Done' : kind === 'challenge' ? 'Open' : (i.sev === 'critical' ? 'Overdue' : i.when || 'Open') }))
+      const run = h('ol', { class: 'stepper', 'aria-label': 'Runway' }, (w.runway || []).map((r) => h('li', {}, h('button', { type: 'button', class: 'step pa-stepbtn', style: r.away ? 'border-top-color:var(--terra)' : '', onclick: () => r.detail && openDetail(r.detail) },
+        h('span', { class: 'kicker' }, r.d), h('span', { class: 'sub' }, r.t)))))
+      PS.fill(wrap, PS.head({ section: `PA · Weekly · ${w.label}`, title: w.headline, lede: w.meta }), tabs(),
+        h('div', { class: 'stats compact' }, [[w.meetings, 'Meetings'], [w.builds, 'Build sessions'], [w.wins.length, 'Wins', 'good'], [w.wips.length, 'In progress', 'warn', `${w.carried} carried`], [w.challenges.length, 'Challenges', 'crit'],
+          ...(w.countdown?.days != null ? [[w.countdown.days, w.countdown.label || 'days to go']] : [])].map(([v, l, c, s]) => PS.tile(String(v), l, c || '', s))),
+        h('div', { class: 'grid-3' },
+          sec('Wins', 'shipped, built, decided', rows(list(w.wins, 'win'), 'No wins recorded.', { when: false })),
+          sec('In progress', 'by due date, overdue first', rows(list(w.wips, 'wip'), 'Nothing in progress.', { when: false })),
+          sec('Challenges', 'what is still hard', rows(list(w.challenges, 'challenge'), 'No challenges recorded.', { when: false }))),
+        sec('Runway', 'what the next weeks hold', run),
+        w.sources ? h('p', { class: 'faint', style: 'font-size:12px' }, w.sources) : null)
+    }
+
+    // ── Themes ──────────────────────────────────────────────────────────────
+    const themes = (t) => {
+      if (!t.week) return PS.fill(wrap, PS.head({ section: 'PA · Themes', title: 'No themes yet', lede: 'In the Claude desktop app, say "what was my week about". Themes are measured from your weekly flight log, and only you see them.' }), tabs())
+      const d = t.delta || {}
+      const moved = (d.themes_new?.length || 0) + (d.weight_changes?.length || 0) + (d.trajectory_changes?.length || 0)
+      const cards = h('div', { class: 'pa-themes' }, (t.themes || []).map((x) => h('button', { type: 'button', class: 'pa-theme', onclick: () => x.detail && openDetail(x.detail) },
+        h('span', { class: 'pa-theme-top' }, h('b', {}, x.name), pill(x.weight === 'primary' ? 'critical' : x.weight === 'emerging' ? 'watch' : 'clear', `${x.weight} · ${x.trajectory}`)),
+        h('span', { class: 'pa-theme-desc' }, x.description || ''),
+        x.so_what ? h('span', { class: 'pa-next' }, h('b', {}, 'Next week: '), x.so_what) : null,
+        h('span', { class: 'pa-meta' }, `${x.evidence} pieces of evidence`, x.threads?.length ? ` · ${x.threads.slice(0, 3).join(', ')}` : '', x.notebook ? ' · also in your notebooks' : '', h('span', { class: 'pa-more' }, ' Details ›')))))
+      const time = h('div', { class: 'rows' }, (t.time || []).map((r) => h('button', { type: 'button', class: 'row pa-btn pa-bar', onclick: () => openDetail(r.detail) },
+        h('b', {}, r.name), h('span', { class: 'pa-track' }, h('i', { style: `width:${r.pct}%` })), h('span', { class: 'sub' }, `${r.meetings} mtg · ${Math.round(r.hours * 10) / 10} h · ${r.builds} builds · ${r.items} items`))))
+      const loops = (t.loops || []).map((l) => ({ title: l.title, sub: l.thread, sev: l.weeks >= 3 ? 'at-risk' : 'watch', pill: `${l.weeks} week${l.weeks === 1 ? '' : 's'}`, detail: l.detail }))
+      const fading = (t.fading || []).map((f) => ({ title: f.name || f.label || f.key, sub: f.why_it_matters || '', sev: 'watch', pill: 'Fading' }))
+      const top = (t.themes || [])[0]
+      PS.fill(wrap, PS.head({ section: `PA · Themes · ${t.label || t.week} · only you see this`, title: verdict(['Your week was about ', top ? top.name.charAt(0).toLowerCase() + top.name.slice(1) : 'nothing measured yet', '.']),
+        lede: `${(t.themes || []).length} themes, measured from this week's flight log before they were described. Each cites its evidence; open one to act on it.` }), tabs(),
+        h('div', { class: 'stats compact' }, [PS.tile(String((t.themes || []).length), 'Themes', '', `${(t.themes || []).filter((x) => x.weight === 'primary').length} major`),
+          PS.tile(String(t.units_total || 0), 'Pieces of evidence', '', t.counts ? `${t.counts.item} items, ${t.counts.meeting} meetings, ${t.counts.build} builds` : ''),
+          PS.tile(String(Math.round((t.time || []).reduce((a, r) => a + r.hours, 0) * 10) / 10), 'Hours in meetings', ''),
+          PS.tile(String((t.loops || []).length), 'Carried', (t.loops || []).length ? 'warn' : '', 'into next week'),
+          PS.tile(d.previous_snapshot ? String(moved) : '–', 'Changed', '', d.previous_snapshot ? `since ${d.previous_snapshot}` : 'first snapshot'),
+          PS.tile(t.notebook_matches ? String(t.notebook_matches) : '–', 'Notebooks', '', t.notebook_matches ? 'also in notella' : 'notella not connected')]),
+        t.momentum ? sec('How the week moved', d.previous_snapshot ? `against ${d.previous_snapshot}` : 'measured against last week from next week on', h('p', { class: 'panel-pad', style: 'margin:0' }, t.momentum)) : null,
+        cards,
+        h('div', { class: 'grid-2' },
+          sec('Where the week went', 'by workstream', time),
+          h('div', { style: 'display:grid;gap:16px;min-width:0' },
+            sec('Still carrying', `${loops.length} into next week`, rows(loops, 'Nothing carried.', { when: false })),
+            sec('Going quiet', 'big last week, little this week', rows(fading, d.previous_snapshot ? 'Nothing went quiet.' : 'Measured from next week on.', { when: false })))))
+    }
+
+    // ── Stats ───────────────────────────────────────────────────────────────
+    const statsTab = (s) => {
+      if (!s.as_of) return PS.fill(wrap, PS.head({ section: 'PA · Stats', title: 'No stats yet', lede: 'Stats fill in once your PA has run and synced to this project.' }), tabs())
+      const peak = Math.max(1, ...(s.days || []).map((y) => y.items))
+      const bars = h('div', { class: 'pa-days', role: 'group', 'aria-label': 'The last 14 days' }, (s.days || []).map((x) => h('button', { type: 'button', class: `pa-day ${x.state}`, 'aria-label': x.label, title: x.label, onclick: () => openDetail(x.detail) },
+        h('i', { style: `height:${x.state === 'ran' ? Math.max(8, Math.round(100 * x.items / peak)) : x.state === 'missed' ? 100 : 6}%` }), h('span', {}, x.short))))
+      const legend = h('div', { class: 'pa-legend' }, [['ran', 'Ran'], ['missed', 'Missed'], ['weekend', 'Weekend'], ['before', 'Before your PA started']].map(([k, l]) => h('span', {}, h('i', { class: `pa-day ${k}` }), l)))
+      const total = s.decided || 0
+      const mix = total ? h('div', { class: 'pa-mix', role: 'img', 'aria-label': (s.drafts || []).map((r) => `${r.n} ${r.title.toLowerCase()}`).join(', ') }, (s.drafts || []).filter((r) => r.n).map((r) => h('i', { class: r.key, style: `width:${100 * r.n / total}%` }))) : null
+      const ladder = h('ol', { class: 'stepper', 'aria-label': 'Automation ladder' }, (s.ladder || []).map((l) => h('li', {}, h('button', { type: 'button', class: `step pa-stepbtn ${l.rung === 'proposed' && l.n ? 'current' : l.rung === 'automatic' && l.n ? 'done' : ''}`, onclick: () => openDetail(l.detail) },
+        h('span', { class: 'kicker' }, l.title), h('b', { style: 'font-family:var(--ps-serif);font-size:18px' }, String(l.n))))))
+      PS.fill(wrap, PS.head({ section: 'PA · Stats · last 14 days', title: verdict(s.verdict_parts), lede: 'How your PA is doing: whether it runs, what it reads, how often you use what it prepares, and what it does on its own. Every number comes from its own records; open one to see how.' }), tabs(),
+        stats(s.tiles || []),
+        sec('Morning runs', 'one bar per day · items collected', h('div', { class: 'panel-pad', style: 'display:grid;gap:8px' }, bars, legend)),
+        h('div', { class: 'grid-2' },
+          sec('What it prepared, and what you did', total ? `${total} drafts decided` : 'no drafts decided yet', h('div', {}, mix, rows(s.drafts, 'No drafts yet.', { when: false }))),
+          sec('Sources', 'what each morning reads', rows(s.sources, 'No sources read yet.', { when: false }))),
+        sec('What your PA does on its own', 'repeated tasks, by how much they need you', ladder),
+        h('div', { class: 'grid-2' },
+          sec('Routines', 'checked every hour, 08:00 to 18:00', rows(s.routines, 'No routines yet.', { when: false })),
+          sec('Weeks, themes and lessons', 'the longer view', rows(s.longer, 'Nothing yet.', { when: false }))))
+    }
+
+    const CAP = { day: 'pa', weekly: 'pa-weekly', themes: 'pa-themes', stats: 'pa-stats' }
+    const DRAW = { day, weekly, themes, stats: statsTab }
+    const start = () => {
+      if (typeof stop === 'function') stop()
+      stop = watch(wrap, 'view_capability', { project, capability: CAP[tab] }, (res) => DRAW[tab](res.data || {}))
+    }
+    start()
+  },
+}
 
 // ── views/ops.js
 // Inputs, Change register, Outputs, Processing, Automation — and Admin (people, access, audit).
@@ -5292,7 +6060,18 @@ PS.views.admin = {
           fold(`${plural(sk.skills.length, 'skill')} in this release · show`,
             h('p', { class: 'note', style: 'margin:0 0 6px' }, `Capability skills are tinted. ${sk.skills.length} of ${sk.total} shown: capability skills appear for the capabilities this org offers.`),
             h('div', { class: 'sub' }, h('b', {}, `Work in claude.ai with the connector (${inClaude.length})`)), chips(inClaude),
-            h('div', { class: 'sub' }, h('b', {}, `Need Claude Code on a computer (${codeOnly.length})`)), chips(codeOnly))))
+            h('div', { class: 'sub' }, h('b', {}, `Need Claude Code on a computer (${codeOnly.length})`)), chips(codeOnly)),
+          // the PA's own plugin (atomic-pa): a second, separate install, listed only where this org offers the PA
+          sk.pa ? h('div', { class: 'callout', style: 'font-size:13px;margin:12px 0 4px' },
+            h('div', { style: 'display:flex;gap:8px;align-items:center;flex-wrap:wrap' }, h('b', {}, `The PA plugin · atomic-pa ${sk.pa.version}`), PS.chip(plural(sk.pa.skills.length, 'skill'), 'accent'),
+              h('a', { class: 'btn small', href: sk.pa.download, style: 'text-decoration:none;white-space:nowrap;margin-left:auto' }, 'Download')),
+            h('p', { class: 'sub', style: 'margin:6px 0 0' }, 'Each person\'s own assistant, on their private project. A separate plugin from the one above: install both. Its skills run where Claude has a computer (Claude Code or Cowork); My day and the weekly log show in the Console for everyone.'),
+            fold('Show steps', h('ol', { style: 'margin:0 0 8px 18px;padding:0' },
+              step('claude.ai Team or Enterprise', 'An organisation owner uploads the zip as it is under ', h('b', {}, 'Organization settings → Plugins & skills'), '. Leave it ', h('b', {}, 'Available'), ' rather than Required: the PA is for the people who want one.'),
+              step('Claude Code, one person', 'Unzip it into a folder named atomic-pa, then:', copyLine('/plugin marketplace add <the atomic-pa folder>'), copyLine('/plugin install atomic-pa@atomic-pa')),
+              step('Then', 'Say "set up my PA" to Claude. Each person\'s PA lives on their own private project here.'))),
+            fold('Verify the download', h('div', { class: 'fld' }, h('span', { class: 'sub' }, 'Checksum of the PA plugin (SHA-256)'), copyLine(sk.pa.sha256))),
+            fold(`${plural(sk.pa.skills.length, 'skill')} in the PA plugin · show`, chips(sk.pa.skills))) : null))
       }
 
       // 3 · Console page
@@ -6066,6 +6845,6 @@ PS.views.server = {
   },
 }
 
-PS.BUILD = "cbb283b25676"
-PS.boot({ viewIds: ["today","dashboard","board","calendar","goals","milestones","inputs","harvest","decisions","risks","changes","lessons","documents","team","matrix","outputs","queue","gaps","processing","automation","costing","substrate","activity","wiki","admin","runs","server","cap-sred","cap-intel","cap-tender","cap-portfolio","cap-research"], single: false, title: "Project State Console" })
+PS.BUILD = "3d9629d60796"
+PS.boot({ viewIds: ["projects","today","dashboard","board","calendar","goals","milestones","inputs","harvest","decisions","risks","changes","lessons","documents","team","matrix","outputs","queue","gaps","processing","automation","costing","substrate","activity","wiki","admin","runs","server","cap-sred","cap-intel","cap-tender","cap-portfolio","cap-research","cap-pa"], single: false, title: "Project State Console" })
 </script>

@@ -1,0 +1,99 @@
+<title>Sample's Morning Brief</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Carlito:wght@400;700&display=swap">
+<style>
+/* Layout: the Console page — top bar, kicker, verdict, five-step flow, compact stats, two columns of sections, next step, status bar. Tokens are the Console's (Terracotta light, Midnight dark). */
+:root{--paper:#efe9df;--paper-side:#e9e2d6;--raised:#fbf9f5;--raised-2:#f5f2ec;--chip:#f1ede6;--ink:#252c37;--ink-2:#4a4540;--mid:#6a635f;--mid-2:#68635d;
+--rule:#dcd4c7;--rule-soft:#e6dfd3;--terra:#b4530a;--terra-deep:#92400e;--terra-soft:#e8c9a8;--terra-wash:#f3e4d2;--on-terra:#fff;
+--green:#2da957;--green-deep:#1c7a40;--green-wash:#ecfaf0;--amber:#c8861a;--amber-deep:#8a5a09;--amber-wash:#fbf0d8;--rose:#c0563b;--rose-deep:#9c3d27;--rose-wash:#f6e3dd;
+--f-head:"Montserrat","Helvetica Neue",Arial,sans-serif;--f-body:Calibri,"Carlito","Segoe UI",Roboto,Arial,sans-serif;--f-mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#14161b;--paper-side:#181b22;--raised:#20242d;--raised-2:#262b35;--chip:#2a2f3a;--ink:#eceff4;--ink-2:#c7cdd8;--mid:#9aa3b2;--mid-2:#8d93a0;
+--rule:#333a47;--rule-soft:#2a303b;--terra:#e2703a;--terra-deep:#f2a06a;--terra-soft:#5a3a28;--terra-wash:#2a2018;--on-terra:#14161b;
+--green:#34d399;--green-deep:#34d399;--green-wash:#14271e;--amber:#e0a93b;--amber-deep:#f0c060;--amber-wash:#2a2310;--rose:#e07a5f;--rose-deep:#f09070;--rose-wash:#2a1a14;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#14161b;--paper-side:#181b22;--raised:#20242d;--raised-2:#262b35;--chip:#2a2f3a;--ink:#eceff4;--ink-2:#c7cdd8;--mid:#9aa3b2;--mid-2:#8d93a0;
+--rule:#333a47;--rule-soft:#2a303b;--terra:#e2703a;--terra-deep:#f2a06a;--terra-soft:#5a3a28;--terra-wash:#2a2018;--on-terra:#14161b;
+--green:#34d399;--green-deep:#34d399;--green-wash:#14271e;--amber:#e0a93b;--amber-deep:#f0c060;--amber-wash:#2a2310;--rose:#e07a5f;--rose-deep:#f09070;--rose-wash:#2a1a14;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font:14px/1.45 var(--f-body)}
+a{color:var(--terra-deep)}
+h1,h2,h3{font-family:var(--f-head);margin:0;letter-spacing:-.01em;text-wrap:balance}
+:focus-visible{outline:2px solid var(--terra);outline-offset:2px}
+.topnav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;min-height:48px;background:var(--paper-side);border-bottom:1px solid var(--rule);display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper-side)}
+.wordmark{display:flex;align-items:center;gap:9px;font:700 13px var(--f-head);letter-spacing:.04em}
+.diamond{width:9px;height:9px;background:var(--terra);transform:rotate(45deg)}
+.vdiv{width:1px;height:20px;background:var(--rule);margin:0 4px}
+.ctx{font:700 12px var(--f-head);color:var(--terra-deep)}
+.nitem{min-height:44px;padding:0 12px;font:600 13.5px var(--f-head);color:var(--ink-2);display:inline-flex;align-items:center;text-decoration:none}
+.nitem[aria-current]{background:var(--terra);color:var(--on-terra)}
+.page{max-width:1400px;margin:0 auto;padding-block:22px 28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:18px}
+.kicker{font:12px var(--f-mono);color:var(--mid-2)}
+.eyebrow{font:700 11px var(--f-head);letter-spacing:.14em;text-transform:uppercase;color:var(--mid)}
+h1{font-weight:500;font-size:clamp(24px,3.2vw,32px);line-height:1.12;letter-spacing:-.02em}
+h1 em{font-style:normal;background:linear-gradient(var(--terra-soft),var(--terra-soft)) no-repeat 0 1.02em/100% .16em}
+h2{font-size:14px;font-weight:700}
+.lede{font-size:16px;color:var(--ink-2);max-width:70ch;margin:0}
+.stepper{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.step{display:grid;gap:4px;align-content:start;padding:10px 12px;border:1px solid var(--rule);border-top:3px solid var(--rule);border-radius:6px;background:var(--raised);color:var(--ink);text-decoration:none;min-height:44px}
+.step.done{border-top-color:var(--green)}.step.current{border-top-color:var(--terra);background:var(--terra-wash)}
+.step .n{font:700 11px var(--f-head);letter-spacing:.1em;text-transform:uppercase;color:var(--mid)}
+.step b{font:700 20px/1.1 var(--f-head)}.step .s{font-size:12px;color:var(--ink-2)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:6px}
+.stat{padding:6px 10px;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"v l" "v s";column-gap:10px;row-gap:1px;align-items:center;background:var(--raised);border:1px solid var(--rule)}
+.stat .l{grid-area:l;align-self:end;font:700 11px/1.2 var(--f-head);letter-spacing:.06em;text-transform:uppercase;color:var(--mid)}
+.stat .v{grid-area:v;font:700 22px/1 var(--f-head);min-width:1.5em;text-align:center;font-variant-numeric:tabular-nums}
+.stat .s{grid-area:s;align-self:start;font-size:11.5px;line-height:1.25;color:var(--mid)}
+.stat.crit .v{color:var(--rose-deep)}.stat.warn .v{color:var(--amber-deep)}.stat.good .v{color:var(--green-deep)}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;align-items:start}
+.col{display:grid;gap:16px;min-width:0}
+.section{background:var(--raised);border:1px solid var(--rule);box-shadow:0 1px 2px rgba(0,0,0,.05);min-width:0;scroll-margin-top:60px}
+.section-head{padding:11px 18px;border-bottom:1px solid var(--rule-soft);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
+.sub{font-size:12px;color:var(--mid-2)}
+.row{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:9px 18px;border-top:1px solid var(--rule-soft)}
+.row.r2{grid-template-columns:minmax(0,1fr) auto}
+.section-head + .row,.section-head + .rows .row:first-child{border-top:0}
+.when{font:11.5px var(--f-mono);color:var(--mid)}
+.t{overflow-wrap:anywhere}
+.empty{padding:12px 18px;color:var(--mid-2);font-style:italic;font-size:13px}
+.sev{display:inline-flex;align-items:center;gap:6px;font:600 11px var(--f-head);letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;white-space:nowrap;justify-self:start}
+.sev::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.sev.clear{background:var(--green-wash);color:var(--green-deep)}.sev.watch{background:var(--amber-wash);color:var(--amber-deep)}.sev.at-risk{background:var(--terra-wash);color:var(--terra-deep)}.sev.critical{background:var(--rose-wash);color:var(--rose-deep)}
+.meter{height:6px;background:var(--rule);border-radius:3px;overflow:hidden}.meter span{display:block;height:100%;background:var(--terra)}
+.ladder{list-style:none;margin:0;padding:12px 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px}
+.ladder li{padding:7px 10px;border:1px solid var(--rule);border-top:3px solid var(--rule);border-radius:6px;display:grid;gap:2px}
+.ladder li.on{border-top-color:var(--terra);background:var(--terra-wash)}.ladder li.auto{border-top-color:var(--green)}
+.ladder b{font:700 18px var(--f-head)}.ladder span{font:700 10.5px var(--f-head);letter-spacing:.08em;text-transform:uppercase;color:var(--mid)}
+.lesson{padding:14px 18px 16px;display:grid;gap:8px}
+.lesson ol{margin:0;padding-left:20px;display:grid;gap:4px}
+.callout{border-radius:9px;padding:12px 15px;background:var(--terra-wash);border:1px solid var(--terra-soft);color:var(--terra-deep);display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;font-size:14px}
+.btn{font:600 12.5px var(--f-head);min-height:44px;padding:0 16px;border-radius:6px;background:var(--terra);color:var(--on-terra);border:0;display:inline-flex;align-items:center;text-decoration:none}
+.statusbar{background:var(--raised);border-top:1px solid var(--rule);padding-block:7px;padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px));display:flex;flex-wrap:wrap;gap:6px 18px;font:600 11px var(--f-head);text-transform:uppercase;letter-spacing:.06em;color:var(--mid-2)}
+.light{width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block;margin-right:6px}.light.amber{background:var(--amber)}
+@media (max-width:560px){.row{grid-template-columns:1fr}.row .sev{justify-self:start}}
+</style>
+<nav class="topnav" aria-label="Console" id="top"><span class="wordmark"><span class="diamond"></span>PROJECT·STATE</span><span class="vdiv"></span>
+<span class="ctx">Sample's PA · private</span><span class="vdiv"></span>
+<a class="nitem" href="#top" aria-current="page">My day</a><a class="nitem" href="#review">Review</a><a class="nitem" href="#improve">Improve</a></nav>
+<main class="page">
+<div style="display:grid;gap:6px"><span class="kicker">Sample's PA / Thursday 12 November 2026</span>
+<span class="eyebrow">My day</span><h1>1 crucial item this week <em>has no owner</em>.</h1><p class="lede">You have 1 meeting today. Your most overdue work is Send revised SOW.</p></div>
+<ol class="stepper" aria-label="Today's flow"><li><a class="step done" href="#today"><span class="n">1 Collect</span><b>05:41</b><span class="sev clear">Done</span><span class="s">Calendar, projects, CRM</span></a></li><li><a class="step done" href="#today"><span class="n">2 Look ahead</span><b>7</b><span class="sev clear">Ranked</span><span class="s">Items over 10 days</span></a></li><li><a class="step current" href="#assign" aria-current="step"><span class="n">3 Assign</span><b>1</b><span class="sev critical">No owner</span><span class="s">1 due this week</span></a></li><li><a class="step done" href="#review"><span class="n">4 Review</span><b>0</b><span class="sev clear">Nothing waiting</span><span class="s">Drafts prepared overnight</span></a></li><li><a class="step done" href="#improve"><span class="n">5 Improve</span><b>0</b><span class="sev clear">Nothing new</span><span class="s">Automation and today&#x27;s lesson</span></a></li></ol>
+<div class="stats"><div class="stat "><span class="v">1</span><span class="l">Meetings today</span><span class="s">0 with outside guests</span></div><div class="stat crit"><span class="v">1</span><span class="l">Yours and late</span><span class="s">Oldest is 42 days late</span></div><div class="stat crit"><span class="v">1</span><span class="l">No owner, this week</span><span class="s">0 go to customers</span></div><div class="stat warn"><span class="v">2</span><span class="l">Drafts waiting</span><span class="s">Oldest has waited 6 days</span></div><div class="stat warn"><span class="v">1</span><span class="l">Meetings without prep</span><span class="s">Outside guests, today and tomorrow</span></div></div>
+<div class="grid-2">
+<div class="col">
+<section class="section" id="today"><div class="section-head"><h2>Your day</h2><span class="sub">In time order</span></div><div class="row"><span class="when">16:00</span><span class="t">Standup<br><span class="sub">2 people</span></span><span class="sev clear">Ready</span></div></section>
+<section class="section" id="assign"><div class="section-head"><h2>Needs an owner</h2><span class="sub">1 of 1 shown</span></div><div class="row"><span class="when">Tomorrow</span><span class="t">weekly-sponsor-update<br><span class="sub">sales-pipeline · report</span></span><span class="sev critical">No owner</span></div></section>
+<section class="section"><div class="section-head"><h2>Tidying your PA suggests</h2><span class="sub">Nothing changes until you accept it</span></div><div class="row r2"><span class="t">sales-pipeline: 1 crucial item with no owner<br><span class="sub">weekly-sponsor-update · Proposed: Name an owner for each</span></span><span class="sev critical">To do</span></div><div class="row r2"><span class="t">sales-pipeline: 1 draft waiting more than 3 days<br><span class="sub">Oldest has waited 6 days. None can be learned from until someone approves, edits or dismisses it. · Proposed: Approve, edit or dismiss each</span></span><span class="sev critical">To do</span></div><div class="row r2"><span class="t">CRM: 1 of your tasks more than two weeks overdue<br><span class="sub">2 open in all. Oldest: Send revised SOW · Proposed: Mark each done, re-date it or drop it</span></span><span class="sev at-risk">To do</span></div><div class="row r2"><span class="t">CRM: 1 of your opportunities untouched for 30+ days<br><span class="sub">At an early stage with no change in a month. · Proposed: Close, park or set a next step on each</span></span><span class="sev watch">To do</span></div></section>
+</div>
+<div class="col">
+<section class="section"><div class="section-head"><h2>Late and yours</h2><span class="sub">1 of 1</span></div><div class="row"><span class="when">42 days</span><span class="t">Send revised SOW<br><span class="sub">CRM</span></span><span class="sev critical">Critical</span></div></section>
+<section class="section"><div class="section-head"><h2>The next working days</h2><span class="sub">Meetings · due · no owner</span></div><div class="row"><span class="when">Tom 13</span><span class="t">2 meetings · 1 due<br><span class="sub">All of them without an owner</span></span><span class="sev at-risk">No owner</span></div><div class="row"><span class="when">Mon 16</span><span class="t">0 meetings · 1 due</span><span class="sev clear">Clear</span></div><div class="row"><span class="when">Tue 17</span><span class="t">0 meetings · 0 due</span><span class="sev clear">Clear</span></div><div class="row"><span class="when">Wed 18</span><span class="t">0 meetings · 0 due</span><span class="sev clear">Clear</span></div></section>
+<section class="section" id="review"><div class="section-head"><h2>Prepared for you</h2><span class="sub">Nothing is sent until you send it</span></div><p class="empty">No drafts yet. Drafting starts when your PA is on tier B.</p></section>
+<section class="section" id="improve"><div class="section-head"><h2>Improve</h2><span class="sub">Where repeated tasks stand</span></div><ol class="ladder" aria-label="Automation ladder"><li class=""><span>noticed</span><b>0</b></li><li class=""><span>prepared</span><b>0</b></li><li class=""><span>proposed</span><b>0</b></li><li class=""><span>supervised</span><b>0</b></li><li class=""><span>scheduled</span><b>0</b></li><li class=""><span>automatic</span><b>0</b></li></ol></section>
+
+</div></div>
+<div class="callout"><span><b style="font-family:var(--f-head)">Next:</b> Give this week&#x27;s unowned items an owner.</span><a class="btn" href="#assign">Assign owners</a></div>
+</main>
+<div class="statusbar"><span><span class="light "></span>Collected 05:41</span><span><span class="light amber"></span>Mail not read yet</span><span><span class="light "></span>Read-only</span><span>Built sample data</span></div>

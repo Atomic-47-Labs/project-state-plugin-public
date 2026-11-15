@@ -1,6 +1,6 @@
 ---
 name: research-redteam
-description: "Attack research findings before anything ships — 'red team RES-M-002', 'sweep the standing mandates', 'rule on RES-C-003', 'reject this challenge'. Judges mechanical attacks into challenges; only a person rules."
+description: "Attack research findings before anything ships — 'red team RES-M-002', 'sweep the standing mandates', 'rule on RES-C-003'. Only a person rules."
 map:
   tier: capability
   stage: control

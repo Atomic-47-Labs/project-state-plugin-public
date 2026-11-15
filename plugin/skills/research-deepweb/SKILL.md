@@ -1,6 +1,6 @@
 ---
 name: research-deepweb
-description: "Investigate a mandate's questions across the web in waves — 'deep-web RES-M-002', 'dig into Q3', 'search wider on this', 'recursive search'. One fetcher per query, merged, recursing to the mandate's depth cap."
+description: "Investigate a mandate's questions across the web in waves — 'deep-web RES-M-002', 'dig into Q3', 'search wider on this', 'recursive search'."
 map:
   tier: capability
   stage: ingest

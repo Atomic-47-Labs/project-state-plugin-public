@@ -1,0 +1,18 @@
+# The `capabilities: pa:` block that enable writes into the personal project's manifest.yaml.
+# `owner` and `timezone` are REQUIRED: a PA serves exactly one person.
+capabilities:
+  pa:
+    enabled: true
+    version: "0.2.0"
+    pack: ta-operating
+    owner: REQUIRED            # the person's email; must be the project's owner
+    timezone: REQUIRED         # IANA name, e.g. America/Vancouver
+    run_at: "05:30"            # local time of the daily run
+    tier: A                    # A brief · B drafting · C builder (docs/01 section 7)
+    weekly:
+      enabled: false
+      draft_day: wednesday
+      draft_at: "18:00"
+      retry_day: thursday
+      retry_at: "06:00"
+      for_meeting: ""          # e.g. "Weekly Leadership Meeting, Thursday 08:00"

@@ -1,0 +1,12 @@
+id: watch-slack-mentions
+title: Mentions and direct messages
+trigger:
+  type: watch
+  source: slack
+  match: mentions-and-dms        # mentions-and-dms | thread-replies | channels (with channels: [name, ...])
+  quiet_hours: "18:00-08:00"     # hits in these hours are kept and raised at the first tick after them
+work:
+  kind: raise                    # raise (a line on My day) | draft-reply (a draft, never sent) | file-decision
+output: "A line on My day for each mention or direct message; nothing is read aloud, drafted or sent"
+class: internal-reversible
+budget_usd_per_run: 0.02

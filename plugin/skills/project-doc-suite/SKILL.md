@@ -1,6 +1,6 @@
 ---
 name: project-doc-suite
-description: "Generate the project documentation suite (governance docs plus software docs) from project-state/ and the codebase — 'generate the doc suite', 'regenerate the documentation', 'build the baseline reports'."
+description: "Generate the project documentation suite from project-state/ and the codebase — 'generate the doc suite', 'regenerate the documentation', 'build the baseline reports'."
 map:
   tier: P2
   stage: generate

@@ -1,6 +1,6 @@
 ---
 name: intel-ingest
-description: "Pull intel from documents dropped in project-state/documents/inbox/ — 'ingest this competitor PDF', 'process the intel docs', 'drain the inbox for intel'. Extracts findings into the intel evidence base."
+description: "Pull intel from documents in documents/inbox/ — 'ingest this competitor PDF', 'process the intel docs', 'drain the inbox for intel'. Findings into the evidence base."
 map:
   tier: capability
   stage: ingest

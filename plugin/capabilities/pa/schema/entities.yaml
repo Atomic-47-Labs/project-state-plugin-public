@@ -1,0 +1,119 @@
+# pa capability — record kinds, registered when the capability is enabled on a personal project.
+# Spec: docs/03-spec.md (work orders, ledger), docs/05 (ladder), docs/06 (learner record).
+schema_version: 1
+capability: pa
+
+directories:
+  - path: "pa/work-orders"
+    kind: pa-work-order
+  - path: "pa/decisions"
+    kind: pa-decision
+  - path: "pa/patterns"
+    kind: pa-pattern
+  - path: "pa/routines"
+    kind: pa-routine
+  - path: "pa/briefs"
+    kind: none            # rendered morning briefs, one per day; regenerable
+  - path: "pa/weekly"
+    kind: none            # weekly flight logs: data JSON and rendered HTML, one per ISO week
+  - path: "pa/themes"
+    kind: none            # personal themes, one snapshot per ISO week: words plus the measurement they were checked against
+  - path: "pa/requests"
+    kind: none            # "Do it" from the Console: one JSON per request; the PA turns each into a work order and deletes it
+  - path: "pa/signals"
+    kind: none            # derived per day; titles, dates, ids, counts only. watch.json: what the watches caught (where, link, author, count), never message text
+  - path: "pa/horizon"
+    kind: none            # derived per day: the ranked ten days
+  - path: "pa/housekeeping"
+    kind: none            # derived per day: tidying proposals
+  - path: "pa/drafts"
+    kind: none            # drafts the lane agents wrote, before the person sends or drops them
+  - path: "pa/runs"
+    kind: none            # one line per step of each run, for audit and cost
+
+files:
+  - path: "pa/profile.yaml"
+    seed_from: "templates/profile.yaml"
+  - path: "pa/learner.yaml"
+    seed_from: "packs/ta-operating/profiles/learner.yaml"
+  - path: "pa/pages.json"
+    seed: '{"schema":1,"pages":[]}'   # the published pages, a new one each week beside the earlier ones (lib/pages.py)
+  - path: "state/pa.json"
+    seed: '{"schema_version":1,"counters":{"work_order":0},"last_run":null,"last_weekly":null}'
+
+kinds:
+  pa-work-order:
+    id_format: "WO-YYYYMMDD-NNN"
+    file: "pa/work-orders/<id>.yaml"
+    required: [id, lane, kind, title, why, state, created]
+    enums:
+      lane: [comms, docs, research, solution, hygiene, write-back, dev]
+      state: [proposed, preparing, prepared, presented, approved, edited, dismissed, expired, skipped, failed, shipped, closed, dispatched, running, reported, waiting]
+      verdict: [approved, edited, dismissed, expired]
+      run.where: [helper, session, schedule, loop, workload]
+      workload.status: [drafted, dispatched, in_progress, reported, needs_human, failed, reconciled]   # cc4ps's words, copied
+      workload.flight: [asked, cleared, refused, none]
+    optional:
+      run: "where the work runs: where, started, stop_when, budget_usd, result (a branch, file or report path), ended"
+      workload: "dev lane only: project, repo, id, mailbox, status, flight"
+      waiting_on: "the decision the owner has to make before the work goes on"
+    invariants:
+      - "why has at least one entry"
+      - "verdict set requires verdict_at"
+      - "state == shipped requires verdict in [approved, edited]"
+      - "lane == dev requires workload.project and workload.repo; no other lane carries a workload"
+      - "state in [dispatched, running, reported, waiting] requires run; on a dev work order also workload.id and workload.mailbox"
+      - "run.where == loop requires run.stop_when and run.budget_usd"
+      - "run.where == workload exactly when lane == dev"
+      - "state == waiting requires waiting_on"
+      - "workload.status is copied from the cc4ps spec or report, never chosen by the PA; state follows it"
+    mutable: true
+    written_by: [pa-orchestrator, pa-prepare, pa-review, pa-routines, pa-ask, pa-dev]
+
+  pa-decision:
+    id_format: "D-YYYYMMDD-NNN"
+    file: "pa/decisions/<id>.yaml"
+    required: [id, question, from, options, state, created]
+    enums:
+      state: [open, answered, withdrawn]
+      from.source: [reconcile, watch, routine, request, run]
+    invariants:
+      - "options has at least two different entries"
+      - "recommended, when set, is one of options and comes with a why"
+      - "state == answered requires answer in options, answered_at and answered_by"
+      - "answered_by is the PA's owner; a routine never answers a decision"
+      - "a work order in state waiting names an open decision whose from.work_order is that work order"
+    mutable: true
+    written_by: [pa-ask, pa-routines]
+
+  pa-pattern:
+    id_format: "<lane>.<kind>.<context>"
+    file: "pa/patterns/<id>.yaml"
+    required: [key, rung, class, counts]
+    enums:
+      rung: [noticed, prepared, proposed, supervised, scheduled, automatic, retired]
+      class: [internal-reversible, internal-consequential, external, irreversible]
+    invariants:
+      - "class == external requires rung not automatic"
+      - "class == irreversible requires rung in [noticed, prepared, retired]"
+      - "rung in [supervised, scheduled, automatic] requires promoted.by"
+    mutable: true
+    written_by: [pa-learn]
+
+  pa-routine:
+    id_format: "<slug>"
+    file: "pa/routines/<slug>.yaml"
+    required: [id, title, trigger, work, class, enabled]
+    enums:
+      trigger.type: [after-meeting, schedule, threshold, watch]
+      trigger.source: [slack, repo]                      # watch only
+      trigger.match: [mentions-and-dms, thread-replies, channels, review-requests, assigned, failed-checks, repos]
+      work.kind (watch): [raise, draft-reply, file-decision]
+      class: [internal-reversible, internal-consequential, external, irreversible]
+    invariants:
+      - "trigger.type == schedule requires trigger.days and trigger.at"
+      - "trigger.type == watch requires source and a match that belongs to that source; channels and repos name theirs"
+      - "a watch never sends: draft-reply files a comms work order, which waits for the owner like any draft"
+      - "pattern names a pa-pattern; a run applies on its own only when that pattern is at automatic"
+    mutable: true
+    written_by: [pa-routines]

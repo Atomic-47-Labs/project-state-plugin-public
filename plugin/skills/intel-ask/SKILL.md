@@ -1,6 +1,6 @@
 ---
 name: intel-ask
-description: "Answer a competitive question from the intel evidence base, with citations — 'what do we know about X', 'how do we compare on Y', 'ask intel'. Answers only from retrieved claims and signals, labelled; never from memory."
+description: "Answer a competitive question from the intel evidence, with citations — 'what do we know about X', 'how do we compare on Y', 'ask intel'. Never from memory."
 map:
   tier: capability
   stage: generate

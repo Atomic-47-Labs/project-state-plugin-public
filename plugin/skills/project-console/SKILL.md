@@ -1,6 +1,6 @@
 ---
 name: project-console
-description: "Open Project State where it lives — 'open my console', 'open the admin', 'show me Runs'. Cloud: the Console pages; local: the kanban or a snapshot. Org admins: 'publish our console' puts the org's own pages in their account."
+description: "Open Project State where it lives — 'open my console', 'open the admin', 'show me Runs', 'publish our console'. Cloud Console pages, or locally the kanban or a snapshot."
 map:
   tier: P2
   stage: generate

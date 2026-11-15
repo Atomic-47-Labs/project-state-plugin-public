@@ -1,6 +1,6 @@
 ---
 name: project-archive
-description: "Close out and archive a project — 'close the project', 'archive this project', 'final report', 'closeout checklist'. Assembles final reports and lessons, freezes the audit trail; funder specifics come from the pack."
+description: "Close out and archive a project — 'close the project', 'archive this project', 'final report', 'closeout checklist'. Freezes the audit trail; funder specifics from the pack."
 map:
   tier: P3
   stage: generate

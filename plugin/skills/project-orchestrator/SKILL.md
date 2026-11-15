@@ -1,6 +1,6 @@
 ---
 name: project-orchestrator
-description: "Answer 'what should we do today / this week / next' for a project — 'what's pending', 'what needs attention', 'morning briefing', 'any deadlines'. Use instead of reading project-state/ yourself; ranks and routes, waits for approval."
+description: "Answer 'what should we do today / this week / next' — 'what's pending', 'what needs attention', 'morning briefing', 'any deadlines'. Use instead of reading project-state/ yourself."
 map:
   tier: P2
   stage: control

@@ -1,6 +1,6 @@
 ---
 name: intel-map
-description: "Draw the Wardley map — 'wardley map', 'map the value chain', 'where does value sit', 'what is commoditising'. Components declared, placed on the evolution axis from cited claims, players drawn, every move listed."
+description: "Draw the Wardley map — 'wardley map', 'map the value chain', 'where does value sit', 'what is commoditising'. Placed from cited claims; every move listed."
 map:
   tier: capability
   stage: generate

@@ -1,6 +1,6 @@
 ---
 name: grant-state
-description: "Read or write a grant application's state (grant-state/) — sections, compliance gates, letters, budget, review findings — 'grant status', 'update the budget section', 'what's left for the application'."
+description: "Read or write a grant application's state (grant-state/) — 'grant status', 'update the budget section', 'what's left for the application'. Sections, gates, budget."
 map:
   tier: grant
   stage: keep

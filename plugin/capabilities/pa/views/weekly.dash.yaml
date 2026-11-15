@@ -1,0 +1,19 @@
+# weekly — "what happened this week, and what is next?" The flight log's status figure.
+view:
+  id: pa-weekly
+  title: "Weekly flight log · {label}"
+  requires: "capability=pa AND capabilities.pa.weekly.enabled"
+  kind: figure
+  source: "pa/weekly/{week}.json"
+  blocks:
+    - id: flow
+      render: "stepper of 5: Collect · Draft · Review · Share · Carry over; Draft turns critical when the scheduled run was missed"
+    - id: sources
+      render: "one chip per source with a light: green read, amber partly read, red not read"
+    - id: stats
+      render: "compact stat cards: meetings, build sessions, wins, in progress, challenges, countdown"
+    - id: lanes
+      render: "three short lists, top 4 each: wins, in progress (by due date, overdue first), challenges"
+    - id: runway
+      render: "stepper of dated runway entries; an away period is critical"
+  footer: "link to the full log (pa/weekly/latest.html)"

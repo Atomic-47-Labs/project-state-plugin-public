@@ -1,0 +1,28 @@
+# pa.* events, appended to the personal project's activity log by the memory layer.
+schema_version: 1
+capability: pa
+events:
+  - pa.run.started               # payload: person, date
+  - pa.run.finished              # payload: signals, candidates, questions, proposals, cost
+  - pa.run.failed                # payload: step, reason
+  - pa.workorder.prepared        # payload: id, lane, kind, artifact type
+  - pa.workorder.verdict         # payload: id, verdict, edit_summary
+  - pa.workorder.shipped         # payload: id, how (sent by owner, shared by owner)
+  - pa.workorder.expired         # payload: id
+  - pa.pattern.noticed           # payload: key
+  - pa.pattern.proposed          # payload: key, evidence counts
+  - pa.pattern.promoted          # payload: key, from, to, by
+  - pa.pattern.demoted           # payload: key, from, to, reason
+  - pa.lesson.shown              # payload: lesson, item
+  - pa.lesson.practised          # payload: lesson
+  - pa.lesson.learned            # payload: lesson
+  - pa.weekly.drafted            # payload: week, path, sources_read, sources_missing
+  - pa.weekly.missed             # payload: week, attempt, reason
+  - pa.handoff.filed             # payload: work order, to, needed_by
+  - pa.request.filed             # payload: work order, lane, from (conversation, console, watch)
+  - pa.workload.dispatched       # payload: work order, workload, project
+  - pa.workload.reported         # payload: work order, workload, project
+  - pa.workload.reconciled       # payload: work order, workload, project
+  - pa.decision.filed            # payload: decision, work order
+  - pa.decision.answered         # payload: decision, answer
+  - pa.watch.hit                 # payload: watch, kind (raise, draft-reply, file-decision), ref

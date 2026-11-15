@@ -1,6 +1,6 @@
 ---
 name: intel-monitor
-description: "Watch competitors for change — 'run the monitor', 'what changed with our competitors', 'check the watch list', 'set up competitor monitoring'. Re-reads watched sources; writes claims and change events."
+description: "Watch competitors for change — 'run the monitor', 'what changed with our competitors', 'check the watch list', 'set up competitor monitoring'."
 map:
   tier: capability
   stage: ingest

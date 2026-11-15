@@ -1,0 +1,11 @@
+id: watch-repo-reviews
+title: Review requests
+trigger:
+  type: watch
+  source: repo
+  match: review-requests         # review-requests | assigned | failed-checks | repos (with repos: [owner/name, ...])
+work:
+  kind: raise
+output: "A line on My day for each review someone asks of you"
+class: internal-reversible
+budget_usd_per_run: 0.02

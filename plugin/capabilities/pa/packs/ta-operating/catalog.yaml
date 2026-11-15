@@ -1,0 +1,256 @@
+# Lesson catalog for ta-operating.
+#
+# status:  draft (written from the tool list, steps not walked through)
+#          verified (a person did the steps on the named surfaces)
+#          needs_check (a covered tool or screen changed since verification)
+# trigger: the signal in a person's real data that makes the lesson relevant now
+# done:    what the PA sees in the data when the step has been done
+# covers:  tools, skills and screens the lesson depends on (used by the upkeep check)
+#
+# Every lesson below is `draft`. Tool names are real; Console screens are not yet walked through.
+
+tracks:
+
+  basics:
+    title: "Basics"
+    for: "Everyone, first"
+    lessons:
+      - id: basics.read-your-brief
+        title: "Read your morning brief"
+        minutes: 2
+        trigger: "Three briefs delivered and no verdict or reply on any item"
+        done: "A verdict or reply on any item from a brief"
+        covers: [pa-brief]
+        status: draft
+      - id: basics.sign-in
+        title: "Sign in to Project State"
+        minutes: 2
+        trigger: "No sign-in recorded for this person"
+        done: "A sign-in identity is recorded"
+        covers: [web_console, whoami]
+        status: draft
+      - id: basics.read-today
+        title: "See your day on the Today page"
+        minutes: 2
+        prerequisites: [basics.sign-in]
+        trigger: "Signed in, and an item owned by this person is due this week"
+        done: "Today is opened for this person on two different days"
+        covers: [view_today, "console:today"]
+        status: draft
+      - id: basics.approve-a-draft
+        title: "Review and approve a draft that is waiting for you"
+        minutes: 2
+        trigger: "A queue item addressed to or owned by this person has waited more than 2 days"
+        done: "This person approves or sends a queued item"
+        covers: [view_queue, queue_action, "console:queue"]
+        status: draft
+        file: lessons/approve-a-draft.md
+      - id: basics.take-ownership
+        title: "Take an item that has no owner"
+        minutes: 1
+        trigger: "An ownership question addressed to this person is open"
+        done: "This person becomes owner of a report, decision or milestone"
+        covers: [entity_patch, milestone_update, view_today]
+        status: draft
+      - id: basics.dismiss-or-redirect
+        title: "Dismiss a draft, or send it to the right person"
+        minutes: 1
+        prerequisites: [basics.approve-a-draft]
+        trigger: "This person has left the same queue item untouched for 5 days"
+        done: "This person dismisses or reassigns a queued item"
+        covers: [queue_action]
+        status: draft
+
+  feeding:
+    title: "Feeding the record"
+    for: "Anyone drafting from their own accounts"
+    lessons:
+      - id: feeding.connect-your-harvest
+        title: "Let your own mail and calendar feed your projects"
+        minutes: 5
+        trigger: "This person owns a project that has surfaces nobody feeds, and has no harvest lane"
+        done: "A harvest lane exists for this person and has deposited once"
+        covers: [project-harvest-setup, harvest_lane, harvest_status, deposit_inbox]
+        status: draft
+      - id: feeding.settle-the-inbox
+        title: "Settle what has arrived in a project inbox"
+        minutes: 3
+        trigger: "A project this person owns has more than 10 unsettled inbox documents"
+        done: "This person settles at least one inbox item"
+        covers: [project-inbox, inbox_action, view_inputs, "console:inputs"]
+        status: draft
+      - id: feeding.drop-a-document-in
+        title: "Add a document to a project"
+        minutes: 2
+        trigger: "This person shares or receives a document that a project's digest later asks for"
+        done: "This person deposits or pins a document"
+        covers: [deposit_inbox, document_pin, project-document-curator]
+        status: draft
+      - id: feeding.save-a-meeting
+        title: "Save what a meeting decided"
+        minutes: 3
+        trigger: "A project meeting on this person's calendar ended and no meeting record exists"
+        done: "This person saves a meeting record"
+        covers: [meeting_save, view_meetings]
+        status: draft
+
+  planning:
+    title: "Keeping the plan current"
+    for: "Owners and leads"
+    lessons:
+      - id: planning.ask-what-is-due
+        title: "Ask what is due this week"
+        minutes: 1
+        trigger: "This person owns items due this week and has not looked at them"
+        done: "This person asks for or opens the due list"
+        covers: [due_between, project-orchestrator]
+        status: draft
+      - id: planning.update-a-milestone
+        title: "Update a milestone that has moved"
+        minutes: 2
+        trigger: "A milestone this person owns is past its end date and still marked planned"
+        done: "This person changes that milestone's status or dates"
+        covers: [milestone_update, project-milestone-manager, "console:milestones"]
+        status: draft
+      - id: planning.record-a-decision
+        title: "Write down a decision and its reason"
+        minutes: 3
+        trigger: "An open decision this person owns is past its needed-by date"
+        done: "This person records or closes a decision"
+        covers: [entity_put, log_append, project-state]
+        status: draft
+      - id: planning.log-a-risk
+        title: "Log something that could knock the plan off course"
+        minutes: 2
+        trigger: "The digest has flagged the same at-risk item to this person 3 days running with no risk recorded"
+        done: "This person adds or updates a risk"
+        covers: [entity_put, view_risks, "console:risks"]
+        status: draft
+      - id: planning.date-a-reporting-duty
+        title: "Give a reporting duty a date"
+        minutes: 3
+        trigger: "A project this person owns has reporting duties whose dates cannot be computed"
+        done: "A previously undated duty appears in the due list"
+        covers: [view_matrix, entity_patch, due_between]
+        status: draft
+
+  crm:
+    title: "Relationships and pipeline"
+    for: "Anyone with contacts and deals"
+    lessons:
+      - id: crm.look-someone-up
+        title: "Look someone up before you meet them"
+        minutes: 1
+        trigger: "A calendar meeting within 48 hours includes a CRM contact"
+        done: "This person opens or asks for that profile"
+        covers: [crm-lookup, crm-record-profile]
+        status: draft
+      - id: crm.log-a-note
+        title: "Log a note after a meeting or call"
+        minutes: 2
+        trigger: "A meeting with a CRM contact ended and no note was added within a day"
+        done: "This person adds a note to that person, company or opportunity"
+        covers: [crm-log-note]
+        status: draft
+      - id: crm.move-an-opportunity
+        title: "Move a deal to its real stage"
+        minutes: 2
+        trigger: "An opportunity this person works has not changed stage in 30 days"
+        done: "This person changes a stage or marks the opportunity failed"
+        covers: [crm-update-opportunity, crm-kanban-view]
+        status: draft
+      - id: crm.claim-an-opportunity
+        title: "Put your name on a deal"
+        minutes: 1
+        trigger: "This person has notes or mail on an opportunity that has no owner"
+        done: "This person becomes owner of an opportunity"
+        covers: [crm-update-opportunity]
+        status: draft
+      - id: crm.clear-overdue-tasks
+        title: "Clear a backlog of overdue tasks"
+        minutes: 5
+        trigger: "This person has more than 10 overdue CRM tasks"
+        done: "This person's overdue count falls by at least 5 in a day"
+        covers: [crm-task-manager]
+        status: draft
+
+  your-pa:
+    title: "Working with your PA"
+    for: "Everyone, after Basics"
+    lessons:
+      - id: your-pa.give-a-verdict
+        title: "How your PA knows what you thought of a draft"
+        minutes: 1
+        trigger: "Two prepared items expired with no verdict"
+        done: "A verdict of any kind on a prepared item"
+        covers: [pa-review]
+        status: draft
+      - id: your-pa.correct-your-pa
+        title: "Tell your PA a rule"
+        minutes: 2
+        trigger: "This person made the same kind of edit to three drafts"
+        done: "A rule is added to this person's profile"
+        covers: [pa-state, "profile:voice", "profile:limits"]
+        status: draft
+      - id: your-pa.hand-something-off
+        title: "Hand something to a colleague"
+        minutes: 2
+        trigger: "A prepared item needs another person's sign-off"
+        done: "A handoff card is filed by this person"
+        covers: [pa-review, queue_action]
+        status: draft
+      - id: your-pa.promote-a-task
+        title: "Let your PA do a task without asking"
+        minutes: 2
+        trigger: "The first automation review with a proposal appears in this person's brief"
+        done: "This person answers a promotion proposal"
+        covers: [pa-learn]
+        status: draft
+      - id: your-pa.nominate-a-build
+        title: "Ask your PA to prototype something"
+        minutes: 2
+        trigger: "Tier C, and an idea has been listed twice without a nomination"
+        done: "This person nominates or drops a build idea"
+        covers: [pa-prepare-solution]
+        status: draft
+      - id: your-pa.tune-your-lessons
+        title: "Change how you are taught"
+        minutes: 1
+        trigger: "Ten lessons shown, or any lesson shown three times without action"
+        done: "This person changes level, surface or pace, or mutes something"
+        covers: [pa-ta]
+        status: draft
+
+  admin:
+    title: "Running it for the team"
+    for: "Org admins"
+    lessons:
+      - id: admin.fill-in-roles
+        title: "Give every person on a project a role"
+        minutes: 5
+        trigger: "A project this admin owns has an empty team list or people without roles"
+        done: "Every person on that project has a role"
+        covers: [view_team, entity_put, admin_member]
+        status: draft
+      - id: admin.give-access
+        title: "Give someone access to a project"
+        minutes: 2
+        trigger: "A handoff or ownership question names someone who cannot open the project"
+        done: "That person's access is granted"
+        covers: [admin_access, admin_overview]
+        status: draft
+      - id: admin.read-the-runs-page
+        title: "See what the scheduler did overnight"
+        minutes: 2
+        trigger: "A scheduler run failed, or daily spend passed 60 percent of budget"
+        done: "This admin opens Runs or asks for scheduler status"
+        covers: [scheduler_admin, fanout_status, "console:runs"]
+        status: draft
+      - id: admin.pause-a-job
+        title: "Pause a job or change what the scheduler runs"
+        minutes: 2
+        prerequisites: [admin.read-the-runs-page]
+        trigger: "A job has produced unreviewed output for 14 days"
+        done: "This admin pauses, resumes or re-scopes a job"
+        covers: [scheduler_admin]
+        status: draft

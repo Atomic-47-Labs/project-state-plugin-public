@@ -5,6 +5,7 @@
     "title": "Project State Console",
     "description": "The project-state app in Claude, live from the Project State connector: every screen, the capability glances, and for editors of cloud projects the app's actions (move milestones, approve drafts, record KPIs, meetings, wiki) plus the org admin.",
     "views": [
+      "projects",
       "today",
       "dashboard",
       "board",
@@ -36,10 +37,13 @@
       "cap-intel",
       "cap-tender",
       "cap-portfolio",
-      "cap-research"
+      "cap-research",
+      "cap-pa"
     ],
     "tools": [
       "project_list",
+      "view_projects",
+      "project_group",
       "view_today",
       "get_entity",
       "milestone_update",
@@ -98,10 +102,10 @@
       "capability_request",
       "entity_patch",
       "log_append",
-      "history",
-      "entity_put"
+      "entity_put",
+      "history"
     ],
-    "bytes": 647507
+    "bytes": 724536
   },
   {
     "key": "today",
@@ -120,7 +124,7 @@
       "entity_put",
       "whoami"
     ],
-    "bytes": 647055
+    "bytes": 724064
   },
   {
     "key": "overview",
@@ -138,7 +142,7 @@
       "entity_put",
       "whoami"
     ],
-    "bytes": 647051
+    "bytes": 724060
   },
   {
     "key": "milestones",
@@ -157,7 +161,7 @@
       "entity_put",
       "whoami"
     ],
-    "bytes": 647052
+    "bytes": 724061
   },
   {
     "key": "calendar",
@@ -177,7 +181,7 @@
       "entity_put",
       "whoami"
     ],
-    "bytes": 647069
+    "bytes": 724078
   },
   {
     "key": "risks",
@@ -196,7 +200,7 @@
       "entity_put",
       "whoami"
     ],
-    "bytes": 647051
+    "bytes": 724060
   },
   {
     "key": "goals",
@@ -216,7 +220,7 @@
       "entity_put",
       "whoami"
     ],
-    "bytes": 647031
+    "bytes": 724040
   },
   {
     "key": "reporting",
@@ -231,7 +235,7 @@
       "view_matrix",
       "whoami"
     ],
-    "bytes": 647072
+    "bytes": 724081
   },
   {
     "key": "sred",
@@ -252,7 +256,7 @@
       "history",
       "entity_put"
     ],
-    "bytes": 647098
+    "bytes": 724107
   },
   {
     "key": "research",
@@ -271,7 +275,23 @@
       "history",
       "entity_put"
     ],
-    "bytes": 647172
+    "bytes": 724181
+  },
+  {
+    "key": "pa",
+    "file": "ps-pa.html",
+    "title": "Project State PA",
+    "description": "Your PA, on your private project: My day in five steps (look ahead, assign, review, improve), the weekly flight log, your themes for the week and your PA's own stats. Every line item opens its detail, a prompt to copy into Claude, and Do it, live from the Project State connector.",
+    "views": [
+      "cap-pa"
+    ],
+    "tools": [
+      "project_list",
+      "view_capability",
+      "entity_put",
+      "whoami"
+    ],
+    "bytes": 724221
   },
   {
     "key": "intel",
@@ -290,7 +310,7 @@
       "history",
       "entity_put"
     ],
-    "bytes": 647107
+    "bytes": 724116
   },
   {
     "key": "queue",
@@ -309,7 +329,7 @@
       "entity_put",
       "whoami"
     ],
-    "bytes": 647057
+    "bytes": 724066
   },
   {
     "key": "gaps",
@@ -327,7 +347,7 @@
       "entity_put",
       "whoami"
     ],
-    "bytes": 647044
+    "bytes": 724053
   },
   {
     "key": "admin",
@@ -360,7 +380,7 @@
       "admin_token",
       "server_usage"
     ],
-    "bytes": 647200
+    "bytes": 724209
   },
   {
     "key": "runs",
@@ -378,7 +398,7 @@
       "server_usage",
       "whoami"
     ],
-    "bytes": 647155
+    "bytes": 724164
   },
   {
     "key": "harvest",
@@ -394,7 +414,7 @@
       "harvest_context",
       "whoami"
     ],
-    "bytes": 647174
+    "bytes": 724183
   },
   {
     "key": "inputs",
@@ -413,6 +433,6 @@
       "entity_put",
       "whoami"
     ],
-    "bytes": 647062
+    "bytes": 724071
   }
 ]

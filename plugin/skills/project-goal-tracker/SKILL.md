@@ -1,6 +1,6 @@
 ---
 name: project-goal-tracker
-description: "Set and track objectives and KPIs — 'set a goal', 'add a KPI', 'record this month's numbers', 'are we on track', 'what should we measure'. Offers the work type's common KPIs; always asks for baseline and target."
+description: "Set and track objectives and KPIs — 'set a goal', 'add a KPI', 'record this month's numbers', 'are we on track', 'what should we measure'. Asks for baseline and target."
 map:
   tier: P1
   stage: keep

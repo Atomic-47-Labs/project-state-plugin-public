@@ -1,0 +1,18 @@
+id: next-steps-after-external-meetings
+title: Next steps to CRM after meetings with outside guests
+trigger:
+  type: after-meeting
+  external: true            # only meetings with someone outside the company
+  recurring_only: false
+  title_contains: null
+  series: null              # set to a calendar recurringEventId to follow one series
+  grace_minutes: 15         # wait this long after the meeting ends (notes take a few minutes)
+  lookback_hours: 6         # meetings that ended longer ago than this are left alone
+work:
+  lane: write-back
+  kind: crm-next-steps
+  context: meeting-external
+  skill: pa-routines        # section "Next steps after a meeting"
+output: "A CRM task for each next step that is yours, and one CRM note on the company, drafted for your decision"
+class: internal-reversible  # can earn 'runs itself'; it never messages anyone
+budget_usd_per_run: 0.30

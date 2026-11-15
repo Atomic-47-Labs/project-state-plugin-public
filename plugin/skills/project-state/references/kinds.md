@@ -28,6 +28,7 @@ memory layer turns that into a place:
 | `quarterly-claim` | `reports/claims/YYYY-QN.yaml` | file name (or its prefix before a dash) | id, kind, created, created_by, last_modified, last_modified_by |  |
 | `wiki-page` | `wiki/<slug>.md` | file name (or its prefix before a dash) | id, kind, created, created_by, last_modified, last_modified_by, title |  |
 | `feedback` | `feedback/FB-NNN-<slug>.yaml` | file name (or its prefix before a dash) | id, kind, created, created_by, last_modified, last_modified_by, type, title, component, severity, status, description, reported_by, reported_via |  |
+| `walkthrough` | `walkthroughs/<id>.yaml` | file name (or its prefix before a dash) | id, kind, created, created_by, last_modified, last_modified_by, title, format, status, script |  |
 | `publication` | `publications/YYYY-MM-DD-<slug>.yaml` | file name (or its prefix before a dash) | id, kind, created, created_by, last_modified, last_modified_by |  |
 | `ip-disclosure` | `ip/IP-NN-<slug>.yaml` | file name (or its prefix before a dash) | id, kind, created, created_by, last_modified, last_modified_by |  |
 | `increment` | `increments/INC-NN-<slug>/manifest.yaml` | folder name | id, kind, created, created_by, last_modified, last_modified_by, label, status, opened |  |
@@ -72,6 +73,14 @@ memory layer turns that into a place:
 | `intel:agenda.yaml` | `intel/agenda.yaml` | — | — |  |
 | `intel:watch.yaml` | `intel/watch.yaml` | — | — |  |
 | `intel:intel.json` | `state/intel.json` | — | — |  |
+| `pa-work-order` | `pa/work-orders/<id>.yaml` | file name (or its prefix before a dash) | id, lane, kind, title, why, state, created |  |
+| `pa-decision` | `pa/decisions/<id>.yaml` | file name (or its prefix before a dash) | id, question, from, options, state, created |  |
+| `pa-pattern` | `pa/patterns/<id>.yaml` | — | key, rung, class, counts |  |
+| `pa-routine` | `pa/routines/<slug>.yaml` | file name (or its prefix before a dash) | id, title, trigger, work, class, enabled |  |
+| `pa:profile.yaml` | `pa/profile.yaml` | — | — |  |
+| `pa:learner.yaml` | `pa/learner.yaml` | — | — |  |
+| `pa:pages.json` | `pa/pages.json` | — | — |  |
+| `pa:pa.json` | `state/pa.json` | — | — |  |
 | `portfolio-member` | `portfolio/members/<member-slug>.yaml` | file name (or its prefix before a dash) | id, name, member_kind, status, priority, location, added |  |
 | `portfolio-snapshot` | `portfolio/snapshots/<member-slug>/<YYYY-MM-DD>.yaml` | — | kind, member_id, captured_at, reachable | append-only: supersede, never edit |
 | `portfolio-dependency` | `portfolio/dependencies/PF-D-NNN.yaml` | file name (or its prefix before a dash) | id, type, from, to, status, summary |  |

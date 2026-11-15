@@ -1,6 +1,6 @@
 ---
 name: project-educator
-description: "Explain project management through this project's own state — 'explain what a risk register is here', 'what's working and what's broken', 'teach me', 'why does this matter'. Plain language, for newcomers."
+description: "Explain project management through this project's own state — 'explain what a risk register is here', 'teach me', 'why does this matter'. Plain language."
 plugin: "project-state-suite"
 tier: P2
 depends_on:

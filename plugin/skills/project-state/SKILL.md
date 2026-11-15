@@ -1,6 +1,6 @@
 ---
 name: project-state
-description: "Read or write the project's state — 'what's the project state', 'record a decision', 'log a risk', 'who is on the team', 'validate the manifest', 'enable SR&ED'. The memory layer every project-* skill writes through."
+description: "Read or write the project's state — 'what's the project state', 'record a decision', 'log a risk', 'who is on the team', 'enable SR&ED'. The memory layer every skill writes through."
 map:
   tier: P0
   stage: keep

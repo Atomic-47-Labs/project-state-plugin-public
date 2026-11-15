@@ -1,0 +1,18 @@
+id: weekly-flight-log
+title: Weekly flight log for the leadership meeting
+trigger:
+  type: schedule
+  days: [wed]
+  at: "18:00"
+retry:
+  days: [thu]
+  at: "06:00"
+  only_if: "this week's log is not drafted"
+work:
+  lane: docs
+  kind: weekly-flight-log
+  context: leadership-meeting
+  skill: pa-weekly
+output: "This week's flight log, rendered and published to its usual link for you to review before Thursday 08:00"
+class: internal-reversible
+budget_usd_per_run: 1.50

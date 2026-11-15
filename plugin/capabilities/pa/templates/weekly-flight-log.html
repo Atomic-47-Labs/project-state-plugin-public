@@ -1,0 +1,302 @@
+<title>{{TITLE}}</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: telemetry hero (week strip of every meeting + build session), thread filter, three lanes: Landed / On deck / Friction, then next-week runway. Dark-first. */
+:root{
+  --bg:#0e131d; --panel:#151c29; --panel2:#1b2433; --line:#273246;
+  --fg:#e7ebf2; --muted:#8a95a9; --faint:#5b667a;
+  --accent:#ffb547; --done:#4fd1b5; --open:#ffb547; --hard:#ff7a8a;
+  --t-ps:#7aa2ff; --t-violet:#c792ea; --t-cyan:#4fc3f7; --t-green:#9ccc65;
+  --t-amber:#ffd54f; --t-ventures:#ff8a65; --t-funding:#bcaaa4; --t-extra1:#b39ddb; --t-extra2:#dce775; --t-extra3:#ffab91; --t-bd:#f48fb1; --t-internal:#90a4ae; --t-community:#80cbc4;
+  --f-display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",ui-sans-serif,system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){
+  --bg:#f2f4f8; --panel:#ffffff; --panel2:#eef1f6; --line:#d9dfe8;
+  --fg:#131a26; --muted:#56627a; --faint:#8a95a9;
+  --accent:#b86b00; --done:#0f8f74; --open:#b86b00; --hard:#c8344a;
+  --t-ps:#3d63d8; --t-violet:#8e44c4; --t-cyan:#0b84b8; --t-green:#5a8f1f;
+  --t-amber:#b08800; --t-ventures:#d2531f; --t-funding:#8d6e63; --t-extra1:#6a4fb0; --t-extra2:#7c8a00; --t-extra3:#bf360c; --t-bd:#c2447a; --t-internal:#607d8b; --t-community:#258a80;
+  color-scheme:light;}}
+:root[data-theme="light"]{
+  --bg:#f2f4f8; --panel:#ffffff; --panel2:#eef1f6; --line:#d9dfe8;
+  --fg:#131a26; --muted:#56627a; --faint:#8a95a9;
+  --accent:#b86b00; --done:#0f8f74; --open:#b86b00; --hard:#c8344a;
+  --t-ps:#3d63d8; --t-violet:#8e44c4; --t-cyan:#0b84b8; --t-green:#5a8f1f;
+  --t-amber:#b08800; --t-ventures:#d2531f; --t-funding:#8d6e63; --t-extra1:#6a4fb0; --t-extra2:#7c8a00; --t-extra3:#bf360c; --t-bd:#c2447a; --t-internal:#607d8b; --t-community:#258a80;
+  color-scheme:light;}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:40px}
+.mono{font-family:var(--f-mono)}
+a{color:inherit}
+
+/* Hero */
+.hero{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:end}
+.wk{font:800 clamp(88px,16vw,180px)/.82 var(--f-display);letter-spacing:-.05em;
+  background:linear-gradient(180deg,var(--fg) 30%,color-mix(in oklab,var(--fg) 25%,transparent));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.wk small{display:block;font:500 12px/1 var(--f-mono);letter-spacing:.18em;text-transform:uppercase;color:var(--accent);-webkit-text-fill-color:var(--accent);margin-bottom:10px}
+.hero-copy{min-width:0;display:flex;flex-direction:column;gap:10px;padding-bottom:8px}
+.hero-copy h1{font:600 clamp(24px,3.2vw,36px)/1.12 var(--f-display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+.hero-copy p{margin:0;color:var(--muted);max-width:62ch}
+.meta{font:12px var(--f-mono);color:var(--faint);letter-spacing:.06em}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.stat{padding:18px 18px 16px;display:flex;flex-direction:column;gap:4px;border-right:1px solid var(--line)}
+.stat:last-child{border-right:0}
+.stat b{font:700 34px/1 var(--f-display);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.stat span{font:11px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.stat.d b{color:var(--done)} .stat.o b{color:var(--open)} .stat.h b{color:var(--hard)}
+
+/* Strip */
+.strip{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:18px 18px 12px;display:flex;flex-direction:column;gap:10px}
+.strip-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
+.eyebrow{font:500 11px var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.legend-k{display:flex;gap:14px;font:11px var(--f-mono);color:var(--muted);flex-wrap:wrap}
+.legend-k i{display:inline-block;width:14px;height:8px;border-radius:2px;background:var(--muted);margin-right:6px;vertical-align:middle}
+.legend-k i.dia{width:8px;height:8px;transform:rotate(45deg);border-radius:1px;background:var(--accent)}
+.svgbox{overflow-x:auto}
+svg text{font-family:var(--f-mono)}
+.tip{min-height:22px;font:12px var(--f-mono);color:var(--fg)}
+.tip em{color:var(--muted);font-style:normal}
+
+/* Filter chips */
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{font:500 12px var(--f-mono);border:1px solid var(--line);background:transparent;color:var(--fg);
+  padding:6px 11px 6px 9px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:background .15s,border-color .15s}
+.chip .sw{width:8px;height:8px;border-radius:50%;background:var(--c,var(--muted))}
+.chip[aria-pressed="true"]{background:color-mix(in oklab,var(--c,var(--accent)) 18%,transparent);border-color:var(--c,var(--accent))}
+.chip:focus-visible,.item input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* Lanes */
+.lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start}
+.lane{display:flex;flex-direction:column;gap:10px;min-width:0}
+.lane-h{display:flex;align-items:baseline;justify-content:space-between;padding-bottom:10px;border-bottom:2px solid var(--lc)}
+.lane-h h2{margin:0;font:700 22px/1 var(--f-display);letter-spacing:-.01em}
+.lane-h .n{font:500 13px var(--f-mono);color:var(--lc)}
+.lane-sub{margin:-4px 0 4px;font-size:13px;color:var(--muted)}
+.item{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px 12px 12px;
+  display:grid;grid-template-columns:4px 1fr;gap:12px;min-width:0}
+.item .bar{border-radius:2px;background:var(--c)}
+.item .body{min-width:0;display:flex;flex-direction:column;gap:5px}
+.item h3{margin:0;font:600 14.5px/1.35 var(--f-body);text-wrap:balance}
+.item p{margin:0;font-size:13.5px;color:var(--muted)}
+.tagrow{display:flex;gap:8px;flex-wrap:wrap;font:11px var(--f-mono);color:var(--faint);align-items:center}
+.tagrow .th{color:var(--c)}
+.due{padding:1px 7px;border-radius:3px;border:1px solid currentColor}
+.due.hot{color:var(--hard)} .due.soon{color:var(--open)} .due.later{color:var(--muted)}
+.todo-row{display:flex;gap:10px;align-items:flex-start}
+.todo-row input{margin-top:3px;accent-color:var(--open);width:16px;height:16px;flex:none}
+.item.checked h3{text-decoration:line-through;color:var(--muted)}
+.item.checked{opacity:.62}
+.item[hidden]{display:none}
+.empty{font:12px var(--f-mono);color:var(--faint);padding:8px 2px}
+
+/* Runway */
+.runway{background:var(--panel2);border-radius:6px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.runway h2{margin:0;font:700 22px var(--f-display)}
+.rw{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;position:relative}
+.rw div{padding:12px 12px 14px;background:var(--panel);display:flex;flex-direction:column;gap:4px;min-width:0}
+.rw div:first-child{border-radius:6px 0 0 6px}.rw div:last-child{border-radius:0 6px 6px 0}
+.rw .d{font:500 11px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.rw .t{font-size:13.5px;line-height:1.35}
+.rw .away{background:color-mix(in oklab,var(--hard) 14%,var(--panel))}
+.rw .away .d{color:var(--hard)}
+footer{font:12px var(--f-mono);color:var(--faint);line-height:1.6;max-width:90ch}
+
+@media (max-width:900px){
+  .lanes{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .stat:nth-child(3){border-right:0}
+  .stat:nth-child(n+4){border-top:1px solid var(--line)}
+  .rw{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rw div{border-radius:0!important}
+}
+@media (max-width:560px){.hero{grid-template-columns:1fr;gap:10px}}
+@media (prefers-reduced-motion:no-preference){
+  .bk{transform-origin:left center;animation:grow .6s cubic-bezier(.2,.7,.2,1) both}
+  @keyframes grow{from{transform:scaleX(.15)}to{transform:scaleX(1)}}
+}
+</style>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="wk"><small>{{ORG}}</small>{{LABEL}}</div>
+    <div class="hero-copy">
+      <div class="meta">{{META}}</div>
+      <h1>{{HEADLINE}}</h1>
+      <p>{{INTRO}}</p>
+    </div>
+  </header>
+
+  <section class="stats" aria-label="Week in numbers">
+    <div class="stat"><b id="s-meet">0</b><span>meetings</span></div>
+    <div class="stat"><b id="s-build">0</b><span>build sessions</span></div>
+    <div class="stat d"><b id="s-done">0</b><span>wins</span></div>
+    <div class="stat o"><b id="s-open">0</b><span>wips</span></div>
+    <div class="stat h"><b id="s-away">0</b><span>{{COUNTDOWN_LABEL}}</span></div>
+  </section>
+
+  <section class="strip" aria-label="The week as a timeline">
+    <div class="strip-head">
+      <span class="eyebrow">The week, hour by hour (06:00–22:00 PT)</span>
+      <span class="legend-k"><span><i></i>meeting</span><span><i class="dia"></i>build session with Claude</span><span><i style="background:none;border-left:2px solid var(--accent);width:2px"></i>now</span></span>
+    </div>
+    <div class="svgbox"><svg id="strip" role="img" aria-label="Meetings and build sessions plotted by day and hour"></svg></div>
+    <div class="tip" id="tip"><em>{{TIP}}</em></div>
+  </section>
+
+  <nav class="filters" id="filters" aria-label="Filter by thread"></nav>
+
+  <section class="lanes">
+    <div class="lane" style="--lc:var(--done)">
+      <div class="lane-h"><h2>Wins</h2><span class="n" id="n-done"></span></div>
+      <p class="lane-sub">Shipped, built, decided.</p>
+      <div id="l-done" class="lane"></div>
+    </div>
+    <div class="lane" style="--lc:var(--open)">
+      <div class="lane-h"><h2>WIPs</h2><span class="n" id="n-open"></span></div>
+      <p class="lane-sub">Owed, due, or carried over. Sorted by date.</p>
+      <div id="l-open" class="lane"></div>
+    </div>
+    <div class="lane" style="--lc:var(--hard)">
+      <div class="lane-h"><h2>Challenges</h2><span class="n" id="n-hard"></span></div>
+      <p class="lane-sub">What's still hard, and why.</p>
+      <div id="l-hard" class="lane"></div>
+    </div>
+  </section>
+
+  <section class="runway" aria-label="Runway">
+    <h2>Runway</h2>
+    <div class="rw">
+{{RUNWAY}}
+    </div>
+  </section>
+
+  <footer>{{FOOTER}}</footer>
+</div>
+
+<script>
+const DATA = {{DATA}};
+const T = Object.fromEntries(Object.entries(DATA.threads).map(([k,v])=>[k,{n:v.name,c:"--t-"+v.color}]));
+const MEET = DATA.meetings.map(m=>[m.day,m.start,m.end,m.thread,m.title,m.half]);
+const BAND = DATA.band ? [DATA.band.day,DATA.band.start,DATA.band.end,DATA.band.title] : null;
+const BUILD = DATA.builds.map(b=>[b.day,b.at,b.thread,b.title]);
+const D = "d", O = "o", H = "h";
+const ITEMS = DATA.items.map(({lane,...r})=>({k:{win:D,wip:O,challenge:H}[lane],...r}));
+const NOW = DATA.now;
+const TIP = DATA.tip || "Hover a block to read it.";
+const $ = s=>document.querySelector(s);
+const cssv = v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+let active = new Set();
+let done = {};
+try{done = JSON.parse(localStorage.getItem("ciolog-"+DATA.week)||"{}")}catch(e){}
+
+function drawStrip(){
+  const svg = $("#strip"); const W=1100, L=58, R=10, top=24, rowH=34, H=top+rowH*5+10;
+  const h0=6,h1=22, x=h=>L+(h-h0)/(h1-h0)*(W-L-R);
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`); svg.setAttribute("width",W); svg.style.maxWidth="100%"; svg.style.minWidth="720px";
+  const line=cssv("--line"), muted=cssv("--muted"), faint=cssv("--faint"), acc=cssv("--accent");
+  let s="";
+  for(let h=h0;h<=h1;h+=2){s+=`<line x1="${x(h)}" x2="${x(h)}" y1="${top-6}" y2="${H-8}" stroke="${line}" stroke-width="1"/><text x="${x(h)}" y="12" fill="${faint}" font-size="10" text-anchor="middle">${String(h).padStart(2,"0")}</text>`}
+  // work-hours band
+  s+=`<rect x="${x(8)}" y="${top-6}" width="${x(17)-x(8)}" height="${H-top-2}" fill="${muted}" opacity=".05"/>`;
+  DATA.days.forEach((d,i)=>{
+    const y=top+i*rowH; s+=`<text x="0" y="${y+20}" fill="${i===NOW.day?acc:muted}" font-size="11" font-weight="500">${d}</text>`;
+  });
+  if(BAND){const [d,a,b,t]=BAND, y=top+d*rowH+3;
+    s+=`<rect data-th="internal" data-tip="${fmt(d,a,b)} · ${esc(t)} (ahead)" x="${x(a)}" y="${y}" width="${x(b)-x(a)}" height="${rowH-6}" rx="4" fill="${acc}" fill-opacity=".08" stroke="${acc}" stroke-dasharray="4 3" stroke-width="1"/><text x="${x(a)+8}" y="${y+rowH-11}" fill="${acc}" font-size="9.5" letter-spacing=".08em">${esc(t.toUpperCase())}</text>`;}
+  MEET.forEach((m,i)=>{
+    const [d,a,b,th,t,half]=m, future=(d>NOW.day)||(d===NOW.day&&a>NOW.h), c=cssv(T[th].c);
+    const full=rowH-14, hgt=half?full/2-1:full, y=top+d*rowH+6+(half===2?full/2+1:0);
+    s+=`<rect class="bk" data-th="${th}" data-tip="${fmt(d,a,b)} · ${esc(t)}${future?" (ahead)":""}" x="${x(a)}" y="${y}" width="${Math.max(4,x(b)-x(a)-2)}" height="${hgt}" rx="3" fill="${c}" fill-opacity="${future?0.22:0.85}" stroke="${c}" stroke-width="${future?1.2:0}" style="animation-delay:${i*25}ms;cursor:default"/>`;
+  });
+  BUILD.forEach(b=>{
+    const [d,h,th,t]=b, cx=x(h), cy=top+d*rowH+rowH-6, c=cssv(T[th].c);
+    s+=`<rect data-th="${th}" data-tip="${fmt(d,h)} · build: ${esc(t)}" x="${cx-5}" y="${cy-5}" width="10" height="10" transform="rotate(45 ${cx} ${cy})" fill="${acc}" stroke="${c}" stroke-width="2" style="cursor:default"/>`;
+  });
+  const nx=x(NOW.h), ny=top+NOW.day*rowH;
+  s+=`<line x1="${nx}" x2="${nx}" y1="${ny}" y2="${ny+rowH-2}" stroke="${acc}" stroke-width="2"/><text x="${nx+4}" y="${ny+4}" fill="${acc}" font-size="9">NOW</text>`;
+  svg.innerHTML=s;
+  svg.querySelectorAll("[data-tip]").forEach(el=>{
+    el.addEventListener("mouseenter",()=>{$("#tip").textContent=el.dataset.tip});
+    el.addEventListener("mouseleave",()=>{$("#tip").innerHTML='<em>'+esc(TIP)+'</em>'});
+  });
+  applyStripFilter();
+}
+function fmt(d,a,b){const days=["Mon","Tue","Wed","Thu","Fri"];const f=h=>`${String(Math.floor(h)).padStart(2,"0")}:${String(Math.round((h%1)*60)).padStart(2,"0")}`;return `${days[d]} ${f(a)}${b?"–"+f(b):""}`}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
+
+function urgency(it){
+  if(!it.due) return "later";
+  const due=new Date(it.due+"T12:00:00"), today=new Date(DATA.today+"T12:00:00");
+  const days=(due-today)/864e5; return days<=1?"hot":days<=7?"soon":"later";
+}
+function renderItems(){
+  const lanes={d:$("#l-done"),o:$("#l-open"),h:$("#l-hard")};
+  Object.values(lanes).forEach(l=>l.innerHTML="");
+  const open=ITEMS.filter(i=>i.k===O).sort((a,b)=>a.due.localeCompare(b.due));
+  [...ITEMS.filter(i=>i.k===D),...open,...ITEMS.filter(i=>i.k===H)].forEach((it,idx)=>{
+    const id="i-"+it.t.toLowerCase().replace(/[^a-z0-9]+/g,"-").slice(0,40);
+    const el=document.createElement("article"); el.className="item"; el.dataset.th=it.th; el.style.setProperty("--c",`var(${T[it.th].c})`);
+    const tags=`<div class="tagrow"><span class="th">${T[it.th].n}</span>${it.w?`<span>${it.w}</span>`:""}${it.dl?`<span class="due ${urgency(it)}">${it.dl}</span>`:""}${it.carried?`<span>carried</span>`:""}</div>`;
+    if(it.k===O){
+      if(done[id]) el.classList.add("checked");
+      el.innerHTML=`<span class="bar"></span><div class="body"><label class="todo-row" for="${id}"><input type="checkbox" id="${id}" ${done[id]?"checked":""}><span><h3>${it.t}</h3></span></label><p>${it.d}</p>${tags}</div>`;
+      el.querySelector("input").addEventListener("change",e=>{done[id]=e.target.checked;el.classList.toggle("checked",e.target.checked);try{localStorage.setItem("ciolog-"+DATA.week,JSON.stringify(done))}catch(_){};counts()});
+    } else {
+      el.innerHTML=`<span class="bar"></span><div class="body"><h3>${it.t}</h3><p>${it.d}</p>${tags}</div>`;
+    }
+    lanes[it.k].appendChild(el);
+  });
+  applyFilter();
+}
+function counts(){
+  const vis=k=>[...document.querySelectorAll(`#l-${k} .item`)].filter(e=>!e.hidden);
+  const openVis=vis("open"), openLeft=openVis.filter(e=>!e.classList.contains("checked")).length;
+  $("#n-done").textContent=vis("done").length; $("#n-open").textContent=`${openLeft} left of ${openVis.length}`; $("#n-hard").textContent=vis("hard").length;
+  $("#s-done").textContent=ITEMS.filter(i=>i.k===D).length;
+  $("#s-open").textContent=ITEMS.filter(i=>i.k===O).length-Object.values(done).filter(Boolean).length;
+}
+function applyFilter(){
+  document.querySelectorAll(".lanes .item").forEach(e=>{e.hidden=active.size>0&&!active.has(e.dataset.th)});
+  ["done","open","hard"].forEach(k=>{
+    const l=$("#l-"+k); let em=l.querySelector(".empty");
+    const any=[...l.querySelectorAll(".item")].some(e=>!e.hidden);
+    if(!any&&!em){em=document.createElement("div");em.className="empty";em.textContent="Nothing on this thread.";l.appendChild(em)}
+    if(any&&em) em.remove();
+  });
+  applyStripFilter(); counts();
+}
+function applyStripFilter(){
+  document.querySelectorAll("#strip [data-th]").forEach(e=>{e.style.opacity=(active.size===0||active.has(e.dataset.th))?1:.12});
+}
+function renderFilters(){
+  const f=$("#filters");
+  const all=document.createElement("button"); all.className="chip"; all.id="chip-all"; all.textContent="All threads"; all.setAttribute("aria-pressed","true");
+  all.onclick=()=>{active.clear();sync()}; f.appendChild(all);
+  Object.entries(T).forEach(([k,v])=>{
+    const n=ITEMS.filter(i=>i.th===k).length; if(!n) return;
+    const b=document.createElement("button"); b.className="chip"; b.id="chip-"+k; b.style.setProperty("--c",`var(${v.c})`);
+    b.innerHTML=`<span class="sw"></span>${v.n} <span style="color:var(--faint)">${n}</span>`; b.setAttribute("aria-pressed","false");
+    b.onclick=()=>{active.has(k)?active.delete(k):active.add(k);sync()}; f.appendChild(b);
+  });
+  function sync(){
+    f.querySelectorAll(".chip").forEach(c=>{const k=c.id.replace("chip-","");c.setAttribute("aria-pressed",k==="all"?String(active.size===0):String(active.has(k)))});
+    applyFilter();
+  }
+}
+$("#s-meet").textContent=MEET.length; $("#s-build").textContent=BUILD.length;
+$("#s-away").textContent=Math.round((new Date(DATA.countdown.date+"T00:00:00")-new Date(DATA.today+"T00:00:00"))/864e5);
+renderFilters(); renderItems(); drawStrip();
+matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",drawStrip);
+new MutationObserver(drawStrip).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+</script>

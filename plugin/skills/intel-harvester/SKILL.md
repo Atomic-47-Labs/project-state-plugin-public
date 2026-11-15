@@ -1,6 +1,6 @@
 ---
 name: intel-harvester
-description: "Research competitors and the market on the web — 'research X', 'harvest intel', 'refresh stale claims', 'what's new with our competitors'. Writes append-only signals and entity updates for the intel capability."
+description: "Research competitors and the market on the web — 'research X', 'harvest intel', 'refresh stale claims', 'what's new with our competitors'. Append-only signals."
 map:
   tier: capability
   stage: ingest

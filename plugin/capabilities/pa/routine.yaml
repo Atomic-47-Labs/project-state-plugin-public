@@ -1,0 +1,72 @@
+# pa — capability routine: what the PA adds to its own project's morning digest.
+schema_version: 1
+capability: pa
+version: "0.4.1"
+
+state:
+  runtime: "state/pa.json"
+  manifest_block: "capabilities.pa"
+
+always_surface:
+  id: "pa.strip"
+  description: |
+    One line: "PA — {crucial_unowned} without an owner · {to_review} drafts to review ·
+    {late_mine} of yours late · last run {time}". From the latest pa/briefs/ and work orders.
+  suppress_when: "no run on file"
+
+checks:
+  - id: "pa.no-run"
+    when: "no pa.run.finished event in the last 26 hours on a working day"
+    severity: urgent
+    message: "Your PA has not run since {last_run}."
+    action: "Ask Claude to run your PA, or check the scheduled task."
+    handler: pa-orchestrator
+
+  - id: "pa.drafts-waiting"
+    when: "any work order in state presented for more than 2 days"
+    severity: soon
+    message: "{n} prepared draft(s) waiting for you, oldest {days} days."
+    action: "Open Review: send, change or drop each."
+    handler: pa-review
+
+  - id: "pa.promotion-ready"
+    when: "any pattern at rung proposed"
+    severity: soon
+    message: "{n} repeated task(s) ready for your decision on automation."
+    action: "Open Improve."
+    handler: pa-learn
+
+  - id: "pa.weekly-missed"
+    when: "capabilities.pa.weekly.enabled AND no pa.weekly.drafted for the current week by its due time"
+    severity: urgent
+    message: "The weekly flight log for {week} was not drafted."
+    action: "Run the weekly routine now."
+    handler: pa-weekly
+
+  - id: "pa.routine-failed"
+    when: "any enabled routine whose last_run.outcome is failed"
+    severity: soon
+    message: "Routine {title} failed on its last run: {note}."
+    action: "Check it, or turn it off."
+    handler: pa-routines
+
+  - id: "pa.tick-silent"
+    when: "an enabled after-meeting routine and no tick in the run log for 3 working hours"
+    severity: soon
+    message: "The PA tick has not run since {last_tick}; routines are waiting."
+    action: "Check the scheduled task is on and the app is open."
+    handler: pa-routines
+
+  - id: "pa.decisions-waiting"
+    when: "any decision in state open for more than 2 days (pa.py running → checks.decisions_waiting)"
+    severity: soon
+    message: "{n} decision(s) waiting on you, oldest {days} days."
+    action: "Ask your PA: what needs me."
+    handler: pa-ask
+
+  - id: "pa.workload-stuck"
+    when: "any dev work order at dispatched for more than 3 days (pa.py running → checks.workloads_stuck)"
+    severity: soon
+    message: "{n} development workload(s) handed over and not picked up, oldest {days} days."
+    action: "Open Claude Code in the repository and run cc4ps execute, or drop the work order."
+    handler: pa-ask

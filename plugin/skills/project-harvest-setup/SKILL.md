@@ -1,6 +1,6 @@
 ---
 name: project-harvest-setup
-description: "Set up and manage who harvests what — 'set up my harvest', 'what's harvesting my projects', 'add Slack to my harvest', 'why didn't X harvest'. Cloud projects: lanes + your claude.ai routine; local: the Desktop nightly harvest."
+description: "Set up who harvests what — 'set up my harvest', 'what's harvesting my projects', 'add Slack to my harvest', 'why didn't X harvest'. Cloud lanes + routine, or the Desktop nightly."
 map:
   tier: P2
   stage: control

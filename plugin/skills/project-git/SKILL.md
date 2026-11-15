@@ -1,6 +1,6 @@
 ---
 name: project-git
-description: "Checkpoint, push or sync a project-state substrate with git — 'checkpoint', 'push the project state', 'sync with the team', 'commit the project changes'. Writes commit messages from the activity log."
+description: "Checkpoint, push or sync a project-state substrate with git — 'checkpoint', 'push the project state', 'sync with the team', 'commit the project changes'."
 map:
   tier: P3
   stage: keep

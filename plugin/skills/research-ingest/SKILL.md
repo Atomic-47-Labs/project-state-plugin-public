@@ -1,6 +1,6 @@
 ---
 name: research-ingest
-description: "Drain research documents from the house inbox — 'ingest this report for research', 'process the research docs', 'drain the inbox for RES-M-001'. Registers each, extracts findings, scores relevance onto mandates."
+description: "Drain research documents from the inbox — 'ingest this report for research', 'process the research docs', 'drain the inbox for RES-M-001'. Findings scored onto mandates."
 map:
   tier: capability
   stage: ingest

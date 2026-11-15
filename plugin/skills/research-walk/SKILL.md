@@ -1,6 +1,6 @@
 ---
 name: research-walk
-description: "Run the unattended research walk — 'run the research walk', 'nightly walk', 'replan the standing mandate', 're-render research at a glance'. Does only auto actions inside a budget; parks every decision for a person."
+description: "Run the unattended research walk — 'run the research walk', 'nightly walk', 'replan the standing mandate'. Auto actions inside a budget; parks every decision."
 map:
   tier: capability
   stage: control

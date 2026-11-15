@@ -1,6 +1,6 @@
 ---
 name: research-ask
-description: "Answer a question from the research findings, with citations — 'what do we know about X', 'what did the research find', 'ask research'. Retrieved findings only, graded and dated; says so when there is no evidence."
+description: "Answer from the research findings, with citations — 'what do we know about X', 'what did the research find', 'ask research'. Says so when there is no evidence."
 map:
   tier: capability
   stage: generate

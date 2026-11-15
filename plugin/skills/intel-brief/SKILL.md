@@ -1,6 +1,6 @@
 ---
 name: intel-brief
-description: "Write the recurring competitive brief for an audience (exec, sales, product) — 'competitive brief', 'what changed with competitors this month', 'intel digest'. Built from the period's change events and new claims."
+description: "Write the recurring competitive brief for an audience — 'competitive brief', 'what changed with competitors this month', 'intel digest'. From change events and claims."
 map:
   tier: capability
   stage: generate

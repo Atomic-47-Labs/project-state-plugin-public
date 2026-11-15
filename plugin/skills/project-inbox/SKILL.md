@@ -1,6 +1,6 @@
 ---
 name: project-inbox
-description: "Triage the project inbox — 'triage the inbox', 'what's in the inbox', 'what did we just receive', 'sort these documents'. Use instead of reading project-state/documents/inbox/ yourself; classifies, indexes and logs each file."
+description: "Triage the project inbox — 'triage the inbox', 'what's in the inbox', 'what did we just receive', 'sort these documents'. Use instead of reading documents/inbox/ yourself."
 map:
   tier: P1
   stage: ingest

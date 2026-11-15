@@ -1,6 +1,6 @@
 ---
 name: intel-compare
-description: "Build the comparison matrix — 'compare us with competitors', 'feature matrix', 'score the competitors', 'how do we stack up'. Every competitor and us on declared dimensions, each cell cited and scored; totals with coverage."
+description: "Build the comparison matrix — 'compare us with competitors', 'feature matrix', 'score the competitors', 'how do we stack up'. Every cell cited and scored."
 map:
   tier: capability
   stage: generate

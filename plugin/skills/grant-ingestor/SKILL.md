@@ -1,6 +1,6 @@
 ---
 name: grant-ingestor
-description: "Process grant documents dropped in grant-state/documents/inbox/ — program guides, RFPs, eligibility docs — 'ingest the program guide', 'are we eligible', 'map requirements'. Produces an eligibility verdict."
+description: "Process grant documents in grant-state/documents/inbox/ — program guides, RFPs — 'ingest the program guide', 'are we eligible', 'map requirements'."
 map:
   tier: grant
   stage: ingest

@@ -1,0 +1,26 @@
+# Learner record template — one per person, seeded into that person's PA state as
+# learner/profile.yaml on first use. All writes route through pa-state.
+# Model: atomic-pa docs/06-teaching-assistant.md section 6.
+
+schema_version: "1.0"
+person: null                  # Project State people id, e.g. jen-boger
+
+# newcomer   — full lesson: why now, steps, check, if stuck
+# practicing — steps only, one clause of why
+# fluent     — nothing unprompted; lessons still open on request
+level: newcomer
+
+# Where steps are written for. Match the person's delivery surface.
+surface: email                # email | chat | console | claude-code
+
+pace: one-per-brief           # one-per-brief | weekly | on-request
+
+# Lesson ids or whole tracks the person asked not to be taught.
+muted: []
+
+# Track order for this person. Basics always comes first.
+path: [basics, your-pa]
+
+# Filled in as lessons are shown and steps are done.
+#   state: new | shown | practised | learned
+lessons: {}

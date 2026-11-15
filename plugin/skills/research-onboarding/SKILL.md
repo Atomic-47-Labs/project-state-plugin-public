@@ -1,6 +1,6 @@
 ---
 name: research-onboarding
-description: "Set up the research capability on a project — 'enable research', 'set up research here', 'start a research project', 'migrate our .research-state'. Enables, scaffolds, drafts 1–3 mandates to argue with; never locks."
+description: "Set up research on a project — 'enable research', 'set up research here', 'start a research project', 'migrate our .research-state'. Drafts mandates; never locks."
 map:
   tier: capability
   stage: ingest

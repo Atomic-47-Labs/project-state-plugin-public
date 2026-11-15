@@ -1,6 +1,6 @@
 ---
 name: project-scheduler
-description: "Change when things happen, or make them run on their own — 'move the weekly report to Fridays', 'what's scheduled', 'make the tick run automatically', 'is anything firing'. Edits automation/tasks.yaml; installs a host only on a yes."
+description: "Change when things happen, or make them run on their own — 'move the weekly report to Fridays', 'what's scheduled', 'make the tick run automatically'. Installs a host only on a yes."
 map:
   tier: P2
   stage: control

@@ -3338,37 +3338,6 @@ var require_utils = __commonJS({
       }
       return output2.join("");
     }
-    function removeDotSegmentsRelative(path39) {
-      if (path39 === "" || path39[0] === "/") {
-        return removeDotSegments(path39);
-      }
-      const segments = path39.split("/");
-      const last = segments.length - 1;
-      const output2 = [];
-      let trailingDirectory = false;
-      for (let i3 = 0; i3 <= last; i3++) {
-        const segment = segments[i3];
-        if (segment === "." || segment === "..") {
-          if (segment === "..") {
-            if (output2.length !== 0 && output2[output2.length - 1] !== "..") {
-              output2.pop();
-            } else {
-              output2.push("..");
-            }
-          }
-          trailingDirectory = i3 === last;
-        } else {
-          output2.push(segment);
-        }
-      }
-      if (trailingDirectory && output2[output2.length - 1] !== "..") {
-        output2.push("");
-      }
-      if (output2.length === 0 || output2[0] === "" || output2[0].includes(":")) {
-        output2.unshift(".");
-      }
-      return output2.join("/");
-    }
     var HOST_DELIMS = { "@": "%40", "/": "%2F", "?": "%3F", "#": "%23", ":": "%3A" };
     var HOST_DELIM_RE = /[@/?#:]/g;
     var HOST_DELIM_NO_COLON_RE = /[@/?#]/g;
@@ -3629,7 +3598,6 @@ var require_utils = __commonJS({
       encodeFragment,
       escapePreservingEscapes,
       removeDotSegments,
-      removeDotSegmentsRelative,
       isIPv4,
       isUUID,
       normalizeIPv6,
@@ -3853,18 +3821,16 @@ var require_schemes = __commonJS({
 var require_fast_uri = __commonJS({
   "services/state-mcp/node_modules/fast-uri/index.js"(exports, module) {
     "use strict";
-    var { normalizeIPv6, removeDotSegments, removeDotSegmentsRelative, recomposeAuthority, normalizePercentEncoding, normalizePathEncoding, serializePathEncoding, normalizeQueryFragmentEncoding, encodeQuery, encodeFragment, reescapeHostDelimiters, isIPv4, nonSimpleDomain } = require_utils();
+    var { normalizeIPv6, removeDotSegments, recomposeAuthority, normalizePercentEncoding, normalizePathEncoding, serializePathEncoding, normalizeQueryFragmentEncoding, encodeQuery, encodeFragment, reescapeHostDelimiters, isIPv4, nonSimpleDomain } = require_utils();
     var { SCHEMES, getSchemeHandler } = require_schemes();
     var VALID_SCHEME = /^[A-Za-z][A-Za-z0-9+.-]*$/u;
     var MALFORMED_SCHEME_ERROR = "URI scheme is malformed.";
-    var MALFORMED_HOST_ERROR = "URI host is malformed.";
-    var FORBIDDEN_DOMAIN_HOST_CHARACTER = /[\0-\x20"#/:<>?@[\\\]^`{|}\x7F]/u;
-    function validateScheme(scheme) {
-      const stringScheme = String(scheme);
-      if (!VALID_SCHEME.test(stringScheme)) {
+    function decodeValidScheme(scheme) {
+      const decodedScheme = unescape(String(scheme));
+      if (!VALID_SCHEME.test(decodedScheme)) {
         throw new TypeError(MALFORMED_SCHEME_ERROR);
       }
-      return stringScheme;
+      return decodedScheme;
     }
     function normalize(uri, options) {
       if (typeof uri === "string") {
@@ -3901,9 +3867,6 @@ var require_fast_uri = __commonJS({
       const resolvedSchemeHandler = getSchemeHandler(options && options.scheme || resolved.scheme);
       const resolvedHost = resolved.host;
       const resolvedHostIsIP = resolvedHost !== void 0 && resolvedHost !== "" && (isIPv4(resolvedHost) || normalizeIPv6(resolvedHost).isIPV6);
-      if (hasForbiddenDomainHost(resolved, options || {}, resolvedSchemeHandler, resolvedHostIsIP)) {
-        throw new Error(MALFORMED_HOST_ERROR);
-      }
       canonicalizeHost(resolved, options || {}, resolvedSchemeHandler, resolvedHostIsIP);
       const encodedASCIIHost = resolvedHost && resolvedHost.indexOf("%") !== -1 && !new RegExp("\\P{ASCII}", "u").test(resolvedHost);
       if (resolved.error && !encodedASCIIHost) {
@@ -3945,15 +3908,14 @@ var require_fast_uri = __commonJS({
             if (relative.path[0] === "/") {
               target.path = removeDotSegments(relative.path);
             } else {
-              const baseHasAuthority = base.userinfo !== void 0 || base.host !== void 0 || base.port !== void 0;
-              if (baseHasAuthority && !base.path) {
+              if ((base.userinfo !== void 0 || base.host !== void 0 || base.port !== void 0) && !base.path) {
                 target.path = "/" + relative.path;
               } else if (!base.path) {
                 target.path = relative.path;
               } else {
                 target.path = base.path.slice(0, base.path.lastIndexOf("/") + 1) + relative.path;
               }
-              target.path = base.scheme === void 0 && !baseHasAuthority && target.path[0] !== "/" ? removeDotSegmentsRelative(target.path) : removeDotSegments(target.path);
+              target.path = removeDotSegments(target.path);
             }
             target.query = relative.query;
           }
@@ -3991,13 +3953,12 @@ var require_fast_uri = __commonJS({
       const options = Object.assign({}, opts);
       const uriTokens = [];
       if (component.scheme) {
-        component.scheme = validateScheme(component.scheme);
+        component.scheme = decodeValidScheme(component.scheme);
       }
       const schemeHandler = getSchemeHandler(options.scheme || component.scheme);
       if (schemeHandler && schemeHandler.serialize) schemeHandler.serialize(component, options);
       const hasAuthority = component.userinfo !== void 0 || component.host !== void 0 || component.port !== void 0;
-      const schemelessReference = (component.scheme === void 0 || options.reference === "suffix") && !hasAuthority;
-      const pathNoScheme = !options.skipEscape && schemelessReference;
+      const pathNoScheme = !options.skipEscape && component.scheme === void 0 && !hasAuthority;
       if (component.path !== void 0) {
         if (!options.skipEscape) {
           component.path = serializePathEncoding(component.path, pathNoScheme);
@@ -4006,7 +3967,7 @@ var require_fast_uri = __commonJS({
         }
       }
       if (options.reference !== "suffix" && component.scheme) {
-        component.scheme = validateScheme(component.scheme);
+        component.scheme = decodeValidScheme(component.scheme);
         uriTokens.push(component.scheme, ":");
       }
       const authority = recomposeAuthority(component);
@@ -4022,9 +3983,9 @@ var require_fast_uri = __commonJS({
       if (component.path !== void 0) {
         let s = component.path;
         if (!options.absolutePath && (!schemeHandler || !schemeHandler.absolutePath)) {
-          s = schemelessReference && s[0] !== "/" ? removeDotSegmentsRelative(s) : removeDotSegments(s);
+          s = removeDotSegments(s);
         }
-        if (schemelessReference) {
+        if (pathNoScheme) {
           s = serializePathEncoding(s, true);
         }
         if (authority === void 0 && s[0] === "/" && s[1] === "/") {
@@ -4071,33 +4032,15 @@ var require_fast_uri = __commonJS({
       return hasMalformedPercentEncoding(matches2[3]) || host !== void 0 && !isIPLiteral(host) && hasMalformedPercentEncoding(host) || hasMalformedPercentEncoding(matches2[6]) || hasMalformedPercentEncoding(matches2[7]) || hasMalformedPercentEncoding(matches2[8]);
     }
     function canonicalizeHost(parsed, options, schemeHandler, isIP) {
-      if (hasForbiddenDomainHost(parsed, options, schemeHandler, isIP)) {
-        parsed.error = parsed.error || MALFORMED_HOST_ERROR;
-        return true;
-      }
       if (!options.unicodeSupport && (!schemeHandler || !schemeHandler.unicodeSupport) && parsed.host && !isIPLiteral(parsed.host) && (options.domainHost || schemeHandler && schemeHandler.domainHost) && isIP === false && nonSimpleDomain(parsed.host)) {
-        let url2;
         try {
-          url2 = new URL("http://" + parsed.host);
+          parsed.host = new URL("http://" + parsed.host).hostname;
         } catch (e) {
           parsed.error = parsed.error || "Host's domain name can not be converted to ASCII: " + e;
           return true;
         }
-        if (!isHostOnlyURL(url2)) {
-          parsed.error = parsed.error || MALFORMED_HOST_ERROR;
-          return true;
-        }
-        parsed.host = url2.hostname;
       }
       return false;
-    }
-    function hasForbiddenDomainHost(parsed, options, schemeHandler, isIP) {
-      return Boolean(
-        parsed.host && isIP === false && !isIPLiteral(parsed.host) && (options.domainHost || schemeHandler && schemeHandler.domainHost) && FORBIDDEN_DOMAIN_HOST_CHARACTER.test(parsed.host)
-      );
-    }
-    function isHostOnlyURL(url2) {
-      return url2.username === "" && url2.password === "" && url2.port === "" && url2.pathname === "/" && url2.search === "" && url2.hash === "" && url2.hostname !== "";
     }
     function parseWithStatus(uri, opts) {
       const options = Object.assign({}, opts);
@@ -4153,8 +4096,9 @@ var require_fast_uri = __commonJS({
         parsed.query = matches2[7];
         parsed.fragment = matches2[8];
         if (parsed.scheme !== void 0) {
-          if (VALID_SCHEME.test(parsed.scheme)) {
-            parsed.scheme = parsed.scheme.toLowerCase();
+          const decodedScheme = unescape(parsed.scheme);
+          if (VALID_SCHEME.test(decodedScheme)) {
+            parsed.scheme = decodedScheme.toLowerCase();
           } else {
             parsed.error = parsed.error || MALFORMED_SCHEME_ERROR;
             malformedScheme = true;
@@ -4182,7 +4126,7 @@ var require_fast_uri = __commonJS({
             malformedIPLiteral = hasIPLiteralBracket && (!bracketedIPLiteral || ipv6result.error === true);
             parsed.host = isIP ? ipv6result.host : ipv6result.host.toLowerCase();
             if (malformedIPLiteral) {
-              parsed.error = parsed.error || MALFORMED_HOST_ERROR;
+              parsed.error = parsed.error || "URI host is malformed.";
               malformedAuthorityOrPort = true;
             }
           } else {
@@ -4210,7 +4154,7 @@ var require_fast_uri = __commonJS({
           if (!isIP) {
             host = normalizePercentEncoding(host.toLowerCase());
           }
-          parsed.host = isIP || options.scheme !== "null" ? reescapeHostDelimiters(host, isIP) : host;
+          parsed.host = reescapeHostDelimiters(host, isIP);
         }
         if (!schemeHandler || schemeHandler && !schemeHandler.skipNormalize) {
           if (parsed.path) {
@@ -7913,7 +7857,6 @@ __export(util_exports, {
   required: () => required,
   safeExtend: () => safeExtend,
   shallowClone: () => shallowClone,
-  sizeCaps: () => sizeCaps,
   slugify: () => slugify,
   stringifyPrimitive: () => stringifyPrimitive,
   toZod: () => toZod,
@@ -8432,18 +8375,6 @@ function prefixIssues(path39, issues) {
 }
 function unwrapMessage(message) {
   return typeof message === "string" ? message : message?.message;
-}
-function sizeCaps(defChecks) {
-  const caps = [];
-  for (const ch of defChecks ?? []) {
-    const d = ch._zod.def;
-    if (!/_(length|size)$|_equals$/.test(d.check))
-      break;
-    const max = d.maximum ?? d.length ?? d.size;
-    if (max >= 0)
-      caps.push([max, ch]);
-  }
-  return caps;
 }
 function attachSchema(issues, start, inst) {
   var _a3;
@@ -9865,7 +9796,7 @@ ${content.join("\n")}
 var version = {
   major: 4,
   minor: 6,
-  patch: 7
+  patch: 5
 };
 
 // services/state-mcp/node_modules/zod/v4/core/schemas.js
@@ -10621,31 +10552,6 @@ var $ZodDate = /* @__PURE__ */ $constructor("$ZodDate", (inst, def) => {
     return payload;
   };
 });
-function capSize(inst, size) {
-  const caps = sizeCaps(inst._zod.def.checks);
-  if (!caps.length)
-    return;
-  const cap = Math.min(...caps.map((c) => c[0]));
-  const parse4 = inst._zod.parse;
-  inst._zod.parse = (payload, ctx) => {
-    const n = size(payload.value);
-    if (n > cap && !ctx?.skipChecks && ctx?.direction !== "backward") {
-      for (const [max, ch] of sizeCaps(inst._zod.def.checks)) {
-        if (n > max && ch._zod.def.when(payload)) {
-          const start = payload.issues.length;
-          ch._zod.check(payload);
-          payload.issues[start].continue = false;
-          attachSchema(payload.issues, start, inst);
-          return payload;
-        }
-      }
-    }
-    return parse4(payload, ctx);
-  };
-}
-var arraySize = (input2) => Array.isArray(input2) ? input2.length : -1;
-var mapSize = (input2) => input2 instanceof Map ? input2.size : -1;
-var setSize = (input2) => input2 instanceof Set ? input2.size : -1;
 function handleArrayResult(result2, final, index) {
   if (result2.issues.length) {
     final.issues.push(...prefixIssues(index, result2.issues));
@@ -10689,7 +10595,6 @@ var $ZodArray = /* @__PURE__ */ $constructor("$ZodArray", (inst, def) => {
     }
     return payload;
   };
-  capSize(inst, arraySize);
 });
 function handlePropertyResult(result2, final, key, input2, optin, optout) {
   const isPresent = key in input2;
@@ -11646,7 +11551,6 @@ var $ZodMap = /* @__PURE__ */ $constructor("$ZodMap", (inst, def) => {
       return Promise.all(proms).then(() => payload);
     return payload;
   };
-  capSize(inst, mapSize);
 });
 function handleMapResult(keyResult, valueResult, final, key, input2, inst, ctx) {
   if (keyResult.issues.length) {
@@ -11713,7 +11617,6 @@ var $ZodSet = /* @__PURE__ */ $constructor("$ZodSet", (inst, def) => {
       return Promise.all(proms).then(() => payload);
     return payload;
   };
-  capSize(inst, setSize);
 });
 function handleSetResult(result2, final) {
   if (result2.issues.length) {
@@ -21244,15 +21147,9 @@ function generateNullableCheck(doc, ctx, schema3, accessor, buildsValue = true) 
   doc.write(`}`);
   return outputVar;
 }
-function generateSizeGate(doc, schema3, size) {
-  for (const [max, check2] of sizeCaps(schema3._zod.def.checks)) {
-    doc.write(`if (${size} > ${numericOperand(max, check2._zod.def.check)}) return INVALID;`);
-  }
-}
 function generateArrayCheck(doc, ctx, schema3, accessor, buildsValue = true) {
   const def = schema3._zod.def;
   doc.write(`if (!Array.isArray(${accessor})) return INVALID;`);
-  generateSizeGate(doc, schema3, `${accessor}.length`);
   const outputVar = buildsValue ? newVar(ctx) : null;
   const iVar = newVar(ctx);
   const elemVar = newVar(ctx);
@@ -21652,7 +21549,6 @@ function literalPropertyKey(ctx, key) {
 function generateMapCheck(doc, ctx, schema3, accessor) {
   const def = schema3._zod.def;
   doc.write(`if (!(${accessor} instanceof Map)) return INVALID;`);
-  generateSizeGate(doc, schema3, `${accessor}.size`);
   const outputVar = newVar(ctx);
   const kVar = newVar(ctx);
   const valVar = newVar(ctx);
@@ -21669,7 +21565,6 @@ function generateMapCheck(doc, ctx, schema3, accessor) {
 function generateSetCheck(doc, ctx, schema3, accessor) {
   const def = schema3._zod.def;
   doc.write(`if (!(${accessor} instanceof Set)) return INVALID;`);
-  generateSizeGate(doc, schema3, `${accessor}.size`);
   const outputVar = newVar(ctx);
   const valVar = newVar(ctx);
   doc.write(`const ${outputVar} = new Set();`);
@@ -31882,6 +31777,7 @@ var registry_default = {
   sources: [
     "packages/substrate-core/kinds/core.yaml",
     "capabilities/intel/schema/entities.yaml",
+    "capabilities/pa/schema/entities.yaml",
     "capabilities/portfolio/schema/entities.yaml",
     "capabilities/research/schema/entities.yaml",
     "capabilities/sred/schema/entities.yaml",
@@ -32412,6 +32308,51 @@ var registry_default = {
       field_aliases: {},
       derived: false,
       doc: "Feedback register",
+      kind_aliases: [],
+      listed: false
+    },
+    walkthrough: {
+      source: "core",
+      patterns: [
+        "walkthroughs/<id>.yaml"
+      ],
+      format: "yaml",
+      entity: true,
+      common: [
+        "id",
+        "kind",
+        "created",
+        "created_by",
+        "last_modified",
+        "last_modified_by"
+      ],
+      id_from: "filename",
+      required: [
+        "title",
+        "format",
+        "status",
+        "script"
+      ],
+      enums: {
+        format: [
+          "feature",
+          "clip",
+          "flow"
+        ],
+        status: [
+          "draft",
+          "published",
+          "retired"
+        ]
+      },
+      strict_enums: true,
+      append_only: false,
+      append_only_log: false,
+      line_requires_one_of: null,
+      history_by_date: null,
+      field_aliases: {},
+      derived: false,
+      doc: "Walkthrough",
       kind_aliases: [],
       listed: false
     },
@@ -33841,6 +33782,573 @@ var registry_default = {
       doc: null,
       patterns: [
         "state/intel.json"
+      ],
+      format: "json"
+    },
+    "pa-work-order": {
+      source: "capability:pa",
+      capability: "pa",
+      entity: false,
+      common: [],
+      required: [
+        "id",
+        "lane",
+        "kind",
+        "title",
+        "why",
+        "state",
+        "created"
+      ],
+      enums: {
+        lane: [
+          "comms",
+          "docs",
+          "research",
+          "solution",
+          "hygiene",
+          "write-back",
+          "dev"
+        ],
+        state: [
+          "proposed",
+          "preparing",
+          "prepared",
+          "presented",
+          "approved",
+          "edited",
+          "dismissed",
+          "expired",
+          "skipped",
+          "failed",
+          "shipped",
+          "closed",
+          "dispatched",
+          "running",
+          "reported",
+          "waiting"
+        ],
+        verdict: [
+          "approved",
+          "edited",
+          "dismissed",
+          "expired"
+        ],
+        "run.where": [
+          "helper",
+          "session",
+          "schedule",
+          "loop",
+          "workload"
+        ],
+        "workload.status": [
+          "drafted",
+          "dispatched",
+          "in_progress",
+          "reported",
+          "needs_human",
+          "failed",
+          "reconciled"
+        ],
+        "workload.flight": [
+          "asked",
+          "cleared",
+          "refused",
+          "none"
+        ]
+      },
+      strict_enums: false,
+      kind_aliases: [],
+      append_only: false,
+      append_only_log: false,
+      line_requires_one_of: null,
+      history_by_date: null,
+      derived: false,
+      doc: null,
+      patterns: [
+        "pa/work-orders/<id>.yaml"
+      ],
+      format: "yaml",
+      id_from: "filename"
+    },
+    "pa-decision": {
+      source: "capability:pa",
+      capability: "pa",
+      entity: false,
+      common: [],
+      required: [
+        "id",
+        "question",
+        "from",
+        "options",
+        "state",
+        "created"
+      ],
+      enums: {
+        state: [
+          "open",
+          "answered",
+          "withdrawn"
+        ],
+        "from.source": [
+          "reconcile",
+          "watch",
+          "routine",
+          "request",
+          "run"
+        ]
+      },
+      strict_enums: false,
+      kind_aliases: [],
+      append_only: false,
+      append_only_log: false,
+      line_requires_one_of: null,
+      history_by_date: null,
+      derived: false,
+      doc: null,
+      patterns: [
+        "pa/decisions/<id>.yaml"
+      ],
+      format: "yaml",
+      id_from: "filename"
+    },
+    "pa-pattern": {
+      source: "capability:pa",
+      capability: "pa",
+      entity: false,
+      common: [],
+      required: [
+        "key",
+        "rung",
+        "class",
+        "counts"
+      ],
+      enums: {
+        rung: [
+          "noticed",
+          "prepared",
+          "proposed",
+          "supervised",
+          "scheduled",
+          "automatic",
+          "retired"
+        ],
+        class: [
+          "internal-reversible",
+          "internal-consequential",
+          "external",
+          "irreversible"
+        ]
+      },
+      strict_enums: false,
+      kind_aliases: [],
+      append_only: false,
+      append_only_log: false,
+      line_requires_one_of: null,
+      history_by_date: null,
+      derived: false,
+      doc: null,
+      patterns: [
+        "pa/patterns/<id>.yaml"
+      ],
+      format: "yaml",
+      id_from: "none"
+    },
+    "pa-routine": {
+      source: "capability:pa",
+      capability: "pa",
+      entity: false,
+      common: [],
+      required: [
+        "id",
+        "title",
+        "trigger",
+        "work",
+        "class",
+        "enabled"
+      ],
+      enums: {
+        "trigger.type": [
+          "after-meeting",
+          "schedule",
+          "threshold",
+          "watch"
+        ],
+        "trigger.source": [
+          "slack",
+          "repo"
+        ],
+        "trigger.match": [
+          "mentions-and-dms",
+          "thread-replies",
+          "channels",
+          "review-requests",
+          "assigned",
+          "failed-checks",
+          "repos"
+        ],
+        "work.kind (watch)": [
+          "raise",
+          "draft-reply",
+          "file-decision"
+        ],
+        class: [
+          "internal-reversible",
+          "internal-consequential",
+          "external",
+          "irreversible"
+        ]
+      },
+      strict_enums: false,
+      kind_aliases: [],
+      append_only: false,
+      append_only_log: false,
+      line_requires_one_of: null,
+      history_by_date: null,
+      derived: false,
+      doc: null,
+      patterns: [
+        "pa/routines/<slug>.yaml"
+      ],
+      format: "yaml",
+      id_from: "filename"
+    },
+    "pa:pa/work-orders": {
+      source: "capability:pa",
+      capability: "pa",
+      entity: false,
+      common: [],
+      required: [],
+      enums: {},
+      strict_enums: false,
+      kind_aliases: [],
+      append_only: false,
+      append_only_log: false,
+      line_requires_one_of: null,
+      history_by_date: null,
+      derived: false,
+      doc: null,
+      patterns: [
+        "pa/work-orders/**"
+      ],
+      format: "any"
+    },
+    "pa:pa/decisions": {
+      source: "capability:pa",
+      capability: "pa",
+      entity: false,
+      common: [],
+      required: [],
+      enums: {},
+      strict_enums: false,
+      kind_aliases: [],
+      append_only: false,
+      append_only_log: false,
+      line_requires_one_of: null,
+      history_by_date: null,
+      derived: false,
+      doc: null,
+      patterns: [
+        "pa/decisions/**"
+      ],
+      format: "any"
+    },
+    "pa:pa/patterns": {
+      source: "capability:pa",
+      capability: "pa",
+      entity: false,
+      common: [],
+      required: [],
+      enums: {},
+      strict_enums: false,
+      kind_aliases: [],
+      append_only: false,
+      append_only_log: false,
+      line_requires_one_of: null,
+      history_by_date: null,
+      derived: false,
+      doc: null,
+      patterns: [
+        "pa/patterns/**"
+      ],
+      format: "any"
+    },
+    "pa:pa/routines": {
+      source: "capability:pa",
+      capability: "pa",
+      entity: false,
+      common: [],
+      required: [],
+      enums: {},
+      strict_enums: false,
+      kind_aliases: [],
+      append_only: false,
+      append_only_log: false,
+      line_requires_one_of: null,
+      history_by_date: null,
+      derived: false,
+      doc: null,
+      patterns: [
+        "pa/routines/**"
+      ],
+      format: "any"
+    },
+    "pa:pa/briefs": {
+      source: "capability:pa",
+      capability: "pa",
+      entity: false,
+      common: [],
+      required: [],
+      enums: {},
+      strict_enums: false,
+      kind_aliases: [],
+      append_only: false,
+      append_only_log: false,
+      line_requires_one_of: null,
+      history_by_date: null,
+      derived: false,
+      doc: null,
+      patterns: [
+        "pa/briefs/**"
+      ],
+      format: "any"
+    },
+    "pa:pa/weekly": {
+      source: "capability:pa",
+      capability: "pa",
+      entity: false,
+      common: [],
+      required: [],
+      enums: {},
+      strict_enums: false,
+      kind_aliases: [],
+      append_only: false,
+      append_only_log: false,
+      line_requires_one_of: null,
+      history_by_date: null,
+      derived: false,
+      doc: null,
+      patterns: [
+        "pa/weekly/**"
+      ],
+      format: "any"
+    },
+    "pa:pa/themes": {
+      source: "capability:pa",
+      capability: "pa",
+      entity: false,
+      common: [],
+      required: [],
+      enums: {},
+      strict_enums: false,
+      kind_aliases: [],
+      append_only: false,
+      append_only_log: false,
+      line_requires_one_of: null,
+      history_by_date: null,
+      derived: false,
+      doc: null,
+      patterns: [
+        "pa/themes/**"
+      ],
+      format: "any"
+    },
+    "pa:pa/requests": {
+      source: "capability:pa",
+      capability: "pa",
+      entity: false,
+      common: [],
+      required: [],
+      enums: {},
+      strict_enums: false,
+      kind_aliases: [],
+      append_only: false,
+      append_only_log: false,
+      line_requires_one_of: null,
+      history_by_date: null,
+      derived: false,
+      doc: null,
+      patterns: [
+        "pa/requests/**"
+      ],
+      format: "any"
+    },
+    "pa:pa/signals": {
+      source: "capability:pa",
+      capability: "pa",
+      entity: false,
+      common: [],
+      required: [],
+      enums: {},
+      strict_enums: false,
+      kind_aliases: [],
+      append_only: false,
+      append_only_log: false,
+      line_requires_one_of: null,
+      history_by_date: null,
+      derived: false,
+      doc: null,
+      patterns: [
+        "pa/signals/**"
+      ],
+      format: "any"
+    },
+    "pa:pa/horizon": {
+      source: "capability:pa",
+      capability: "pa",
+      entity: false,
+      common: [],
+      required: [],
+      enums: {},
+      strict_enums: false,
+      kind_aliases: [],
+      append_only: false,
+      append_only_log: false,
+      line_requires_one_of: null,
+      history_by_date: null,
+      derived: false,
+      doc: null,
+      patterns: [
+        "pa/horizon/**"
+      ],
+      format: "any"
+    },
+    "pa:pa/housekeeping": {
+      source: "capability:pa",
+      capability: "pa",
+      entity: false,
+      common: [],
+      required: [],
+      enums: {},
+      strict_enums: false,
+      kind_aliases: [],
+      append_only: false,
+      append_only_log: false,
+      line_requires_one_of: null,
+      history_by_date: null,
+      derived: false,
+      doc: null,
+      patterns: [
+        "pa/housekeeping/**"
+      ],
+      format: "any"
+    },
+    "pa:pa/drafts": {
+      source: "capability:pa",
+      capability: "pa",
+      entity: false,
+      common: [],
+      required: [],
+      enums: {},
+      strict_enums: false,
+      kind_aliases: [],
+      append_only: false,
+      append_only_log: false,
+      line_requires_one_of: null,
+      history_by_date: null,
+      derived: false,
+      doc: null,
+      patterns: [
+        "pa/drafts/**"
+      ],
+      format: "any"
+    },
+    "pa:pa/runs": {
+      source: "capability:pa",
+      capability: "pa",
+      entity: false,
+      common: [],
+      required: [],
+      enums: {},
+      strict_enums: false,
+      kind_aliases: [],
+      append_only: false,
+      append_only_log: false,
+      line_requires_one_of: null,
+      history_by_date: null,
+      derived: false,
+      doc: null,
+      patterns: [
+        "pa/runs/**"
+      ],
+      format: "any"
+    },
+    "pa:profile.yaml": {
+      source: "capability:pa",
+      capability: "pa",
+      entity: false,
+      common: [],
+      required: [],
+      enums: {},
+      strict_enums: false,
+      kind_aliases: [],
+      append_only: false,
+      append_only_log: false,
+      line_requires_one_of: null,
+      history_by_date: null,
+      derived: false,
+      doc: null,
+      patterns: [
+        "pa/profile.yaml"
+      ],
+      format: "yaml"
+    },
+    "pa:learner.yaml": {
+      source: "capability:pa",
+      capability: "pa",
+      entity: false,
+      common: [],
+      required: [],
+      enums: {},
+      strict_enums: false,
+      kind_aliases: [],
+      append_only: false,
+      append_only_log: false,
+      line_requires_one_of: null,
+      history_by_date: null,
+      derived: false,
+      doc: null,
+      patterns: [
+        "pa/learner.yaml"
+      ],
+      format: "yaml"
+    },
+    "pa:pages.json": {
+      source: "capability:pa",
+      capability: "pa",
+      entity: false,
+      common: [],
+      required: [],
+      enums: {},
+      strict_enums: false,
+      kind_aliases: [],
+      append_only: false,
+      append_only_log: false,
+      line_requires_one_of: null,
+      history_by_date: null,
+      derived: false,
+      doc: null,
+      patterns: [
+        "pa/pages.json"
+      ],
+      format: "json"
+    },
+    "pa:pa.json": {
+      source: "capability:pa",
+      capability: "pa",
+      entity: false,
+      common: [],
+      required: [],
+      enums: {},
+      strict_enums: false,
+      kind_aliases: [],
+      append_only: false,
+      append_only_log: false,
+      line_requires_one_of: null,
+      history_by_date: null,
+      derived: false,
+      doc: null,
+      patterns: [
+        "state/pa.json"
       ],
       format: "json"
     },
@@ -35460,6 +35968,10 @@ var registry_default = {
       "activity-log"
     ],
     [
+      "pa/work-orders/<id>.yaml",
+      "pa-work-order"
+    ],
+    [
       "reports/weekly/YYYY-WNN.md",
       "weekly-report"
     ],
@@ -35500,6 +36012,10 @@ var registry_default = {
       "outbox-card"
     ],
     [
+      "pa/decisions/<id>.yaml",
+      "pa-decision"
+    ],
+    [
       "reports/baseline/<id>/<slug>",
       "baseline-report"
     ],
@@ -35508,12 +36024,24 @@ var registry_default = {
       "sred:criteria.yaml"
     ],
     [
+      "walkthroughs/<id>.yaml",
+      "walkthrough"
+    ],
+    [
       "decisions/DNN-<slug>.yaml",
       "decision"
     ],
     [
       "intel/agenda.yaml",
       "intel:agenda.yaml"
+    ],
+    [
+      "pa/patterns/<id>.yaml",
+      "pa-pattern"
+    ],
+    [
+      "pa/routines/<slug>.yaml",
+      "pa-routine"
     ],
     [
       "reports/adhoc/<slug>.md",
@@ -35564,6 +36092,14 @@ var registry_default = {
       "lesson"
     ],
     [
+      "pa/learner.yaml",
+      "pa:learner.yaml"
+    ],
+    [
+      "pa/profile.yaml",
+      "pa:profile.yaml"
+    ],
+    [
       "state/sred.json",
       "sred:sred.json"
     ],
@@ -35580,8 +36116,16 @@ var registry_default = {
       "manifest"
     ],
     [
+      "pa/pages.json",
+      "pa:pages.json"
+    ],
+    [
       "risks/RNN-<slug>.yaml",
       "risk"
+    ],
+    [
+      "state/pa.json",
+      "pa:pa.json"
     ],
     [
       "events/<id>.yaml",
@@ -35704,6 +36248,10 @@ var registry_default = {
       "tender:tenders/profiles"
     ],
     [
+      "pa/housekeeping/**",
+      "pa:pa/housekeeping"
+    ],
+    [
       "portfolio/index/**",
       "portfolio:portfolio/index"
     ],
@@ -35730,6 +36278,10 @@ var registry_default = {
     [
       "intel/profiles/**",
       "intel:intel/profiles"
+    ],
+    [
+      "pa/work-orders/**",
+      "pa:pa/work-orders"
     ],
     [
       "research/steps/**",
@@ -35772,8 +36324,24 @@ var registry_default = {
       "intel:intel/claims"
     ],
     [
+      "pa/decisions/**",
+      "pa:pa/decisions"
+    ],
+    [
       "intel/deals/**",
       "intel:intel/deals"
+    ],
+    [
+      "pa/patterns/**",
+      "pa:pa/patterns"
+    ],
+    [
+      "pa/requests/**",
+      "pa:pa/requests"
+    ],
+    [
+      "pa/routines/**",
+      "pa:pa/routines"
     ],
     [
       "wiki/.index/**",
@@ -35786,6 +36354,14 @@ var registry_default = {
     [
       "onboarding/**",
       "content"
+    ],
+    [
+      "pa/horizon/**",
+      "pa:pa/horizon"
+    ],
+    [
+      "pa/signals/**",
+      "pa:pa/signals"
     ],
     [
       "references/**",
@@ -35802,6 +36378,22 @@ var registry_default = {
     [
       "education/**",
       "content"
+    ],
+    [
+      "pa/briefs/**",
+      "pa:pa/briefs"
+    ],
+    [
+      "pa/drafts/**",
+      "pa:pa/drafts"
+    ],
+    [
+      "pa/themes/**",
+      "pa:pa/themes"
+    ],
+    [
+      "pa/weekly/**",
+      "pa:pa/weekly"
     ],
     [
       "workloads/**",
@@ -35822,6 +36414,10 @@ var registry_default = {
     [
       "harvest/**",
       "content"
+    ],
+    [
+      "pa/runs/**",
+      "pa:pa/runs"
     ],
     [
       "reports/**",
@@ -41923,9 +42519,6 @@ var Protocol = class {
       this.setRequestHandler(GetTaskPayloadRequestSchema, async (request, extra) => {
         const handleTaskResult = async () => {
           const taskId = request.params.taskId;
-          if (!await this._taskStore.getTask(taskId, extra.sessionId)) {
-            throw new McpError(ErrorCode.InvalidParams, `Task not found: ${taskId}`);
-          }
           if (this._taskMessageQueue) {
             let queuedMessage;
             while (queuedMessage = await this._taskMessageQueue.dequeue(taskId, extra.sessionId)) {
@@ -41956,12 +42549,12 @@ var Protocol = class {
             throw new McpError(ErrorCode.InvalidParams, `Task not found: ${taskId}`);
           }
           if (!isTerminal(task.status)) {
-            await this._waitForTaskUpdate(taskId, extra.signal, extra.sessionId);
+            await this._waitForTaskUpdate(taskId, extra.signal);
             return await handleTaskResult();
           }
           if (isTerminal(task.status)) {
             const result2 = await this._taskStore.getTaskResult(taskId, extra.sessionId);
-            this._clearTaskQueue(taskId, extra.sessionId);
+            this._clearTaskQueue(taskId);
             return {
               ...result2,
               _meta: {
@@ -41998,7 +42591,7 @@ var Protocol = class {
             throw new McpError(ErrorCode.InvalidParams, `Cannot cancel task in terminal status: ${task.status}`);
           }
           await this._taskStore.updateTaskStatus(request.params.taskId, "cancelled", "Client cancelled task execution.", extra.sessionId);
-          this._clearTaskQueue(request.params.taskId, extra.sessionId);
+          this._clearTaskQueue(request.params.taskId);
           const cancelledTask = await this._taskStore.getTask(request.params.taskId, extra.sessionId);
           if (!cancelledTask) {
             throw new McpError(ErrorCode.InvalidParams, `Task not found after cancellation: ${request.params.taskId}`);
@@ -42126,19 +42719,6 @@ var Protocol = class {
     const handler = this._requestHandlers.get(request.method) ?? this.fallbackRequestHandler;
     const capturedTransport = this._transport;
     const relatedTaskId = request.params?._meta?.[RELATED_TASK_META_KEY]?.taskId;
-    const sessionId = capturedTransport?.sessionId;
-    const store2 = this._taskStore;
-    let relatedTaskFound = true;
-    let relatedTaskLookup;
-    if (relatedTaskId && store2 && this._taskMessageQueue && sessionId !== void 0) {
-      relatedTaskFound = false;
-      relatedTaskLookup = (async () => {
-        if (!await store2.getTask(relatedTaskId, sessionId)) {
-          throw new McpError(ErrorCode.InvalidParams, `Task not found: ${relatedTaskId}`);
-        }
-        relatedTaskFound = true;
-      })();
-    }
     if (handler === void 0) {
       const errorResponse = {
         jsonrpc: "2.0",
@@ -42148,10 +42728,7 @@ var Protocol = class {
           message: "Method not found"
         }
       };
-      if (relatedTaskId && relatedTaskLookup) {
-        const queuedError = { type: "error", message: errorResponse, timestamp: Date.now() };
-        relatedTaskLookup.then(() => this._enqueueTaskMessage(relatedTaskId, queuedError, sessionId), () => capturedTransport?.send(errorResponse)).catch((error62) => this._onerror(new Error(`Failed to send an error response: ${error62}`)));
-      } else if (relatedTaskId && this._taskMessageQueue) {
+      if (relatedTaskId && this._taskMessageQueue) {
         this._enqueueTaskMessage(relatedTaskId, {
           type: "error",
           message: errorResponse,
@@ -42202,10 +42779,7 @@ var Protocol = class {
       closeSSEStream: extra?.closeSSEStream,
       closeStandaloneSSEStream: extra?.closeStandaloneSSEStream
     };
-    (relatedTaskLookup ?? Promise.resolve()).then(() => {
-      if (relatedTaskLookup && abortController.signal.aborted) {
-        throw new McpError(ErrorCode.ConnectionClosed, "Request was cancelled");
-      }
+    Promise.resolve().then(() => {
       if (taskCreationParams) {
         this.assertTaskHandlerCapability(request.method);
       }
@@ -42240,7 +42814,7 @@ var Protocol = class {
           ...error62["data"] !== void 0 && { data: error62["data"] }
         }
       };
-      if (relatedTaskId && this._taskMessageQueue && relatedTaskFound) {
+      if (relatedTaskId && this._taskMessageQueue) {
         await this._enqueueTaskMessage(relatedTaskId, {
           type: "error",
           message: errorResponse,
@@ -42720,7 +43294,7 @@ var Protocol = class {
       throw new Error("Cannot enqueue task message: taskStore and taskMessageQueue are not configured");
     }
     const maxQueueSize = this._options?.maxTaskQueueSize;
-    await this._taskMessageQueue.enqueue(taskId, message, sessionId ?? this._transport?.sessionId, maxQueueSize);
+    await this._taskMessageQueue.enqueue(taskId, message, sessionId, maxQueueSize);
   }
   /**
    * Clears the message queue for a task and rejects any pending request resolvers.
@@ -42749,13 +43323,12 @@ var Protocol = class {
    * Uses polling to check for updates at the task's configured poll interval.
    * @param taskId The task ID to wait for
    * @param signal Abort signal to cancel the wait
-   * @param sessionId Session of the request that waits, passed to the task store
    * @returns Promise that resolves when an update occurs or rejects if aborted
    */
-  async _waitForTaskUpdate(taskId, signal, sessionId) {
+  async _waitForTaskUpdate(taskId, signal) {
     let interval = this._options?.defaultTaskPollInterval ?? 1e3;
     try {
-      const task = await this._taskStore?.getTask(taskId, sessionId);
+      const task = await this._taskStore?.getTask(taskId);
       if (task?.pollInterval) {
         interval = task.pollInterval;
       }
@@ -43634,42 +44207,6 @@ var ExperimentalMcpServerTasks = class {
 };
 
 // services/state-mcp/node_modules/@modelcontextprotocol/sdk/dist/esm/server/mcp.js
-function toolInputElementCount(value, max) {
-  let count = 0;
-  const stack = [value];
-  while (stack.length > 0) {
-    const node2 = stack.pop();
-    if (node2 === null || typeof node2 !== "object")
-      continue;
-    if (Array.isArray(node2)) {
-      for (const child of node2) {
-        if (++count > max)
-          return count;
-        if (child !== null && typeof child === "object")
-          stack.push(child);
-      }
-    } else {
-      for (const key in node2) {
-        if (!Object.prototype.hasOwnProperty.call(node2, key))
-          continue;
-        if (++count > max)
-          return count;
-        const child = node2[key];
-        if (child !== null && typeof child === "object")
-          stack.push(child);
-      }
-    }
-  }
-  return count;
-}
-function resolveMaxToolInputElements(value) {
-  if (value === void 0 || value === Infinity)
-    return void 0;
-  if (typeof value !== "number" || Number.isNaN(value) || value < 1) {
-    throw new RangeError(`maxToolInputElements must be a number of at least 1, or Infinity, got ${String(value)}`);
-  }
-  return value;
-}
 var McpServer = class {
   constructor(serverInfo, options) {
     this._registeredResources = {};
@@ -43681,16 +44218,6 @@ var McpServer = class {
     this._resourceHandlersInitialized = false;
     this._promptHandlersInitialized = false;
     this.server = new Server(serverInfo, options);
-    this._maxToolInputElements = resolveMaxToolInputElements(options?.maxToolInputElements);
-    if (options?.capabilities?.tools) {
-      this.setToolRequestHandlers();
-    }
-    if (options?.capabilities?.resources) {
-      this.setResourceRequestHandlers();
-    }
-    if (options?.capabilities?.prompts) {
-      this.setPromptRequestHandlers();
-    }
   }
   /**
    * Access experimental features.
@@ -43821,15 +44348,12 @@ var McpServer = class {
    * Validates tool input arguments against the tool's input schema.
    */
   async validateToolInput(tool, args, toolName) {
-    if (this._maxToolInputElements !== void 0 && toolInputElementCount(args, this._maxToolInputElements) > this._maxToolInputElements) {
-      throw new McpError(ErrorCode.InvalidParams, `Invalid arguments for tool ${toolName}: arguments contain more than the maximum of ${this._maxToolInputElements} elements`);
-    }
     if (!tool.inputSchema) {
       return void 0;
     }
     const inputObj = normalizeObjectSchema(tool.inputSchema);
     const schemaToParse = inputObj ?? tool.inputSchema;
-    const parseResult = await safeParseAsync3(schemaToParse, args ?? {});
+    const parseResult = await safeParseAsync3(schemaToParse, args);
     if (!parseResult.success) {
       const error62 = "error" in parseResult ? parseResult.error : "Unknown error";
       const errorMessage = getParseErrorMessage(error62);
@@ -44067,7 +44591,7 @@ var McpServer = class {
       }
       if (prompt.argsSchema) {
         const argsObj = normalizeObjectSchema(prompt.argsSchema);
-        const parseResult = await safeParseAsync3(argsObj, request.params.arguments ?? {});
+        const parseResult = await safeParseAsync3(argsObj, request.params.arguments);
         if (!parseResult.success) {
           const error62 = "error" in parseResult ? parseResult.error : "Unknown error";
           const errorMessage = getParseErrorMessage(error62);
@@ -52654,14 +53178,25 @@ var wrap = async (store2, ref, fn) => {
   const dir = await substrateDir(store2, ref);
   const { project: project2, db } = store2.resolve(ref);
   const as_of = await store2.lastRun(db, project2);
-  return { project: ref, as_of, ...await substrateStorage.run(dir, () => fn(dir)) };
+  return { project: ref, as_of, ...await substrateStorage.run(dir, () => fn(dir, { project: project2, db })) };
 };
+async function pathsOf(store2, db, project2, kind) {
+  const rows = await store2.byKind(db, project2, kind), m = /* @__PURE__ */ new Map();
+  for (const e of rows) if (e.data?.id != null && e.data.id !== "") m.set(String(e.data.id), e.path);
+  for (const e of rows) {
+    const name = e.path.split("/").pop();
+    for (const k of [name.replace(/\.[^.]+$/, ""), name]) if (!m.has(k)) m.set(k, e.path);
+  }
+  return m;
+}
+var withPath = (rows, paths) => rows.map((r) => ({ ...r, path: paths.get(String(r.id)) ?? null }));
 var viewGaps = (store2, ref) => wrap(store2, ref, (dir) => ({ gaps: readBlindspots(dir) }));
-var INTEL = { milestones: readMilestoneIntel, risks: readRiskIntel, decisions: readDecisionIntel, lessons: readLessonIntel };
-var viewIntel = (store2, ref, kind) => wrap(store2, ref, (dir) => {
+var INTEL = { milestones: [readMilestoneIntel, "milestone"], risks: [readRiskIntel, "risk"], decisions: [readDecisionIntel, "decision"], lessons: [readLessonIntel, "lesson"] };
+var viewIntel = (store2, ref, kind) => wrap(store2, ref, async (dir, { project: project2, db }) => {
   const f = INTEL[kind];
   if (!f) throw new Error(`kind must be one of ${Object.keys(INTEL).join(", ")}`);
-  return { intel: f(dir) };
+  const intel = f[0](dir);
+  return { intel: { ...intel, items: withPath(intel.items, await pathsOf(store2, db, project2, f[1])) } };
 });
 async function todaySnapshot(store2, ref, as = "all") {
   const dir = await substrateDir(store2, ref);
@@ -52676,7 +53211,10 @@ var viewCosts = (store2, ref) => wrap(store2, ref, (dir) => {
   const entries = readLedger(dir, 500);
   return { costs: aggregate(entries, readRatings(dir)), runs: entries.slice(-120).reverse() };
 });
-var viewTeam = (store2, ref) => wrap(store2, ref, (dir) => ({ team: readTeam(dir) }));
+var viewTeam = (store2, ref) => wrap(store2, ref, async (dir, { project: project2, db }) => {
+  const team = readTeam(dir), paths = await pathsOf(store2, db, project2, "person");
+  return { team: { ...team, groups: team.groups.map((g) => ({ ...g, people: withPath(g.people, paths) })) } };
+});
 var viewWiki = (store2, ref) => wrap(store2, ref, (dir) => {
   const pages = readPages(dir).map((p) => ({ slug: p.slug ?? p.id, title: p.title, tags: p.tags || [], parent: p.parent || null, aliases: p.aliases || [], confidence: p.confidence ?? null, last_modified: p.last_modified ?? null, excerpt: String(p.body || "").replace(/\s+/g, " ").slice(0, 180) }));
   return { pages, health: readHealth(dir, { persist: false }) };
@@ -52725,7 +53263,10 @@ var viewInputs = (store2, ref) => wrap(store2, ref, (dir) => {
   const snap = readInputs(dir);
   return { inputs: snap, inbox: listInbox(), ingested: listIngested().slice(-40).reverse() };
 });
-var viewMeetings = (store2, ref) => wrap(store2, ref, (dir) => ({ meetings: readEvents(dir).sort((a, b) => `${a.date} ${a.time || ""}`.localeCompare(`${b.date} ${b.time || ""}`)) }));
+var viewMeetings = (store2, ref) => wrap(store2, ref, async (dir, { project: project2, db }) => {
+  const meetings = readEvents(dir).sort((a, b) => `${a.date} ${a.time || ""}`.localeCompare(`${b.date} ${b.time || ""}`));
+  return { meetings: withPath(meetings, await pathsOf(store2, db, project2, "event")) };
+});
 var viewAutomation = (store2, ref) => wrap(store2, ref, (dir) => ({ tasks: readTasks(dir), matrix: readMatrixEntries(dir) }));
 var viewOutputs = (store2, ref) => wrap(store2, ref, () => {
   const o = listOutputs();
@@ -52970,7 +53511,12 @@ var RUNNERS = {
   "intel-map": { prefixes: ["manifest.yaml", "state/", "intel/"], cmd: (dir, asOf, out) => [PYTHON, [builder("intel/views/build-intel-map.py"), dir, "--as-of", asOf, "--out", path30.join(out, "x.html"), "--json", path30.join(out, "data.json")]] },
   // research reads its records, its runtime state, the research.* slice of the log and the curator's registry (spec §10)
   research: { prefixes: ["manifest.yaml", "state/", "research/", "logs/activity.ndjson", "documents/index.yaml"], cmd: (dir, asOf, out) => [PYTHON, [builder("research/views/build-research-glance.py"), dir, "--as-of", asOf, "--out", path30.join(out, "x.html"), "--json", path30.join(out, "data.json")]] },
-  tender: { prefixes: ["manifest.yaml", "state/", "tenders/"], cmd: (dir, asOf, out) => [PYTHON, [builder("tender/views/build-tender-glance.py"), dir, "--as-of", asOf, "--out", path30.join(out, "x.html"), "--json", path30.join(out, "data.json")]] }
+  tender: { prefixes: ["manifest.yaml", "state/", "tenders/"], cmd: (dir, asOf, out) => [PYTHON, [builder("tender/views/build-tender-glance.py"), dir, "--as-of", asOf, "--out", path30.join(out, "x.html"), "--json", path30.join(out, "data.json")]] },
+  // pa: the person's own run deposits the brief and the weekly log into their private project; these only draw them
+  pa: { prefixes: ["manifest.yaml", "pa/briefs/latest.json"], cmd: (dir, asOf, out) => [PYTHON, [builder("pa/views/build-pa-myday.py"), dir, "--as-of", asOf, "--out", path30.join(out, "x.html"), "--json", path30.join(out, "data.json")]] },
+  "pa-weekly": { prefixes: ["manifest.yaml", "pa/weekly/", "pa/themes/"], cmd: (dir, asOf, out) => [PYTHON, [builder("pa/views/build-pa-weekly.py"), dir, "--as-of", asOf, "--out", path30.join(out, "x.html"), "--json", path30.join(out, "data.json")]] },
+  "pa-themes": { prefixes: ["manifest.yaml", "pa/themes/"], cmd: (dir, asOf, out) => [PYTHON, [builder("pa/views/build-pa-themes.py"), dir, "--as-of", asOf, "--out", path30.join(out, "x.html"), "--json", path30.join(out, "data.json")]] },
+  "pa-stats": { prefixes: ["manifest.yaml", "state/pa.json", "pa/runs/", "pa/signals/", "pa/work-orders/", "pa/patterns/", "pa/routines/", "pa/weekly/", "pa/themes/", "pa/learner.yaml"], cmd: (dir, asOf, out) => [PYTHON, [builder("pa/views/build-pa-stats.py"), dir, "--as-of", asOf, "--out", path30.join(out, "x.html"), "--json", path30.join(out, "data.json")]] }
 };
 async function materialize(db, project2, prefixes, dir) {
   const re = new RegExp("^(" + prefixes.map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")");
@@ -52996,7 +53542,7 @@ async function capabilityGlance(store2, ref, cap, today = (/* @__PURE__ */ new D
   const { project: project2, db } = store2.resolve(ref);
   const as_of = await store2.lastRun(db, project2);
   const manifest = (await store2.entity(db, project2, "manifest.yaml"))?.data || {};
-  const base = cap.startsWith("intel-") ? "intel" : cap;
+  const base = cap.startsWith("intel-") ? "intel" : cap.startsWith("pa-") ? "pa" : cap;
   if (!enabledCapabilities(manifest).some((c) => c.id === base)) throw new Error(`the ${base} capability is not enabled on ${ref}`);
   const key = `${ref}|${cap}|${as_of}|${today}`;
   const hit = CACHE.get(key);
@@ -53043,13 +53589,14 @@ async function portfolio(store2, db, project2, manifest, today) {
     state: (await store2.entity(db, project2, "state/portfolio.json"))?.data || {}
   });
 }
-var KIND_DIRS = { sred: { "uncertainties": "sred/uncertainties/", "experiments": "sred/experiments/", "advancements": "sred/advancements/" }, intel: { entities: "intel/entities/", signals: "intel/signals/", claims: "intel/claims/", mandates: "intel/mandates/" }, tender: { tenders: "tenders/t-", profiles: "tenders/profiles/" }, portfolio: { members: "portfolio/members/", snapshots: "portfolio/snapshots/", findings: "portfolio/findings/" }, research: { mandates: "research/mandates/", findings: "research/findings/", challenges: "research/challenges/", changes: "research/changes/" } };
-var LABEL = { sred: "SR&ED", intel: "Competitive intelligence", tender: "Tenders", portfolio: "Portfolio", research: "Research" };
+var KIND_DIRS = { sred: { "uncertainties": "sred/uncertainties/", "experiments": "sred/experiments/", "advancements": "sred/advancements/" }, intel: { entities: "intel/entities/", signals: "intel/signals/", claims: "intel/claims/", mandates: "intel/mandates/" }, tender: { tenders: "tenders/t-", profiles: "tenders/profiles/" }, portfolio: { members: "portfolio/members/", snapshots: "portfolio/snapshots/", findings: "portfolio/findings/" }, pa: { prepared: "pa/work-orders/", tasks: "pa/patterns/", routines: "pa/routines/" }, research: { mandates: "research/mandates/", findings: "research/findings/", challenges: "research/challenges/", changes: "research/changes/" } };
+var LABEL = { sred: "SR&ED", intel: "Competitive intelligence", tender: "Tenders", portfolio: "Portfolio", research: "Research", pa: "PA" };
 var ABOUT = {
   sred: "Captures SR&ED evidence as the work happens: uncertainties, experiments, advancements and the evidence log, with the filing window and an advisor handoff checklist.",
   intel: "Keeps a desk of entities, signals, claims and mandates, with freshness from half-lives and a tiered research agenda.",
   tender: "Finds, qualifies and tracks public tenders from harvest to bid or no-bid, with connector health and closing dates.",
   portfolio: "Reads member projects into dated snapshots and answers across them, never writing into a member.",
+  pa: "One person's assistant on their private project: the day ahead, owners needed, drafts waiting for a decision, routines, lessons and the weekly flight log.",
   research: "Questions answered with graded evidence: append-only findings on tier, confidence, epistemic status and independence, attacked by a red team before anything ships."
 };
 async function viewCapabilities(store2, ref) {
@@ -53060,7 +53607,7 @@ async function viewCapabilities(store2, ref) {
   for (const c of enabled) {
     const counts = {};
     for (const [k, prefix] of Object.entries(KIND_DIRS[c.id] || {})) counts[k] = await db.collection("entities").countDocuments({ project: project2, path: { $regex: "^" + prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ".*\\.ya?ml$" } });
-    out.push({ ...c, label: LABEL[c.id] || c.id, about: ABOUT[c.id] || null, counts, glances: c.id === "intel" ? ["intel", "intel-competitive", "intel-battlecards", "intel-map"] : [c.id] });
+    out.push({ ...c, label: LABEL[c.id] || c.id, about: ABOUT[c.id] || null, counts, glances: c.id === "intel" ? ["intel", "intel-competitive", "intel-battlecards", "intel-map"] : c.id === "pa" ? ["pa", "pa-weekly", "pa-themes", "pa-stats"] : [c.id] });
   }
   return { project: ref, as_of: await store2.lastRun(db, project2), capabilities: out, available: Object.keys(LABEL).filter((k) => !enabled.some((c) => c.id === k)).map((k) => ({ id: k, label: LABEL[k], about: ABOUT[k] })) };
 }
@@ -54338,7 +54885,7 @@ function summary(e) {
 }
 var CONTROL_PLANE_TOOLS = /* @__PURE__ */ new Set(["admin_member", "admin_access", "admin_org", "admin_token", "admin_chat", "admin_web", "admin_plan", "admin_claude", "scheduler_admin", "capability_request"]);
 function buildServer(store2, { audit, control, principal: principal2, transfer, registrars = [], readOnly: readOnly2 = false, exportOnly = false, onlyTools = null, surfaces = null, memo: memo2 = null, info = null } = {}) {
-  const server2 = new McpServer({ name: "project-state", version: "5.7.6" ? "5.7.6" : "0.1.0" }, {
+  const server2 = new McpServer({ name: "project-state", version: "5.7.7" ? "5.7.7" : "0.1.0" }, {
     // The local server (the plugin's, over folders on this machine) and the cloud one share every tool but not their
     // rules: until 2026-09-28 the local one sent the cloud's text, telling Claude that only projects whose home is
     // "server" take writes, which is every project the local server does not serve.
@@ -54444,17 +54991,19 @@ function buildServer(store2, { audit, control, principal: principal2, transfer, 
   })));
   server2.registerTool("list_entities", {
     title: "List entities of a kind",
-    description: "List entities of one kind with their key fields. Kinds come from the kind registry: milestone, decision, risk, objective, kpi, person, feedback, lesson, wiki-page, sc-meeting, change-log, change-order, event, outbox-card (draft metadata), content (documents and reports), plus capability kinds such as intel-signal or sred.experiment.",
+    description: 'List entities of one kind (or every file under a path prefix, such as "pa/requests/") with their key fields. Kinds come from the kind registry: milestone, decision, risk, objective, kpi, person, feedback, lesson, wiki-page, sc-meeting, change-log, change-order, event, outbox-card (draft metadata), content (documents and reports), plus capability kinds such as intel-signal or sred.experiment.',
     inputSchema: {
       project: PROJECT2,
-      kind: external_exports.string().describe('Entity kind, e.g. "milestone"'),
+      kind: external_exports.string().optional().describe('Entity kind, e.g. "milestone". Required unless prefix is given'),
+      prefix: external_exports.string().max(200).regex(/^[A-Za-z0-9_.\-/]+$/).optional().describe('Only files whose path starts with this, e.g. "pa/requests/"'),
       status: external_exports.string().optional().describe("Only entities with this status"),
       limit: external_exports.number().int().min(1).max(200).optional().describe("Default 50")
     },
     annotations: READ
-  }, wrap2("list_entities", unlessChanged("list_entities", async ({ project: ref, kind, status, limit }) => {
+  }, wrap2("list_entities", unlessChanged("list_entities", async ({ project: ref, kind, prefix, status, limit }) => {
     const { project: project2, db } = store2.resolve(ref);
-    const rows = await store2.byKind(db, project2, kind, status ? { "data.status": status } : {});
+    if (!kind && !prefix) throw new Error("give a kind, or a path prefix");
+    const rows = prefix ? await db.collection("entities").find({ project: project2, path: { $regex: "^" + prefix.replace(/[.\-/]/g, (c) => "\\" + c) }, ...kind ? { kind } : {}, ...status ? { "data.status": status } : {} }, { projection: { raw: 0 } }).toArray() : await store2.byKind(db, project2, kind, status ? { "data.status": status } : {});
     rows.sort((a, b) => a.path.localeCompare(b.path));
     const n = limit ?? 50;
     return { project: ref, kind, as_of: await store2.lastRun(db, project2), total: rows.length, returned: Math.min(n, rows.length), entities: rows.slice(0, n).map(summary) };
@@ -54627,7 +55176,7 @@ function buildServer(store2, { audit, control, principal: principal2, transfer, 
       }
       return { project: ref, path: p, as_of: await store2.lastRun(db, project2), exists: !!e, last_modified: e?.data?.last_modified ?? null, last_modified_by: e?.data?.last_modified_by ?? null, revisions, events };
     }],
-    ["view_capability", "Capability glance", "A capability's at-a-glance data, computed by the capability's own builder: sred, intel, intel-competitive, intel-battlecards, intel-map, tender, portfolio or research.", { project: PROJECT2, capability: external_exports.enum(["sred", "intel", "intel-competitive", "intel-battlecards", "intel-map", "tender", "portfolio", "research"]), today: TODAY }, ({ project: project2, capability, today }) => capabilityGlance(store2, project2, capability, today)]
+    ["view_capability", "Capability glance", "A capability's at-a-glance data, computed by the capability's own builder: sred, intel, intel-competitive, intel-battlecards, intel-map, tender, portfolio, research, pa (My day), pa-weekly (the weekly flight log), pa-themes (personal themes) or pa-stats (how the PA itself is doing).", { project: PROJECT2, capability: external_exports.enum(["sred", "intel", "intel-competitive", "intel-battlecards", "intel-map", "tender", "portfolio", "research", "pa", "pa-weekly", "pa-themes", "pa-stats"]), today: TODAY }, ({ project: project2, capability, today }) => capabilityGlance(store2, project2, capability, today)]
   ];
   const NOT_REMEMBERED = /* @__PURE__ */ new Set(["view_inputs"]);
   for (const [name, title, description, inputSchema, fn] of more) server2.registerTool(name, { title, description, inputSchema: { ...inputSchema, rev: REV, unless_as_of: UNLESS }, annotations: READ }, wrap2(name, unlessChanged(NOT_REMEMBERED.has(name) ? null : name, fn)));

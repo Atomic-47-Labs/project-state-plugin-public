@@ -1,6 +1,6 @@
 ---
 name: research-retro
-description: "Learn from a finished research mandate — 'run the retro', 'research retrospective', 'what did RES-M-003 teach us'. Records query yield, domain tiers and calibration as data; proposes lessons for a person to keep."
+description: "Learn from a finished research mandate — 'run the retro', 'research retrospective', 'what did RES-M-003 teach us'. Proposes lessons for a person to keep."
 map:
   tier: capability
   stage: generate

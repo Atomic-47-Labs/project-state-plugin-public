@@ -1,6 +1,6 @@
 ---
 name: project-artifacts
-description: "Show a project as a Claude artifact — 'make me a snapshot of the project', 'refresh my snapshot', 'publish the project as an artifact'. Records a read-only page from the local folder; publishes it privately."
+description: "Show a project as a Claude artifact — 'make me a snapshot of the project', 'refresh my snapshot', 'publish the project as an artifact'. Read-only, private."
 map:
   tier: P2
   stage: generate

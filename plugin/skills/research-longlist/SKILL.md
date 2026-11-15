@@ -1,6 +1,6 @@
 ---
 name: research-longlist
-description: "Build and score a longlist — 'longlist providers for RES-M-001', 'score the candidates', 'rank the longlist', 'shortlist the top five', 'exclude RES-L-004'. Every score cites findings; weights must sum to 1.0."
+description: "Build and score a longlist — 'longlist providers for RES-M-001', 'score the candidates', 'shortlist the top five', 'exclude RES-L-004'. Every score cites findings."
 map:
   tier: capability
   stage: keep

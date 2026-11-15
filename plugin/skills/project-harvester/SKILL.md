@@ -1,6 +1,6 @@
 ---
 name: project-harvester
-description: "Harvest project signals from Slack, Gmail, Google Docs, Jira, Confluence, Linear, GitHub or a local clone into the project inbox — 'harvest', 'pull in what happened', 'check Slack and email for the project', 'harvest my email for <project> now'."
+description: "Harvest project signals from Slack, Gmail, Google Docs, Jira, Confluence, Linear, GitHub or a local clone into the inbox — 'harvest', 'pull in what happened', 'harvest my email for <project> now'."
 map:
   tier: P3
   stage: ingest

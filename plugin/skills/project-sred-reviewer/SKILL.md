@@ -1,6 +1,6 @@
 ---
 name: project-sred-reviewer
-description: "Review and strengthen a Canadian SR&ED T661 narrative for audit resistance — 'review the T661', 'is this SR&ED claim defensible', 'critique the narrative'. CRA-reviewer critique and traceability checks."
+description: "Review a Canadian SR&ED T661 narrative for audit resistance — 'review the T661', 'is this SR&ED claim defensible', 'critique the narrative'."
 map:
   tier: capability
   stage: keep

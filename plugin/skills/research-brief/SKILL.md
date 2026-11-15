@@ -1,6 +1,6 @@
 ---
 name: research-brief
-description: "Compose research results — 'draft the report for RES-M-001', 'write an article on funding', 'weekly delta', 'ship the brief'. Studies, topic articles, deltas; refuses below the evidence gate or with a blocking challenge open."
+description: "Compose research results — 'draft the report for RES-M-001', 'write an article on funding', 'weekly delta', 'ship the brief'. Refuses below the evidence gate."
 map:
   tier: capability
   stage: generate

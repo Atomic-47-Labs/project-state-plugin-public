@@ -1,0 +1,24 @@
+# my-day — "what do I do today, in what order?" The mounted Home figure of a PA project.
+view:
+  id: pa-my-day
+  title: "My day"
+  requires: "capability=pa"
+  kind: figure
+  source: "pa/briefs/latest.json + pa/work-orders + pa/patterns"
+  blocks:
+    - id: verdict
+      render: "one sentence, h1, with the most important phrase underlined; from the brief's start item and the busiest collision"
+    - id: flow
+      render: "stepper of 5: Collect · Look ahead · Assign · Review · Improve. Each step: count, severity pill, one line. done = green top border; current = terracotta; a step with work waiting is current"
+    - id: stats
+      render: "compact stat cards, one line high, number left, label and note right, at most 6: meetings today, yours and late, no owner this week, drafts waiting, meetings without prep"
+    - id: today
+      render: "rows in time order: time, title, one sub-line, severity pill (ready · no prep · unreviewed · today)"
+    - id: late
+      render: "rows: days late, title, project, severity pill"
+    - id: next-days
+      render: "one row per working day: meetings, due, no owner; pill clear · watch · at-risk · collision"
+    - id: next
+      render: "callout with the next step and one button"
+  footer: "status bar: collected time, sources with a light each, read-only"
+  table_view: false

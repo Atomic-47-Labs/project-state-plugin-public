@@ -1,0 +1,137 @@
+capability: pa
+label: PA
+description: One person's assistant on their private project — look ahead, assign, review drafts, improve, and the weekly flight log.
+version: 0.4.1
+entities:
+- kind: pa-work-order
+  label: Prepared work
+  dir: pa/work-orders
+  id_field: id
+  title_field: title
+  status_field: state
+  columns:
+  - path: id
+    label: ID
+  - path: lane
+    label: Lane
+  - path: kind
+    label: Kind
+  - path: needed_by
+    label: Needed by
+  - path: verdict
+    label: Your decision
+  - path: artifact.ref
+    label: Where it is
+  board:
+    lanes:
+    - label: To review
+      statuses: [prepared, presented]
+    - label: Sent as written
+      statuses: [approved, shipped]
+    - label: Sent after edits
+      statuses: [edited]
+    - label: Dropped or expired
+      statuses: [dismissed, expired, skipped, failed, closed]
+  workspace:
+    guide: "You are on a PA WORK ORDER — a draft prepared for the person who owns this private project.\n\
+      A) Explain why it exists from its why[] links and what to check from unknowns[].\n\
+      B) Record the person's decision through pa-review (approved, edited with a one-line summary of the kind of change, dismissed).\n\
+      NEVER send, share or forward the artifact yourself. The person sends it; sending is the approval.\n\
+      Follow-ups: \"Open the draft\", \"Change it\", \"Hand to someone\", \"Drop it\".\n"
+- kind: pa-pattern
+  label: Repeated tasks
+  dir: pa/patterns
+  id_field: key
+  title_field: description
+  status_field: rung
+  columns:
+  - path: key
+    label: Task
+  - path: rung
+    label: Stage
+  - path: class
+    label: Class
+  - path: counts.approved
+    label: Unchanged
+  - path: counts.edited
+    label: Edited
+  board:
+    lanes:
+    - label: Noticed
+      statuses: [noticed]
+    - label: Prepared each time
+      statuses: [prepared]
+    - label: Proposed
+      statuses: [proposed]
+    - label: Skill, you approve
+      statuses: [supervised]
+    - label: Scheduled, you approve
+      statuses: [scheduled]
+    - label: Runs itself
+      statuses: [automatic]
+  workspace:
+    guide: "You are on a REPEATED TASK in the PA's ledger. Promotion and demotion follow docs/05:\n\
+      never past scheduled for class external, never past prepared for irreversible, and every step up needs the person's yes.\n\
+      Use pa-learn to promote, hold or demote. Follow-ups: \"Make it a skill\", \"Not yet\", \"Never\", \"Show the evidence\".\n"
+- kind: pa-routine
+  label: Routines
+  dir: pa/routines
+  id_field: id
+  title_field: title
+  status_field: enabled
+  columns:
+  - path: title
+    label: Routine
+  - path: trigger.type
+    label: Trigger
+  - path: class
+    label: Class
+  - path: last_run.outcome
+    label: Last run
+  - path: enabled
+    label: 'On'
+  workspace:
+    guide: "You are on a PA ROUTINE. Explain its trigger in plain words, what its last runs did, and whether\n\
+      its output waits for the person (supervised, scheduled) or is applied (automatic, from the ledger).\n\
+      Use pa-routines to switch it on or off. Follow-ups: \"Turn it off\", \"Show the last runs\", \"Automate something else\".\n"
+enablement:
+  # PA runs on a private project, one per person (docs/PRIVATE-PROJECTS-SPEC.md). Enabling refuses anywhere else.
+  requires_private_project: true
+  defaults:
+    pack: ta-operating
+    tier: A
+    run_at: "05:30"
+    weekly:
+      enabled: false
+  scaffold:
+  - pa/work-orders
+  - pa/patterns
+  - pa/routines
+  - pa/briefs
+  - pa/weekly
+  - pa/signals
+  - pa/themes
+  - pa/requests
+  - pa/horizon
+  - pa/housekeeping
+  - pa/drafts
+  - pa/runs
+reports:
+- id: my-day
+  label: My day
+  latest: pa/briefs/latest.html
+  dated: pa/briefs/{date}.html
+  produced_by: pa-orchestrator
+  default: true
+  sample: samples/my-day.html
+- id: weekly
+  label: Weekly
+  latest: pa/weekly/latest.html
+  dated: pa/weekly/{week}.html
+  produced_by: pa-weekly
+  sample: samples/weekly.html
+overview: '**PA gives one person an assistant on a private project.**
+
+  Each morning it reads the projects they work on, the CRM and their own calendar, ranks
+  the next ten days, asks for owners where nothing has one, prepares drafts, and records
+  what they did with each. Nothing leaves without them. Org admins cannot read this project.'

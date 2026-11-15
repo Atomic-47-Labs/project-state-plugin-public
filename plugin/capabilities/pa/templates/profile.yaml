@@ -1,0 +1,44 @@
+# A PA profile. Copy, fill in with the person, then install it (pa-state skill).
+# Schema: docs/03-spec.md section 2.
+schema_version: "1.0"
+person:
+  id: REQUIRED                 # Project State people id
+  aliases: []                  # other people ids the person goes by in some projects
+  crm_member_id: null
+  name: REQUIRED
+  email: REQUIRED
+  timezone: REQUIRED
+org_domains: []                # attendees outside these count as external
+role:
+  title: ""
+  goals: []
+scope:
+  projects: []                 # - { id: org/project, stance: owner | sponsor | contributor | watcher }
+  crm: { op_types: [], assigned_to_me: true }
+repos: []                      # development work: - { project: org/project, repo: owner/name, path: ~/code/name }
+dev:
+  autopilot: on                # after dispatch, ask cc4ps whether the workload may run unattended; cc4ps still asks you each time
+  flight_minutes: 60           # how long a flight may run, written into the spec's flight block as your standing decision
+tier: A
+lanes:
+  comms:    { enabled: false, nightly_cap: 6 }
+  docs:     { enabled: false, nightly_cap: 2 }
+  research: { enabled: false, nightly_cap: 2 }
+  solution: { enabled: false }
+  hygiene:  { enabled: true, nightly_cap: 5 }
+delivery:
+  surface: artifact            # artifact | email | both
+  ready_by: "06:30"
+  brief_cap: 20
+horizon_days: 10
+budget:
+  daily_usd: 4.00
+voice:
+  notes: ""
+limits:
+  never_draft_to: []
+  never_touch: []
+  external_send: never
+ranking_weights: {}
+weekly:
+  enabled: false
