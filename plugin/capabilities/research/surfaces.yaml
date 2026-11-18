@@ -1,7 +1,7 @@
 capability: research
 label: Research
 description: Question-driven research held natively — mandates (the questions and the contract for answering them), steps, append-only findings graded on tier, confidence, epistemic status and independence, challenges raised before anything ships, longlist candidates and change records. Bounded mandates answer and complete; standing mandates never complete and report what changed.
-version: 0.1.1
+version: 0.1.2
 entities:
 - kind: research-mandate
   label: Mandates

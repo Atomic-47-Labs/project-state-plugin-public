@@ -1323,6 +1323,137 @@ class MirrorTests(unittest.TestCase):
             self.assertEqual((again["fetch"], again["conflicts"], again["upload"]), ([], [], []))
 
 
+class WeekMapTests(unittest.TestCase):
+    """The week map draws only what was recorded: a slot with no record is not run, never filled in."""
+
+    def setUp(self):
+        import weekmap
+        self.weekmap = weekmap
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        import yaml
+        (self.root / "profile.yaml").write_text(yaml.safe_dump(PROFILE))
+        (self.root / "runs").mkdir()
+        # the PA starts on Thursday 12 Nov at 14:18Z (07:18 in Vancouver, which tzdata keeps at UTC-7 from 2026): one run, two hourly checks, one with a job
+        (self.root / "runs" / "2026-11-12.ndjson").write_text("\n".join(json.dumps(x) for x in [
+            {"ts": "2026-11-12T14:18:00Z", "step": "run.start"}, {"ts": "2026-11-12T14:18:05Z", "step": "lookahead", "candidates": 70, "questions": 4},
+            {"ts": "2026-11-12T14:18:10Z", "step": "run.end"}, {"ts": "2026-11-12T15:30:00Z", "step": "lesson", "lesson": "basics.approve-a-draft"},
+            {"ts": "2026-11-12T17:00:00Z", "step": "tick", "jobs": 0}, {"ts": "2026-11-12T18:00:00Z", "step": "tick", "jobs": 1}]) + "\n")
+        (self.root / "routines").mkdir()
+        (self.root / "routines" / "r.yaml").write_text(yaml.safe_dump({"id": "r", "title": "Next steps", "enabled": True, "trigger": {"type": "after-meeting"},
+                                                                          "runs": [{"at": "2026-11-12T18:00:30Z", "outcome": "failed", "note": "no connector"}]}))
+        (self.root / "weekly").mkdir()
+        (self.root / "weekly" / "2026-W46.json").write_text(json.dumps({"week": "2026-W46", "title": "W46", "written": "2026-11-12T07:45:00-08:00",
+            "meetings": [{"day": 0, "start": 9, "end": 10, "thread": "x", "title": "Monday standup"}], "builds": [], "items": [{"lane": "win", "th": "x", "t": "Shipped", "w": "Tue"}]}))
+        (self.root / "themes").mkdir()
+        (self.root / "themes" / "2026-W46.json").write_text(json.dumps({"week": "2026-W46", "themes": [{"key": "thread:x", "name": "Shipping things", "weight": "primary",
+            "trajectory": "new", "evidence": ["i0", "m0"], "so_what": "Keep going."}], "loops": [],
+            "measured": {"units_total": 2, "units": [{"id": "i0", "type": "win", "day": "Tue", "title": "Shipped"}, {"id": "m0", "type": "meeting", "day": 0, "title": "Monday standup"}],
+                         "candidates": [{"key": "thread:x", "units": 2, "share": 1.0, "evidence": ["i0", "m0"]}]}}))
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_slots_before_the_start_are_not_counted_and_records_land_in_local_time(self):
+        import datetime as _dt
+        now = _dt.datetime(2026, 11, 13, 9, 0, tzinfo=_dt.timezone(_dt.timedelta(hours=-7)))   # Fri 09:00 Vancouver
+        d = self.weekmap.compute(self.root, dt.date(2026, 11, 13), now=now)
+        runs = {m["d"]: m for m in d["marks"] if m["layer"] == "run"}
+        self.assertEqual([runs[i]["state"] for i in range(5)], ["before", "before", "before", "ran", "missed"])
+        self.assertAlmostEqual(runs[3]["h"], 7.3, places=1)
+        self.assertIn("70 items", runs[3]["label"])
+        jobs = [m for m in d["marks"] if m["layer"] == "tick" and m["shape"] == "pip" and m.get("job")]
+        self.assertEqual(len(jobs), 1)
+        self.assertTrue(any(m["layer"] == "tick" and m["shape"] == "dot" and m["state"] == "missed" for m in d["marks"]), "a failed routine run shows as not done")
+        self.assertTrue(all(m["state"] in ("ran", "missed", "before", "next", "yours") for m in d["marks"]))
+        sched = {r["title"]: r["pill"] for r in d["resolve"][2]["rows"]}
+        self.assertEqual(sched["Morning runs"], "1 of 2")
+        self.assertIn("since it started on Thu", "".join(d["verdict_parts"]))
+
+    def test_pages_reads_and_the_safety_net_come_from_the_same_records(self):
+        import datetime as _dt
+        now = _dt.datetime(2026, 11, 13, 9, 0, tzinfo=_dt.timezone(_dt.timedelta(hours=-7)))
+        d = self.weekmap.compute(self.root, dt.date(2026, 11, 13), now=now)
+        self.assertEqual([l["id"] for l in d["layers"]], ["you", "work", "pages", "run", "tick", "weekly", "themes", "improve", "reads", "net"])
+        self.assertTrue(all(l["detail"]["title"] for l in d["layers"]))
+        pages = [m for m in d["marks"] if m["layer"] == "pages"]
+        self.assertEqual(sorted(m["label"] for m in pages), ["Flight log", "My day"])   # no themes page: the snapshot has no measured time on file
+        net = {(m["d"], m["label"]): m["state"] for m in d["marks"] if m["layer"] == "net"}
+        self.assertEqual(net[(0, "run?")], "before")
+        self.assertEqual(net[(3, "run on file")], "ran")
+        self.assertEqual(net[(4, "no run · raised")], "missed")
+        self.assertEqual(net[(4, "routine failed · raised")], "missed")
+        self.assertFalse(any(m["layer"] == "reads" for m in d["marks"]), "no intake record, no read mark")
+
+    def test_project_items_land_on_the_day_they_are_due(self):
+        import datetime as _dt
+        (self.root / "horizon").mkdir()
+        item = lambda i, date, **kw: dict({"id": i, "source": "ps-due", "kind": "milestone", "project": "acme/alpha", "title": f"Item {i}", "date": date, "time": None, "score": 50}, **kw)
+        (self.root / "horizon" / "2026-11-12.json").write_text(json.dumps({"candidates": [item("a", "2026-11-12"), item("b", "2026-11-12"), item("old", "2026-10-30"),
+                                                                                           {"id": "m", "kind": "meeting", "date": "2026-11-12", "title": "Standup"}]}))
+        (self.root / "horizon" / "2026-11-13.json").write_text(json.dumps({"candidates": [item("b", "2026-11-12"), item("old", "2026-10-30"), item("c", "2026-11-14")]}))
+        now = _dt.datetime(2026, 11, 13, 9, 30, tzinfo=_dt.timezone(_dt.timedelta(hours=-7)))
+        d = self.weekmap.compute(self.root, dt.date(2026, 11, 13), now=now)
+        work = {m["label"]: m for m in d["marks"] if m["layer"] == "work"}
+        self.assertEqual(work["alpha · Item a"]["state"], "ran", "on Thursday's list, gone from Friday's: settled or moved")
+        self.assertEqual(work["alpha · Item b"]["state"], "missed", "due Thursday and still on Friday's list: late")
+        self.assertEqual(work["alpha · Item b"]["detail"]["pill"], "Late")
+        late = work["alpha · Item b"]["detail"]
+        self.assertEqual((late["late"]["days"], late["due"]), (1, "due Thu 12 Nov · 1 day late"))
+        self.assertEqual([x["t"] for x in late["tags"]], ["late", "milestone", "alpha"])
+        self.assertEqual(work["alpha · Item b"]["group"], "acme/alpha", "items of one project connect on the map")
+        self.assertEqual(work["alpha · Item c"]["state"], "next")
+        self.assertEqual((work["1 late from before"]["d"], work["1 late from before"]["state"]), (0, "missed"))
+        self.assertFalse(any("Standup" in k for k in work), "meetings stay in the You layer")
+        you = {m["label"]: m for m in d["marks"] if m["layer"] == "you"}
+        self.assertEqual(you["09:00 Standup"]["state"], "yours", "a calendar event the run read shows by name")
+        self.assertEqual(you["09:00 Standup"]["d"], 3)
+        self.assertIn("09:00 Monday standup", you, "days before the PA started come from the flight log")
+        self.assertIn("3 due this week · 1 late", next(l["sub"] for l in d["layers"] if l["id"] == "work"))
+
+    def test_a_meeting_carries_its_prep_score_and_what_it_connects_to(self):
+        import datetime as _dt
+        import yaml
+        (self.root / "horizon").mkdir()
+        (self.root / "work-orders").mkdir(exist_ok=True)
+        meet = {"id": "gcal:1", "source": "gcal", "kind": "meeting", "title": "Regina bid / no-bid", "date": "2026-11-13", "time": "11:00", "attendees": 4, "external_attendees": 2,
+                "external": True, "start_at": "2026-11-13T18:00:00Z", "end_at": "2026-11-13T19:00:00Z", "score": 80, "points": [{"label": "On your list", "pts": 40}, {"label": "today", "pts": 25}, {"label": "2 external", "pts": 15}]}
+        bare = dict(meet, id="gcal:2", title="Vendor call", start_at="2026-11-13T21:00:00Z", end_at="2026-11-13T21:30:00Z", time="14:00")
+        task = {"id": "t1", "source": "ps-due", "kind": "milestone", "project": "acme/alpha", "title": "Confirm the Regina reference letter", "date": "2026-11-13", "score": 70, "ref": "milestones/M03-letter.yaml"}
+        (self.root / "horizon" / "2026-11-13.json").write_text(json.dumps({"candidates": [meet, bare, task]}))
+        (self.root / "work-orders" / "WO-012.yaml").write_text(yaml.safe_dump({"id": "WO-012", "lane": "docs", "kind": "meeting-prep", "title": "Prep note: Regina bid / no-bid",
+                                                                              "created": "2026-11-12T18:00:00Z", "state": "presented", "verdict": None}))
+        now = _dt.datetime(2026, 11, 13, 9, 30, tzinfo=_dt.timezone(_dt.timedelta(hours=-7)))
+        d = self.weekmap.compute(self.root, dt.date(2026, 11, 13), now=now)
+        by_key = {m["key"]: m for m in d["marks"] if m.get("key")}
+        self.assertEqual(len(by_key), sum(1 for m in d["marks"] if m.get("key")), "every key is its own")
+        you = {m["label"]: m for m in d["marks"] if m["layer"] == "you"}
+        m = you["11:00 Regina bid / no-bid"]["detail"]
+        self.assertEqual([x["t"] for x in m["tags"]], ["meeting", "outside guests", "1h 00m", "prep ready"])
+        self.assertEqual((m["meter"]["title"], m["meter"]["left"], m["meter"]["right"]), ("Prep: drafted, not yet read", "drafted Thu 12", "meeting 11:00"))
+        self.assertEqual((m["score"], m["reasons"][1]["pts"], m["when"]), (80, 25, "Fri 11:00 to 12:00 · outside guests"))
+        self.assertNotIn("record", m, "the PA's own files open only where they live in the private project")
+        self.assertEqual([by_key[k]["detail"]["title"] for k in m["related"]], ["Confirm the Regina reference letter"], "a name few titles carry connects two layers")
+        no = you["14:00 Vendor call · no prep"]
+        self.assertEqual((no["state"], no["detail"]["act"]["label"], no["detail"]["tags"][-1]), ("missed", "Prepare a prep note", {"t": "no prep", "tone": "bad"}))
+        work = next(x for x in d["marks"] if x["layer"] == "work" and "Regina" in x["label"])
+        self.assertEqual((work["detail"]["score"], work["detail"]["record"]), (70, {"path": "milestones/M03-letter.yaml", "project": "acme/alpha"}))
+        self.assertFalse(any(k.startswith("_") for x in d["marks"] for k in x), "working fields do not leave the engine")
+
+    def test_themes_build_up_through_the_week_from_their_evidence(self):
+        d = self.weekmap.compute(self.root, dt.date(2026, 11, 13))
+        t = d["themes"][0]
+        self.assertEqual(t["cum"], [1, 2, 2, 2, 2, 2, 2])
+        self.assertEqual(t["chips"][0]["type"], "meeting")
+        self.assertEqual(d["resolve"][0]["rows"][0]["sub"], "Keep going.")
+        self.assertTrue(any(m["layer"] == "weekly" and m["state"] == "ran" for m in d["marks"]))
+        self.assertTrue(any(m["layer"] == "improve" and m["label"] == "lesson" for m in d["marks"]))
+
+    def test_an_empty_folder_has_no_week(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(self.weekmap.compute(Path(tmp), dt.date(2026, 11, 13)), {"week": None})
+
+
 class EndToEndTests(unittest.TestCase):
     def test_run(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -70,8 +70,13 @@ memory layer turns that into a place:
 | `intel-claim` | `intel/claims/INT-C-NNN.yaml` | file name (or its prefix before a dash) | id, subject, category, statement, material, epistemic_status, source, retrieved_at, confidence, logged_by, created | append-only: supersede, never edit |
 | `intel-change` | `intel/changes/INT-X-NNN.yaml` | file name (or its prefix before a dash) | id, subject, detected_at, change_type, before, after, significance, detected_by | append-only: supersede, never edit |
 | `intel-winloss` | `intel/winloss/INT-W-NNN.yaml` | file name (or its prefix before a dash) | id, deal_ref, outcome, closed_at, seller_reported_reason, logged_by, created | append-only except `buyer_evidenced_reason`, `claims_generated`, `interviews`, `last_modified` |
+| `intel-theme` | `intel/themes/INT-T-NNN.yaml` | file name (or its prefix before a dash) | id, name, status, version, definition, includes, since |  |
+| `intel-reframe` | `intel/reframes/INT-R-NNN.yaml` | file name (or its prefix before a dash) | id, kind_of_change, status, themes, after, evidence, signal, objections, proposed_by, created | append-only except `status`, `ruling`, `applied`, `last_modified` |
+| `intel-stance` | `intel/stances/INT-P-NNN.yaml` | file name (or its prefix before a dash) | id, theme, theme_version, position, rationale, decided_by, created | append-only: supersede, never edit |
+| `intel-prediction` | `intel/predictions/INT-F-NNN.yaml` | file name (or its prefix before a dash) | id, statement, subject, basis, probability, due, settles_on, made_by, outcome, created | append-only except `outcome`, `resolved`, `last_modified` |
 | `intel:agenda.yaml` | `intel/agenda.yaml` | — | — |  |
 | `intel:watch.yaml` | `intel/watch.yaml` | — | — |  |
+| `intel:ledger` | `intel/themes/ledger.ndjson` | — | — | append-only log |
 | `intel:intel.json` | `state/intel.json` | — | — |  |
 | `pa-work-order` | `pa/work-orders/<id>.yaml` | file name (or its prefix before a dash) | id, lane, kind, title, why, state, created |  |
 | `pa-decision` | `pa/decisions/<id>.yaml` | file name (or its prefix before a dash) | id, question, from, options, state, created |  |

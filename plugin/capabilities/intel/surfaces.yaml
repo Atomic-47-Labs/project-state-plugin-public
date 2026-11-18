@@ -224,6 +224,26 @@ reports:
   latest: intel/reports/map.html
   produced_by: intel-map                # python3 capabilities/intel/views/build-intel-map.py <facility> — every declared map, placed from claims
   sample: samples/map.html
+- id: now
+  label: Now
+  latest: intel/reports/now.html
+  produced_by: intel-brief              # python3 capabilities/intel/views/build-intel-console.py <facility> --tab now — what changed, what it does to us, what needs a person
+- id: market
+  label: Market
+  latest: intel/reports/market.html
+  produced_by: intel-map                # … --tab market — the map with our stance, pressure, forecasts and what is forming; the comparison as a colour grid
+- id: players
+  label: Players
+  latest: intel/reports/players.html
+  produced_by: intel-harvester          # … --tab players — a card per player
+- id: evidence
+  label: Evidence
+  latest: intel/reports/evidence.html
+  produced_by: intel-harvester          # … --tab evidence — what to fix in our own filing, each line with its fix
+- id: landscape
+  label: Landscape
+  latest: intel/reports/landscape.html
+  produced_by: intel-themes             # python3 capabilities/intel/views/build-intel-landscape.py <facility> — themes, who plays where, claims that fit no theme
 - id: at-a-glance
   label: At a glance
   latest: intel/reports/at-a-glance.html

@@ -53,6 +53,22 @@ or named by the user. Oldest first. Empty → "Inbox holds nothing for intel." a
    post-decision email about a closed deal is the buyer's evidenced reason: hand it to
    `/intel-winloss evidence <INT-W-NNN>` (or `record <deal-ref>` when no record exists) rather
    than only logging a signal. The seller's own notes are not buyer evidence.
+5b. **Research promotions** (files named `research-promotion-*.md`, frontmatter `kind: research-promotion`).
+   These are not read for findings: a person already decided, in research, that this crosses. Do what the file
+   says and nothing more.
+   - **A finding** (`finding: RES-F-NNN`): write one `intel-claim` about the entity `entity_hint` resolves to
+     (ask when it resolves to none), with the suggested category, epistemic status and source class, the
+     finding's own evidence as `source.ref` and `source.excerpt`, `source.method: document`, `logged_by:
+     intel-ingest` and `tags: ["research:RES-F-NNN"]`. Log `intel.claim.logged`.
+   - **An entity** (`proposes: entity`, `candidate: RES-L-NNN`): when `matches:` names an entity, update it;
+     otherwise create the `intel-entity` from `name`, `entity_type` and `priority` with `status: watch`, the
+     profile as its summary and key facts, the pages read as `urls`, and `tags: ["research:RES-L-NNN"]`
+     (`intel.entity.added`). This is the one case where ingest creates an entity without asking: the candidate
+     was shortlisted and promoted by a person. Then write one claim per finding under *Findings that cross*,
+     exactly as for a single finding, each about this entity. Never raise the priority above the one proposed.
+   - Report the ids written, so `research-mandate` can record the `became:` edges, and say that
+     `/intel-monitor watch` will now propose the cited pages as sources. Add the entity to
+     `competitive.competitors` only on the operator's word.
 6. **Hand the document on** — it proceeds through the normal pipeline
    (`project-document-curator` registration or `processed/` archival per house inbox
    rules); once registered, add the doc id to each signal's `became:`/citation edge.
@@ -73,5 +89,6 @@ python3 capabilities/intel/views/build-intel-glance.py <facility>/project-state
 
 ## Discipline
 
-One signal per finding · never fabricate · propose entities, never auto-create · signals
+One signal per finding · never fabricate · propose entities, never auto-create (a research promotion of a
+shortlisted candidate is the exception: the person already decided) · signals
 are append-only · everything through `project-state`.

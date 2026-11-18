@@ -39,14 +39,24 @@ directories:
   # ── the Wardley map (1.2.2, docs/INTEL-COMPARE-AND-MAP-SPEC.md §2) ───────────────
   - path: "intel/maps"
     kind: none            # projections — intel-map assembles them through scripts/wardley.py; what is ON a map is declared in the manifest
+  # ── themes and the landscape (1.2.4, docs/INTEL-THEMES-SPEC.md §1–2) ─────────────────
+  - path: "intel/themes"
+    kind: intel-theme     # INT-T-NNN.yaml · ledger.ndjson (which claim belongs where, append-only) · landscape.md (projection)
+  - path: "intel/reframes"
+    kind: intel-reframe   # proposed changes to the themes — written by intel-themes reframe, ruled by a person (§3)
+  - path: "intel/stances"
+    kind: intel-stance    # our recorded position on each theme — append-only, each citing a decision (§4)
+  - path: "intel/predictions"
+    kind: intel-prediction   # dated, falsifiable forecasts about players — scored once a person confirms the outcome (§5)
 
 files:
   - path: "intel/agenda.yaml"
     template: "templates/agenda.yaml"
   - path: "intel/watch.yaml"
     template: "templates/watch.yaml"     # the monitor's watch list: sources per entity, the operator's to edit
+  - path: "intel/themes/ledger.ndjson"   # 1.2.4: one line per assignment of a claim to themes; the latest line for a claim wins; never rewritten
   - path: "state/intel.json"
-    seed: '{"counters":{"entity":0,"signal":0,"mandate":0,"claim":0,"change":0,"winloss":0},"cursors":{},"last_longlist":null,"last_sweep":null,"projections":{},"last_refresh":null,"last_brief":null,"monitor":{"last_run":null,"sources":{}},"last_winloss_analysis":null}'
+    seed: '{"counters":{"entity":0,"signal":0,"mandate":0,"claim":0,"change":0,"winloss":0,"theme":0,"reframe":0,"stance":0,"prediction":0},"cursors":{},"last_longlist":null,"last_sweep":null,"projections":{},"last_refresh":null,"last_brief":null,"monitor":{"last_run":null,"sources":{}},"last_winloss_analysis":null}'
 
 kinds:
   intel-entity:
@@ -88,7 +98,7 @@ kinds:
       category: [positioning, product, feature, pricing, packaging, integration, security, compliance, market, customer, partnership, messaging, go-to-market, objection, win-loss, sales-tactic, product-gap, leadership, funding]
       "source.class": [vendor-primary, regulatory, buyer-direct, third-party-research, press, review-platform, internal-observation, social, inference]
       "source.method": [web-read, document, interview, message, inference, lifted-signal]
-      logged_by: [intel-harvester, intel-deal-coach, intel-ask, intel-monitor, intel-winloss, manual]
+      logged_by: [intel-harvester, intel-deal-coach, intel-ask, intel-monitor, intel-winloss, intel-ingest, manual]   # intel-ingest: only when draining a research promotion
     extensible: [category]  # manifest competitive.categories_extra; consumers tolerate unknown values
     mutable: false         # APPEND-ONLY — supersede, never edit; freshness is DERIVED, never stored
     lineage: true          # became:/cited_by edges; derived_from: INT-S-NNN when lifted from a signal
@@ -114,3 +124,39 @@ kinds:
     mutable: false         # APPEND-ONLY, except the buyer evidence that arrives after the close
     lifecycle_fields: [buyer_evidenced_reason, claims_generated, interviews, last_modified]
     lineage: true          # claims_generated: the win-loss, objection, product-gap and sales-tactic claims it wrote
+  # ── themes (1.2.4, docs/INTEL-THEMES-SPEC.md §1.1) ─────────────────────────────────
+  intel-theme:
+    id_format: "INT-T-NNN"
+    file: "intel/themes/INT-T-NNN.yaml"
+    required: [id, name, status, version, definition, includes, since]
+    enums:
+      status: [proposed, active, merged, retired]
+    mutable: true          # but only intel-themes writes it: `init` (version 1, confirmed by a person) and `rule` (an
+                           # accepted proposal). scripts/themes.py check fails a version with no accepted reframe behind it.
+  intel-reframe:
+    id_format: "INT-R-NNN"
+    file: "intel/reframes/INT-R-NNN.yaml"
+    required: [id, kind_of_change, status, themes, after, evidence, signal, objections, proposed_by, created]
+    enums:
+      kind_of_change: [add, split, merge, redefine, retire]
+      status: [proposed, accepted, rejected, withdrawn]
+    mutable: false         # the proposal is immutable; only the ruling advances — and only a person rules
+    lifecycle_fields: [status, ruling, applied, last_modified]
+  # ── stance (1.2.4, docs/INTEL-THEMES-SPEC.md §4) ────────────────────────────────────
+  intel-stance:
+    id_format: "INT-P-NNN"
+    file: "intel/stances/INT-P-NNN.yaml"
+    required: [id, theme, theme_version, position, rationale, decided_by, created]
+    enums:
+      position: [parity, differentiate, gap, ignore, undecided]
+    mutable: false         # APPEND-ONLY — a change of stance is a new record with supersedes:, citing its own decision
+  # ── predictions (1.2.4, docs/INTEL-THEMES-SPEC.md §5) ───────────────────────────────
+  intel-prediction:
+    id_format: "INT-F-NNN"
+    file: "intel/predictions/INT-F-NNN.yaml"
+    required: [id, statement, subject, basis, probability, due, settles_on, made_by, outcome, created]
+    enums:
+      outcome: [open, held, failed, void]
+      made_by: [intel-predict, manual]
+    mutable: false         # the forecast is immutable; only the outcome advances — proposed by a run, confirmed by a person
+    lifecycle_fields: [outcome, resolved, last_modified]

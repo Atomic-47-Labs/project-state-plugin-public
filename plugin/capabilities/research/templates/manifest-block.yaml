@@ -4,7 +4,7 @@
 capabilities:
   research:
     enabled: true
-    version: "0.1.1"               # plugin version at enable time; validator checks drift
+    version: "0.1.2"               # plugin version at enable time; validator checks drift
     pack: research-default         # bundled default; swappable
     defaults:
       primary_source_min_ratio: 0.5

@@ -1,13 +1,22 @@
 #!/usr/bin/env python3
-"""promote — render a finding as an intel proposal for the house inbox (docs/RESEARCH-CAPABILITY-SPEC.md §6.12).
+"""promote — render a finding, or a shortlisted candidate, as an intel proposal for the house inbox
+(docs/RESEARCH-CAPABILITY-SPEC.md §6.12).
 
     python3 promote.py <facility> RES-F-NNN [--entity INT-E-NNN|"name"] [--as-of YYYY-MM-DD]
+    python3 promote.py <facility> RES-L-NNN [--type competitor] [--as-of YYYY-MM-DD]
 
 Prints templates/intel-proposal.md filled from the finding, and the path it belongs at
 (documents/inbox/research-promotion-<RES-F id>.md). research-mandate promote writes it there through project-state —
 the ONLY write a promotion makes. intel-ingest drains it into an intel claim that cites the finding; the finding then
 gains a became: edge. Refuses (exit 1) when intel is not enabled on the project, when capabilities.research.crossings.
 intel is `off`, or when the finding is superseded, withdrawn or still provisional (only established evidence crosses).
+
+A candidate (RES-L) crosses as a proposed intel ENTITY: who it is, the scores with the findings they cite, the
+established findings that would become its first claims, and the pages those findings read — the sources intel
+could watch. It is refused unless the candidate is `shortlisted`: shortlisting is the person's decision, so
+admitting a player to intel's watch list stays theirs. The path is documents/inbox/research-promotion-<RES-L id>.md,
+and it is still the only write; intel-ingest drains it into the entity and its claims, and the candidate then gains
+a became: edge. Nothing here writes intel's schema.
 """
 from __future__ import annotations
 
@@ -28,11 +37,80 @@ INTEL_CATEGORY = {"pricing": "pricing", "offering": "product", "technology": "pr
 INTEL_CLASS = {"primary": "vendor-primary", "secondary": "press", "tertiary": "third-party-research", "speculative": "inference"}
 
 
+def priority(total, top=3.0) -> str:
+    """The score band → intel priority. Never P0: what decides strategy is a person's call."""
+    try:
+        share = float(total) / top
+    except (TypeError, ValueError):
+        return "P3"
+    return "P1" if share >= 0.8 else "P2" if share >= 0.5 else "P3"
+
+
+def candidate(fx, cid, etype, intel) -> int:
+    c = next((x for x in fx.candidates if x.get("id") == cid), None)
+    types = intel.get("entity_types") or ["vendor", "competitor", "regulator", "partner", "infrastructure", "adjacent", "self"]
+    why = None
+    if not c:
+        why = f"no candidate {cid}"
+    elif c.get("became"):
+        why = f"{cid} has already crossed into intel ({c.get('became')})"
+    elif c.get("status") != "shortlisted":
+        why = f"{cid} is {c.get('status')} — only a shortlisted candidate crosses into intel; shortlisting is the person's decision"
+    elif etype not in types or etype == "self":
+        why = f"type {etype!r} is not one intel tracks here ({', '.join(x for x in types if x != 'self')})"
+    if why:
+        print(f"promote: refused — {why}", file=sys.stderr)
+        return 1
+    names = {str(n).strip().lower() for n in [c.get("name")] + list(c.get("aliases") or []) if n}
+    match = None
+    edir = fx.fac / "intel" / "entities"
+    if edir.is_dir():
+        import yaml
+        for f in sorted(edir.glob("INT-E-*.yaml")):
+            e = yaml.safe_load(f.read_text(encoding="utf-8")) or {}
+            if str(e.get("name") or "").strip().lower() in names:
+                match = e.get("id")
+                break
+    scores = c.get("scores") or []
+    cited = list(dict.fromkeys(i for s in scores for i in s.get("finding_ids") or []))
+    cross, held = [], []
+    for i in cited:
+        f = fx.by_id.get(i)
+        if f and f.get("status") == "established" and not fx.superseded(f):
+            cross.append(f)
+        else:
+            held.append((i, "missing" if not f else "superseded" if fx.superseded(f) else str(f.get("status"))))
+    urls = list(dict.fromkeys(str(e.get("ref")) for f in cross for e in f.get("evidence") or [] if isinstance(e, dict) and str(e.get("ref") or "").startswith("http")))
+    prof = c.get("profile") or {}
+    profile = "\n".join(f"- {k}: {v}" for k, v in prof.items() if v not in (None, "", [])) or "- (no profile recorded)"
+    srows = "\n".join(f"| {s.get('criterion')} | {s.get('score')} | {' '.join(str(s.get('justification') or '').split()) or '—'} | {', '.join(s.get('finding_ids') or []) or '—'} |" for s in scores) or "| — | — | not scored | — |"
+    frows = []
+    for f in cross:
+        ev = "; ".join(f"\"{e.get('excerpt') or ''}\" — {e.get('ref')} (source date {e.get('source_date') or '?'})" for e in f.get("evidence") or [] if isinstance(e, dict))
+        frows.append(f"- **{f['id']}** — {f['claim']}\n  - evidence: {ev}\n  - suggested intel claim: category {INTEL_CATEGORY.get(str(f.get('category')), 'market')} · epistemic status {f.get('epistemic_status')}"
+                     f" · source class {INTEL_CLASS.get(str(f.get('source_tier')), 'inference')} · confidence {f.get('confidence')}")
+    tpl = (CAP / "templates" / "intel-entity-proposal.md").read_text(encoding="utf-8")
+    body = tpl.split("-->", 1)[1].lstrip("\n")
+    pr = priority(c.get("total"))
+    front = (f"---\nkind: research-promotion\ntarget: intel\nproposes: entity\nproposed_by: research-mandate\ncandidate: {c['id']}\nmandate: {c.get('mandate_id')}\n"
+             f"name: \"{c.get('name')}\"\nentity_type: {etype}\npriority: {pr}\nmatches: {match or '~'}\nfindings: [{', '.join(f['id'] for f in cross)}]\nproposed_at: {fx.today}\n---\n\n")
+    body = (body.replace("<name>", str(c.get("name"))).replace("<aliases>", ", ".join(c.get("aliases") or []) or "none").replace("<type>", etype).replace("<priority>", pr)
+            .replace("<total>", str(c.get("total") if c.get("total") is not None else "not scored")).replace("<match>", f"matches {match}: intel updates that entity instead of creating one" if match else "no entity of this name is on file: intel creates one")
+            .replace("<profile>", profile).replace("<scores>", srows).replace("<findings>", "\n".join(frows) or "- none: no established finding is cited by its scores, so the entity arrives with no claim")
+            .replace("<held>", "\n".join(f"- {i} ({s}) stays in research" for i, s in held) or "- none")
+            .replace("<urls>", "\n".join(f"- {u}" for u in urls) or "- none")
+            .replace("<RES-L id>", c["id"]).replace("<RES-M id>", str(c.get("mandate_id"))))
+    print(f"# → documents/inbox/research-promotion-{c['id']}.md", file=sys.stderr)
+    print(front + body, end="")
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("facility")
     ap.add_argument("finding")
     ap.add_argument("--entity", default=None)
+    ap.add_argument("--type", default="competitor", help="for a candidate: the intel entity type it would become")
     ap.add_argument("--as-of")
     a = ap.parse_args(argv)
     fac = Path(a.facility)
@@ -44,6 +122,8 @@ def main(argv=None) -> int:
         why = "intel is not enabled on this project — a promotion has nowhere to land"
     elif str((fx.cap.get("crossings") or {}).get("intel", "auto")) == "off":
         why = "capabilities.research.crossings.intel is off"
+    if not why and a.finding.startswith("RES-L-"):
+        return candidate(fx, a.finding, a.type, intel)
     f = fx.by_id.get(a.finding)
     if not f:
         why = why or f"no finding {a.finding}"

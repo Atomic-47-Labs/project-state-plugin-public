@@ -94,6 +94,9 @@ def score(sig: dict, today: dt.date, weights: Optional[dict] = None) -> tuple[in
     reasons: list[str] = []
     from_ps = sig.get("ps_score") is not None
     s = int(sig["ps_score"]) if from_ps else 40
+    # the points behind each reason, kept on the item (sig["points"]) so a detail panel can show why it ranks where it does
+    pts: list[dict] = [{"label": "Ranked in its own project" + (": " + ", ".join(str(r) for r in sig.get("ps_reasons") or []) if sig.get("ps_reasons") else ""), "pts": s}
+                       if from_ps else {"label": "On your list", "pts": s}]
     if from_ps:
         reasons += [str(r) for r in sig.get("ps_reasons") or []]
 
@@ -106,34 +109,44 @@ def score(sig: dict, today: dt.date, weights: Optional[dict] = None) -> tuple[in
         if days <= 0:
             s += w["due_today"]
             reasons.append("today" if meeting and days == 0 else ("overdue" if days < 0 else "due today"))
+            pts.append({"label": reasons[-1], "pts": w["due_today"]})
         elif days <= 3:
             s += w["due_3d"]
             reasons.append(("tomorrow" if days == 1 else f"in {days}d") if meeting else f"due in {days}d")
+            pts.append({"label": reasons[-1], "pts": w["due_3d"]})
 
     if sig.get("external"):
         s += w["external"]
         reasons.append(f"{sig.get('external_attendees')} external")
+        pts.append({"label": reasons[-1], "pts": w["external"]})
     elif str(sig.get("audience") or "").lower().startswith("customer"):
         s += w["external"]
         reasons.append("goes to a customer")
+        pts.append({"label": reasons[-1], "pts": w["external"]})
     if sig["kind"] == "decision":
         s += w["blocks"]
         reasons.append("decision others wait on")
+        pts.append({"label": reasons[-1], "pts": w["blocks"]})
     if sig.get("stage") in LIVE_STAGES:
         s += w["live_deal"]
         reasons.append(f"deal at {sig['stage'].lower()}")
+        pts.append({"label": reasons[-1], "pts": w["live_deal"]})
     aud = str(sig.get("audience") or "").lower()
     if FUNDING_TYPES & set(sig.get("op_types") or []) or "sponsor" in aud or "funder" in aud or "ised" in str(sig.get("id")).lower():
         s += w["funding"]
         reasons.append("funding obligation")
+        pts.append({"label": reasons[-1], "pts": w["funding"]})
     # From work-state's det_prep: an upcoming meeting with outsiders and nothing prepared.
     if sig["kind"] == "meeting" and sig.get("external") and d is not None and 0 <= (d - today).days <= 2:
         s += w["meeting_no_prep"]
         reasons.append("no prep yet")
+        pts.append({"label": reasons[-1], "pts": w["meeting_no_prep"]})
     upd = parse_date(sig.get("updated"))
     if upd is not None and (today - upd).days >= 30:
         s += w["stale"]
         reasons.append(f"untouched {(today - upd).days}d")
+        pts.append({"label": reasons[-1], "pts": w["stale"]})
+    sig["points"] = pts
     return min(s, 100), reasons
 
 

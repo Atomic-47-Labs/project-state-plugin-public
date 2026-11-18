@@ -1,7 +1,7 @@
 plugin:
   id: "research"
   name: "Research — question-driven, evidence-graded research"
-  version: "0.1.1"
+  version: "0.1.2"
   # one sentence for a buyer (Admin → Capabilities; admin_capability returns it as `pitch`)
   pitch: "Answer a strategic question with graded evidence, and get told when the answer goes stale."
   type: capability
@@ -45,7 +45,7 @@ payload:
   schema: "schema/"
   skills: "skills/"
   agents: "agents/"              # placed into the plugin's agents/ (the loader reads subagents there)
-  templates: "templates/"        # manifest-block · agenda · entities/{M,S,F,C,L,X} · sections · article · delta-brief · intel-proposal
+  templates: "templates/"        # manifest-block · agenda · entities/{M,S,F,C,L,X} · sections · article · delta-brief · intel-proposal · intel-entity-proposal
   validator: "validator/validate-research.md"   # composes validator/scripts/check.py — the checks are executable (spec §7)
   scripts: "scripts/"            # redteam · walk · merge · render · learn · promote · migrate_research_state
   views: "views/"                # _research.py (the shared model) · build-research-{glance,evidence,timeline,library,delta}.py

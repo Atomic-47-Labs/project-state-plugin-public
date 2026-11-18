@@ -349,7 +349,7 @@ def write(p: dict, actor: str) -> int:
     if not p["block_present"]:
         mf = dst / "manifest.yaml"
         t = mf.read_text(encoding="utf-8")
-        blk = ('  research:\n    enabled: true\n    version: "0.1.1"\n    pack: research-default\n'
+        blk = ('  research:\n    enabled: true\n    version: "0.1.2"\n    pack: research-default\n'
                f'    # migrated from a standalone .research-state facility on {p["today"]} (capabilities/research/scripts/migrate_research_state.py);\n'
                '    # defaults, half_lives_days, walk, learning and crossings take the capability defaults (templates/manifest-block.yaml).\n')
         if re.search(r"^capabilities:\s*$", t, re.M):

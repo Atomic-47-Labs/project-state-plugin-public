@@ -25,6 +25,12 @@ material_changes: 0            # 0 is an honest brief: "nothing material changed
 ## Recommended actions
 - **<team>:** …
 
+## By theme
+- **<theme>** — <player>: <from> → <to> [INT-C-NNN] *(inferred)*
+
+## What this does to our stance
+- **<theme>** — <position> since YYYY-MM-DD (INT-P-NNN): <why a review is due> (INT-X-NNN) [INT-C-NNN]
+
 ## What we are watching next
 - …
 

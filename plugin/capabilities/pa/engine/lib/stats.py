@@ -51,7 +51,7 @@ class Files:
         return sorted(d.glob(pattern)) if d.is_dir() else []
 
 
-KEEP = ("run.start", "run.end", "lookahead", "intake", "intake.reused")
+KEEP = ("run.start", "run.end", "lookahead", "intake", "intake.reused", "tick", "lesson")   # tick and lesson: the week map
 
 
 def write_run_summary(root: Path) -> Path:
@@ -66,7 +66,7 @@ def write_run_summary(root: Path) -> Path:
             except ValueError:
                 continue
             if x.get("step") in KEEP:
-                keep.append({k: v for k, v in x.items() if k in ("ts", "step", "candidates", "questions", "signals", "errors")})
+                keep.append({k: v for k, v in x.items() if k in ("ts", "step", "candidates", "questions", "signals", "errors", "jobs", "lesson")})
         out[p.stem] = keep
     f = root / "runs" / "summary.json"
     f.parent.mkdir(parents=True, exist_ok=True)

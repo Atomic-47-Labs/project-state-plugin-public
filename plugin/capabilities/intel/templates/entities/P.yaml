@@ -1,0 +1,18 @@
+# intel-stance template — where we stand on one theme (docs/INTEL-THEMES-SPEC.md §4.1).
+# APPEND-ONLY: a change of stance is a new record with `supersedes:`. One current stance per active theme.
+# Assembled by `scripts/themes.py stance` from the person's decision; never written on the skill's own reading.
+# Review due is DERIVED (a material change in the theme, a newer theme version, a mismatch with the landscape)
+# and never stored; it never changes the stance.
+id: INT-P-NNN
+theme: INT-T-NNN
+theme_version: 1                    # the version of the theme this stance was taken on
+position: differentiate             # parity | differentiate | gap | ignore | undecided
+rationale: >
+  Two or three sentences a seller or a board member could repeat.
+offerings: []                       # competitive.offerings ids this stance rests on
+evidence: []                        # claims about us and about the players
+closes_with: ~                      # for `gap`: the milestone or objective that closes it, or `none` — a gap we choose to live with
+decision: YYYY-MM-DD-<slug>         # the decision record under decisions/ — required unless position is undecided
+decided_by: "…"                     # the person
+supersedes: ~                       # the stance this replaces
+created: YYYY-MM-DD

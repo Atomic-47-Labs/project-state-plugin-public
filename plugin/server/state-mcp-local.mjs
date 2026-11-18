@@ -33327,6 +33327,7 @@ var registry_default = {
           "intel-ask",
           "intel-monitor",
           "intel-winloss",
+          "intel-ingest",
           "manual"
         ]
       },
@@ -33422,6 +33423,179 @@ var registry_default = {
         "buyer_evidenced_reason",
         "claims_generated",
         "interviews",
+        "last_modified"
+      ]
+    },
+    "intel-theme": {
+      source: "capability:intel",
+      capability: "intel",
+      entity: false,
+      common: [],
+      required: [
+        "id",
+        "name",
+        "status",
+        "version",
+        "definition",
+        "includes",
+        "since"
+      ],
+      enums: {
+        status: [
+          "proposed",
+          "active",
+          "merged",
+          "retired"
+        ]
+      },
+      strict_enums: false,
+      kind_aliases: [],
+      append_only: false,
+      append_only_log: false,
+      line_requires_one_of: null,
+      history_by_date: null,
+      derived: false,
+      doc: null,
+      patterns: [
+        "intel/themes/INT-T-NNN.yaml"
+      ],
+      format: "yaml",
+      id_from: "filename"
+    },
+    "intel-reframe": {
+      source: "capability:intel",
+      capability: "intel",
+      entity: false,
+      common: [],
+      required: [
+        "id",
+        "kind_of_change",
+        "status",
+        "themes",
+        "after",
+        "evidence",
+        "signal",
+        "objections",
+        "proposed_by",
+        "created"
+      ],
+      enums: {
+        kind_of_change: [
+          "add",
+          "split",
+          "merge",
+          "redefine",
+          "retire"
+        ],
+        status: [
+          "proposed",
+          "accepted",
+          "rejected",
+          "withdrawn"
+        ]
+      },
+      strict_enums: false,
+      kind_aliases: [],
+      append_only: true,
+      append_only_log: false,
+      line_requires_one_of: null,
+      history_by_date: null,
+      derived: false,
+      doc: null,
+      patterns: [
+        "intel/reframes/INT-R-NNN.yaml"
+      ],
+      format: "yaml",
+      id_from: "filename",
+      lifecycle_fields: [
+        "status",
+        "ruling",
+        "applied",
+        "last_modified"
+      ]
+    },
+    "intel-stance": {
+      source: "capability:intel",
+      capability: "intel",
+      entity: false,
+      common: [],
+      required: [
+        "id",
+        "theme",
+        "theme_version",
+        "position",
+        "rationale",
+        "decided_by",
+        "created"
+      ],
+      enums: {
+        position: [
+          "parity",
+          "differentiate",
+          "gap",
+          "ignore",
+          "undecided"
+        ]
+      },
+      strict_enums: false,
+      kind_aliases: [],
+      append_only: true,
+      append_only_log: false,
+      line_requires_one_of: null,
+      history_by_date: null,
+      derived: false,
+      doc: null,
+      patterns: [
+        "intel/stances/INT-P-NNN.yaml"
+      ],
+      format: "yaml",
+      id_from: "filename"
+    },
+    "intel-prediction": {
+      source: "capability:intel",
+      capability: "intel",
+      entity: false,
+      common: [],
+      required: [
+        "id",
+        "statement",
+        "subject",
+        "basis",
+        "probability",
+        "due",
+        "settles_on",
+        "made_by",
+        "outcome",
+        "created"
+      ],
+      enums: {
+        outcome: [
+          "open",
+          "held",
+          "failed",
+          "void"
+        ],
+        made_by: [
+          "intel-predict",
+          "manual"
+        ]
+      },
+      strict_enums: false,
+      kind_aliases: [],
+      append_only: true,
+      append_only_log: false,
+      line_requires_one_of: null,
+      history_by_date: null,
+      derived: false,
+      doc: null,
+      patterns: [
+        "intel/predictions/INT-F-NNN.yaml"
+      ],
+      format: "yaml",
+      id_from: "filename",
+      lifecycle_fields: [
+        "outcome",
+        "resolved",
         "last_modified"
       ]
     },
@@ -33725,6 +33899,86 @@ var registry_default = {
       ],
       format: "any"
     },
+    "intel:intel/themes": {
+      source: "capability:intel",
+      capability: "intel",
+      entity: false,
+      common: [],
+      required: [],
+      enums: {},
+      strict_enums: false,
+      kind_aliases: [],
+      append_only: false,
+      append_only_log: false,
+      line_requires_one_of: null,
+      history_by_date: null,
+      derived: false,
+      doc: null,
+      patterns: [
+        "intel/themes/**"
+      ],
+      format: "any"
+    },
+    "intel:intel/reframes": {
+      source: "capability:intel",
+      capability: "intel",
+      entity: false,
+      common: [],
+      required: [],
+      enums: {},
+      strict_enums: false,
+      kind_aliases: [],
+      append_only: false,
+      append_only_log: false,
+      line_requires_one_of: null,
+      history_by_date: null,
+      derived: false,
+      doc: null,
+      patterns: [
+        "intel/reframes/**"
+      ],
+      format: "any"
+    },
+    "intel:intel/stances": {
+      source: "capability:intel",
+      capability: "intel",
+      entity: false,
+      common: [],
+      required: [],
+      enums: {},
+      strict_enums: false,
+      kind_aliases: [],
+      append_only: false,
+      append_only_log: false,
+      line_requires_one_of: null,
+      history_by_date: null,
+      derived: false,
+      doc: null,
+      patterns: [
+        "intel/stances/**"
+      ],
+      format: "any"
+    },
+    "intel:intel/predictions": {
+      source: "capability:intel",
+      capability: "intel",
+      entity: false,
+      common: [],
+      required: [],
+      enums: {},
+      strict_enums: false,
+      kind_aliases: [],
+      append_only: false,
+      append_only_log: false,
+      line_requires_one_of: null,
+      history_by_date: null,
+      derived: false,
+      doc: null,
+      patterns: [
+        "intel/predictions/**"
+      ],
+      format: "any"
+    },
     "intel:agenda.yaml": {
       source: "capability:intel",
       capability: "intel",
@@ -33764,6 +34018,26 @@ var registry_default = {
         "intel/watch.yaml"
       ],
       format: "yaml"
+    },
+    "intel:ledger": {
+      source: "capability:intel",
+      capability: "intel",
+      entity: false,
+      common: [],
+      required: [],
+      enums: {},
+      strict_enums: false,
+      kind_aliases: [],
+      append_only: false,
+      append_only_log: true,
+      line_requires_one_of: null,
+      history_by_date: null,
+      derived: false,
+      doc: null,
+      patterns: [
+        "intel/themes/ledger.ndjson"
+      ],
+      format: "ndjson"
     },
     "intel:intel.json": {
       source: "capability:intel",
@@ -35804,6 +36078,10 @@ var registry_default = {
       "sred.cost_tracking"
     ],
     [
+      "intel/predictions/INT-F-NNN.yaml",
+      "intel-prediction"
+    ],
+    [
       "portfolio/findings/PF-F-NNN.yaml",
       "portfolio-finding"
     ],
@@ -35860,6 +36138,14 @@ var registry_default = {
       "intel-mandate"
     ],
     [
+      "intel/reframes/INT-R-NNN.yaml",
+      "intel-reframe"
+    ],
+    [
+      "intel/themes/ledger.ndjson",
+      "intel:ledger"
+    ],
+    [
       "portfolio/snapshots/<member-slug>/<YYYY-MM-DD>.yaml",
       "portfolio-snapshot"
     ],
@@ -35884,6 +36170,10 @@ var registry_default = {
       "intel-signal"
     ],
     [
+      "intel/stances/INT-P-NNN.yaml",
+      "intel-stance"
+    ],
+    [
       "intel/winloss/INT-W-NNN.yaml",
       "intel-winloss"
     ],
@@ -35894,6 +36184,10 @@ var registry_default = {
     [
       "intel/claims/INT-C-NNN.yaml",
       "intel-claim"
+    ],
+    [
+      "intel/themes/INT-T-NNN.yaml",
+      "intel-theme"
     ],
     [
       "sred/evidence-log.ndjson",
@@ -36200,6 +36494,10 @@ var registry_default = {
       "intel:intel/battlecards"
     ],
     [
+      "intel/predictions/**",
+      "intel:intel/predictions"
+    ],
+    [
       "portfolio/answers/**",
       "portfolio:portfolio/answers"
     ],
@@ -36280,6 +36578,10 @@ var registry_default = {
       "intel:intel/profiles"
     ],
     [
+      "intel/reframes/**",
+      "intel:intel/reframes"
+    ],
+    [
       "pa/work-orders/**",
       "pa:pa/work-orders"
     ],
@@ -36312,6 +36614,10 @@ var registry_default = {
       "intel:intel/signals"
     ],
     [
+      "intel/stances/**",
+      "intel:intel/stances"
+    ],
+    [
       "intel/winloss/**",
       "intel:intel/winloss"
     ],
@@ -36322,6 +36628,10 @@ var registry_default = {
     [
       "intel/claims/**",
       "intel:intel/claims"
+    ],
+    [
+      "intel/themes/**",
+      "intel:intel/themes"
     ],
     [
       "pa/decisions/**",
@@ -53509,6 +53819,13 @@ var RUNNERS = {
   // intel 1.2.2: every battlecard drawn with its evidence ledger, and the Wardley maps (docs/INTEL-COMPARE-AND-MAP-SPEC.md)
   "intel-battlecards": { prefixes: ["manifest.yaml", "state/", "intel/"], cmd: (dir, asOf, out) => [PYTHON, [builder("intel/views/build-intel-battlecards.py"), dir, "--as-of", asOf, "--out", path30.join(out, "x.html"), "--json", path30.join(out, "data.json")]] },
   "intel-map": { prefixes: ["manifest.yaml", "state/", "intel/"], cmd: (dir, asOf, out) => [PYTHON, [builder("intel/views/build-intel-map.py"), dir, "--as-of", asOf, "--out", path30.join(out, "x.html"), "--json", path30.join(out, "data.json")]] },
+  // intel 1.2.4: themes, who plays where, our stance, proposed changes to the themes, forecasts (docs/INTEL-THEMES-SPEC.md)
+  "intel-landscape": { prefixes: ["manifest.yaml", "state/", "intel/"], cmd: (dir, asOf, out) => [PYTHON, [builder("intel/views/build-intel-landscape.py"), dir, "--as-of", asOf, "--out", path30.join(out, "x.html"), "--json", path30.join(out, "data.json")]] },
+  // intel 1.2.4: the four screens, one question each (docs/INTEL-CI-SPEC.md §18) — one builder, a tab each
+  "intel-now": { prefixes: ["manifest.yaml", "state/", "intel/", "research/candidates/"], cmd: (dir, asOf, out) => [PYTHON, [builder("intel/views/build-intel-console.py"), dir, "--tab", "now", "--as-of", asOf, "--out", path30.join(out, "x.html"), "--json", path30.join(out, "data.json")]] },
+  "intel-market": { prefixes: ["manifest.yaml", "state/", "intel/", "research/candidates/"], cmd: (dir, asOf, out) => [PYTHON, [builder("intel/views/build-intel-console.py"), dir, "--tab", "market", "--as-of", asOf, "--out", path30.join(out, "x.html"), "--json", path30.join(out, "data.json")]] },
+  "intel-players": { prefixes: ["manifest.yaml", "state/", "intel/", "research/candidates/"], cmd: (dir, asOf, out) => [PYTHON, [builder("intel/views/build-intel-console.py"), dir, "--tab", "players", "--as-of", asOf, "--out", path30.join(out, "x.html"), "--json", path30.join(out, "data.json")]] },
+  "intel-evidence": { prefixes: ["manifest.yaml", "state/", "intel/", "research/candidates/"], cmd: (dir, asOf, out) => [PYTHON, [builder("intel/views/build-intel-console.py"), dir, "--tab", "evidence", "--as-of", asOf, "--out", path30.join(out, "x.html"), "--json", path30.join(out, "data.json")]] },
   // research reads its records, its runtime state, the research.* slice of the log and the curator's registry (spec §10)
   research: { prefixes: ["manifest.yaml", "state/", "research/", "logs/activity.ndjson", "documents/index.yaml"], cmd: (dir, asOf, out) => [PYTHON, [builder("research/views/build-research-glance.py"), dir, "--as-of", asOf, "--out", path30.join(out, "x.html"), "--json", path30.join(out, "data.json")]] },
   tender: { prefixes: ["manifest.yaml", "state/", "tenders/"], cmd: (dir, asOf, out) => [PYTHON, [builder("tender/views/build-tender-glance.py"), dir, "--as-of", asOf, "--out", path30.join(out, "x.html"), "--json", path30.join(out, "data.json")]] },
@@ -53516,6 +53833,8 @@ var RUNNERS = {
   pa: { prefixes: ["manifest.yaml", "pa/briefs/latest.json"], cmd: (dir, asOf, out) => [PYTHON, [builder("pa/views/build-pa-myday.py"), dir, "--as-of", asOf, "--out", path30.join(out, "x.html"), "--json", path30.join(out, "data.json")]] },
   "pa-weekly": { prefixes: ["manifest.yaml", "pa/weekly/", "pa/themes/"], cmd: (dir, asOf, out) => [PYTHON, [builder("pa/views/build-pa-weekly.py"), dir, "--as-of", asOf, "--out", path30.join(out, "x.html"), "--json", path30.join(out, "data.json")]] },
   "pa-themes": { prefixes: ["manifest.yaml", "pa/themes/"], cmd: (dir, asOf, out) => [PYTHON, [builder("pa/views/build-pa-themes.py"), dir, "--as-of", asOf, "--out", path30.join(out, "x.html"), "--json", path30.join(out, "data.json")]] },
+  "pa-day": { prefixes: ["manifest.yaml", "state/pa.json", "pa/profile.yaml", "pa/runs/", "pa/signals/", "pa/horizon/", "pa/work-orders/", "pa/routines/"], cmd: (dir, asOf, out) => [PYTHON, [builder("pa/views/build-pa-day.py"), dir, "--as-of", asOf, "--out", path30.join(out, "x.html"), "--json", path30.join(out, "data.json")]] },
+  "pa-week": { prefixes: ["manifest.yaml", "state/pa.json", "pa/profile.yaml", "pa/runs/", "pa/horizon/", "pa/work-orders/", "pa/routines/", "pa/weekly/", "pa/themes/"], cmd: (dir, asOf, out) => [PYTHON, [builder("pa/views/build-pa-week.py"), dir, "--as-of", asOf, "--out", path30.join(out, "x.html"), "--json", path30.join(out, "data.json")]] },
   "pa-stats": { prefixes: ["manifest.yaml", "state/pa.json", "pa/runs/", "pa/signals/", "pa/work-orders/", "pa/patterns/", "pa/routines/", "pa/weekly/", "pa/themes/", "pa/learner.yaml"], cmd: (dir, asOf, out) => [PYTHON, [builder("pa/views/build-pa-stats.py"), dir, "--as-of", asOf, "--out", path30.join(out, "x.html"), "--json", path30.join(out, "data.json")]] }
 };
 async function materialize(db, project2, prefixes, dir) {
@@ -53607,7 +53926,7 @@ async function viewCapabilities(store2, ref) {
   for (const c of enabled) {
     const counts = {};
     for (const [k, prefix] of Object.entries(KIND_DIRS[c.id] || {})) counts[k] = await db.collection("entities").countDocuments({ project: project2, path: { $regex: "^" + prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ".*\\.ya?ml$" } });
-    out.push({ ...c, label: LABEL[c.id] || c.id, about: ABOUT[c.id] || null, counts, glances: c.id === "intel" ? ["intel", "intel-competitive", "intel-battlecards", "intel-map"] : c.id === "pa" ? ["pa", "pa-weekly", "pa-themes", "pa-stats"] : [c.id] });
+    out.push({ ...c, label: LABEL[c.id] || c.id, about: ABOUT[c.id] || null, counts, glances: c.id === "intel" ? ["intel-now", "intel-market", "intel-players", "intel-evidence", "intel", "intel-competitive", "intel-battlecards", "intel-map", "intel-landscape"] : c.id === "pa" ? ["pa", "pa-day", "pa-weekly", "pa-themes", "pa-week", "pa-stats"] : [c.id] });
   }
   return { project: ref, as_of: await store2.lastRun(db, project2), capabilities: out, available: Object.keys(LABEL).filter((k) => !enabled.some((c) => c.id === k)).map((k) => ({ id: k, label: LABEL[k], about: ABOUT[k] })) };
 }
@@ -54885,7 +55204,7 @@ function summary(e) {
 }
 var CONTROL_PLANE_TOOLS = /* @__PURE__ */ new Set(["admin_member", "admin_access", "admin_org", "admin_token", "admin_chat", "admin_web", "admin_plan", "admin_claude", "scheduler_admin", "capability_request"]);
 function buildServer(store2, { audit, control, principal: principal2, transfer, registrars = [], readOnly: readOnly2 = false, exportOnly = false, onlyTools = null, surfaces = null, memo: memo2 = null, info = null } = {}) {
-  const server2 = new McpServer({ name: "project-state", version: "5.7.7" ? "5.7.7" : "0.1.0" }, {
+  const server2 = new McpServer({ name: "project-state", version: "5.7.8" ? "5.7.8" : "0.1.0" }, {
     // The local server (the plugin's, over folders on this machine) and the cloud one share every tool but not their
     // rules: until 2026-09-28 the local one sent the cloud's text, telling Claude that only projects whose home is
     // "server" take writes, which is every project the local server does not serve.
@@ -55176,7 +55495,7 @@ function buildServer(store2, { audit, control, principal: principal2, transfer, 
       }
       return { project: ref, path: p, as_of: await store2.lastRun(db, project2), exists: !!e, last_modified: e?.data?.last_modified ?? null, last_modified_by: e?.data?.last_modified_by ?? null, revisions, events };
     }],
-    ["view_capability", "Capability glance", "A capability's at-a-glance data, computed by the capability's own builder: sred, intel, intel-competitive, intel-battlecards, intel-map, tender, portfolio, research, pa (My day), pa-weekly (the weekly flight log), pa-themes (personal themes) or pa-stats (how the PA itself is doing).", { project: PROJECT2, capability: external_exports.enum(["sred", "intel", "intel-competitive", "intel-battlecards", "intel-map", "tender", "portfolio", "research", "pa", "pa-weekly", "pa-themes", "pa-stats"]), today: TODAY }, ({ project: project2, capability, today }) => capabilityGlance(store2, project2, capability, today)]
+    ["view_capability", "Capability glance", "A capability's at-a-glance data, computed by the capability's own builder: sred, intel, intel-competitive, intel-battlecards, intel-map, intel-landscape (themes, who plays where, our stance, forecasts), intel-now | intel-market | intel-players | intel-evidence (the four Intel screens: what changed and needs a person, the map with our stance, a card per player, what to fix in our filing), tender, portfolio, research, pa (My day), pa-day (today as layers over time: meetings, open time and what could go in it, due and late, drafts waiting), pa-weekly (the weekly flight log), pa-themes (personal themes), pa-week (the week as layers over time: schedule, what ran, themes) or pa-stats (how the PA itself is doing).", { project: PROJECT2, capability: external_exports.enum(["sred", "intel", "intel-competitive", "intel-battlecards", "intel-map", "intel-landscape", "intel-now", "intel-market", "intel-players", "intel-evidence", "tender", "portfolio", "research", "pa", "pa-day", "pa-weekly", "pa-themes", "pa-week", "pa-stats"]), today: TODAY }, ({ project: project2, capability, today }) => capabilityGlance(store2, project2, capability, today)]
   ];
   const NOT_REMEMBERED = /* @__PURE__ */ new Set(["view_inputs"]);
   for (const [name, title, description, inputSchema, fn] of more) server2.registerTool(name, { title, description, inputSchema: { ...inputSchema, rev: REV, unless_as_of: UNLESS }, annotations: READ }, wrap2(name, unlessChanged(NOT_REMEMBERED.has(name) ? null : name, fn)));

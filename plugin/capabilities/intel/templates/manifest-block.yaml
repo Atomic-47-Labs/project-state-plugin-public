@@ -16,9 +16,22 @@ capabilities:
       competitors: []              # INT-E ids in scope; empty = every entity of type competitor
       audiences: []                # - {id: cio-enterprise, persona: cio, segment: enterprise, geography: NA, weights: {data-location: 3, entry-price: 2}}
       dimensions: []               # the comparison matrix's factors (intel-compare); empty = templates/dimensions.yaml.
-                                   #   - {id, label, question, categories: [...], audiences: [], scale: {1: ..., 3: ..., 5: ...}} — no scale = descriptive
+                                   #   - {id, label, question, categories: [...], audiences: [], scale: {1: ..., 3: ..., 5: ...}, theme: INT-T-NNN} — no scale = descriptive; theme optional
       maps: []                     # Wardley maps (intel-map): what is ON a map is declared here, where it sits is generated
-                                   #   - {id, user, need, categories: [...], components: [{id, name, depends_on: [...]}]}
+                                   #   - {id, user, need, categories: [...], components: [{id, name, depends_on: [...], theme: INT-T-NNN}]} — theme optional
+      themes:                      # the landscape (1.2.4, docs/INTEL-THEMES-SPEC.md) — themes are records under intel/themes/, not listed here
+        entity_types: [competitor, partner, adjacent, self]   # whose claims are filed under themes
+        orphan_alert_share: 0.15   # orphans ÷ claims read that raises the digest line
+        min_claims: 5              # below this, a cluster or a proposal carries thin-evidence
+        merge_overlap: 0.6         # two themes sharing this share of the smaller one's claims → a merge signal
+        split_share: 0.35          # one theme holding this share of all filed claims → a split signal
+        quiet_days: 365            # no new claim in a theme for this long → a retire signal
+        repropose_growth: 0.5      # a rejected signal is raised again only when its evidence has grown by this share
+      offerings: []                # - {id, name, themes: [INT-T-NNN]} — our product in parts; a stance cites them by id
+      predictions:                 # dated forecasts about players (intel-predict)
+        bands: [0.2, 0.4, 0.6, 0.8]   # the only probabilities a forecast may carry — coarse on purpose, so calibration can be read
+        max_open_per_entity: 3     # a run proposes no more than this many open forecasts about one player
+        min_sample: 8              # below this many confirmed outcomes a maker gets a count, not a score
       compare:
         rank_min_coverage: 0.6     # a subject is ranked only when evidenced cells carry this share of the audience's weight
       half_lives_days:             # OCI §3.3 defaults — freshness is DERIVED from these, never authored

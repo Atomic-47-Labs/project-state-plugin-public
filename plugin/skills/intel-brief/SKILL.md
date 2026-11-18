@@ -34,6 +34,10 @@ sources it could not read) and the win-loss records closed in the period (`intel
 the numbers from `python3 <plugin>/capabilities/intel/scripts/winloss.py <facility>/project-state
 --since <period start> --until <period end> --json`.
 
+From 1.2.4, when the project has themes: `python3 <plugin>/capabilities/intel/scripts/themes.py
+<facility>/project-state stances --json` (each theme's stance, its mismatches and what is due a review) and the
+landscape's `moves` (`intel/themes/landscape.md` frontmatter) — both computed, never restated from memory.
+
 ## Sections
 
 1. **What changed** — one line per material change, then notable: date · entity · change
@@ -46,6 +50,18 @@ the numbers from `python3 <plugin>/capabilities/intel/scripts/winloss.py <facili
 5. **What closed deals said** (1.2) — deals closed in the period: outcome, competitor, the
    buyer's reason beside the seller's `[INT-W-…]`; a pattern only with its k of n. Omit the
    section when no deal closed.
+5a. **By theme** (1.2.4; omit when no theme is active) — the period's changes grouped under the themes their
+   claims are filed in, and each change of level on the landscape: player · theme · from → to, citing the
+   claims. A change whose claims fit no theme is listed last, as unfiled.
+5b. **What this does to our stance** (1.2.4; omit when no theme is active) — one line per stance that is due a
+   review: the theme, the stance and its date, the reason from `themes.py stances`, citing the change or the
+   claims. Then the themes with no stance. Report; never recommend a position and never change one — a stance
+   is a person's decision. When nothing is due: "No stance is due a review." A line that cites no claim
+   (that one, or a theme with no stance) ends with `<!-- non-material -->`.
+5c. **Forecasts** (1.2.4; omit when no forecast exists) — from `python3 <plugin>/capabilities/intel/scripts/
+   predict.py <facility>/project-state score --json` and `plan --json`: forecasts confirmed in the period
+   (the statement, held or failed, the claim), those past due or waiting for a person, and each maker's line
+   per band ("of 9 forecasts made at 0.8, 4 held"), or the count when there are too few to score.
 6. **What we are watching next** — open unknowns on P0 competitors, contested categories,
    claims about to cross their half-life, watched sources the monitor could not read.
 7. **What this brief does not cover** — entities out of scope, categories with no claims,

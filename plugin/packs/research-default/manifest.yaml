@@ -1,7 +1,7 @@
 pack:
   id: "research-default"
   name: "Research Default — the nightly walk, the weekly delta and sweep"
-  version: "0.1.1"
+  version: "0.1.2"
   compatible_core: ">=5.0"
   description: |
     Bundled default pack of the `research` capability (docs/RESEARCH-CAPABILITY-SPEC.md §9). Carries the

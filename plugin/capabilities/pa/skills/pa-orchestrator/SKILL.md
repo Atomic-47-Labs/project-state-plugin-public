@@ -91,7 +91,7 @@ Then tell the person in two or three lines: the verdict sentence, the step that 
 
 ## 6. Sync to your private project
 
-Your PA's records live in your private Project State project, so My day, Weekly, Themes and Stats show in the Console's PA screen.
+Your PA's records live in your private Project State project, so My day, Day map, Weekly, Themes, Week map and Stats show in the Console's PA screen. The Day map draws today on the Week map's grid (your meetings, the open time and where the work that is yours could go, what is due and late, the drafts waiting, the morning run and the hourly checks) from `pa/signals/`, `pa/horizon/`, `pa/work-orders/`, `pa/routines/` and `pa/runs/summary.json`; a suggestion there is never on the calendar. The Week map draws the week as layers over time (your meetings, the morning runs, the hourly checks, routines, the flight log, the themes building up, your decisions) from `pa/runs/summary.json`, `pa/routines/`, `pa/weekly/` and `pa/themes/`; a slot with no record shows as not run.
 
 ```bash
 python3 $PA/scripts/pa.py sync-plan

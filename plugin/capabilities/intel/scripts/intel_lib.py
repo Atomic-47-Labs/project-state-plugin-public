@@ -92,6 +92,10 @@ class Facility:
         self.claims = self._dir("claims")
         self.changes = self._dir("changes")
         self.winloss = self._dir("winloss")
+        self.themes = self._dir("themes")          # 1.2.4: INT-T records; the ledger and the landscape are read by themes.py
+        self.reframes = self._dir("reframes")      # 1.2.4: INT-R proposals to change the themes
+        self.stances = self._dir("stances")        # 1.2.4: INT-P — our position on each theme, append-only
+        self.predictions = self._dir("predictions")  # 1.2.4: INT-F — dated forecasts, scored once confirmed
         self.watch = yload(self.root / "intel" / "watch.yaml") or {}
         # supersession: old id → new id (the newest, if a claim was superseded twice by mistake)
         self.superseded_by = {}

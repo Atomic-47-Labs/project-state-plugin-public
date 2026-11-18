@@ -1,0 +1,20 @@
+# intel-reframe template — one proposed change to the themes (docs/INTEL-THEMES-SPEC.md §3.2).
+# Assembled by `scripts/themes.py propose` from the skill's draft: the script fills before, evidence, signal,
+# effect and objections, so none of them is authored. The proposal is IMMUTABLE once written. Only the ruling
+# advances, and only a person rules: `intel-themes rule INT-R-NNN accept|reject|withdraw`.
+id: INT-R-NNN
+kind_of_change: add                 # add | split | merge | redefine | retire
+status: proposed                    # proposed | accepted | rejected | withdrawn
+themes: []                          # the themes it touches (empty for add)
+before: {}                          # each touched theme as it stood: {INT-T-NNN: {name, version, definition, includes, excludes, categories}}
+after:
+  themes: []                        # the themes as they would stand: - {name, definition, includes: [...], excludes: [...], categories: [...]}
+evidence: []                        # the claims behind the signal
+signal: {}                          # {type: orphan-cluster|overlap|sprawl|drift|quiet|manual, key, value, threshold}
+effect: {}                          # {claims_to_reread, dimensions, components, offerings} — what accepting it touches
+objections: []                      # - {kind: thin-evidence|single-player|single-origin|stale|all-inferred|vendor-framing, detail}
+rationale: "…"                      # the skill's one or two sentences: why this change, in terms of the claims
+proposed_by: intel-themes
+created: YYYY-MM-DD
+ruling: ~                           # {decision, by, at, reason} — a person
+applied: ~                          # {themes: [ids written], at} — set on accept

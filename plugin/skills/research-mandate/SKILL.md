@@ -116,6 +116,25 @@ claim that cites the finding. **Once it has**, record the lineage: `entity_patch
 `became` (a lifecycle field — the only change a finding permits) with `{capability: intel, id:
 INT-C-NNN, at: <date>}` (shape chosen here; the spec fixes only the edge).
 
+## `promote RES-L-NNN --to intel [--type competitor]`
+
+When a longlist candidate should become a player intel tracks. This is how discovery reaches the watch list.
+
+```bash
+python3 <plugin>/capabilities/research/scripts/promote.py <facility> RES-L-NNN [--type …]
+```
+
+Exit 1 → relay the refusal: intel not enabled, `crossings.intel: off`, the candidate already crossed, a type
+intel does not track, or — the one that matters — **the candidate is not `shortlisted`**. Shortlisting is the
+person's decision (`research-longlist`), and it is what admits a player; never shortlist a candidate in order
+to promote it. Otherwise show the proposal it prints: who it is, the type and the priority from its score band
+(never P0), the established findings that cross with it as its first claims, the findings that stay behind,
+and the pages those findings read. On the operator's yes, write it to
+`documents/inbox/research-promotion-<RES-L id>.md` — again the only write — and log
+`research.promotion.proposed` `{candidate, target: intel, path}`. `intel-ingest` drains it into the entity and
+its claims. **Once it has**, record the lineage: `entity_patch` the candidate's `became` with `{capability:
+intel, id: INT-E-NNN, at: <date>}`, and each crossed finding's `became` with its `INT-C-NNN` as above.
+
 ## Discipline
 
 Mandate first · the checklist is `check.py`, never prose · locking, killing, reopen-or-close and

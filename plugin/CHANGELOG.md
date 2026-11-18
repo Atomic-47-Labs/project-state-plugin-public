@@ -1,5 +1,32 @@
 # Changelog
 
+## v5.7.8 - 2026-11-18
+
+Intel now says what changed and what needs you, keeps how the field divides as versioned themes, records where we
+stand, and scores its own forecasts. Also the PA's Day and Week maps and the SR&ED Trace tab in the Console.
+
+### Added
+- **Intel screens: Now, Market, Players, Evidence.** The Console's Intel screen is grouped by question instead of by
+  record. Now leads with what changed and what it does to us, each card with an action; Market is the Wardley map with
+  our stance, where it is under pressure, open forecasts and what is forming; Players is a card each; Evidence is
+  every weakness in our own filing with its fix. The earlier views (Desk, Competitive, Battlecards, Map, Landscape)
+  stay one row below. Computed by `capabilities/intel/views/build-intel-console.py`.
+- **`intel-themes`**: themes as versioned records a person decides, a ledger that files each claim under them, the
+  claims that fit none, the landscape (who plays where), reframe proposals with computed objections that only a
+  person rules on, and stance (parity, differentiate, gap, ignore), each citing a decision and flagged for review
+  when the field moves. `docs/INTEL-THEMES-SPEC.md`.
+- **`intel-predict`**: dated, falsifiable forecasts about players. A run proposes an outcome, a person confirms it,
+  and only confirmed outcomes are scored. 76 skills.
+- **Research candidates cross into intel.** `research-mandate promote RES-L-NNN` turns a shortlisted candidate into a
+  proposed intel entity through the inbox; `intel-ingest` creates it with its claims.
+- **PA Day and Week maps**: two more tabs on the Console's PA screen.
+- **SR&ED Trace**: a tab that follows each line of work from uncertainty to claim record.
+
+### Changed
+- Intel 1.2.4 and research 0.1.2. Validator checks 24 and 25; new digest checks for unfiled claims, rising
+  orphans, proposals and outcomes waiting for a person, missing and stale stances, and forecasts nobody watches.
+- A Wardley map component at the far right labels to its left, so its name stays inside the drawing.
+
 ## v5.7.7 - 2026-11-14
 
 Ad hoc walkthroughs, the PA capability's server side, and the Console fix for records whose id is not their file name.

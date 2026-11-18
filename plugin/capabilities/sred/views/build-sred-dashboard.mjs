@@ -550,6 +550,10 @@ const RULES = {
   'criteria.clarify': { label: 'Clarifications', rule: 'Added, never rewritten: each is dated, tied to the part it clarifies and logged as sred.criteria.clarified. Changing an area, a placement or the routine list is a criteria change instead: it goes through the monthly theme review or define_criteria and is logged as sred.criteria.updated. Criteria drift is audit-relevant.' },
   'criteria.signoff': { label: 'Sign-off', rule: 'The criteria are a draft until the project lead reviews them (status: reviewed). The handoff gate "Innovation criteria reviewed" reads this.' },
   'validator.run': { label: 'The validator', rule: 'capabilities/sred/validator/scripts/check.py: pass/fail/warn rules over the sred records (traceability, schema, evidence, criteria, inbox). A fail blocks nothing by itself; it names a record an assessor would question.' },
+  'trace.ladder': { label: 'The chain ladder', rule: 'Six facts about the record, in order. Identified: the uncertainty exists. Under test: an experiment links to it. Evidenced: the experiment has at least one evidence-log entry. Advanced: an advancement lists the experiment. Reviewed: a review is logged for the claim year (sred.review.completed) and no high finding is open on the chain. In the package: the claim year has reached advisor handoff. The furthest step is the last one true with every step before it true. None of this is an eligibility determination.' },
+  'trace.caution': { label: 'A step with a caution', rule: 'Evidenced carries a caution when every entry is back-filled, when some are, or when no entry names a source record (a commit, build or issue with its own timestamp). A caution never stops the next step from showing.' },
+  'trace.todo': { label: 'What to do next', rule: 'One row per open finding on the chain (this view\'s gap checks and the validator\'s), per evidence candidate waiting in the inbox for the experiment, per caution on the ladder, and for the first ladder step not yet true. Each carries a request to hand to Claude; nothing is changed from this view.' },
+  'trace.replay': { label: 'Replay by month', rule: 'Each month shows the record as it stood at that month\'s end. A record appears from its sred.*.created event, or from its own date when the log has none. An evidence entry appears from the day it was logged, not the day of the work, so back-filled entries arrive late, as they did.' },
   'gate.claim-identity-confirmed': { label: 'Claim identity confirmed', rule: 'Shown when the manifest\'s sred block still carries ASSUMED, CONFIRM, TODO or UNCONFIRMED notes.' },
 };
 
@@ -708,6 +712,185 @@ const costs = (() => {
   return { byEx, byPerson: Object.values(people).sort((a, b) => b.days - a.days), worksheets, totalDays: byEx.reduce((n, x) => n + x.days, 0) };
 })();
 
+// ── the trace (docs/SRED-TRACE-GRAPH-SPEC.md): each line of work, uncertainty → experiment → evidence →
+// advancement → claim record, one row per experiment, with how far the record has come. Compiled from what
+// exists; nothing is written, and nothing here says whether the work is eligible.
+const trace = (() => {
+  const TIER1 = /^(code_commit|commit|ci_build|build|jira_issue|issue|confluence_version|pull_request|test_output)$/;
+  const fys = stateSred?.fiscal_years || {};
+  const projectName = s(manifest?.project?.name) || path.basename(FAC);
+  const isBack = (e) => e.backfilled === true || /BACK-?FILL/i.test(s(e.description)) || /back-?fill/i.test(s(e.logged_by));
+  const existsAt = (e) => s(e.logged_at || e.timestamp).slice(0, 10) || s(e.date);
+  const created = (id, fallback) => {
+    const ev = activity.find((x) => /^sred\.(tu|ex|adv)\.created$/.test(s(x.event)) && [x.id, x.entity, x.entity_id, x.record].some((v) => s(v) === id));
+    return (ev && s(ev.ts || ev.timestamp).slice(0, 10)) || s(fallback) || null;
+  };
+  const since = {};
+  for (const t of tus) since[s(t.id)] = created(s(t.id), t.identified_date);
+  for (const e of exs) since[s(e.id)] = created(s(e.id), e.start_date);
+  for (const a of advs) since[s(a.id)] = created(s(a.id), a.established_date);
+  const title = (e) => s(e.slug).replace(/-/g, ' ');
+  const fyName = (e) => (e ? s(e.claim_fy) || (s(e.fiscal_year) ? (/^FY/i.test(s(e.fiscal_year)) ? s(e.fiscal_year) : 'FY' + s(e.fiscal_year)) : '') : '');
+  const fyOf = (...es) => es.map(fyName).find(Boolean) || null;
+  const plural = (n, one, many) => `${n} ${n === 1 ? one : many || one + 's'}`;
+
+  // rows: one per experiment; an uncertainty with none still gets a row, and so does an experiment with no uncertainty
+  const pairs = [];
+  for (const tu of tus) {
+    const l = exsForTu(tu.id).slice().sort((a, b) => s(a.start_date).localeCompare(s(b.start_date)) || s(a.id).localeCompare(s(b.id)));
+    if (l.length) for (const ex of l) pairs.push({ tu, ex }); else pairs.push({ tu, ex: null });
+  }
+  for (const ex of exs) if (!pairs.some((r) => r.ex === ex)) pairs.push({ tu: null, ex });
+  const areas = arr(criteria?.candidate_uncertainty_areas).filter((a) => a && typeof a === 'object');
+  const bandOf = (tu) => { const a = tu ? areaForTu(s(tu.id)) : null; return a ? s(a.id) || s(a.label) || s(a.area) : '~none'; };
+  const bandRank = (id) => { const i = areas.findIndex((a) => (s(a.id) || s(a.label) || s(a.area)) === id); return i === -1 ? areas.length : i; };
+  pairs.sort((a, b) => bandRank(bandOf(a.tu)) - bandRank(bandOf(b.tu)) || s(a.tu?.identified_date).localeCompare(s(b.tu?.identified_date)) || s(a.tu?.id).localeCompare(s(b.tu?.id)));
+
+  const evOf = (exId, cutoff) => evidence.filter((e) => s(e.ex_id) === exId && existsAt(e) <= cutoff);
+  const evFacts = (exId, cutoff) => {
+    const ev = evOf(exId, cutoff), d = ev.map((e) => s(e.date)).filter(Boolean).sort();
+    return {
+      count: ev.length, first: d[0] || null, last: d[d.length - 1] || null,
+      failed: ev.filter((e) => s(e.entry_type) === 'failure').length, backfilled: ev.filter(isBack).length,
+      named: ev.filter((e) => s(e.record_reference)).length,
+      sources: [...new Set(ev.filter((e) => s(e.record_reference) && (Number(e.tier) === 1 || TIER1.test(s(e.record_type)))).map((e) => s(e.record_type)))],
+    };
+  };
+  const statusAt = (fy, cutoff) => {
+    const ch = claimLog.filter((x) => x.event === 'sred.claim.status-changed' && x.to && (!x.fy || x.fy === fy));
+    if (!ch.length) return s(fys[fy]?.claim_status) || null;
+    const past = ch.filter((x) => x.at <= cutoff);
+    return past.length ? past[past.length - 1].to : 'capturing';
+  };
+  const ladder = (r, cutoff) => {
+    const tuId = r.tu ? s(r.tu.id) : null, exId = r.ex ? s(r.ex.id) : null;
+    const on = (id) => !!id && !!since[id] && since[id] <= cutoff;
+    const f = exId ? evFacts(exId, cutoff) : { count: 0 };
+    const adv = exId ? advsForEx(exId).filter((a) => on(s(a.id))) : [];
+    const fy = fyOf(r.ex, r.tu);
+    const ids = [tuId, exId, ...adv.map((a) => s(a.id))].filter(Boolean);
+    const review = claimLog.filter((x) => x.event === 'sred.review.completed' && (!x.fy || x.fy === fy) && x.at <= cutoff).slice(-1)[0] || null;
+    const highOpen = findings.some((x) => x.severity === 'high' && x.ids.some((i) => ids.includes(i)));
+    const st = statusAt(fy, cutoff);
+    const packed = claimLog.find((x) => x.event === 'sred.claim.status-changed' && ['advisor-handoff', 'filed'].includes(x.to) && (!x.fy || x.fy === fy) && x.at <= cutoff) || null;
+    const cautions = [];
+    if (f.count && f.backfilled === f.count) cautions.push(f.count === 1 ? 'the entry is back-filled' : 'every entry is back-filled');
+    else if (f.backfilled) cautions.push(`${f.backfilled} of ${f.count} back-filled`);
+    if (f.count && !f.named) cautions.push(f.count === 1 ? 'the entry names no source record' : 'no entry names a source record');
+    const advDates = adv.map((a) => s(a.established_date)).filter(Boolean).sort();
+    const steps = [
+      { id: 'identified', label: 'Identified', done: on(tuId), date: r.tu ? s(r.tu.identified_date) || null : null, note: tuId ? `${tuId}${s(r.tu.capture_note) ? ', ' + s(r.tu.capture_note) : ''}` : 'no uncertainty linked' },
+      { id: 'under-test', label: 'Under test', done: on(exId), date: r.ex ? s(r.ex.start_date) || null : null, note: exId ? `${exId} opened` : 'no experiment recorded' },
+      { id: 'evidenced', label: 'Evidenced', done: f.count > 0, date: f.first || null, note: f.count ? plural(f.count, 'entry', 'entries') : 'no evidence entry yet', caution: cautions.join('; ') || null },
+      { id: 'advanced', label: 'Advanced', done: adv.length > 0, date: advDates[0] || null, note: adv.length ? `${adv.map((a) => s(a.id)).join(', ')} established` : 'no advancement recorded' },
+      { id: 'reviewed', label: 'Reviewed', done: !!review && !highOpen, date: review ? review.at : null, note: review ? (highOpen ? 'reviewed, with a high finding still open on this chain' : `review recorded${review.verdict ? ': ' + review.verdict : ''}`) : `no reviewer verdict for ${fy || 'the claim year'}` },
+      { id: 'packaged', label: 'In the package', done: ['advisor-handoff', 'filed'].includes(s(st)), date: packed ? packed.at : null, note: ['advisor-handoff', 'filed'].includes(s(st)) ? `the claim is at ${s(st).replace(/-/g, ' ')}` : `the claim is ${st ? 'still ' + s(st).replace(/-/g, ' ') : 'not opened'}` },
+    ];
+    let reached = 0;
+    while (reached < steps.length && steps[reached].done) reached += 1;
+    return { steps, reached };
+  };
+
+  const NEXT = {
+    identified: ['Link the uncertainty this work tests', 'Link an existing TU, or record the uncertainty the work was investigating.', ['ex-no-tu']],
+    'under-test': ['Record the experiment', 'Record the experimental work as an EX, or leave this uncertainty out of the claim.', ['tu-no-ex']],
+    evidenced: ['Log the first evidence entry', 'Append an evidence-log entry for the work, dated when it happened.', ['ex-no-evidence', 'ex-no-log']],
+    advanced: ['No advancement yet', 'When the results support one, record a narrow advancement proportionate to what was observed.', ['ex-no-adv']],
+    reviewed: ['Ask for a review', 'Run the audit-risk review for the claim year so this chain has a reviewer verdict.', []],
+    packaged: ['Not in the package yet', 'The claim year moves to advisor handoff once it is reviewed; a person records that.', []],
+  };
+  const sevRank2 = { high: 0, medium: 1, low: 2 };
+  const rows = pairs.map((r) => {
+    const tuId = r.tu ? s(r.tu.id) : null, exId = r.ex ? s(r.ex.id) : null;
+    const adv = exId ? advsForEx(exId) : [];
+    const ids = [tuId, exId, ...adv.map((a) => s(a.id))].filter(Boolean);
+    const fy = fyOf(r.ex, r.tu);
+    const L = ladder(r, asOf);
+    const running = r.ex && !['complete', 'abandoned'].includes(s(r.ex.status));
+    const f = exId ? evFacts(exId, asOf) : null;
+    const gap = running && f && f.last ? sinceAsOf(f.last) : null;
+    const waiting = exId ? inbox.filter((x) => s(x.suggested_ex) === exId) : [];
+    const notes = r.tu ? arr(r.tu.review_notes).map(reviewNote).filter((n) => n && !n.resolved) : [];
+    const who = exId || tuId;
+    const ask = (what, skill = 'project-sred-tracker') => `SR&ED on ${projectName}, ${who}: ${what} Use ${skill}.`;
+    const todo = [];
+    const mine = findings.filter((x) => x.ids.some((i) => ids.includes(i)));
+    for (const x of mine) todo.push({ source: 'finding', severity: x.severity, title: x.title, detail: x.detail, action: x.action, rule: x.rule, request: ask(`${x.title}. ${x.detail} ${x.action}`) });
+    if (validator.available) for (const x of validator.findings.filter((v) => v.ids.some((i) => ids.includes(i)) && !(v.rule === 'ex.evidence-gap' && mine.some((m) => m.code === 'ex-stale')))) {   // the same gap, already reported above
+      todo.push({ source: 'validator', severity: x.severity === 'fail' ? 'high' : 'medium', title: `Validator: ${x.rule}`, detail: x.message, action: 'Correct the record so the rule passes.', rule: 'validator.run', request: ask(`the validator reports ${x.rule} on ${x.entity || x.path}: ${x.message} Correct the record.`) });
+    }
+    if (waiting.length) {
+      const refs = waiting.flatMap((x) => (Array.isArray(x.records) ? x.records.map((y) => s(y?.reference || y?.ref)) : [s(x?.source?.ref)])).filter(Boolean);
+      todo.push({ source: 'inbox', severity: 'medium', title: `${plural(waiting.length, 'evidence candidate')} waiting for ${exId}`, detail: refs.length ? `Proposed by the harvester: ${refs.slice(0, 4).join(', ')}${refs.length > 4 ? ` and ${refs.length - 4} more` : ''}.` : 'Proposed by the harvester, not yet confirmed.', action: 'Confirm each into the evidence log, or reject it with a reason.', rule: 'inbox.confirm', request: ask(`go through the ${plural(waiting.length, 'candidate')} in sred/inbox/ suggested for ${exId} (${waiting.map((x) => s(x._file)).join(', ')}); confirm each into the evidence log or reject it with a reason.`) });
+    }
+    const evStep = L.steps[2];
+    if (evStep.caution) todo.push({ source: 'ladder', severity: 'low', title: 'The evidence carries a caution', detail: `For ${exId}: ${evStep.caution}.`, action: 'Name the commit, build or issue behind each entry, and note where a back-filled date comes from.', rule: 'trace.caution', request: ask(`the evidence carries a caution (${evStep.caution}). For each entry, name the commit, build or issue behind it, and add a note saying where any back-filled date comes from.`) });
+    const next = L.steps[L.reached];
+    if (next && !(s(r.ex?.status) === 'abandoned' && next.id === 'advanced')) {
+      const [t, action, codes] = NEXT[next.id];
+      if (!mine.some((x) => codes.includes(x.code))) {
+        const skill = next.id === 'reviewed' ? 'project-sred-reviewer' : 'project-sred-tracker';
+        todo.push({ source: 'ladder', severity: 'low', title: t, detail: `${next.label}: ${next.note}${next.id === 'advanced' && running ? `; ${exId} is still running` : ''}.`, action, rule: 'trace.ladder', request: ask(`${t.toLowerCase()} (${next.note}). ${action}`, skill) });
+      }
+    }
+    todo.sort((a, b) => sevRank2[a.severity] - sevRank2[b.severity]);
+    const mismatch = !!(r.tu && r.ex && s(r.ex.linked_tu) && s(r.ex.linked_tu) !== tuId);
+    return {
+      key: `${tuId || '-'}:${exId || '-'}`, band: bandOf(r.tu), fy,
+      tu: r.tu ? { id: tuId, title: title(r.tu), status: s(r.tu.status) || null, identified: s(r.tu.identified_date) || null, since: since[tuId], notes: notes.length, noteSeverity: notes.map((n) => n.severity).sort((a, b) => (sevRank2[a] ?? 3) - (sevRank2[b] ?? 3))[0] || null, loose: evidence.filter((e) => s(e.tu_id) === tuId && !s(e.ex_id)).length } : null,
+      ex: r.ex ? { id: exId, title: title(r.ex), status: s(r.ex.status) || null, start: s(r.ex.start_date) || null, end: s(r.ex.end_date) || null, days: exDays(r.ex), since: since[exId], abandoned: s(r.ex.status) === 'abandoned', running } : null,
+      evidence: r.ex ? { ...f, gapDays: gap, tone: gap === null ? null : gap <= 14 ? 'g' : gap <= 30 ? 'a' : 'r', waiting: { candidates: waiting.filter((x) => !Array.isArray(x.records)).length, clusters: waiting.filter((x) => Array.isArray(x.records)).length, files: waiting.map((x) => s(x._file)) } } : null,
+      adv: adv.map((a) => ({ id: s(a.id), title: title(a), status: s(a.status) || null, established: s(a.established_date) || null, fy: fyName(a) || null, since: since[s(a.id)], loose: evidence.filter((e) => s(e.adv_id) === s(a.id) && !s(e.ex_id)).length })),
+      slot: !r.ex || adv.length ? null : { reason: s(r.ex.status) === 'abandoned' ? `${exId} was abandoned` : s(r.ex.status) === 'complete' ? `${exId} is complete with none recorded` : `${exId} is still running` },
+      edges: { tuEx: r.tu && r.ex ? (mismatch ? 'finding' : 'solid') : 'none', exEv: f && f.count ? 'solid' : 'none', evAdv: adv.length ? 'solid' : r.ex ? 'dashed' : 'none', advClaim: adv.some((a) => fyName(a)) ? 'solid' : 'none' },
+      ladder: L.steps, reached: L.reached, reachedLabel: L.reached ? L.steps[L.reached - 1].label : null,
+      todo, gaps: L.reached < 4 || todo.some((t) => t.source !== 'ladder'),
+    };
+  });
+
+  const usedBands = [...new Set(rows.map((r) => r.band))];
+  const bands = usedBands.map((id) => { const a = areas.find((x) => (s(x.id) || s(x.label) || s(x.area)) === id); return a ? { id, label: s(a.label) || s(a.area) || id, evolution: s(a.evolution) || null, position: s(a.stage_position) || null } : { id, label: 'No theme', evolution: null, position: null }; });
+  const fyIds = [...new Set([...Object.keys(fys), ...rows.map((r) => r.fy).filter(Boolean)])].sort();
+  const claims = fyIds.map((fy) => {
+    const mineRows = rows.filter((r) => r.fy === fy);
+    const st = s(fys[fy]?.claim_status) || null;
+    const noAdv = mineRows.filter((r) => r.ex && !r.adv.length && !r.ex.abandoned).length;
+    const reviewed = claimLog.some((x) => x.event === 'sred.review.completed' && (!x.fy || x.fy === fy));
+    const waiting = mineRows.reduce((n, r) => n + (r.evidence ? r.evidence.waiting.files.length : 0), 0);
+    const ask = (what, skill = 'project-sred-tracker') => `SR&ED on ${projectName}, ${fy}: ${what} Use ${skill}.`;
+    const open = mineRows.filter((r) => r.ex && !r.adv.length && !r.ex.abandoned).map((r) => r.ex.id);
+    const todo = [
+      noAdv ? { source: 'ladder', severity: 'low', title: `${plural(noAdv, 'experiment')} without an advancement`, detail: `${open.join(', ')}.`, action: 'Record an advancement where the results support one, or note why none is claimed.', rule: 'trace.ladder', request: ask(`${open.join(', ')} ${noAdv === 1 ? 'has' : 'have'} no advancement. Where the results support one, record a narrow advancement; otherwise note why none is claimed.`) } : null,
+      reviewed ? null : { source: 'ladder', severity: 'low', title: 'No reviewer verdict', detail: `No review is logged for ${fy}.`, action: 'Run the audit-risk review for the claim year.', rule: 'trace.ladder', request: ask('run the audit-risk review for the claim year.', 'project-sred-reviewer') },
+      waiting ? { source: 'inbox', severity: 'medium', title: `${plural(waiting, 'evidence candidate')} waiting in the inbox`, detail: 'Proposed by the harvester, not yet confirmed.', action: 'Confirm each into the evidence log, or reject it with a reason.', rule: 'inbox.confirm', request: ask('go through sred/inbox/; confirm each candidate into the evidence log or reject it with a reason.') } : null,
+    ].filter(Boolean).sort((x, y) => sevRank2[x.severity] - sevRank2[y.severity]);
+    return {
+      fy, status: st, stage: Math.max(0, CLAIM_STAGES.findIndex((x) => x.id === st)), stages: CLAIM_STAGES.map((x) => ({ id: x.id, label: x.label })),
+      counts: { tu: new Set(mineRows.map((r) => r.tu?.id).filter(Boolean)).size, ex: new Set(mineRows.map((r) => r.ex?.id).filter(Boolean)).size, adv: new Set(mineRows.flatMap((r) => r.adv.map((a) => a.id))).size },
+      missing: [noAdv ? `${plural(noAdv, 'experiment')} without an advancement` : null, reviewed ? null : 'No reviewer verdict', waiting ? `${plural(waiting, 'evidence candidate')} waiting in the inbox` : null].filter(Boolean), todo,
+      target: s(fys[fy]?.target_date) || null, hard: s(fys[fy]?.hard_deadline) || null, opened: !!fys[fy],
+    };
+  });
+
+  // replay: the record as it stood at each month's end
+  const firsts = [...Object.values(since), ...evidence.map(existsAt)].filter(Boolean).map(monthOf).sort();
+  const months = [];
+  if (firsts.length) { let [y, m] = firsts[0].split('-').map(Number); const [ey, em] = monthOf(asOf).split('-').map(Number); while ((y < ey || (y === ey && m <= em)) && months.length < 240) { months.push(`${y}-${String(m).padStart(2, '0')}`); m += 1; if (m > 12) { m = 1; y += 1; } } }
+  const frames = {};
+  for (const mth of months) {
+    const cutoff = mth === monthOf(asOf) ? asOf : `${mth}-31`;
+    const ev = {};
+    for (const e of exs) { const x = evFacts(s(e.id), cutoff); ev[s(e.id)] = { count: x.count, backfilled: x.backfilled, failed: x.failed, last: x.last }; }
+    frames[mth] = {
+      present: Object.keys(since).filter((id) => since[id] && since[id] <= cutoff),
+      evidence: ev,
+      reached: Object.fromEntries(pairs.map((r, i) => [rows[i].key, ladder(r, cutoff).reached])),
+      claim: Object.fromEntries(fyIds.map((fy) => [fy, statusAt(fy, cutoff)])),
+    };
+  }
+  return { columns: ['tu', 'ex', 'evidence', 'adv', 'claim'], steps: ['Identified', 'Under test', 'Evidenced', 'Advanced', 'Reviewed', 'In the package'], bands, rows, claims, months, frames };
+})();
+
 const DATA = {
   meta: {
     generatedAt: new Date().toISOString(),
@@ -794,6 +977,7 @@ const DATA = {
     routine: arr(criteria.declared_routine).map(s),
   } : null,
   themes,
+  trace,
 };
 
 // ── render ─────────────────────────────────────────────────────────────────

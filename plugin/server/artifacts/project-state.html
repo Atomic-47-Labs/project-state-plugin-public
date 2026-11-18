@@ -808,8 +808,123 @@ details summary { cursor: pointer; color: var(--mid); font-family: var(--ps-seri
 .pa .pa-legend i.pa-day.missed { background: var(--rose, #c0563b); } .pa .pa-legend i.pa-day.weekend, .pa .pa-legend i.pa-day.before { background: var(--rule); }
 .pa .pa-mix { display: flex; height: 14px; border-radius: 7px; overflow: hidden; margin: 14px 18px 6px; }
 .pa .pa-mix i.approved { background: var(--green); } .pa .pa-mix i.edited { background: var(--amber, #c8861a); } .pa .pa-mix i.dismissed { background: var(--mid); } .pa .pa-mix i.expired { background: var(--rose, #c0563b); }
+/* the week map: layers over one week; marks are records or schedule slots (capabilities/pa/engine/lib/weekmap.py) */
+/* The week map: one panel, the layers stacked under a shared day header, their names in a column that stays put. */
+.pa { --pa-labw: 132px; }
+:is(.pa, .pa-drawer) .lc-you, .pa-drawer.lc-you { --lc: var(--terra); } :is(.pa, .pa-drawer) .lc-work, .pa-drawer.lc-work { --lc: var(--amber-deep); } :is(.pa, .pa-drawer) .lc-pages, .pa-drawer.lc-pages { --lc: var(--pf2); } :is(.pa, .pa-drawer) .lc-run, .pa-drawer.lc-run { --lc: var(--pf3); } :is(.pa, .pa-drawer) .lc-tick, .pa-drawer.lc-tick { --lc: var(--pf4); } :is(.pa, .pa-drawer) .lc-weekly, .pa-drawer.lc-weekly { --lc: var(--pf6); }
+:is(.pa, .pa-drawer) .lc-themes, .pa-drawer.lc-themes { --lc: var(--pf1); } :is(.pa, .pa-drawer) .lc-improve, .pa-drawer.lc-improve { --lc: var(--pf5); } :is(.pa, .pa-drawer) .lc-reads, .pa-drawer.lc-reads { --lc: var(--mid); } :is(.pa, .pa-drawer) .lc-net, .pa-drawer.lc-net { --lc: var(--rose); }
+.pa .pa-wk-ctl { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin-bottom: 12px; }
+.pa .pa-wk-play { min-width: 120px; justify-content: center; }
+/* the readout changes as the handle moves, so it has a line of its own that never wraps: the map below must not move */
+.pa .pa-wk-read { order: 3; flex: 0 0 100%; min-width: 0; height: 18px; font: 12px/18px var(--ps-mono); color: var(--mid); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pa .pa-wk-read > * { margin-right: 16px; }
+.pa .pa-wk-read b { color: var(--ink); }
+.pa .pa-wk-ctl .pa-legend { margin-left: auto; }
+.pa .pa-wk { overflow-x: auto; background: var(--raised); border: 1px solid var(--rule); border-radius: 6px; box-shadow: var(--card-shadow); margin-bottom: 18px; }
+.pa .pa-wk-in { position: relative; min-width: 860px; }
+.pa .pa-wk-grid { position: absolute; top: 0; bottom: 0; left: var(--pa-labw); right: 0; pointer-events: none; }
+.pa .pa-wk-grid i { position: absolute; top: 0; bottom: 0; border-left: 1px solid var(--rule-soft); }
+.pa .pa-wk-grid i:first-child { border-left: 0; }
+.pa .pa-wk-grid i.we { background: color-mix(in srgb, var(--raised-2) 70%, transparent); }
+.pa .pa-wk-grid i.pa-wk-now { top: 44px; width: 2px; margin-left: -1px; border: 0; background: var(--terra); z-index: 2; }
+.pa .pa-wk-layer { display: flex; position: relative; border-top: 1px solid var(--rule); }
+.pa .pa-wk-layer.head { border-top: 0; }
+.pa .pa-wk-lab { flex: 0 0 var(--pa-labw); position: sticky; left: 0; z-index: 4; background: var(--raised); border-right: 1px solid var(--rule); padding: 6px 8px 6px 12px; display: flex; flex-direction: column; min-width: 0; }
+.pa .pa-wk-lab .nm { all: unset; cursor: pointer; font: 700 13px/18px var(--ps-serif); color: var(--lc, var(--ink)); }
+.pa .pa-wk-lab .nm:hover { text-decoration: underline; }
+.pa .pa-wk-lab .nm:focus-visible, .pa .pa-wk-thn:focus-visible { outline: 2px solid var(--terra); outline-offset: 2px; }
+.pa .pa-wk-lab .nm.sel { text-decoration: underline; text-underline-offset: 3px; }
+.pa .pa-wk-lab small { font: 10.5px/14px var(--ps-mono); color: var(--mid); }
+.pa .pa-wk-layer.head .pa-wk-lab small { margin-top: auto; }
+.pa .pa-wk-track { flex: 1; position: relative; min-width: 0; min-height: 32px; }
+.pa .pa-wk-layer.head .pa-wk-track { height: 44px; }
+.pa .pa-wk-track .dn { position: absolute; top: 5px; padding-left: 6px; font: 700 12.5px var(--ps-serif); white-space: nowrap; pointer-events: none; }
+.pa .pa-wk-track .hr { position: absolute; bottom: 3px; transform: translateX(-50%); font: 10px var(--ps-mono); color: var(--mid); pointer-events: none; }
+.pa .pa-wk-scrub { position: absolute; left: -7px; width: calc(100% + 14px); top: 0; height: 100%; margin: 0; background: transparent; -webkit-appearance: none; appearance: none; cursor: ew-resize; z-index: 3; }
+.pa .pa-wk-scrub::-webkit-slider-runnable-track { background: transparent; height: 100%; }
+.pa .pa-wk-scrub::-moz-range-track { background: transparent; height: 100%; }
+.pa .pa-wk-scrub::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 44px; border-radius: 3px; background: var(--terra); border: 0; }
+.pa .pa-wk-scrub::-moz-range-thumb { width: 14px; height: 44px; border-radius: 3px; background: var(--terra); border: 0; }
+.pa .pa-wk-m { position: absolute; height: 20px; font: 500 10.5px/18px var(--ps-mono); color: var(--ink); white-space: nowrap; padding: 0 7px; border-radius: 4px; border: 1px solid var(--lc); background: color-mix(in srgb, var(--lc) 16%, var(--raised)); cursor: pointer; transition: opacity .15s; }
+.pa .pa-wk-m.bar { height: 12px; padding: 0; border-radius: 6px; background: var(--raised); }
+.pa .pa-wk-m:hover { filter: brightness(1.06); z-index: 2; }
+.pa .pa-wk-m.s-yours { border-radius: 10px; background: var(--raised); }
+.pa .pa-wk-m.s-before { border-style: dotted; border-color: color-mix(in srgb, var(--lc) 50%, var(--rule)); background: transparent; color: var(--mid); }
+.pa .pa-wk-m.s-next { border-style: dashed; background: transparent; color: var(--mid); }
+.pa .pa-wk-m.s-missed { border-style: dashed; border-color: var(--rose); background: var(--rose-wash); color: var(--rose-deep); }
+.pa .pa-wk-m.sel, .pa .pa-wk-thn.sel, .pa .pa-wk-cap.sel { box-shadow: 0 0 0 2px var(--ink); }
+.pa .pa-wk-pip { position: absolute; top: 8px; width: 7px; height: 7px; border-radius: 50%; transform: translateX(-50%); border: 1px solid color-mix(in srgb, var(--lc) 70%, transparent); transition: opacity .15s; }
+.pa .pa-wk-pip.job { width: 11px; height: 11px; top: 6px; background: var(--lc); border-color: var(--lc); }
+.pa .pa-wk-pip.s-missed { border-color: var(--rose); border-style: dashed; } .pa .pa-wk-pip.s-before { border-style: dotted; opacity: .55; } .pa .pa-wk-pip.s-next { border-style: dashed; opacity: .55; }
+.pa .pa-wk .later { opacity: .18; }
+.pa .pa-wk-stream { position: absolute; inset: 0; }
+.pa .pa-wk-band { position: absolute; inset: 0; opacity: .55; }
+.pa .pa-wk-veil { position: absolute; top: 0; bottom: 0; left: 0; background: color-mix(in srgb, var(--raised) 45%, transparent); }
+.pa .pa-wk-mline { position: absolute; top: 0; bottom: 0; border-left: 1px dashed var(--mid); }
+.pa .pa-wk-cap { position: absolute; top: 4px; font: 10.5px/14px var(--ps-mono); color: var(--mid); white-space: nowrap; background: none; border: 0; padding: 0 2px; border-radius: 3px; }
+.pa button.pa-wk-cap { cursor: pointer; text-decoration: underline dotted; }
+.pa .pa-wk-ev { position: absolute; transform: translate(-50%, -50%); font: 500 9.5px/13px var(--ps-mono); color: var(--ink); background: var(--raised); border: 1px solid var(--mid); border-radius: 2px; padding: 0 3px; }
+.pa .pa-wk-thn { all: unset; position: absolute; transform: translateY(-50%); margin-left: 8px; cursor: pointer; font: 700 11.5px/14px var(--ps-body); color: var(--ink); white-space: nowrap; padding: 1px 4px; border-radius: 3px; }
+.pa .pa-wk-thn.flip { margin-left: 0; margin-right: 8px; }
+.pa .pa-wk-thn:hover { text-decoration: underline; }
+.pa .pa-wk-thn small { font: 10.5px var(--ps-mono); color: var(--ink-2); margin-left: 6px; font-weight: 400; }
+.pa .pa-wk-none { margin: 0; padding: 10px 12px; font-size: 13px; }
+.pa .pa-wk-key { display: inline-block; width: 22px; height: 12px; border-radius: 3px; border: 1px solid var(--mid); background: color-mix(in srgb, var(--mid) 25%, transparent); }
+.pa .pa-wk-key.s-missed { border: 1px dashed var(--rose); background: var(--rose-wash); } .pa .pa-wk-key.s-before { border-style: dotted; background: transparent; }
+.pa .pa-wk-key.s-next { border-style: dashed; background: transparent; } .pa .pa-wk-key.s-yours { border-color: var(--terra); border-radius: 7px; background: var(--raised); }
+.pa .pa-wk-res { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+.pa .pa-wk-res article { background: var(--raised); padding: 16px 0 6px; min-width: 0; }
+.pa .pa-wk-res .k { display: block; padding: 0 18px; font: 700 11px var(--ps-serif); letter-spacing: .1em; text-transform: uppercase; color: var(--terra-deep); }
+.pa .pa-wk-res h3 { padding: 4px 18px 8px; font-size: 17px; }
+@media (max-width: 760px) { .pa { --pa-labw: 92px; } .pa .pa-wk-lab small { display: none; } .pa .pa-wk-ctl .pa-legend { margin-left: 0; } }
+/* the day map: the week map's grid over one day; solid is fixed or happened, dashed is suggested or to come (capabilities/pa/engine/lib/daymap.py) */
+:is(.pa, .pa-drawer) .lc-fit, .pa-drawer.lc-fit { --lc: var(--pf2); } :is(.pa, .pa-drawer) .lc-due, .pa-drawer.lc-due { --lc: var(--rose); } :is(.pa, .pa-drawer) .lc-wait, .pa-drawer.lc-wait { --lc: var(--pf6); }
+.pa .pa-dm-date { font: 700 12.5px var(--ps-serif); }
+.pa .pa-wk-m.end { transform: translateX(-100%); }
+.pa .pa-wk-m.out { background: color-mix(in srgb, var(--lc) 26%, var(--raised)); font-weight: 700; }
+.pa .pa-wk-m.s-sug { border-style: dashed; background: var(--raised); } .pa .pa-wk-m.s-sug.bad { border-color: var(--rose); }
+.pa .pa-wk-m.s-open { border-style: dotted; border-color: color-mix(in srgb, var(--lc) 55%, var(--rule)); background: transparent; color: var(--mid); }
+.pa .pa-wk-m.pa-dm-bar { overflow: hidden; text-overflow: ellipsis; text-align: left; padding: 0 6px; }
+.pa .pa-dm-blk { position: absolute; top: 8px; height: 10px; border-radius: 2px; background: color-mix(in srgb, var(--lc) 42%, var(--raised)); transition: opacity .15s; }
+.pa .pa-dm-blk.out { background: var(--lc); }
+.pa .pa-dm-nb { position: absolute; top: 20px; height: 2px; border-radius: 1px; background: var(--rose); }
+.pa .pa-wk-key.s-sug { border: 1px dashed var(--pf2); background: transparent; } .pa .pa-wk-key.s-out { border-color: var(--terra); border-radius: 7px; background: color-mix(in srgb, var(--terra) 26%, var(--raised)); }
+.pa .pa-dm-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; margin-bottom: 14px; }
+.pa .pa-dm-top article { background: var(--raised); padding: 16px 18px; min-width: 0; display: grid; gap: 8px; align-content: start; }
+.pa .pa-dm-top .k { font: 700 11px var(--ps-serif); letter-spacing: .1em; text-transform: uppercase; color: var(--terra-deep); }
+.pa .pa-dm-top h3 { font-size: 19px; } .pa .pa-dm-top p { margin: 0; color: var(--ink-2); }
+.pa .pa-dm-top .btn { min-height: 44px; }
+.pa .pa-dm-fit { display: flex; height: 18px; border-radius: 4px; overflow: hidden; background: var(--raised-2); border: 1px solid var(--rule); }
+.pa .pa-dm-fit i { background: var(--pf2); border-right: 2px solid var(--raised); } .pa .pa-dm-fit i.bad { background: var(--rose); }
+.pa .pa-dm-nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; }
+.pa .pa-dm-nums b { display: block; font: 700 20px var(--ps-serif); } .pa .pa-dm-nums b.bad { color: var(--rose-deep); } .pa .pa-dm-nums span { font: 11px var(--ps-mono); color: var(--mid); }
+.pa-detail .pa-late.ok b { background: var(--lc, var(--terra)); }
+/* the PA detail panel (views/pa.js detailBody): status first, the reasons with their points, one thing to press at the foot */
+.pa-drawer { border-top: 3px solid var(--lc, var(--terra)); }
+.pa-drawer .drawer-head h2 { font-size: 19px; font-weight: 700; line-height: 1.2; }
+.pa-drawer .pa-x { width: 36px; height: 36px; flex: none; display: grid; place-items: center; font-size: 24px; line-height: 1; background: none; border: 0; color: var(--ink); cursor: pointer; border-radius: 4px; }
+.pa-drawer .pa-x:hover { background: var(--rule-soft); }
+.pa-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.pa-tag { font: 12px var(--ps-mono); padding: 2px 8px; border: 1px solid var(--rule); border-radius: 3px; background: var(--raised-2); color: var(--ink-2); }
+.pa-tag.bad { border-color: var(--rose); background: var(--rose-wash); color: var(--rose-deep); }
+.pa-detail .pa-blk + .pa-blk, .pa-detail .pa-tags + .pa-blk, .pa-detail .pa-foot { border-top: 1px solid var(--rule-soft); padding-top: 14px; }
+.pa-detail .pa-late { height: 10px; border-radius: 5px; background: var(--raised-2); border: 1px solid var(--rule); overflow: hidden; }
+.pa-detail .pa-late b { display: block; height: 100%; background: var(--rose); border-radius: 5px; }
+.pa-detail .pa-ends { display: flex; justify-content: space-between; font: 12px var(--ps-mono); color: var(--mid); }
+.pa-detail .pa-why { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.pa-detail .pa-why li { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(60px, 1fr) 3em; gap: 12px; align-items: center; font-size: 13.5px; }
+.pa-detail .pa-why i { height: 8px; border-radius: 4px; background: var(--raised-2); overflow: hidden; }
+.pa-detail .pa-why i b { display: block; height: 100%; border-radius: 4px; background: var(--rose); }
+.pa-detail .pa-why em { font: 12px var(--ps-mono); font-style: normal; color: var(--ink-2); text-align: right; }
+.pa-detail .pa-conn { display: flex; flex-wrap: wrap; gap: 8px; }
+.pa-detail .pa-conn button { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 4px 12px; border: 1px solid var(--rule); border-radius: 18px; background: var(--raised); font: inherit; font-size: 13.5px; color: inherit; cursor: pointer; text-align: left; }
+.pa-detail .pa-conn button:hover { border-color: var(--terra); }
+.pa-detail .pa-conn i { width: 9px; height: 9px; border-radius: 50%; flex: none; background: var(--lc, var(--mid)); }
+.pa-detail .pa-foot { display: grid; gap: 8px; }
 .pa-detail .pa-blk { display: grid; gap: 6px; }
 .pa-detail .pa-lbl { font: 700 11px var(--ps-serif); letter-spacing: .1em; text-transform: uppercase; color: var(--mid); }
+.pa-detail .pa-lbl-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.pa-detail .pa-lbl-row b { font: 700 12px var(--ps-mono); letter-spacing: 0; text-transform: none; color: var(--ink); }
 .pa-detail p { margin: 0; color: var(--ink-2); }
 .pa-detail .pa-facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; margin: 0; font-size: 13.5px; }
 .pa-detail .pa-facts dt { color: var(--mid); } .pa-detail .pa-facts dd { margin: 0; overflow-wrap: anywhere; }
@@ -914,6 +1029,58 @@ details summary { cursor: pointer; color: var(--mid); font-family: var(--ps-seri
   .pb-spacer { display: none; }
 }
 @media (prefers-reduced-motion: no-preference) { .pb-card { transition: box-shadow 0.12s, border-color 0.12s; } }
+
+/* ── the drawer that stays open beside the page (PS.panel), and the SR&ED trace (docs/SRED-TRACE-GRAPH-SPEC.md) ── */
+.drawer.stay { width: min(480px, 100%); box-shadow: -14px 0 34px -20px rgba(40, 30, 20, 0.4); }
+.drawer.stay .drawer-body { flex: 1; }
+@media (min-width: 1180px) { body.has-panel main.page { margin-right: 480px; margin-left: auto; } }
+@media (max-width: 1179px) { body.has-panel .tr-grid { padding-right: min(480px, 60vw); } }
+.trace { display: grid; gap: 12px; padding: 14px 18px; min-width: 0; }
+.tr-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tr-scroll { overflow-x: auto; padding-bottom: 6px; }
+.tr-grid { display: grid; grid-template-columns: 124px minmax(168px, 1fr) 36px minmax(168px, 1fr) 36px minmax(168px, 1fr) 36px minmax(168px, 1fr) 36px minmax(150px, 0.8fr); gap: 14px 0; min-width: 1080px; align-items: stretch; }
+.tr-grid .eyebrow { padding-bottom: 2px; }
+.tr-band { font-size: 12.5px; line-height: 1.3; padding-right: 10px; align-self: start; padding-top: 4px; } .tr-band span { display: block; color: var(--mid-2); font-weight: 400; }
+.tr-sep { height: 1px; background: var(--rule-soft); align-self: start; margin-top: -7px; }
+.tr-node { font: inherit; color: inherit; background: var(--raised-2); border: 1px solid var(--rule); padding: 7px 9px; display: grid; gap: 3px; align-content: center; text-align: left; font-size: 12.5px; line-height: 1.35; cursor: pointer; min-height: 78px; min-width: 0; }
+.tr-node:hover { border-color: var(--terra-soft); }
+.tr-node:focus-visible { outline: 2px solid var(--terra); outline-offset: 2px; }
+.tr-node .top { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+.tr-node b { overflow-wrap: anywhere; }
+.tr-node .sub { color: var(--mid-2); }
+.tr-node .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; margin-right: 5px; background: var(--mid-2); }
+.tr-node .dot.g { background: var(--green); } .tr-node .dot.a { background: var(--amber); } .tr-node .dot.r { background: var(--rose); }
+.tr-node .tone-a { color: var(--amber-deep); font-weight: 700; } .tr-node .tone-r { color: var(--rose-deep); font-weight: 700; } .tr-node .tone-g { color: var(--green-deep); font-weight: 700; }
+.tr-node.chain { background: var(--terra-wash); border-color: var(--terra); }
+.tr-node.chain .chip:not(.good):not(.warn):not(.crit) { background: var(--raised); }
+.tr-node.sel { box-shadow: 0 0 0 1px var(--terra), 0 4px 14px color-mix(in srgb, var(--terra) 16%, transparent); }
+.tr-node.slot { background: transparent; border-style: dashed; border-color: var(--mid-2); color: var(--mid-2); }
+.tr-node.later { opacity: 0.38; border-style: dashed; }
+.tr-node.gone { opacity: 0.6; }
+.tr-node.claim { align-content: start; gap: 8px; padding: 10px; }
+.tr-node.claim ol { list-style: none; margin: 0; padding: 0; color: var(--mid-2); } .tr-node.claim ol .cur { color: var(--terra-deep); font-weight: 700; }
+.tr-arrow { align-self: center; height: 2px; background: var(--mid-2); position: relative; margin: 0 5px 0 0; }
+.tr-arrow::after { content: ''; position: absolute; right: -5px; top: -4px; border: 5px solid transparent; border-left-color: var(--mid-2); border-right: 0; }
+.tr-arrow.on { background: var(--terra); } .tr-arrow.on::after { border-left-color: var(--terra); }
+.tr-arrow.finding { background: var(--rose); } .tr-arrow.finding::after { border-left-color: var(--rose); }
+.tr-arrow.dashed { background: repeating-linear-gradient(90deg, var(--mid-2) 0 5px, transparent 5px 9px); margin-right: 0; } .tr-arrow.dashed::after { display: none; }
+.tr-arrow.none { visibility: hidden; }
+.tr-arrow.later { opacity: 0.3; }
+.tr-outline { display: none; gap: 10px; }
+.tr-outline .tr-node { min-height: 0; }
+.tr-outline .kids { display: grid; gap: 6px; margin: 6px 0 0 14px; padding-left: 10px; border-left: 2px solid var(--rule); }
+@media (max-width: 860px) { .tr-scroll { display: none; } .tr-outline { display: grid; } }
+.tr-todo { list-style: none; margin: 0; padding: 0; border: 1px solid var(--rule-soft); background: var(--raised-2); }
+.tr-todo li { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 4px 10px; align-items: start; padding: 9px 10px; border-top: 1px solid var(--rule-soft); font-size: 13px; }
+.tr-todo li:first-child { border-top: 0; }
+.tr-todo .n { font: 700 11px/18px var(--ps-mono); color: var(--terra-deep); }
+.tr-todo .sub { color: var(--mid-2); font-size: 12.5px; }
+.tr-todo li.high .n { color: var(--rose-deep); }
+.tr-drawer .row { padding: 7px 0; font-size: 13px; }
+.tr-drawer .row.off { color: var(--mid-2); } .tr-drawer .row.off .title { color: var(--mid-2); }
+.tr-drawer h3 { font-family: var(--ps-serif); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--mid-2); margin: 0 0 6px; }
+.tr-drawer .prose { font-size: 13px; }
+
 
 </style>
 <div id="app"><main class="page"><div class="panel state"><strong>Opening Project State</strong><span>Connecting to your Project State connector.</span></div></main></div>
@@ -1346,6 +1513,7 @@ PS.boot = async function boot({ viewIds, single, title }) {
     if (Date.now() - listedAt > 60_000) PS.refreshProjects()
     unsub.forEach((u) => { try { u() } catch {} }); unsub = []
     PS.closeModals()
+    document.querySelectorAll('.drawer.stay').forEach((n) => n._close?.())
     document.querySelectorAll('.drawer, .drawer-back, .dialog').forEach((n) => n.remove())
     current = id
     shell.select(id)
@@ -1846,8 +2014,40 @@ PS.updateMilestone = async (path) => {
   } catch (err) { PS.toast(explain(err), 'err'); return false }
 }
 
+// A drawer that stays open beside the page (docs/SRED-TRACE-GRAPH-SPEC.md, Behaviour): no scrim, the page stays
+// live, and the caller refills it as the selection moves. Not a modal: nothing is made inert and focus is not
+// trapped. One at a time. Close or Escape shuts it, and so does leaving the screen.
+PS.panel = ({ label, cls = '', onClose } = {}) => {
+  document.querySelectorAll('.drawer.stay').forEach((n) => n._close?.())
+  const title = h('h2', {}), sub = h('div', { class: 'muted', style: 'font-size:12.5px' })
+  const body = h('div', { class: 'drawer-body' }), foot = h('div', { class: 'pb-drawer-foot' })
+  let open = true
+  const close = () => {
+    if (!open) return
+    open = false
+    document.removeEventListener('keydown', onKey)
+    dr.remove(); document.body.classList.remove('has-panel')
+    try { onClose?.() } catch {}
+  }
+  const onKey = (e) => { if (e.key === 'Escape' && !MODALS.length && !e.defaultPrevented) close() }
+  const dr = h('aside', { class: `drawer stay ${cls}`, role: 'complementary', 'aria-label': label || 'Detail' },
+    h('div', { class: 'drawer-head' }, h('div', { style: 'flex:1;min-width:0' }, title, sub), h('button', { class: 'close', type: 'button', onclick: close }, 'Close')), body, foot)
+  dr._close = close
+  document.addEventListener('keydown', onKey)
+  document.body.append(dr); document.body.classList.add('has-panel')
+  return {
+    el: dr, close, isOpen: () => open,
+    fill({ title: t, sub: u, body: b, foot: f }) {
+      title.textContent = t || ''; sub.textContent = u || ''; sub.hidden = !u
+      PS.fill(body, ...[].concat(b || [])); PS.fill(foot, ...[].concat(f || [])); foot.hidden = !f || !foot.childNodes.length
+      body.scrollTop = 0
+    },
+  }
+}
+
 // Detail drawer: reads one substrate file through get_entity (a one-off action, so callTool).
-PS.openEntity = async function openEntity(path, title) {
+// project (optional): another project's record, for a screen that spans projects (the PA's maps)
+PS.openEntity = async function openEntity(path, title, project) {
   let closeModal = () => {}
   const close = () => closeModal()
   const body = h('div', { class: 'drawer-body' }, PS.loading('Reading the file'))
@@ -1856,7 +2056,7 @@ PS.openEntity = async function openEntity(path, title) {
   closeModal = PS.modal(dr, back)
   dr.querySelector('.close').focus()
   try {
-    const r = (await PS.mcp.callTool(PS.SERVER, 'get_entity', { project: PS.project, path, ...(PS.rev ? { rev: PS.rev } : {}) }, { cache: { staleTime: 60000 } })).payload
+    const r = (await PS.mcp.callTool(PS.SERVER, 'get_entity', { project: project || PS.project, path, ...(PS.rev && !project ? { rev: PS.rev } : {}) }, { cache: { staleTime: 60000 } })).payload
     const d = r.data && typeof r.data === 'object' && !Array.isArray(r.data) ? r.data : {}
     const isMd = /\.md$/.test(path)
     // a record reads as a document (docs/ux-study/INSIGHTS.md item 2): long text as prose, lists as lists,
@@ -3545,7 +3745,7 @@ PS.views['cap-sred'] = {
   mount(el, { project, watch }) {
     const { h, fmt } = PS
     const wrap = h('div', { class: 'page' }); el.append(wrap)
-    const MODES = [['status', 'Status'], ['criteria', 'Criteria and setup'], ['claim', 'Claim year'], ['tu', 'Uncertainties · E'], ['ex', 'Experiments · F'], ['adv', 'Advancements · G'], ['evidence', 'Evidence'], ['inbox', 'Inbox'], ['findings', 'Findings'], ['gates', 'Handoff gates'], ['effort', 'Effort and costs'], ['how', 'How it works']]
+    const MODES = [['status', 'Status'], ['criteria', 'Criteria and setup'], ['claim', 'Claim year'], ['trace', 'Trace'], ['tu', 'Uncertainties · E'], ['ex', 'Experiments · F'], ['adv', 'Advancements · G'], ['evidence', 'Evidence'], ['inbox', 'Inbox'], ['findings', 'Findings'], ['gates', 'Handoff gates'], ['effort', 'Effort and costs'], ['how', 'How it works']]
     // the tab is in the address (#cap-sred:claim), so a reload or a shared link opens the same one
     const fromHash = PS.subHash?.()
     let mode = MODES.some(([k]) => k === fromHash) ? fromHash : MODES.some(([k]) => k === PS.store.get('sred.mode')) ? PS.store.get('sred.mode') : 'status'
@@ -3558,6 +3758,7 @@ PS.views['cap-sred'] = {
       status: 'How complete the claim\'s evidence is right now, and what to capture next.',
       criteria: 'The tests the claim is held to, and how this project is set up to meet them.',
       claim: 'The fiscal year being claimed: its dates, deadlines and what is in scope.',
+      trace: 'Each line of work from uncertainty to claim record, with the dated records behind every step.',
       tu: 'The technological uncertainties the work set out to resolve (form T661, section E).',
       ex: 'The systematic work done to resolve them: hypotheses, tests and results (section F).',
       adv: 'What the work established that was not known before (section G).',
@@ -3569,7 +3770,9 @@ PS.views['cap-sred'] = {
       how: 'How this capability keeps the claim, and what it never does.',
     }
     const KIND = { tu: ['Uncertainty', 'Uncertainties', 'Section E'], ex: ['Experiment', 'Experiments', 'Section F'], adv: ['Advancement', 'Advancements', 'Section G'] }
-    const go = (m, id = null) => { mode = m; sel = id; PS.store.set('sred.mode', m); PS.setSubHash?.(m); if (last) render(last); PS.pageTop() }
+    // the Trace tab's state outlives a re-render: the month, the filters, the selection and its open panel
+    const TR = { mi: null, fy: null, gaps: false, sel: null, panel: null, timer: null, redraw: null }
+    const go = (m, id = null) => { if (m !== 'trace') TR.panel?.close(); mode = m; sel = id; PS.store.set('sred.mode', m); PS.setSubHash?.(m); if (last) render(last); PS.pageTop() }
     const kindOf = (id) => (/^TU-/.test(id) ? 'tu' : /^EX-/.test(id) ? 'ex' : /^ADV-/.test(id) ? 'adv' : null)
     watch(wrap, 'view_capability', { project, capability: 'sred' }, (res) => { last = res; render(res) })
 
@@ -3583,8 +3786,8 @@ PS.views['cap-sred'] = {
       const findingsFor = (id) => d.findings.filter((f) => (f.ids || []).includes(id))
       const evFor = (e) => d.evidence.filter((x) => x[e.evidenceKey || e.kind] === e.id)
       const tabs = h('div', { class: 'seg', style: 'flex-wrap:wrap' }, MODES.map(([k, l]) => h('button', { 'aria-pressed': String(mode === k), onclick: () => go(k) }, l)))
-      const head = PS.head({ section: `SR&ED · as of ${fmt.date(m.asOf)}`, title: h('span', {}, m.claimant || 'Claimant', ' · ', h('em', {}, { status: 'capture status', criteria: 'criteria and setup', claim: 'the claim year', tu: 'uncertainties', ex: 'experiments', adv: 'advancements', evidence: 'evidence register', inbox: 'the inbox', findings: 'findings', gates: 'advisor handoff', effort: 'effort and costs', how: 'how it works' }[mode])), lede: SRED_LEDE[mode] })
-      const body = sel && byId[sel] ? detail(byId[sel]) : mode === 'claim' ? claim() : ['tu', 'ex', 'adv'].includes(mode) ? listing(mode) : mode === 'evidence' ? register() : mode === 'criteria' ? criteriaView() : mode === 'inbox' ? inboxView() : mode === 'findings' ? findingsView() : mode === 'gates' ? gatesView() : mode === 'effort' ? effortView() : mode === 'how' ? howView() : status()
+      const head = PS.head({ section: `SR&ED · as of ${fmt.date(m.asOf)}`, title: h('span', {}, m.claimant || 'Claimant', ' · ', h('em', {}, { status: 'capture status', criteria: 'criteria and setup', claim: 'the claim year', trace: 'the trace', tu: 'uncertainties', ex: 'experiments', adv: 'advancements', evidence: 'evidence register', inbox: 'the inbox', findings: 'findings', gates: 'advisor handoff', effort: 'effort and costs', how: 'how it works' }[mode])), lede: SRED_LEDE[mode] })
+      const body = sel && byId[sel] ? detail(byId[sel]) : mode === 'claim' ? claim() : mode === 'trace' ? traceView() : ['tu', 'ex', 'adv'].includes(mode) ? listing(mode) : mode === 'evidence' ? register() : mode === 'criteria' ? criteriaView() : mode === 'inbox' ? inboxView() : mode === 'findings' ? findingsView() : mode === 'gates' ? gatesView() : mode === 'effort' ? effortView() : mode === 'how' ? howView() : status()
       PS.fill(wrap, head, tabs, ...[].concat(body),
         h('p', { class: 'faint', style: 'font-size:12px' }, 'Read-only. This view makes no eligibility determination and never files; eligibility is the advisor\'s call.'))
       PS.indexSections(wrap)
@@ -3679,6 +3882,223 @@ PS.views['cap-sred'] = {
           h('tbody', {}, rows.map((e) => h('tr', { class: 'clickable', tabindex: 0, onclick: () => go(k, e.id), onkeydown: (ev) => { if (ev.key === 'Enter') go(k, e.id) } },
             h('td', {}, h('b', { class: 'mono' }, e.id), ' ', e.title), h('td', {}, PS.chip(fmt.label(e.status || '—'))), ...cells(e).map((c) => h('td', { class: typeof c === 'number' ? 'num' : '' }, c))))))),
             k === 'ex' ? h('div', { class: 'howrow' }, how('evidence.fresh')) : k === 'tu' ? h('div', { class: 'howrow' }, how('tile.tu')) : how('tile.adv')] : PS.empty(`No ${KIND[k][1].toLowerCase()} recorded yet.`))
+      }
+
+      // ── Trace: each line of work left to right (docs/SRED-TRACE-GRAPH-SPEC.md). The builder computes every
+      // fact, step and to-do; this draws them. Clicking a card opens the panel, which stays open and refills. ──
+      function traceView() {
+        const T = d.trace
+        clearInterval(TR.timer); TR.timer = null
+        if (!T || !T.rows.length) { TR.panel?.close(); return sec('Trace', null, PS.empty('No uncertainty or experiment is recorded yet, so there is no chain to trace.')) }
+        const fys = T.claims.map((c) => c.fy)
+        if (TR.fy == null || (TR.fy !== 'all' && !fys.includes(TR.fy))) TR.fy = fys.length > 1 ? fys[fys.length - 1] : 'all'
+        if (TR.mi == null || TR.mi > T.months.length - 1) TR.mi = T.months.length - 1
+        const monthName = (mo) => fmt.date(`${mo}-01`).replace(/^\d+\s+/, '')
+        const plural = (n, one, many) => `${n} ${n === 1 ? one : many || one + 's'}`
+        const bandOf = (id) => T.bands.find((b) => b.id === id) || { label: 'No theme' }
+        const label = h('b', { class: 'tmap-month' })
+        const slider = h('input', { type: 'range', min: 0, max: Math.max(0, T.months.length - 1), step: 1, value: TR.mi, 'aria-label': 'Month' })
+        const play = h('button', { class: 'btn ghost', type: 'button' }, 'Play')
+        const ticks = h('div', { class: 'tmap-ticks' }, T.months.map((mo, i) => h('button', { type: 'button', class: 'tick', title: monthName(mo), onclick: () => setMonth(i) }, mo.slice(5))))
+        const graph = h('div', { class: 'tr-scroll' }), outline = h('div', { class: 'tr-outline' })
+        const tools = h('div', { class: 'tr-tools' })
+        const setMonth = (i) => { TR.mi = i; slider.value = i; draw(); refill() }
+        slider.addEventListener('input', () => setMonth(+slider.value))
+        play.addEventListener('click', () => {
+          if (TR.timer) { clearInterval(TR.timer); TR.timer = null; play.textContent = 'Play'; return }
+          let i = TR.mi >= T.months.length - 1 ? 0 : TR.mi; setMonth(i); play.textContent = 'Pause'
+          TR.timer = setInterval(() => { i += 1; if (i >= T.months.length || !graph.isConnected) { clearInterval(TR.timer); TR.timer = null; play.textContent = 'Play'; return } setMonth(i) }, 900)
+        })
+        const frame = () => { const live = TR.mi >= T.months.length - 1; return { live, month: T.months[TR.mi], F: T.frames[T.months[TR.mi]] || { present: [], evidence: {}, reached: {}, claim: {} } } }
+        const chainKeys = () => {
+          const x = TR.sel
+          if (!x) return new Set()
+          if (x.kind === 'tu') return new Set(T.rows.filter((r) => r.tu?.id === x.id).map((r) => r.key))
+          if (x.kind === 'claim') return new Set(T.rows.filter((r) => r.fy === x.id).map((r) => r.key))
+          return new Set([x.key])
+        }
+        const isSel = (kind, id, key) => !!TR.sel && TR.sel.kind === kind && TR.sel.id === id && (kind === 'tu' || kind === 'claim' || TR.sel.key === key)
+        function select(x) {
+          TR.sel = x; draw()
+          if (!TR.panel || !TR.panel.isOpen()) TR.panel = PS.panel({ label: 'Trace detail', cls: 'tr-drawer', onClose: () => { TR.sel = null; TR.panel = null; TR.redraw?.() } })
+          refill()
+          requestAnimationFrame(() => { const n = [...wrap.querySelectorAll('.tr-node.sel')].find((e) => e.getClientRects().length); if (!n) return; n.scrollIntoView({ block: 'nearest', inline: 'nearest' }); const pr = TR.panel?.el.getBoundingClientRect(), nr = n.getBoundingClientRect(); if (pr && pr.width < innerWidth * 0.9 && nr.right > pr.left - 12) graph.scrollLeft += nr.right - pr.left + 12; n.focus({ preventScroll: true }) })
+        }
+        function refill() {
+          if (!TR.panel || !TR.sel) return
+          const c = panelContent()
+          if (c) TR.panel.fill(c); else TR.panel.close()
+        }
+
+        // the cards
+        const node = (kind, row, id, cls, on, later, kids) => h('button', { type: 'button', class: `tr-node ${cls}${on ? ' chain' : ''}${isSel(kind, id, row?.key) ? ' sel' : ''}${later ? ' later' : ''}`, 'aria-pressed': String(isSel(kind, id, row?.key)), onclick: () => select({ kind, id, key: row ? row.key : null }) }, kids)
+        const tuCard = (r, on, later) => node('tu', r, r.tu.id, '', on, later, [
+          h('span', { class: 'top' }, PS.idChip(r.tu.id), PS.statusChip(r.tu.status), r.tu.notes ? PS.chip(plural(r.tu.notes, 'review note'), 'warn') : null),
+          h('b', {}, r.tu.title), h('span', { class: 'sub' }, later ? 'Not on record yet' : `Identified ${r.tu.identified ? fmt.short(r.tu.identified) : '—'}${r.tu.loose ? ` · ${plural(r.tu.loose, 'entry', 'entries')} on the uncertainty` : ''}`)])
+        const exCard = (r, on, later) => node('ex', r, r.ex.id, r.ex.abandoned ? 'gone' : '', on, later, [
+          h('span', { class: 'top' }, PS.idChip(r.ex.id), PS.statusChip(r.ex.status)),
+          h('b', {}, r.ex.title), h('span', { class: 'sub' }, later ? 'Not on record yet' : `${r.ex.start ? fmt.short(r.ex.start) : '—'} – ${r.ex.end ? fmt.short(r.ex.end) : 'now'} · ${plural(r.ex.days, 'day')}`)])
+        const evCard = (r, on, later, fr) => {
+          const e = r.evidence, x = fr.live ? e : (fr.F.evidence[r.ex.id] || { count: 0 })
+          const kids = !x.count ? [h('b', {}, 'No entries yet'), h('span', { class: 'sub' }, fr.live ? 'Nothing in the evidence log names this experiment' : `Nothing logged by ${monthName(fr.month)}`)] : [
+            h('span', { class: 'top' }, h('b', {}, plural(x.count, 'entry', 'entries')), x.backfilled ? PS.chip(`${x.backfilled} back-filled`, 'warn') : null, x.failed ? PS.chip(plural(x.failed, 'failed trial'), 'crit') : null),
+            fr.live ? h('span', {}, `${fmt.short(e.first)} – ${fmt.short(e.last)}`) : h('span', {}, `Last entry ${fmt.short(x.last)}`),
+            fr.live && e.tone ? h('span', { class: `tone-${e.tone}` }, h('span', { class: `dot ${e.tone}` }), `Last entry ${plural(e.gapDays, 'day')} ago`) : null,
+            fr.live ? h('span', { class: 'sub' }, [e.waiting.clusters ? `${plural(e.waiting.clusters, 'cluster')} waiting` : null, e.waiting.candidates ? `${plural(e.waiting.candidates, 'candidate')} waiting` : null, e.named ? null : 'no source records'].filter(Boolean).join(' · ')) : h('span', { class: 'sub' }, `As logged by the end of ${monthName(fr.month)}`)]
+          return node('evidence', r, r.ex.id, '', on, later, kids)
+        }
+        const advCard = (r, a, on, later) => node('adv', r, a.id, '', on, later, [
+          h('span', { class: 'top' }, PS.idChip(a.id), PS.statusChip(a.status)),
+          h('b', {}, a.title), h('span', { class: 'sub' }, later ? 'Not on record yet' : `Established ${a.established ? fmt.short(a.established) : '—'}`)])
+        const slotCard = (r, on) => node('slot', r, r.ex.id, 'slot', on, false, [h('b', {}, 'No advancement yet'), h('span', {}, r.slot ? r.slot.reason : `${r.ex.id} had none recorded yet`)])
+        const claimCard = (c, on, fr) => {
+          const st = fr.live ? c.status : fr.F.claim[c.fy]
+          const cur = Math.max(0, c.stages.findIndex((x) => x.id === st))
+          return node('claim', null, c.fy, 'claim', on, false, [
+            h('span', { class: 'top' }, h('b', { style: 'font-family:var(--ps-serif);font-size:13px' }, `${c.fy} claim`), st ? PS.chip(fmt.label(st), 'accent') : PS.chip('not opened')),
+            h('ol', {}, c.stages.map((x, i) => h('li', { class: i === cur && st ? 'cur' : '' }, `${i + 1} · ${x.label}`))),
+            fr.live ? h('span', {}, h('b', {}, 'Feeding the draft'), h('br'), `${plural(c.counts.tu, 'uncertainty', 'uncertainties')} · E`, h('br'), `${plural(c.counts.ex, 'experiment')} · F`, h('br'), `${plural(c.counts.adv, 'advancement')} · G`) : null,
+            fr.live && c.missing.length ? h('span', {}, h('b', {}, 'Not there yet'), c.missing.flatMap((x) => [h('br'), x])) : null,
+            c.target || c.hard ? h('span', { class: 'sub' }, c.target ? `Target ${fmt.short(c.target)}` : '', c.target && c.hard ? h('br') : null, c.hard ? `Deadline ${fmt.short(c.hard)}` : '') : null])
+        }
+        const runs = (rows, keyOf) => { const out = []; rows.forEach((r, i) => { const k = keyOf(r); const last = out[out.length - 1]; if (last && last.k === k && k != null) last.n += 1; else out.push({ k, at: i, n: 1, r }) }); return out }
+
+        function draw() {
+          const fr = frame(), keys = chainKeys()
+          const here = (id) => fr.live || fr.F.present.includes(id)
+          label.textContent = T.months.length ? monthName(fr.month) : ''
+          ticks.childNodes.forEach((n, i) => n.classList.toggle('on', i === TR.mi))
+          PS.fill(tools,
+            fys.length > 1 ? h('div', { class: 'seg' }, [...fys, 'all'].map((f) => h('button', { type: 'button', 'aria-pressed': String(TR.fy === f), onclick: () => { TR.fy = f; draw() } }, f === 'all' ? 'All years' : f))) : null,
+            h('div', { class: 'seg' }, [[false, 'All chains'], [true, 'With gaps']].map(([v, l]) => h('button', { type: 'button', 'aria-pressed': String(TR.gaps === v), onclick: () => { TR.gaps = v; draw() } }, l))))
+          const rows = T.rows.filter((r) => (TR.fy === 'all' || !r.fy || r.fy === TR.fy) && (!TR.gaps || r.gaps))
+          if (!rows.length) { PS.fill(graph, PS.empty(TR.gaps ? 'No chain has a gap: every experiment has evidence and an advancement, and nothing is open against them.' : 'No chain in this claim year.')); PS.fill(outline); return }
+          const at = (row, col, span = 1) => `grid-row:${row} / span ${span};grid-column:${col}`
+          const arrow = (state, on, later, row, col) => h('div', { class: `tr-arrow ${state === 'solid' ? '' : state}${on && state !== 'finding' ? ' on' : ''}${later ? ' later' : ''}`, style: at(row, col), 'aria-hidden': 'true' })
+          const cells = [['Theme', 1], ['Uncertainty · E', 2], ['Experiment · F', 4], ['Evidence', 6], ['Advancement · G', 8], ['Claim record', 10]].map(([t, c]) => h('div', { class: 'eyebrow', style: at(1, c) }, t))
+          for (const b of runs(rows, (r) => r.band)) {
+            const band = bandOf(b.k)
+            if (b.at) cells.push(h('div', { class: 'tr-sep', style: `grid-row:${b.at + 2};grid-column:1 / -1` }))
+            cells.push(h('div', { class: 'tr-band', style: at(b.at + 2, 1, b.n) }, h('b', {}, band.label), band.evolution ? h('span', {}, `${band.evolution}${band.position ? ' · ' + band.position : ''}`) : null))
+          }
+          for (const g of runs(rows, (r) => (r.tu ? r.tu.id : null))) {
+            const mine = rows.slice(g.at, g.at + g.n)
+            const el = g.r.tu ? tuCard(g.r, mine.some((r) => keys.has(r.key)), !here(g.r.tu.id)) : h('div', { class: 'tr-node slot', style: 'cursor:default' }, h('b', {}, 'No uncertainty linked'))
+            el.style.cssText += at(g.at + 2, 2, g.n); cells.push(el)
+          }
+          rows.forEach((r, i) => {
+            const row = i + 2, on = keys.has(r.key)
+            if (!r.ex) { const el = h('div', { class: 'tr-node slot', style: `cursor:default;${at(row, 4)}` }, h('b', {}, 'No experiment yet'), h('span', {}, 'Nothing tests this uncertainty')); cells.push(arrow('dashed', on, false, row, 3), el); return }
+            const exHere = here(r.ex.id), count = fr.live ? r.evidence.count : (fr.F.evidence[r.ex.id] || {}).count || 0
+            const advs = r.adv.filter((a) => here(a.id))
+            cells.push(arrow(r.edges.tuEx, on, !exHere, row, 3))
+            let el = exCard(r, on, !exHere); el.style.cssText += at(row, 4); cells.push(el)
+            cells.push(arrow(count ? 'solid' : 'none', on, false, row, 5))
+            el = evCard(r, on, !exHere, fr); el.style.cssText += at(row, 6); cells.push(el)
+            cells.push(arrow(advs.length ? 'solid' : 'dashed', on, !exHere, row, 7))
+            el = advs.length ? (advs.length === 1 ? advCard(r, advs[0], on, false) : h('div', { style: 'display:grid;gap:6px' }, advs.map((a) => advCard(r, a, on, false)))) : slotCard(r, on)
+            el.style.cssText += at(row, 8); cells.push(el)
+            cells.push(arrow(advs.some((a) => a.fy) ? 'solid' : 'none', on, false, row, 9))
+          })
+          for (const g of runs(rows, (r) => r.fy)) {
+            const c = T.claims.find((x) => x.fy === g.k)
+            if (!c) continue
+            const el = claimCard(c, rows.slice(g.at, g.at + g.n).some((r) => keys.has(r.key)), fr); el.style.cssText += at(g.at + 2, 10, g.n); cells.push(el)
+          }
+          PS.fill(graph, h('div', { class: 'tr-grid' }, cells))
+          // narrow screens: the same chains as an indented outline
+          PS.fill(outline, ...runs(rows, (r) => r.band).flatMap((b) => [h('div', { class: 'eyebrow' }, bandOf(b.k).label),
+            ...runs(rows.slice(b.at, b.at + b.n), (r) => (r.tu ? r.tu.id : null)).map((g) => { const mine = rows.slice(b.at + g.at, b.at + g.at + g.n); return h('div', {}, g.r.tu ? tuCard(g.r, mine.some((r) => keys.has(r.key)), !here(g.r.tu.id)) : null,
+              h('div', { class: 'kids' }, mine.filter((r) => r.ex).flatMap((r) => { const on = keys.has(r.key), advs = r.adv.filter((a) => here(a.id)); return [exCard(r, on, !here(r.ex.id)), evCard(r, on, !here(r.ex.id), fr), ...(advs.length ? advs.map((a) => advCard(r, a, on, false)) : [slotCard(r, on)])] }))) })]),
+            ...T.claims.filter((c) => rows.some((r) => r.fy === c.fy)).map((c) => claimCard(c, rows.some((r) => r.fy === c.fy && keys.has(r.key)), fr)))
+        }
+
+        // the panel: where it stands, what to do next, how it got here, the node's own detail, the usual actions
+        function panelContent() {
+          const x = TR.sel, fr = frame()
+          const todoList = (todo) => (todo.length ? h('ul', { class: 'tr-todo' }, todo.map((t, i) => h('li', { class: t.severity }, h('span', { class: 'n' }, String(i + 1)),
+            h('span', {}, h('b', {}, t.title), h('div', { class: 'sub' }, t.detail), h('div', { class: 'sub' }, t.action)),
+            h('button', { type: 'button', class: 'btn small ghost', onclick: () => PS.copy(t.request) }, 'Copy request')))) : h('div', { class: 'muted', style: 'font-size:13px' }, 'Nothing is open here.'))
+          const copyAll = (todo) => (todo.length > 1 ? h('button', { type: 'button', class: 'btn small', onclick: () => PS.copy(todo.map((t, i) => `${i + 1}. ${t.request}`).join('\n')) }, `Copy all ${todo.length} as one request`) : todo.length === 1 ? h('button', { type: 'button', class: 'btn small', onclick: () => PS.copy(todo[0].request) }, 'Copy the request') : null)
+          const part = (title, ...kids) => h('section', {}, h('h3', {}, title), ...kids.filter(Boolean))
+          const file = (path, title) => h('button', { type: 'button', class: 'btn small ghost', onclick: () => PS.openEntity(path, title) }, 'Open the file')
+          const tab = (lbl, m2, id) => h('button', { type: 'button', class: 'btn small ghost', onclick: () => go(m2, id) }, lbl)
+          const jump = (kind, id, key, text) => h('button', { type: 'button', class: 'idlink', onclick: () => select({ kind, id, key }) }, text || id)
+          const dedupe = (list) => list.filter((t, i) => list.findIndex((u) => u.title === t.title && u.detail === t.detail) === i)
+          if (x.kind === 'claim') {
+            const c = T.claims.find((y) => y.fy === x.id)
+            if (!c) return null
+            const stages = (d.fiscalYears.find((f) => f.fy === c.fy) || {}).stages || []
+            return {
+              title: `${c.fy} claim record`, sub: 'Where the chains are drafted for the advisor',
+              body: [h('div', { class: 'chips' }, c.status ? PS.chip(fmt.label(c.status), 'accent') : PS.chip('not opened'), PS.chip(`${plural(c.counts.tu, 'uncertainty', 'uncertainties')} · E`), PS.chip(`${plural(c.counts.ex, 'experiment')} · F`), PS.chip(`${plural(c.counts.adv, 'advancement')} · G`)),
+                part('What to do next', todoList(c.todo), how('trace.todo')),
+                stages.length ? part('The claim year', h('ul', { class: 'rows' }, stages.map((st) => h('li', { class: `row${st.state === 'upcoming' ? ' off' : ''}`, style: 'grid-template-columns:84px 1fr auto' }, h('span', { class: 'when' }, st.due || '—'), h('span', { class: 'what' }, h('div', { class: 'title' }, st.label), h('div', { class: 'sub' }, st.what)), PS.chip(st.state, st.state === 'done' ? 'good' : st.state === 'current' ? 'accent' : ''))))) : null,
+                h('div', { class: 'drawer-actions' }, how('deadline.dates'))],
+              foot: [copyAll(c.todo), tab('Open the claim year', 'claim'), tab('Handoff gates', 'gates')],
+            }
+          }
+          const rowsFor = x.kind === 'tu' ? T.rows.filter((r) => r.tu?.id === x.id) : T.rows.filter((r) => r.key === x.key)
+          const r = rowsFor[0]
+          if (!r) return null
+          const todo = dedupe(rowsFor.flatMap((y) => y.todo))
+          const reached = fr.live ? r.reached : (fr.F.reached[r.key] ?? 0)
+          const chainIds = h('span', { class: 'chips', style: 'margin-left:auto' }, r.tu ? jump('tu', r.tu.id, r.key) : null, r.ex ? jump('ex', r.ex.id, r.key) : null, r.adv.map((a) => jump('adv', a.id, r.key)))
+          const stands = x.kind === 'tu' && rowsFor.length > 1 ? null : h('div', { class: `callout${todo.some((t) => t.severity !== 'low') ? ' warn' : ''}` }, fr.live ? 'This chain has reached ' : `By the end of ${monthName(fr.month)} this chain had reached `, h('b', {}, reached ? T.steps[reached - 1] : 'no step yet'), fr.live && todo.length ? `. ${plural(todo.length, 'thing')} would move it on.` : '.')
+          const ladder = x.kind === 'tu' && rowsFor.length > 1
+            ? part('Its experiments', h('ul', { class: 'rows' }, rowsFor.filter((y) => y.ex).map((y) => h('li', { class: 'row clickable', style: 'grid-template-columns:auto 1fr auto', onclick: () => select({ kind: 'ex', id: y.ex.id, key: y.key }) }, h('span', { class: 'when' }, y.ex.id), h('span', { class: 'what' }, h('div', { class: 'title' }, y.ex.title)), PS.chip(`reached ${(y.reachedLabel || 'nothing yet').toLowerCase()}`, y.reached >= 4 ? 'good' : '')))))
+            : part('How this chain got here', h('ul', { class: 'rows' }, r.ladder.map((st, i) => { const done = i < reached; return h('li', { class: `row${done ? '' : ' off'}`, style: 'grid-template-columns:84px 1fr auto' }, h('span', { class: 'when' }, done && st.date ? st.date : '—'),
+              h('span', { class: 'what' }, h('div', { class: 'title' }, h('b', {}, st.label), fr.live || done ? ` · ${st.note}` : ''), done && st.caution && fr.live ? h('div', { class: 'sub' }, st.caution) : null),
+              PS.chip(done ? (st.caution && fr.live ? 'with a caution' : 'on record') : 'not yet', done ? (st.caution && fr.live ? 'warn' : 'good') : '')) })), h('div', { style: 'display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:6px' }, how('trace.ladder'), how('trace.caution')))
+          const record = (id) => { const e = byId[id]; return e ? [...e.narrative.map(([l, v]) => part(l, h('div', { class: 'prose', style: 'white-space:pre-line' }, v))), e.review_notes.length ? part('Review notes', h('ul', { class: 'rows' }, e.review_notes.map((n) => h('li', { class: `row${n.resolved ? ' off' : ''}`, style: 'grid-template-columns:84px 1fr auto' }, h('span', { class: 'when' }, n.date || '—'), h('span', { class: 'what' }, h('div', { class: 'title', style: 'white-space:pre-line' }, n.text), n.by ? h('div', { class: 'sub' }, n.by) : null), PS.chip(n.resolved ? 'resolved' : n.severity || 'open', n.resolved ? 'good' : 'warn'))))) : null] : [] }
+          const pathOf = (id) => { const e = byId[id]; return e ? `sred/${DIR[e.kind]}/${e.id}-${e.slug}.yaml` : null }
+          const band = bandOf(r.band).label
+          let title, own = [], facts = [], actions = [], foot = []
+          if (x.kind === 'tu') {
+            title = `${r.tu.id} · ${r.tu.title}`; facts = [PS.statusChip(r.tu.status), r.tu.notes ? PS.chip(plural(r.tu.notes, 'open review note'), 'warn') : null, PS.chip(plural(rowsFor.filter((y) => y.ex).length, 'experiment'))]
+            own = record(r.tu.id); actions = [file(pathOf(r.tu.id), title)]; foot = [tab('Open in Uncertainties', 'tu', r.tu.id)]
+          } else if (x.kind === 'ex') {
+            title = `${r.ex.id} · ${r.ex.title}`; facts = [PS.statusChip(r.ex.status), PS.chip(plural(r.ex.days, 'eligible day')), PS.chip(plural(r.evidence.count, 'evidence entry', 'evidence entries'))]
+            own = record(r.ex.id); actions = [file(pathOf(r.ex.id), title)]; foot = [tab('Open in Experiments', 'ex', r.ex.id), h('button', { type: 'button', class: 'btn small ghost', onclick: () => select({ kind: 'evidence', id: r.ex.id, key: r.key }) }, 'Its evidence')]
+          } else if (x.kind === 'adv') {
+            const a = r.adv.find((y) => y.id === x.id) || r.adv[0]
+            if (!a) return null
+            title = `${a.id} · ${a.title}`; facts = [PS.statusChip(a.status), a.fy ? PS.chip(a.fy) : null, a.loose ? PS.chip(plural(a.loose, 'entry', 'entries') + ' on the advancement') : null]
+            own = record(a.id); actions = [file(pathOf(a.id), title)]; foot = [tab('Open in Advancements', 'adv', a.id)]
+          } else if (x.kind === 'slot') {
+            title = `No advancement yet · ${r.ex.id}`; facts = [PS.chip(r.slot ? r.slot.reason : 'none recorded')]
+            foot = [h('button', { type: 'button', class: 'btn small ghost', onclick: () => select({ kind: 'ex', id: r.ex.id, key: r.key }) }, `Open ${r.ex.id}`)]
+          } else {
+            const e = r.evidence, evs = d.evidence.filter((y) => y.ex === r.ex.id).sort((a, b) => String(a.date).localeCompare(String(b.date)))
+            const cutoff = fr.live ? '9999' : `${fr.month}-31`
+            const waiting = d.inbox.filter((y) => e.waiting.files.includes(y.file))
+            title = `Evidence for ${r.ex.id}`
+            facts = [PS.chip(plural(e.count, 'entry', 'entries'), 'accent'), e.backfilled ? PS.chip(`${e.backfilled} back-filled`, 'warn') : null, e.failed ? PS.chip(plural(e.failed, 'failed trial'), 'crit') : null, e.count && !e.named ? PS.chip('no source records', 'warn') : e.sources.length ? PS.chip(`${plural(e.sources.length, 'tier-1 source type')}`, 'good') : null, e.tone ? PS.chip(`last entry ${plural(e.gapDays, 'day')} ago`, e.tone === 'g' ? 'good' : e.tone === 'a' ? 'warn' : 'crit') : null]
+            own = [part('The entries', evs.length ? h('ul', { class: 'rows' }, evs.map((y) => h('li', { class: `row${(y.loggedAt || y.date) > cutoff ? ' off' : ''}`, style: 'grid-template-columns:84px 1fr auto' }, h('span', { class: 'when' }, y.date),
+              h('span', { class: 'what' }, h('div', { class: 'title' }, y.description), h('div', { class: 'sub' }, [y.record ? `${y.recordType ? fmt.label(y.recordType) + ' ' : ''}${y.record}` : 'no source record', y.tier ? `tier ${y.tier}` : null, y.lagDays > 0 ? `logged ${plural(y.lagDays, 'day')} after the work` : null].filter(Boolean).join(' · '))),
+              h('span', { class: 'chips' }, y.type ? PS.chip(fmt.label(y.type), y.type === 'failure' ? 'crit' : y.type === 'advancement' ? 'good' : '') : null, y.backfilled ? PS.chip('back-filled', 'warn') : null)))) : h('div', { class: 'muted', style: 'font-size:13px' }, 'No evidence-log entry names this experiment.'), h('div', { style: 'display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:6px' }, how('evidence.backfill'), how('evidence.fresh'))),
+              waiting.length ? part('Waiting in the inbox', h('ul', { class: 'rows' }, waiting.map((y) => h('li', { class: 'row', style: 'grid-template-columns:84px 1fr auto' }, h('span', { class: 'when' }, y.date || '—'), h('span', { class: 'what' }, h('div', { class: 'title' }, y.description), h('div', { class: 'sub' }, y.records ? y.records.map((z) => z.ref).filter(Boolean).join(' · ') : [y.source, y.ref].filter(Boolean).join(' · '))), PS.chip(y.kind === 'cluster' ? `cluster of ${y.records.length}` : 'candidate', 'warn')))), how('inbox.confirm')) : null]
+            actions = [file('sred/evidence-log.ndjson', 'Evidence log')]
+            foot = [tab('Open in the Evidence tab', 'evidence'), waiting.length ? tab('Open the inbox', 'inbox') : null, h('button', { type: 'button', class: 'btn small ghost', onclick: () => select({ kind: 'ex', id: r.ex.id, key: r.key }) }, `Open ${r.ex.id}`)]
+          }
+          return {
+            title, sub: `${band}${r.fy ? ' · ' + r.fy : ''}`,
+            body: [h('div', { style: 'display:flex;flex-wrap:wrap;gap:6px;align-items:center' }, ...facts.filter(Boolean), chainIds), stands,
+              fr.live ? part('What to do next', todoList(todo), h('div', { style: 'margin-top:6px' }, how('trace.todo'))) : null,
+              ladder, ...own.filter(Boolean),
+              h('div', { class: 'drawer-actions' }, h('div', { class: 'chips' }, ...actions.filter(Boolean)))],
+            foot: [fr.live ? copyAll(todo) : null, ...foot],
+          }
+        }
+
+        TR.redraw = () => { if (graph.isConnected) draw() }
+        draw()
+        if (TR.sel) queueMicrotask(refill)
+        const box = h('div', { class: 'trace' }, tools, h('div', { class: 'tmap-bar' }, play, slider, label), ticks, graph, outline,
+          h('div', { class: 'faint', style: 'font-size:12px' }, 'Select a card to open its detail on the right; the panel stays open as you move along a chain. A solid arrow is a link on the record; a dashed one, nothing recorded yet. The dot on evidence turns amber after 14 days without an entry on a running experiment, red after 30. The trace shows how far the record has come. It makes no eligibility determination.'))
+        const c0 = T.claims.find((c) => TR.fy === 'all' || c.fy === TR.fy) || T.claims[0]
+        return sec('Trace', `${TR.fy === 'all' ? 'all years' : TR.fy} · ${plural(new Set(T.rows.map((r) => r.tu?.id).filter(Boolean)).size, 'uncertainty', 'uncertainties')} · ${plural(T.rows.filter((r) => r.ex).length, 'experiment')} · ${plural(c0 ? c0.counts.adv : 0, 'advancement')}`,
+          [box, h('div', { class: 'howrow' }, how('trace.ladder'), how('trace.replay'), how('evidence.fresh'))])
       }
 
       // ── Detail ──
@@ -3898,14 +4318,15 @@ PS.views['cap-sred'] = {
 
 // ── Intel ────────────────────────────────────────────────────────────────────
 PS.views['cap-intel'] = {
-  tab: 'Intel', title: 'Intel', icon: 'target', desc: 'The intel desk, the competitive picture, battlecards and the Wardley map', pitch: 'Know what competitors are doing and what to say about it, with every claim sourced and dated.', tools: ['view_capability', 'get_entity', 'capability_request', 'whoami'],
+  tab: 'Intel', title: 'Intel', icon: 'target', desc: 'What changed and needs you, the market map with our stance, a card per player, and what to fix in the evidence', pitch: 'Know what competitors are doing and what to say about it, with every claim sourced and dated.', tools: ['view_capability', 'get_entity', 'capability_request', 'whoami'],
   mount(el, { project, watch }) {
     const { h, fmt } = PS
     const wrap = h('div', { class: 'page' }), body = h('div', { class: 'page' })
     el.append(wrap)
     // the tab is in the address (#cap-intel:competitive), so a reload or a shared link opens the same one
-    const fromHash = { desk: 'intel', competitive: 'intel-competitive', battlecards: 'intel-battlecards', map: 'intel-map' }[PS.subHash?.()]
-    let mode = fromHash || (['intel', 'intel-competitive', 'intel-battlecards', 'intel-map'].includes(PS.store.get('ps.intel.mode')) ? PS.store.get('ps.intel.mode') : 'intel'), stop = null
+    const fromHash = { now: 'intel-now', market: 'intel-market', players: 'intel-players', evidence: 'intel-evidence', desk: 'intel', competitive: 'intel-competitive', battlecards: 'intel-battlecards', map: 'intel-map', landscape: 'intel-landscape' }[PS.subHash?.()]
+    const SCREENS = ['intel-now', 'intel-market', 'intel-players', 'intel-evidence'], RECORDS = ['intel', 'intel-competitive', 'intel-battlecards', 'intel-map', 'intel-landscape']
+    let mode = fromHash || ([...SCREENS, ...RECORDS].includes(PS.store.get('ps.intel.mode')) ? PS.store.get('ps.intel.mode') : 'intel-now'), stop = null
     const sec = (title, sub, content) => { const s = PS.section(title, sub ? h('span', { class: 'sub' }, sub) : null); s.body.replaceChildren(content); return s.el }
     const STATUS = { active_research: 'var(--terra)', active_engagement: 'var(--green)', watch: 'var(--amber)', inactive: 'var(--mid-2)' }
     function desk(d) {
@@ -3982,10 +4403,14 @@ PS.views['cap-intel'] = {
     }
     // intel 1.2.2: every battlecard drawn as designed (the Northline sample, 2026-09-28), and the Wardley maps. Both draw the
     // builders' own markup (build-intel-battlecards.py, build-intel-map.py), so the Console and the local report never differ.
-    const TABS = { intel: ['Desk', 'desk', 'Who is on the map, what has been learned, which questions decide strategy.'],
+    // intel 1.2.4: four screens, one question each, drawn by build-intel-console.py; the five record views sit behind them
+    const TABS = { 'intel-now': ['Now', 'now'], 'intel-market': ['Market', 'market'], 'intel-players': ['Players', 'players'], 'intel-evidence': ['Evidence', 'evidence'],
+      intel: ['Desk', 'desk', 'Who is on the map, what has been learned, which questions decide strategy.'],
       'intel-competitive': ['Competitive', 'competitive picture', 'Claims with freshness from half-lives, open conflicts, unknowns, the comparison matrix and battlecard currency.'],
       'intel-battlecards': ['Battlecards', 'battlecards', 'Every card, ninety seconds before a call: what to ask, what to expect, what not to say, with the evidence beside it.'],
-      'intel-map': ['Map', 'Wardley map', 'Where value sits and who plays where, placed from cited claims. Every placement is an inference; every move is listed.'] }
+      'intel-map': ['Map', 'Wardley map', 'Where value sits and who plays where, placed from cited claims. Every placement is an inference; every move is listed.'],
+      // intel 1.2.4: the builder's own markup again (build-intel-landscape.py)
+      'intel-landscape': ['Landscape', 'landscape', 'How the field divides, who plays where, where we stand, and the forecasts we made. A person decides the themes and the stance.'] }
     const style = (id, css) => { if (css && !document.getElementById(id)) document.head.append(h('style', { id }, css)) }
     let card = PS.store.get('ps.intel.card')
     function battlecards(d) {
@@ -4009,12 +4434,44 @@ PS.views['cap-intel'] = {
       if (!d.maps?.length) return [PS.empty(d.declared?.length ? `Planned: ${d.declared.join(', ')}. Not placed yet.` : 'No map yet.', { what: 'A map places each part of the market from "visible to the customer" to "commodity", so you can see where to compete.', say: d.declared?.length ? `Place the ${d.declared[0]} map for {project}.` : 'Draw a market map for {project} around <the customer need>.', skill: 'intel-map' })]
       return d.maps.flatMap((m) => [h('div', { class: 'wm-root', html: m.html }), h('div', {}, h('button', { class: 'btn ghost', onclick: () => PS.openEntity(m.path, `Wardley map · ${m.slug}`) }, 'Open the map file'))])
     }
+    function landscape(d) {
+      style('ls-style', d.css)
+      if (!d.themes?.length && !d.forecasts?.score?.makers?.['intel-predict']?.made && !d.forecasts?.score?.makers?.manual?.made)
+        return [PS.empty('No themes yet.', { what: 'Themes are how the field is divided. Once they exist, every claim is filed under them, and this page shows who plays where and where we stand.', say: 'Propose the themes for {project}.', skill: 'intel-themes init' })]
+      return [h('div', { class: 'ls-root', html: d.html }), d.landscape ? h('div', {}, h('button', { class: 'btn ghost', onclick: () => PS.openEntity(d.landscape.path, 'Landscape') }, 'Open the landscape file')) : null].filter(Boolean)
+    }
+    // A screen's buttons carry what they do: the words to say to Claude (copied, and shown, since the page cannot say
+    // them itself), a file to open, or a tab to go to.
+    function screen(d) {
+      style('ix-style', d.css)
+      const root = h('div', { class: 'ix-root', html: d.html })
+      root.addEventListener('click', (e) => {
+        const b = e.target.closest('button')
+        if (!b || !root.contains(b)) return
+        if (b.dataset.tab) { pick(`intel-${b.dataset.tab}`); PS.pageTop(); return }
+        if (b.dataset.open) { PS.openEntity(b.dataset.open, b.dataset.title || b.textContent); return }
+        let words = b.dataset.ask
+        if (b.dataset.askInput) { const q = root.querySelector(`[id="${CSS.escape(b.dataset.askInput)}"]`)?.value.trim(); if (!q) return; words = (b.dataset.askPrefix || '') + q }
+        if (!words) return
+        const acts = b.closest('.ix-acts, .ix-ask') || b.parentElement
+        acts.querySelector('.ix-said')?.remove()
+        // PS.copy falls back to selecting a real textarea where the clipboard is blocked; it stays, selected, if the copy fails
+        const ta = h('textarea', { class: 'copytext say-ta', readonly: true, rows: 2 }, words)
+        const said = h('div', { class: 'ix-said' }, 'Say this to Claude: ', h('q', {}, words), ta)
+        acts.append(said)
+        PS.copy(words, ta).then((ok) => { if (ok) { ta.remove(); b.classList.add('copied'); setTimeout(() => b.classList.remove('copied'), 2400) } })
+      })
+      return [root]
+    }
+    const pick = (k) => { mode = k; PS.store.set('ps.intel.mode', k); load() }
     function load() {
       try { stop?.() } catch {}
-      const [, em, lede] = TABS[mode] || TABS.intel
-      wrap.replaceChildren(PS.head({ section: 'Intel', title: h('span', {}, 'The intel ', h('em', {}, em)), lede }),
-        h('div', { class: 'seg' }, Object.entries(TABS).map(([k, [l]]) => h('button', { 'aria-pressed': String(mode === k), onclick: () => { mode = k; PS.store.set('ps.intel.mode', k); load() } }, l))), body)
-      const draw = { intel: desk, 'intel-competitive': competitive, 'intel-battlecards': battlecards, 'intel-map': maps }[mode] || desk
+      const [, em, lede] = TABS[mode] || TABS['intel-now']
+      const tabs = (keys, cls) => keys.map((k) => h('button', { class: cls || null, 'aria-pressed': String(mode === k), onclick: () => pick(k) }, TABS[k][0]))
+      wrap.replaceChildren(PS.head({ section: 'Intel', title: h('span', {}, SCREENS.includes(mode) ? 'Intel ' : 'The intel ', h('em', {}, em)), lede }),
+        h('div', { class: 'seg' }, tabs(SCREENS)),
+        h('div', { class: 'chips', style: 'align-items:center' }, h('span', { class: 'sub' }, 'The records behind them:'), tabs(RECORDS, 'filter')), body)
+      const draw = { intel: desk, 'intel-competitive': competitive, 'intel-battlecards': battlecards, 'intel-map': maps, 'intel-landscape': landscape }[mode] || screen
       PS.setSubHash?.(mode === 'intel' ? 'desk' : mode.replace('intel-', ''))
       stop = watch(body, 'view_capability', { project, capability: mode }, (res) => { PS.fill(body, ...draw(res.data)); PS.indexSections(body) })
     }
@@ -5147,18 +5604,20 @@ const RS_CSS = `
 
 // ── views/pa.js
 // The PA capability's screen (capabilities/pa; docs/PRIVATE-PROJECTS-SPEC.md). A PA lives on a private project, so only
-// its owner ever sees this screen. Four tabs, each drawn from its builder's data through view_capability:
+// its owner ever sees this screen. Six tabs, each drawn from its builder's data through view_capability:
 //   My day  ('pa', the brief the person's own run deposited), with its steps Look ahead, Assign, Review, Improve
 //   Weekly  ('pa-weekly', the flight log)      Themes ('pa-themes', personal themes)      Stats ('pa-stats', the PA itself)
+//   Week map ('pa-week', the week as layers over time: the schedule, what ran, what the person did, the themes it built)
+//   Day map ('pa-day', today on the same grid: meetings, open time and what could go in it, due and late, drafts waiting, the PA)
 // Every line item opens the same detail panel: what it is, why it is here, the facts, the evidence, the source, a prompt
 // to copy into Claude, and Do it. Do it never acts from here: it files a request in the private project (pa/requests/)
 // and the PA does it at its next run or hourly tick, under its own rules; anything that would leave Atomic 47 is drafted.
 PS.views['cap-pa'] = {
-  tab: 'PA', title: 'PA', icon: 'sun', desc: 'Your day in five steps, the weekly flight log, your themes and how your PA is doing', pitch: 'An assistant that looks ahead, asks for owners and prepares the work, and never sends anything for you.', tools: ['view_capability', 'entity_put', 'whoami'],
+  tab: 'PA', title: 'PA', icon: 'sun', desc: 'Your day in five steps, the weekly flight log, your themes, the day and the week as maps and how your PA is doing', pitch: 'An assistant that looks ahead, asks for owners and prepares the work, and never sends anything for you.', tools: ['view_capability', 'entity_put', 'whoami'],
   mount(el, { project, watch }) {
     const { h } = PS
     const wrap = h('div', { class: 'page pa' }); el.append(wrap)
-    const TABS = [['day', 'My day'], ['weekly', 'Weekly'], ['themes', 'Themes'], ['stats', 'Stats']]
+    const TABS = [['day', 'My day'], ['daymap', 'Day map'], ['weekly', 'Weekly'], ['themes', 'Themes'], ['week', 'Week map'], ['stats', 'Stats']]
     const STEPS = ['look', 'assign', 'review', 'improve']
     const parse = (s) => { const [tab, step] = String(s || '').split('/'); return { tab: TABS.some(([k]) => k === tab) ? tab : 'day', step: STEPS.includes(step) ? step : 'look' } }
     let { tab, step } = parse(PS.subHash?.())
@@ -5181,11 +5640,15 @@ PS.views['cap-pa'] = {
     const verdict = (parts) => { const [pre, em, post] = parts || ['', '', '']; return h('span', {}, pre, h('em', {}, em), post) }
 
     // ── the detail panel ────────────────────────────────────────────────────
-    function openDetail(d) {
-      let closeModal = () => {}
-      const close = () => closeModal()
+    // One layout for every PA line item, built to end in a decision: the title and where it stands, what it is, how
+    // late it is, why it ranks where it does (each reason with its points), the facts, what it connects to, the prompt
+    // for Claude, the source, and at the foot the one thing to press with what pressing it does. A block is drawn only
+    // when the item has it. ctx (optional): { layer, related: [{ label, layer, open }] } from a screen that can connect items.
+    // add(el, ...kids): append the kids that exist and hand the element back (PS.fill replaces and returns nothing)
+    const add = (el, ...kids) => { for (const k of kids.flat()) if (k != null && k !== false) el.append(k); return el }
+    const detailBody = (d, cls, ctx = {}) => {
       const block = (label, ...kids) => h('div', { class: 'pa-blk' }, h('span', { class: 'pa-lbl' }, label), ...kids)
-      const ta = h('textarea', { class: 'copytext pa-prompt', readonly: true, rows: 5, 'aria-label': 'Prompt for Claude', onclick: (e) => e.target.select() }, d.prompt || '')
+      const ta = h('textarea', { class: 'copytext pa-prompt', readonly: true, rows: 3, 'aria-label': 'Prompt for Claude', onclick: (e) => e.target.select() }, d.prompt || '')
       const status = h('div', { 'aria-live': 'polite' })
       const doIt = async () => {
         const a = d.act
@@ -5198,23 +5661,43 @@ PS.views['cap-pa'] = {
         const r = await PS.act('entity_put', { path: `pa/requests/${at.replace(/[-:.TZ]/g, '').slice(0, 14)}-${slug}.json`, content: JSON.stringify(req, null, 2) }, { done: 'Asked your PA' })
         if (r) status.replaceChildren(h('div', { class: 'callout good' }, h('b', {}, 'Asked. '), `Your PA will ${a.note} You will see it in Review.`))
       }
-      const body = h('div', { class: 'drawer-body pa-detail' },
-        h('div', { style: 'display:flex;flex-wrap:wrap;gap:8px;align-items:center' }, pill(d.sev, d.pill), d.when ? h('span', { class: 'faint' }, d.when) : null),
+      const openRecord = () => PS.openEntity(d.record.path, d.title, d.record.project)
+      const tags = d.tags?.length ? d.tags : [{ t: d.pill, tone: d.sev === 'critical' ? 'bad' : null }, { t: d.kind }, { t: d.project }].filter((x) => x.t)
+      const top = Math.max(1, ...(d.reasons || []).map((r) => r.pts || 0))
+      const reasons = d.reasons?.length ? h('ul', { class: 'pa-why' }, d.reasons.map((r) => add(h('li', {}), h('span', {}, r.label),
+        r.pts != null ? h('i', { 'aria-hidden': 'true' }, h('b', { style: `width:${Math.round(100 * r.pts / top)}%` })) : null, r.pts != null ? h('em', {}, `+${r.pts}`) : null))) : null
+      return add(h('div', { class: cls }),
+        h('div', { class: 'pa-tags' }, tags.map((x) => h('span', { class: `pa-tag${x.tone === 'bad' ? ' bad' : ''}` }, x.t))),
         d.what ? block('What it is', h('p', {}, d.what)) : null,
-        d.why ? block('Why it is here', h('p', {}, d.why)) : null,
+        d.late ? block(`${d.late.days} day${d.late.days === 1 ? '' : 's'} late`, h('div', { class: 'pa-late', role: 'img', 'aria-label': `${d.late.days} days late` }, h('b', { style: `width:${Math.min(100, Math.max(6, Math.round(100 * d.late.days / 14)))}%` })),
+          h('div', { class: 'pa-ends' }, h('span', {}, d.late.from), h('span', {}, 'today'))) : null,
+        d.meter ? block(d.meter.title, h('div', { class: `pa-late${d.meter.tone === 'bad' ? '' : ' ok'}`, 'aria-hidden': 'true' }, h('b', { style: `width:${Math.min(100, Math.max(3, d.meter.pct || 0))}%` })),
+          h('div', { class: 'pa-ends' }, h('span', {}, d.meter.left), h('span', {}, d.meter.right))) : null,
+        d.why || reasons ? add(h('div', { class: 'pa-blk' }), add(h('span', { class: 'pa-lbl pa-lbl-row' }), reasons ? 'Why it ranks here' : 'Why it is here', reasons && d.score != null ? h('b', {}, `score ${d.score}`) : null),
+          d.why && !reasons ? h('p', {}, d.why) : null, reasons) : null,
         d.facts?.length ? block('The facts', h('dl', { class: 'pa-facts' }, d.facts.flatMap((f) => [h('dt', {}, f.k), h('dd', {}, f.v)]))) : null,
         d.evidence?.length ? block('The evidence', h('ul', { class: 'pa-ev' }, d.evidence.map((e) => h('li', {}, h('span', {}, e.k), e.v)))) : null,
+        ctx.related?.length ? block('Connected on the map', h('div', { class: 'pa-conn' }, ctx.related.map((r) => h('button', { type: 'button', class: `lc-${r.layer}`, onclick: r.open }, h('i', { 'aria-hidden': 'true' }), r.label)))) : null,
+        d.prompt ? block('Ask Claude', ta) : null,
         d.source ? block('Source', h('code', { class: 'pa-src' }, d.source)) : null,
-        d.prompt ? block('Prompt for Claude', ta,
-          h('div', { class: 'pa-acts' },
-            h('button', { type: 'button', class: 'btn ghost', onclick: () => PS.copy(d.prompt, ta) }, PS.icon('file', 14), 'Copy prompt'),
-            d.act ? h('button', { type: 'button', class: 'btn', onclick: doIt }, PS.icon('bolt', 14), d.act.label) : null),
-          h('small', { class: 'faint' }, 'Copy prompt: paste it into Claude to do this together. ', d.act ? 'Do it: your PA does it at its next run, after you confirm.' : '')) : null,
+        d.prompt ? add(h('div', { class: 'pa-foot' }),
+          // a record with its own label (the prep note of a meeting) is the thing to press when the PA has nothing to be asked
+          add(h('div', { class: 'pa-acts' }), d.act ? h('button', { type: 'button', class: 'btn', onclick: doIt }, d.act.label) : null,
+            d.record?.label && !d.act ? h('button', { type: 'button', class: 'btn', onclick: openRecord }, d.record.label) : null,
+            h('button', { type: 'button', class: 'btn ghost', onclick: () => PS.copy(d.prompt, ta) }, 'Copy the prompt'),
+            d.record && (d.act || !d.record.label) ? h('button', { type: 'button', class: 'btn ghost', onclick: openRecord }, 'Open the record') : null),
+          d.act ? h('small', {}, h('b', {}, 'If you press it: '), `your PA will ${d.act.note} It sends nothing.`) : h('small', { class: 'faint' }, 'Paste the prompt into Claude to do this together.')) : null,
         status)
-      const back = h('div', { class: 'drawer-back', onclick: close })
-      const dr = h('aside', { class: 'drawer', role: 'dialog', 'aria-label': d.title },
-        h('div', { class: 'drawer-head' }, h('div', { style: 'flex:1;min-width:0;display:grid;gap:4px' }, h('span', { class: 'faint pa-kicker' }, [d.kind, d.project].filter(Boolean).join(' · ')), h('h2', {}, d.title)),
-          h('button', { class: 'close', onclick: close }, 'Close')), body)
+    }
+    function openDetail(d, ctx = {}) {
+      document.querySelectorAll('.drawer.pa-drawer, .drawer-back.pa-back').forEach((n) => n.remove())   // a connected item replaces the one open
+      let closeModal = () => {}
+      const close = () => closeModal()
+      const back = h('div', { class: 'drawer-back pa-back', onclick: close })
+      const dr = h('aside', { class: `drawer pa-drawer${ctx.layer ? ` lc-${ctx.layer}` : ''}`, role: 'dialog', 'aria-label': d.title },
+        h('div', { class: 'drawer-head' }, add(h('div', { style: 'flex:1;min-width:0;display:grid;gap:6px;justify-items:start' }), h('h2', {}, d.title),
+          d.due || d.when ? h('span', { class: `pa-tag${d.late || d.sev === 'critical' ? ' bad' : ''}` }, d.due || d.when) : null),
+          h('button', { class: 'close pa-x', 'aria-label': 'Close', onclick: close }, '×')), detailBody(d, 'drawer-body pa-detail', ctx))
       closeModal = PS.modal(dr, back)
       dr.querySelector('.close')?.focus()
     }
@@ -5329,6 +5812,250 @@ PS.views['cap-pa'] = {
             sec('Going quiet', 'big last week, little this week', rows(fading, d.previous_snapshot ? 'Nothing went quiet.' : 'Measured from next week on.', { when: false })))))
     }
 
+    // ── Week map ────────────────────────────────────────────────────────────
+    // One week as one connected map: the layers stacked under a shared day header, their names in a column that stays
+    // put, a handle in the header that moves through the week. Every mark is a record the PA wrote or a slot on its
+    // schedule; a slot with no record is drawn as not run. Weekdays are wide and the weekend narrow; within a day the
+    // scale runs 04:00 to 20:00. Selecting a mark or a layer's name opens the detail drawer on the right.
+    const weekMap = (w) => {
+      if (!w.week) return PS.fill(wrap, PS.head({ section: 'PA · Week map', title: 'No week to map yet', lede: 'The map fills in once your PA has run and synced to this project.' }), tabs())
+      const W = [17, 17, 17, 17, 17, 7.5, 7.5], OFF = W.reduce((a, x) => [...a, a[a.length - 1] + x], [0])
+      const clamp = (v) => Math.min(1, Math.max(0, v))
+      const X = (d, hr) => OFF[d] + W[d] * clamp((hr - 4) / 16)
+      const XT = (t) => { const d = Math.min(6, Math.floor(t)); return X(d, (t - d) * 24) }
+      const INV = (x) => { let d = 6; for (let i = 0; i < 7; i++) if (x < OFF[i + 1]) { d = i; break } return d + (4 + 16 * clamp((x - OFF[d]) / W[d])) / 24 }
+      const T = (m) => m.d + m.h / 24
+      const hm = (hr) => `${String(Math.floor(hr)).padStart(2, '0')}:${String(Math.round((hr % 1) * 60) % 60).padStart(2, '0')}`
+      const at = (t) => { const d = Math.min(6, Math.floor(t)); return `${w.days[d]?.label || ''} · ${hm((t - d) * 24)}` }
+      const STATE = { ran: 'ran', missed: 'did not run', before: 'before your PA started', next: 'to come', yours: 'yours' }
+      const nowT = T(w.now), measured = w.measured_at ? T(w.measured_at) : null
+      const timed = []   // [element, time] for the handle
+      const packs = []   // tracks whose labelled marks are stacked into rows once their real widths are known
+      const named = []   // labelled marks that happened, for the readout beside Play
+
+      // a mark, a theme or a layer's name opens the same detail drawer as every other PA line item: it slides in from the
+      // right and Close puts it away. The last thing opened keeps its outline, so the place on the map is not lost.
+      let picked = null
+      const groups = new Map()   // project → its marks on the map, so one item leads to the others
+      const byKey = new Map()    // a mark's key → the mark and its element; a theme is 't:<key>'
+      const show = (d, el, layer, m) => {
+        if (!d) return
+        picked?.classList.remove('sel'); picked = el || null; picked?.classList.add('sel')
+        // what the engine connected first (a prep note, a decision, a theme, a shared name), then the rest of the same project
+        const named_ = (d.related || []).map((k) => byKey.get(k)).filter(Boolean)
+        const same = m?.group ? (groups.get(m.group) || []).filter((x) => x.m !== m && !named_.includes(x)) : []
+        const related = [...named_, ...same].slice(0, 6).map((x) => ({ label: x.m.detail?.title || x.m.label || x.m.name, layer: x.layer, open: () => show(x.m.detail, x.el, x.layer, x.m) }))
+        openDetail(d, { layer, related })
+      }
+
+      const track = (id) => {
+        const el = h('div', { class: 'pa-wk-track' })
+        const mine = (w.marks || []).filter((m) => m.layer === id)
+        const items = []
+        for (const m of mine.filter((x) => x.shape !== 'pip').sort((a, b) => T(a) - T(b))) {
+          const x = X(m.d, m.h), bar = m.shape === 'bar'
+          const b = h('button', { type: 'button', class: `pa-wk-m ${bar ? 'bar' : 'pill'} s-${m.state}`, style: bar ? `left:${x}%;width:${Math.max(0.6, X(m.d, m.h2) - x)}%` : `left:${x}%`,
+            title: bar ? m.detail?.title : null, 'aria-label': `${m.detail?.title || m.label}, ${STATE[m.state]}` }, bar ? '' : m.label)
+          b.onclick = () => show(m.detail, b, id, m)
+          const ref = { m, el: b, layer: id }
+          if (m.key) byKey.set(m.key, ref)
+          if (m.group) groups.set(m.group, [...(groups.get(m.group) || []), ref])
+          timed.push([b, T(m)]); el.append(b); items.push(b)
+          if (!bar && m.label && ['ran', 'missed', 'yours'].includes(m.state)) named.push(m)
+        }
+        const pips = mine.filter((x) => x.shape === 'pip')
+        for (const m of pips) { const i = h('i', { class: `pa-wk-pip s-${m.state}${m.job ? ' job' : ''}`, style: `left:${X(m.d, m.h)}%`, 'aria-hidden': 'true' }); timed.push([i, T(m)]); el.append(i) }
+        packs.push({ el, items, base: pips.length ? 18 : 0, row: 24 })
+        return el
+      }
+      // no two labelled marks overlap: each goes in the first row where it clears the one before it
+      const pack = () => { for (const { el, items, base, row } of packs) {
+        const left = el.getBoundingClientRect().left, ends = []
+        for (const b of items) { const r0 = b.getBoundingClientRect(), x0 = r0.left - left, x1 = r0.right - left
+          let r = ends.findIndex((e) => e + 4 <= x0); if (r < 0) { r = ends.length; ends.push(0) } ends[r] = x1; b.style.top = `${base + 6 + r * row}px` }
+        el.style.height = `${base + 8 + Math.max(1, ends.length) * row}px` } }
+
+      // the themes layer: one band per theme, growing with its evidence, named where the PA measured them
+      const stream = () => {
+        const th = w.themes || [], Y0 = 24, GAP = 7, end = measured ?? Math.min(7, nowT)
+        const total = Math.max(1, th.reduce((a, t) => a + (t.cum[6] || 0), 0)), k = Math.min(3.2, 150 / total)
+        const raw = (t, tt) => { const d = Math.min(6, Math.floor(tt)), u = clamp(tt - d), s = u * u * (3 - 2 * u), lo = d ? t.cum[d - 1] : 0; return lo + (t.cum[d] - lo) * s }
+        const thick = (t, tt) => { const fin = Math.max(8, (t.cum[6] || 0) * k); if (tt >= end) return fin; const e = raw(t, end); return fin * (e > 0 ? Math.min(1, raw(t, tt) / e) : clamp(tt / end)) }
+        const band = (i, tt) => { let y = Y0; for (let j = 0; j < i; j++) y += thick(th[j], tt) + GAP; return [y, y + Math.max(1.5, thick(th[i], tt))] }
+        const Hh = Math.max(110, Y0 + 10 + th.reduce((a, t) => a + Math.max(8, (t.cum[6] || 0) * k) + GAP, 0))
+        const box = h('div', { class: 'pa-wk-track themes', style: `height:${Hh}px` })
+        const holder = h('div', { class: 'pa-wk-stream' })
+        th.forEach((t, i) => { const up = [], down = []
+          for (let x = 0; x <= 100; x++) { const b = band(i, INV(x)); up.push(`${x}% ${b[0].toFixed(1)}px`); down.unshift(`${x}% ${b[1].toFixed(1)}px`) }
+          holder.append(h('i', { class: 'pa-wk-band', 'aria-hidden': 'true', style: `background:var(--pf${(i % 6) + 1});clip-path:polygon(${up.concat(down).join(',')})` })) })
+        const xm = XT(end), flip = xm > 75
+        const names = []
+        if (th.length) {
+          holder.append(h('i', { class: 'pa-wk-veil', 'aria-hidden': 'true', style: `width:${xm}%` }), h('i', { class: 'pa-wk-mline', 'aria-hidden': 'true', style: `left:${xm}%` }),
+            h('span', { class: 'pa-wk-cap', style: 'left:6px' }, 'evidence builds up, unnamed'))
+          const mm = (w.marks || []).find((x) => x.layer === 'themes')
+          if (mm) { const cap = h('button', { type: 'button', class: 'pa-wk-cap', style: flip ? `right:${100 - xm}%;margin-right:6px` : `left:${xm}%;margin-left:6px` }, `measured ${at(end)}`); cap.onclick = () => show(mm.detail, cap, 'themes'); box.append(cap); timed.push([cap, end]) }
+          th.forEach((t, i) => {
+            for (const c of t.chips || []) { const tt = c.d + c.h / 24, b = band(i, tt)
+              holder.append(h('span', { class: 'pa-wk-ev', title: c.title, style: `left:${X(c.d, c.h)}%;top:${(b[0] + b[1]) / 2}px` }, c.type === 'meeting' ? 'm' : 'b')) }
+            const b = band(i, end), n = h('button', { type: 'button', class: `pa-wk-thn${flip ? ' flip' : ''}`, style: `${flip ? `right:${100 - xm}%` : `left:${xm}%`};top:${(b[0] + b[1]) / 2}px` }, t.name)
+            n.onclick = () => show(t.detail, n, 'themes'); names.push(n); box.append(n); byKey.set(`t:${t.key}`, { m: t, el: n, layer: 'themes' }) })
+        } else box.append(h('p', { class: 'faint pa-wk-none' }, 'No themes for this week yet. Say "what was my week about" once the flight log is built.'))
+        box.prepend(holder)
+        return { box, holder, names, end }
+      }
+      const st = stream()
+
+      const line = h('i', { class: 'pa-wk-now', hidden: true })
+      const grid = h('div', { class: 'pa-wk-grid', 'aria-hidden': 'true' }, OFF.slice(0, 7).map((o, i) => h('i', { class: i > 4 ? 'we' : '', style: `left:${o}%;width:${W[i]}%` })), line)
+      const range = h('input', { type: 'range', class: 'pa-wk-scrub', min: '0', max: '1000', step: '1', 'aria-label': 'Move through the week' })
+      const head = h('div', { class: 'pa-wk-layer head' }, h('div', { class: 'pa-wk-lab' }, h('small', {}, 'drag the handle')),
+        h('div', { class: 'pa-wk-track' }, (w.days || []).map((d, i) => h('span', { class: 'dn', style: `left:${OFF[i]}%` }, i > 4 ? d.label.slice(0, 3) : d.label)),
+          [0, 1, 2, 3, 4].flatMap((i) => [6, 12, 18].map((hr) => h('span', { class: 'hr', style: `left:${X(i, hr)}%` }, String(hr).padStart(2, '0')))), range))
+      const layer = (l) => { const name = h('button', { type: 'button', class: 'nm' }, l.label); name.onclick = () => show(l.detail, name, l.id)
+        return h('div', { class: `pa-wk-layer lc-${l.id}` }, h('div', { class: 'pa-wk-lab' }, name, h('small', {}, l.sub)), l.id === 'themes' ? st.box : track(l.id)) }
+      const inner = h('div', { class: 'pa-wk-in' }, grid, head, (w.layers || []).map(layer))
+      named.sort((a, b) => T(a) - T(b))
+
+      // the handle: everything after the chosen moment fades, and the themes stop there. At the far right, the whole week.
+      const read = h('div', { class: 'pa-wk-read', 'aria-live': 'polite' })
+      const set = (v) => { const all = v >= 1000, t = all ? 8 : INV(v / 10)
+        for (const [el, tt] of timed) el.classList.toggle('later', tt > t + 1e-6)
+        line.hidden = all; line.style.left = `${v / 10}%`
+        st.holder.style.clipPath = all ? 'none' : `inset(0 ${100 - v / 10}% 0 0)`
+        for (const n of st.names) n.style.visibility = t >= st.end ? 'visible' : 'hidden'
+        const last = named.filter((m) => T(m) <= t).pop(), next = named.find((m) => T(m) > t)
+        PS.fill(read, h('b', {}, all ? 'The whole week' : at(t)), all ? h('span', {}, 'drag the handle to step through it') : null,
+          !all && last ? h('span', {}, `latest: ${last.detail?.title || last.label}`) : null, !all && next ? h('span', {}, `next: ${next.detail?.title || next.label}`) : null) }
+      let raf = 0
+      const play = h('button', { type: 'button', class: 'btn pa-wk-play' }, 'Play the week')
+      const halt = () => { if (raf) cancelAnimationFrame(raf); raf = 0; play.textContent = 'Play the week' }
+      range.oninput = () => { halt(); set(Number(range.value)) }
+      play.onclick = () => { if (raf) return halt()
+        play.textContent = 'Pause'; let v = Number(range.value) >= 1000 ? 0 : Number(range.value), prev = null
+        const step = (ts) => { if (!inner.isConnected) return; if (prev == null) prev = ts; v += (ts - prev) * 0.055; prev = ts
+          if (v >= 1000) { range.value = '1000'; set(1000); return halt() } range.value = String(Math.round(v)); set(v); raf = requestAnimationFrame(step) }
+        raf = requestAnimationFrame(step) }
+      range.value = String(nowT >= 6.8 ? 1000 : Math.round(XT(nowT) * 10)); set(Number(range.value))
+
+      const box = h('div', { class: 'pa-wk' }, inner)
+      // on a narrow screen the map scrolls sideways: open it at now, not at Monday
+      requestAnimationFrame(() => { pack(); box.scrollLeft = Math.max(0, XT(Math.min(6.99, nowT)) / 100 * inner.scrollWidth - box.clientWidth * 0.75) })
+      if (typeof ResizeObserver === 'function') new ResizeObserver(() => requestAnimationFrame(pack)).observe(inner)
+      const legend = h('div', { class: 'pa-legend' }, Object.entries(STATE).map(([k, l]) => h('span', {}, h('i', { class: `pa-wk-key s-${k}` }), l.charAt(0).toUpperCase() + l.slice(1))))
+      PS.fill(wrap, PS.head({ section: `PA · Week map · ${w.label} · only you see this`, title: verdict(w.verdict_parts),
+        lede: `Each band is one layer of your assistant, drawn from its own records. Read across for when things happened, down for what feeds what. Drag the handle through the week, or select any mark to open it in full on the right. Times are ${w.timezone}.` }), tabs(),
+        h('div', { class: 'pa-wk-ctl' }, play, read, legend),
+        box,
+        h('div', { class: 'pa-wk-res' }, (w.resolve || []).map((r) => h('article', {}, h('span', { class: 'k' }, r.sub), h('h3', {}, r.title), rows(r.rows, r.empty || 'Nothing yet.', { when: false })))))
+    }
+
+    // ── Day map ─────────────────────────────────────────────────────────────
+    // One day on the week map's grid: 07:00 to 19:00 across, the layers down. The week map is a record; this is a plan.
+    // Left of now is what happened; right of now is what is fixed (meetings, deadlines, the PA's schedule) and what is
+    // only suggested (dashed, in the open time, never on the calendar). The handle rests at now with nothing dimmed;
+    // dragging it or Play fades what comes later. Marks, layer names and rows open the same detail drawer.
+    const dayMap = (w) => {
+      if (!w.date) return PS.fill(wrap, PS.head({ section: 'PA · Day map', title: 'No day to map yet', lede: 'The map fills in once your PA has run and synced to this project.' }), tabs())
+      const A0 = w.axis.from, A1 = w.axis.to
+      const clamp = (v) => Math.min(1, Math.max(0, v))
+      const X = (hr) => 100 * clamp((hr - A0) / (A1 - A0))
+      const INV = (x) => A0 + (A1 - A0) * x / 100
+      const hm = (hr) => { const m = Math.round(hr * 60); return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}` }
+      const STATE = { ran: 'happened', yours: 'yours', out: 'outside guests', sug: 'suggested', missed: 'needs you', next: 'to come' }
+      // the data is as of the PA's last sync (w.now); the handle and the line follow the clock while the page shows today
+      const live = (() => { try { const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: w.timezone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map((x) => [x.type, x.value]))
+        return `${p.year}-${p.month}-${p.day}` === w.date ? Number(p.hour) + Number(p.minute) / 60 : null } catch { return null } })()
+      const now = live ?? w.now
+      const timed = [], packs = [], named = []
+      const byKey = new Map()   // a mark's key → the mark and its button, so one item leads to the ones it connects to
+      let picked = null
+      const show = (m, el, layer) => {
+        if (!m?.detail) return
+        picked?.classList.remove('sel'); picked = el || null; picked?.classList.add('sel')
+        const related = (m.detail.related || []).map((k) => byKey.get(k)).filter(Boolean).slice(0, 6).map((x) => ({ label: x.m.detail?.title || x.m.label, layer: x.m.layer, open: () => show(x.m, x.el, x.m.layer) }))
+        openDetail(m.detail, { layer: layer || m.layer, related })
+      }
+      const track = (id) => {
+        const el = h('div', { class: 'pa-wk-track' })
+        const mine = (w.marks || []).filter((m) => m.layer === id)
+        const ribbon = mine.filter((m) => m.shape === 'block' || m.shape === 'line'), pips = mine.filter((m) => m.shape === 'pip'), items = []
+        for (const m of ribbon) { const i = h('i', { class: m.shape === 'line' ? 'pa-dm-nb' : `pa-dm-blk${m.out ? ' out' : ''}`, 'aria-hidden': 'true', style: `left:${X(m.h)}%;width:${Math.max(0.4, X(m.h2) - X(m.h))}%` }); timed.push([i, m.h]); el.append(i) }
+        for (const m of mine.filter((x) => x.shape === 'pill' || x.shape === 'bar').sort((a, b) => a.h - b.h)) {
+          const bar = m.shape === 'bar', x = X(m.h)
+          const b = h('button', { type: 'button', class: `pa-wk-m ${bar ? 'pa-dm-bar' : 'pill'} s-${m.state}${m.out ? ' out' : ''}${m.end ? ' end' : ''}${m.tone === 'bad' ? ' bad' : ''}`,
+            style: bar ? `left:${x}%;width:${Math.max(1.5, X(m.h2) - x)}%` : `left:${x}%`, title: bar ? m.label : null, 'aria-label': `${m.detail?.title || m.label}, ${STATE[m.out && m.state !== 'missed' ? 'out' : m.state] || m.state}` }, m.label)
+          b.onclick = () => show(m, b, id)
+          timed.push([b, m.h]); el.append(b); items.push(b); byKey.set(m.key, { m, el: b })
+          if (!bar && m.label && m.state !== 'sug' && m.h > A0) named.push(m)
+        }
+        for (const m of pips) { const i = h('i', { class: `pa-wk-pip s-${m.state}${m.job ? ' job' : ''}`, style: `left:${X(m.h)}%`, 'aria-hidden': 'true' }); timed.push([i, m.h]); el.append(i) }
+        packs.push({ el, items, base: ribbon.length || pips.length ? 18 : 0, row: 24 })
+        return el
+      }
+      // no two labelled marks overlap: taken left to right as drawn, each goes in the first row where it clears the one before it
+      const pack = () => { for (const { el, items, base, row } of packs) {
+        const left = el.getBoundingClientRect().left, ends = []
+        for (const [b, r0] of items.map((b) => [b, b.getBoundingClientRect()]).sort((a, b) => a[1].left - b[1].left)) { const x0 = r0.left - left, x1 = r0.right - left
+          let r = ends.findIndex((e) => e + 4 <= x0); if (r < 0) { r = ends.length; ends.push(0) } ends[r] = x1; b.style.top = `${base + 6 + r * row}px` }
+        el.style.height = `${base + 8 + Math.max(1, ends.length) * row}px` } }
+
+      const hours = []; for (let hr = Math.ceil(A0); hr < A1; hr++) hours.push(hr)
+      const line = h('i', { class: 'pa-wk-now' })
+      const grid = h('div', { class: 'pa-wk-grid', 'aria-hidden': 'true' }, hours.map((hr) => h('i', { class: hr < w.work.from || hr >= w.work.to ? 'we' : '', style: `left:${X(hr)}%;width:${100 / (A1 - A0)}%` })), line)
+      const range = h('input', { type: 'range', class: 'pa-wk-scrub', min: '0', max: '1000', step: '1', 'aria-label': 'Move through the day' })
+      const head = h('div', { class: 'pa-wk-layer head' }, h('div', { class: 'pa-wk-lab' }, h('b', { class: 'pa-dm-date' }, w.label), h('small', {}, 'drag the handle')),
+        h('div', { class: 'pa-wk-track' }, hours.slice(1).map((hr) => h('span', { class: 'hr', style: `left:${X(hr)}%` }, hm(hr))), range))
+      const layer = (l) => { const name = h('button', { type: 'button', class: 'nm' }, l.label); name.onclick = () => show({ detail: l.detail, layer: l.id }, name, l.id)
+        return h('div', { class: `pa-wk-layer lc-${l.id}` }, h('div', { class: 'pa-wk-lab' }, name, h('small', {}, l.sub)), track(l.id)) }
+      const inner = h('div', { class: 'pa-wk-in' }, grid, head, (w.layers || []).map(layer))
+      named.sort((a, b) => a.h - b.h)
+
+      // the handle: at rest it marks now and nothing is dimmed. Moved, everything after the chosen moment fades.
+      const nowV = Math.round(X(now) * 10)
+      const read = h('div', { class: 'pa-wk-read', 'aria-live': 'polite' })
+      const back = h('button', { type: 'button', class: 'btn ghost', style: 'display:none' }, 'Back to now')
+      const set = (v, moved) => { const t = INV(v / 10)
+        for (const [el, tt] of timed) el.classList.toggle('later', moved && tt > t + 1e-6)
+        line.style.left = `${v / 10}%`; back.style.display = moved ? '' : 'none'
+        const last = named.filter((m) => m.h <= t).pop(), next = named.find((m) => m.h > t)
+        PS.fill(read, h('b', {}, `${moved ? w.label : 'Now'} · ${hm(t)}`), last ? h('span', {}, `latest: ${last.detail?.title || last.label}`) : null, next ? h('span', {}, `next: ${next.detail?.title || next.label} · ${hm(next.h)}`) : null) }
+      let raf = 0
+      const play = h('button', { type: 'button', class: 'btn pa-wk-play' }, 'Play the day')
+      const halt = () => { if (raf) cancelAnimationFrame(raf); raf = 0; play.textContent = 'Play the day' }
+      range.oninput = () => { halt(); set(Number(range.value), true) }
+      back.onclick = () => { halt(); range.value = String(nowV); set(nowV, false) }
+      play.onclick = () => { if (raf) return halt()
+        play.textContent = 'Pause'; let v = 0, prev = null
+        const step = (ts) => { if (!inner.isConnected) return; if (prev == null) prev = ts; v += (ts - prev) * 0.09; prev = ts
+          if (v >= 1000) { range.value = '1000'; set(1000, true); return halt() } range.value = String(Math.round(v)); set(v, true); raf = requestAnimationFrame(step) }
+        raf = requestAnimationFrame(step) }
+      range.value = String(nowV); set(nowV, false)
+
+      // above the map: the next move, and whether the rest of the day fits. Both are as of the PA's last sync.
+      const f = w.fit || {}, nx = w.next || {}
+      const total = Math.max(f.open_min || 0, f.work_min || 0, 1)
+      const openNext = () => { const x = byKey.get(nx.key); x ? show(x.m, x.el, x.m.layer) : nx.detail && openDetail(nx.detail, { layer: 'fit' }) }
+      const num = (v, l, cls) => h('div', {}, h('b', { class: cls || '' }, v), h('span', {}, l))
+      const top = h('div', { class: 'pa-dm-top' },
+        h('article', {}, h('span', { class: 'k' }, `Next · as of ${hm(w.now)} · ${nx.headline || ''}`), h('h3', {}, nx.title || ''), h('p', {}, nx.sub || ''),
+          nx.detail ? h('div', {}, h('button', { type: 'button', class: 'btn', onclick: openNext }, 'Open it')) : null),
+        h('article', {}, h('span', { class: 'k' }, 'Does the rest of today fit · your PA\'s estimates'),
+          h('div', { class: 'pa-dm-fit', role: 'img', 'aria-label': `${f.work} of work against ${f.open} of open time` }, (f.segs || []).map((s) => h('i', { class: s.tone === 'bad' ? 'bad' : '', title: s.title, style: `width:${100 * s.min / total}%` }))),
+          h('div', { class: 'pa-dm-nums' }, num(f.open, `open before ${hm(w.work.to)}`), num(f.work, 'of work that is yours'), num(f.spare, f.fits ? 'to spare' : 'more than fits', f.fits ? '' : 'bad'), num(f.longest || 'None', 'longest block left'))))
+
+      const box = h('div', { class: 'pa-wk' }, inner)
+      requestAnimationFrame(() => { pack(); box.scrollLeft = Math.max(0, X(now) / 100 * inner.scrollWidth - box.clientWidth * 0.5) })
+      if (typeof ResizeObserver === 'function') new ResizeObserver(() => requestAnimationFrame(pack)).observe(inner)
+      const legend = h('div', { class: 'pa-legend' }, Object.entries(STATE).map(([k, l]) => h('span', {}, h('i', { class: `pa-wk-key s-${k}` }), l.charAt(0).toUpperCase() + l.slice(1))))
+      PS.fill(wrap, PS.head({ section: `PA · Day map · ${w.label} · only you see this`, title: verdict(w.verdict_parts),
+        lede: `Each band is one layer of your day, drawn from your PA's own records. Solid marks happened or are fixed; dashed marks are suggestions or still to come. A suggestion is never on your calendar, and nothing is sent or placed from here. Drag the handle through the day, or select any mark to open it in full on the right. Times are ${w.timezone}.` }), tabs(),
+        top,
+        h('div', { class: 'pa-wk-ctl' }, play, back, read, legend),
+        box,
+        h('div', { class: 'pa-wk-res' }, (w.resolve || []).map((r) => h('article', {}, h('span', { class: 'k' }, r.sub), h('h3', {}, r.title), rows(r.rows, r.empty || 'Nothing yet.')))))
+    }
+
     // ── Stats ───────────────────────────────────────────────────────────────
     const statsTab = (s) => {
       if (!s.as_of) return PS.fill(wrap, PS.head({ section: 'PA · Stats', title: 'No stats yet', lede: 'Stats fill in once your PA has run and synced to this project.' }), tabs())
@@ -5352,8 +6079,8 @@ PS.views['cap-pa'] = {
           sec('Weeks, themes and lessons', 'the longer view', rows(s.longer, 'Nothing yet.', { when: false }))))
     }
 
-    const CAP = { day: 'pa', weekly: 'pa-weekly', themes: 'pa-themes', stats: 'pa-stats' }
-    const DRAW = { day, weekly, themes, stats: statsTab }
+    const CAP = { day: 'pa', daymap: 'pa-day', weekly: 'pa-weekly', themes: 'pa-themes', week: 'pa-week', stats: 'pa-stats' }
+    const DRAW = { day, daymap: dayMap, weekly, themes, week: weekMap, stats: statsTab }
     const start = () => {
       if (typeof stop === 'function') stop()
       stop = watch(wrap, 'view_capability', { project, capability: CAP[tab] }, (res) => DRAW[tab](res.data || {}))
@@ -6845,6 +7572,6 @@ PS.views.server = {
   },
 }
 
-PS.BUILD = "3d9629d60796"
+PS.BUILD = "9fbfd965b1d4"
 PS.boot({ viewIds: ["projects","today","dashboard","board","calendar","goals","milestones","inputs","harvest","decisions","risks","changes","lessons","documents","team","matrix","outputs","queue","gaps","processing","automation","costing","substrate","activity","wiki","admin","runs","server","cap-sred","cap-intel","cap-tender","cap-portfolio","cap-research","cap-pa"], single: false, title: "Project State Console" })
 </script>

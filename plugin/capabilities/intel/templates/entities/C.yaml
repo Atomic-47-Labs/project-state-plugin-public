@@ -29,6 +29,6 @@ scope:
   geography: ~
   persona: ~
 became: []                          # lineage: risk / decision / document ids this claim was promoted into
-logged_by: intel-harvester          # intel-harvester|intel-deal-coach|intel-ask|manual
+logged_by: intel-harvester          # intel-harvester|intel-deal-coach|intel-ask|intel-monitor|intel-winloss|intel-ingest (a research promotion)|manual
 tags: []
 created: YYYY-MM-DD

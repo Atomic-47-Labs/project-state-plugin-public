@@ -105,7 +105,7 @@
       "entity_put",
       "history"
     ],
-    "bytes": 724536
+    "bytes": 802293
   },
   {
     "key": "today",
@@ -124,7 +124,7 @@
       "entity_put",
       "whoami"
     ],
-    "bytes": 724064
+    "bytes": 801821
   },
   {
     "key": "overview",
@@ -142,7 +142,7 @@
       "entity_put",
       "whoami"
     ],
-    "bytes": 724060
+    "bytes": 801817
   },
   {
     "key": "milestones",
@@ -161,7 +161,7 @@
       "entity_put",
       "whoami"
     ],
-    "bytes": 724061
+    "bytes": 801818
   },
   {
     "key": "calendar",
@@ -181,7 +181,7 @@
       "entity_put",
       "whoami"
     ],
-    "bytes": 724078
+    "bytes": 801835
   },
   {
     "key": "risks",
@@ -200,7 +200,7 @@
       "entity_put",
       "whoami"
     ],
-    "bytes": 724060
+    "bytes": 801817
   },
   {
     "key": "goals",
@@ -220,7 +220,7 @@
       "entity_put",
       "whoami"
     ],
-    "bytes": 724040
+    "bytes": 801797
   },
   {
     "key": "reporting",
@@ -235,7 +235,7 @@
       "view_matrix",
       "whoami"
     ],
-    "bytes": 724081
+    "bytes": 801838
   },
   {
     "key": "sred",
@@ -256,7 +256,7 @@
       "history",
       "entity_put"
     ],
-    "bytes": 724107
+    "bytes": 801864
   },
   {
     "key": "research",
@@ -275,7 +275,7 @@
       "history",
       "entity_put"
     ],
-    "bytes": 724181
+    "bytes": 801938
   },
   {
     "key": "pa",
@@ -291,7 +291,7 @@
       "entity_put",
       "whoami"
     ],
-    "bytes": 724221
+    "bytes": 801978
   },
   {
     "key": "intel",
@@ -310,7 +310,7 @@
       "history",
       "entity_put"
     ],
-    "bytes": 724116
+    "bytes": 801873
   },
   {
     "key": "queue",
@@ -329,7 +329,7 @@
       "entity_put",
       "whoami"
     ],
-    "bytes": 724066
+    "bytes": 801823
   },
   {
     "key": "gaps",
@@ -347,7 +347,7 @@
       "entity_put",
       "whoami"
     ],
-    "bytes": 724053
+    "bytes": 801810
   },
   {
     "key": "admin",
@@ -380,7 +380,7 @@
       "admin_token",
       "server_usage"
     ],
-    "bytes": 724209
+    "bytes": 801966
   },
   {
     "key": "runs",
@@ -398,7 +398,7 @@
       "server_usage",
       "whoami"
     ],
-    "bytes": 724164
+    "bytes": 801921
   },
   {
     "key": "harvest",
@@ -414,7 +414,7 @@
       "harvest_context",
       "whoami"
     ],
-    "bytes": 724183
+    "bytes": 801940
   },
   {
     "key": "inputs",
@@ -433,6 +433,6 @@
       "entity_put",
       "whoami"
     ],
-    "bytes": 724071
+    "bytes": 801828
   }
 ]

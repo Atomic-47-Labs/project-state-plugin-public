@@ -79,3 +79,13 @@ The page is designed to be republished to the same Artifact URL after each run:
 node capabilities/sred/views/build-sred-dashboard.mjs project-state --artifact -o /tmp/sred.html
 # then publish /tmp/sred.html to the existing artifact URL
 ```
+
+## The trace
+
+The builder's JSON carries a `trace` block: each line of work as a row (uncertainty →
+experiment → evidence → advancement → claim record), how far its record has come, what to
+do next, and a month-by-month replay. The Console's SR&ED screen draws it as the Trace tab.
+Contract: `docs/SRED-TRACE-GRAPH-SPEC.md`. Tested by `scripts/test-sred-dashboard.py`
+(`test_trace`). `sred-traceability.dash.yaml` describes an older three-column board that was
+never mounted; the trace replaces it.
+

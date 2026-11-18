@@ -12,4 +12,5 @@ total: ~
 rank: ~
 status: discovered          # discovered | enriched | scored | shortlisted | excluded
 discovered_via: ~           # operator | corpus | deepweb | import
+became: ~                   # {capability: intel, id: INT-E-NNN, at: YYYY-MM-DD} — set once intel-ingest has drained its promotion (§6.12)
 created: YYYY-MM-DDTHH:MM:SSZ

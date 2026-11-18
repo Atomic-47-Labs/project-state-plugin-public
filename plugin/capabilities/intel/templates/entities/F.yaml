@@ -1,0 +1,18 @@
+# intel-prediction template — one dated forecast about a player (docs/INTEL-THEMES-SPEC.md §5).
+# Assembled by `scripts/predict.py make`. The forecast is IMMUTABLE: only `outcome` and `resolved` advance.
+# A run may PROPOSE an outcome with the claim that settles it; a person CONFIRMS it. Unconfirmed outcomes are
+# never scored, so the score does not grade the agent with the agent's own verdict.
+id: INT-F-NNN
+statement: "…"                      # falsifiable: what will be observably true, of whom, by when
+subject: INT-E-NNN                  # the player it is about — never us
+theme: ~                            # INT-T id, when it belongs to one
+basis: []                           # the current claims it was reasoned from — at least one
+probability: 0.6                    # one of competitive.predictions.bands
+due: YYYY-MM-DD
+settles_on: "…"                     # the observation that decides it, checkable by someone else
+watch: ~                            # the page where that observation would appear, for intel-monitor watch to propose
+made_by: intel-predict              # intel-predict | manual
+author: ~                           # the person, when made_by is manual
+created: YYYY-MM-DD
+outcome: open                       # open | held | failed | void
+resolved: ~                         # {proposed, claim, reason, proposed_by, proposed_at, confirmed_by, confirmed_at}

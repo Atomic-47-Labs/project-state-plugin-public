@@ -81,3 +81,35 @@ entries:
     surface: "intel/maps/"
     producer: intel-map
     review: PL                 # a map is judgment; a person reads the moves before it leaves the Project
+  # ── themes and the landscape (1.2.4, docs/INTEL-THEMES-SPEC.md §7) ──────────────────
+  - id: intel-weekly-landscape
+    stakeholder: internal
+    report: "Landscape — new claims filed under the themes, who plays where, what moved, which claims fit no theme"
+    cadence: weekly
+    at: "03:30"
+    format: markdown
+    surface: "intel/themes/landscape.md"
+    producer: intel-themes
+    producer_args: "landscape"
+    unattended: true           # files claims and recomputes levels; never writes or changes a theme — that is a person's
+  - id: intel-quarterly-reframe
+    stakeholder: internal
+    report: "Reframe — do the themes still describe the field? Proposed splits, merges and new themes, each with its objections, for a person to rule on"
+    cadence: quarterly
+    at: "04:00"
+    format: markdown
+    surface: "intel/reframes/"
+    producer: intel-themes
+    producer_args: "reframe"
+    unattended: true           # writes proposals and parks them; a theme changes only when a person rules
+  # ── predictions (1.2.4, docs/INTEL-THEMES-SPEC.md §5) ──────────────────────────────
+  - id: intel-weekly-forecasts
+    stakeholder: internal
+    report: "Forecasts — outcomes proposed for forecasts that came due or were settled, for a person to confirm; the score so far"
+    cadence: weekly
+    at: "04:30"
+    format: markdown
+    surface: "intel/predictions/"
+    producer: intel-predict
+    producer_args: "resolve"
+    unattended: true           # proposes outcomes with the claim that settles each; never confirms one — that is a person's

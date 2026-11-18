@@ -94,3 +94,30 @@ Report findings plainly; fix nothing silently.
     `epistemic_status` and `stale_basis` equal what its basis gives (two or more characteristics evidenced →
     inferred, else hypothesis; never verified); players rest on product, feature or integration claims about
     themselves; `health` equals what the script computes; a hash that differs from `state/intel.json` is a fork.
+
+
+## Themes and the landscape (intel 1.2.4 — docs/INTEL-THEMES-SPEC.md §1–2)
+
+24. **Themes, the ledger and the landscape.** `python3 scripts/themes.py <facility> check` passes: every
+    `intel-theme` has its required fields, a `status` from the enum and a whole-number `version`; a version above
+    1 has one `history` line per version, each naming a reframe (`INT-R-NNN`) — a theme changes only by a ruled
+    proposal, so a hand-edited theme fails here; `parent` and `merged_into` resolve; every `theme:` on a
+    dimension or a map component, and every theme an offering names, is a theme on file. Every line of
+    `intel/themes/ledger.ndjson` parses, is dated, names a claim that exists and themes that exist at a version
+    the theme has reached, and carries for each theme the inclusion criterion that admitted the claim
+    (`includes[n]: …`); an orphan line (`themes: []`) carries a note. `intel/themes/landscape.md` shows the levels
+    the claims and the ledger give as of its `generated_at` (leads · ships · signals · absent; never authored);
+    a hash that differs from `state/intel.json` is a fork. Every
+    `intel-reframe` has its required fields and enums, themes and evidence that resolve, and — once it is no
+    longer `proposed` — a ruling by a person (never a skill), with a reason when rejected or withdrawn; an
+    accepted one names the themes it wrote, and they are on file; a theme's `history` and `created_by` name only
+    accepted proposals that changed that theme; no two proposals wait on one signal. Every `intel-stance` has its required fields and a `position`
+    from the enum, names a theme on file and a person (never a skill) in `decided_by`, cites a decision record
+    that exists under `decisions/` unless it is `undecided`, says what closes it when it is a `gap`, supersedes
+    only a stance on the same theme, and cites offerings that are declared and claims that exist; a theme has at
+    most one stance that nothing supersedes. Fail on any of these.
+25. **Predictions.** `python3 scripts/predict.py <facility> check` passes: every `intel-prediction` has its
+    required fields, a subject that is an entity, a basis of claims on file, a probability from
+    `competitive.predictions.bands`, a due date, and a `made_by` from the enum (a `manual` one names its author);
+    an outcome other than `open` was confirmed by a person, never a skill; `held` and `failed` cite a claim on
+    file; `void` gives its reason; a forecast with a confirmer is not still `open`. Fail on any of these.

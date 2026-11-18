@@ -314,7 +314,15 @@ def assemble(f: Facility, map_id, draft, generated_at=None):
 
 
 # ── drawing ──────────────────────────────────────────────────────────────────
-def svg(fm: dict, width=980) -> str:
+STANCE_LABEL = {"differentiate": "WE DIFFERENTIATE", "parity": "PARITY", "gap": "GAP", "ignore": "NOT OURS", "undecided": "UNDECIDED"}
+
+
+def svg(fm: dict, width=980, overlays=None) -> str:
+    """The drawing. `overlays` (intel 1.2.4, the Market screen) adds what the map alone cannot know — per component our
+    stance, whether that stance is under pressure, and open forecasts; and, at the left edge, clusters of claims that
+    fit no theme yet. With no overlays the drawing is exactly what it was."""
+    ov = (overlays or {}).get("components") or {}
+    forming = (overlays or {}).get("forming") or []
     comps = fm.get("components") or []
     places = {p["component"]: p for p in fm.get("placements") or []}
     maxd = max([c.get("depth") or 1 for c in comps] + [1])
@@ -370,13 +378,34 @@ def svg(fm: dict, width=980) -> str:
             lo, _ = band(p["moving"]["toward"])
             tx = max(X(lo) + 14, x + 36)
             g.append(f'<line x1="{x + 10:.1f}" y1="{y:.1f}" x2="{tx:.1f}" y2="{y:.1f}" class="wm-moving" marker-end="url(#wm-arrow)"/>')
+        o = ov.get(c["id"]) or {}
+        if o.get("pressure"):
+            g.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="15" class="wm-pressure"/>')
         g.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="8" class="wm-dot"/>')
         if p.get("stale_basis"):
             g.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="8" fill="url(#wm-hatch)"/>')
-        g.append(f'<text x="{x + 12:.1f}" y="{y - 10:.1f}" class="wm-label">{e(c["name"])}</text>')
+        # a component at the far right labels to its left, so the name stays inside the drawing
+        left = float(p["position"]) > 0.78
+        lx, anchor = (x - 12, ' text-anchor="end"') if left else (x + 12, "")
+        g.append(f'<text x="{lx:.1f}" y="{y - 10:.1f}"{anchor} class="wm-label">{e(c["name"])}</text>')
+        ox = (x - 22 if left else x + 22) if o.get("pressure") else (x - 14 if left else x + 14)
+        line = y + 8
+        if o.get("stance"):
+            g.append(f'<text x="{ox:.1f}" y="{line:.1f}"{anchor} class="wm-stance wm-s-{ident(o["stance"])}">{e(STANCE_LABEL.get(o["stance"], str(o["stance"]).upper()))}</text>')
+            line += 15
+        if o.get("pressure"):
+            g.append(f'<text x="{ox:.1f}" y="{line:.1f}"{anchor} class="wm-pressure-t">{e(o["pressure"] if isinstance(o["pressure"], str) else "under pressure")}</text>')
+            line += 15
+        for fc in (o.get("forecasts") or [])[:2]:
+            g.append(f'<text x="{ox:.1f}" y="{line:.1f}"{anchor} class="wm-forecast">{e(fc)}</text>')
+            line += 15
         g.append(f'<title>{e(c["name"])} · {e(p["stage"])} ({e(p["position"])}) · {e(p["epistemic_status"])} · basis: '
                  + "; ".join(f"{e(k)} {e(', '.join(str(x) for x in v))}" for k, v in p["basis"].items() if v) + "</title></g>")
         out.append("".join(g))
+    for i, fo in enumerate(forming[:3]):
+        fx, fy = X(0.045), H - 62 - i * 46
+        out.append(f'<g class="wm-forming"><circle cx="{fx:.1f}" cy="{fy:.1f}" r="13"/><text x="{fx + 20:.1f}" y="{fy - 2:.1f}" class="wm-forming-t">{e(fo.get("label"))}</text>'
+                   f'<text x="{fx + 20:.1f}" y="{fy + 13:.1f}" class="wm-forming-d">{e(fo.get("detail"))}</text></g>')
     out.append("</svg>")
     return "".join(out)
 

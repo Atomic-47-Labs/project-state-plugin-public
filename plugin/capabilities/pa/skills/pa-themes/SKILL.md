@@ -85,7 +85,7 @@ Fix everything `check` reports, once. If it still fails, tell the person what di
 
 ## 5. Sync
 
-`pa.py sync-plan` now lists `pa/themes/<week>.json`. Upload it with `entity_put` to the person's private project, as in `pa-orchestrator` step 6. The Console's PA screen shows the themes on the Weekly tab, and the top three on My day.
+`pa.py sync-plan` now lists `pa/themes/<week>.json`. Upload it with `entity_put` to the person's private project, as in `pa-orchestrator` step 6. The Console's PA screen shows the themes on the Themes tab, the top three on My day, and on the Week map as bands that build up through the week from their evidence.
 
 ## Rules
 

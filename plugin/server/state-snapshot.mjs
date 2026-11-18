@@ -17748,7 +17748,7 @@ for (const p of list.projects) {
   for (const f of act?.families || []) await rec("view_activity", { project, days: 60, family: f.id });
   for (const cap of p.capabilities || []) {
     await rec("view_capability", { project, capability: cap });
-    if (cap === "intel") for (const g of ["intel-competitive", "intel-battlecards", "intel-map"]) await rec("view_capability", { project, capability: g });
+    if (cap === "intel") for (const g of ["intel-now", "intel-market", "intel-players", "intel-evidence", "intel-competitive", "intel-battlecards", "intel-map", "intel-landscape"]) await rec("view_capability", { project, capability: g });
   }
   const now = /* @__PURE__ */ new Date();
   for (let dm = -months; dm <= months; dm++) {

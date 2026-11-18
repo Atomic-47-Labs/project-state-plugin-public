@@ -184,5 +184,77 @@ checks:
     action: "Book the debrief; add it with /intel-winloss evidence {id}. Until then the reason is 'reported by the seller', not a finding."
     handler: intel-winloss
 
+  # ── Themes and the landscape (1.2.4, docs/INTEL-THEMES-SPEC.md §7) ─────────────────
+  # The numbers come from scripts/themes.py (plan, orphans), never from prose.
+  - id: "intel.themes-missing"
+    when: "competitive.self_entity is set AND 30 or more current claims about players and us AND no intel-theme with status active"
+    severity: ondeck
+    message: "{n} claims on file and no themes — nothing says how the field divides, so nothing can say when that changes."
+    action: "Run /intel-themes init: it proposes the first themes from the dimensions, the map components and the claims, for you to confirm."
+    handler: intel-themes
+
+  - id: "intel.claims-unfiled"
+    when: "an active theme exists AND themes.py plan lists 10 or more claims never read or read against themes that have since changed"
+    severity: ondeck
+    message: "{n} claim(s) have not been read against the themes — the landscape cannot see them."
+    action: "Run /intel-themes assign, then /intel-themes landscape."
+    handler: intel-themes
+
+  - id: "intel.orphans-rising"
+    when: "themes.py orphans reports alert: true (orphans ÷ claims read ≥ competitive.themes.orphan_alert_share)"
+    severity: soon
+    message: "{n} of {read} claims read fit no theme ({share}) — {clusters} cluster(s): {categories}."
+    action: "Read them with /intel-themes orphans. A cluster across two or more players is the early sign of a theme the map does not have; changing the themes is your decision."
+    handler: intel-themes
+
+  - id: "intel.reframe-pending"
+    when: "any intel-reframe with status proposed"
+    severity: soon
+    message: "{n} proposed change(s) to the themes wait for your ruling — {ids}: {kinds}."
+    action: "Read each with its objections and rule: /intel-themes rule {id} accept, reject (with the reason) or withdraw. Only a person rules."
+    handler: intel-themes
+
+  - id: "intel.stance-missing"
+    when: "themes.py stances counts.missing > 0 (an active theme with no stance, or one recorded as undecided)"
+    severity: soon
+    message: "{n} of {active} theme(s) have no recorded stance — {themes}."
+    action: "Decide each with /intel-themes stance {theme}: parity, differentiate, gap or ignore. It is your decision and it cites one."
+    handler: intel-themes
+
+  - id: "intel.stance-review"
+    when: "themes.py stances counts.review_due > 0 OR counts.stranded > 0"
+    severity: soon
+    message: "{n} stance(s) are due a review — {reasons}."
+    action: "Read them with /intel-themes stances. Take a new stance with /intel-themes stance {theme}, or say the old one holds; nothing changes it for you."
+    handler: intel-themes
+
+  - id: "intel.prediction-due"
+    when: "predict.py plan counts.overdue > 0 (a forecast past its due date, still open, with no outcome proposed)"
+    severity: soon
+    message: "{n} forecast(s) are past due — {ids}."
+    action: "Run /intel-predict resolve: it reads the claims against what each forecast said would settle it and proposes the outcome for you to confirm."
+    handler: intel-predict
+
+  - id: "intel.prediction-unconfirmed"
+    when: "predict.py plan counts.awaiting_confirmation > 0 (an outcome proposed by a run, not yet confirmed by a person)"
+    severity: soon
+    message: "{n} forecast outcome(s) wait for your confirmation — {ids}. They are not scored until you confirm."
+    action: "Read each with the claim that settles it and confirm or correct: /intel-predict resolve {id}. Only a person confirms."
+    handler: intel-predict
+
+  - id: "intel.prediction-unwatched"
+    when: "predict.py plan counts.unwatched > 0 (an open forecast names a page that settles it, and no active source in intel/watch.yaml reads that page)"
+    severity: ondeck
+    message: "{n} open forecast(s) rest on a page nothing is watching — {ids}."
+    action: "Run /intel-monitor watch to add the page; until then the forecast is only checked when someone remembers."
+    handler: intel-monitor
+
+  - id: "intel.landscape-moved"
+    when: "the last generation of intel/themes/landscape.md changed a player's level on a theme (an intel.landscape.moved event since the previous digest)"
+    severity: soon
+    message: "{entity} went from {from} to {to} on {theme}."
+    action: "Read the claims behind the move on the Landscape report; a move is published, never held — this is the person who looks."
+    handler: intel-themes
+
 quiet_when: "no check fires"
 quiet_message: "Intel is current — {n} entities / {n} signals / {n} claims ({n} fresh), agenda clear, nothing stale, no open conflicts, battlecards current, the watch list read {last_run}, every closed deal recorded. A quiet desk means the map is good."

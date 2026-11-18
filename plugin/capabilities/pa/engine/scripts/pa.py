@@ -823,6 +823,8 @@ def cmd_tick(args) -> None:
     st["last_tick"] = now.strftime("%Y-%m-%dT%H:%M:%SZ")
     atomic_write_json(root / "state.json", st)
     log_run(root, today.isoformat(), "tick", source=source, meetings=len(meetings), jobs=len(jobs), watch_new=fetched)
+    import stats as pastats
+    pastats.write_run_summary(root)   # the week map's hourly layer reads the synced summary, so each check reaches it
     if any("settled" in j for j in jobs):
         _refresh_running(root)
     if not jobs:

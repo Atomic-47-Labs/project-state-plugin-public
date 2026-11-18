@@ -79,3 +79,20 @@ tabs draw every card (with its evidence ledger) and every map.
   intel-state facility in, non-destructively (`intel-onboarding migrate`).
 - The Competitive page gains *Is the watch list being read?* and *What are closed deals teaching us?*
 
+From 1.2.4, `intel-themes` holds how the field is divided: themes as versioned records (`intel/themes/INT-T-NNN.yaml`,
+a person's to decide), an append-only ledger that files each claim under the themes whose criteria it meets
+(`intel/themes/ledger.ndjson`), the claims that fit none (orphans, the early sign the themes need reframing), and the
+landscape — who plays where, each level computed by `scripts/themes.py` from the filed claims and shown on its own
+report tab. `intel-themes reframe` turns what the ledger shows (an orphan cluster, two themes that overlap, one that
+sprawls, a dead criterion, a theme gone quiet) into proposals under `intel/reframes/`, each with the objections a script can
+raise; a theme changes only when a person rules with `intel-themes rule`. Spec:
+[`docs/INTEL-THEMES-SPEC.md`](../../docs/INTEL-THEMES-SPEC.md). Our position on each theme is an `intel-stance` record
+(`intel/stances/`: parity, differentiate, gap or ignore), append-only, each citing a decision; the script flags a stance
+for review when the field moves under it and never changes one. `intel-predict` keeps dated, falsifiable forecasts about
+players (`intel/predictions/`): a run proposes how each turned out, a person confirms, and `scripts/predict.py` scores
+only the confirmed ones, per maker.
+
+The Console's Intel screen is four screens by question — **Now** (what changed and what needs a person), **Market** (the map
+with our stance, pressure, forecasts and what is forming), **Players** (a card each) and **Evidence** (what to fix in our own
+filing) — all computed by `views/build-intel-console.py`. The earlier record views sit one row below them
+(`docs/INTEL-CI-SPEC.md` §18).

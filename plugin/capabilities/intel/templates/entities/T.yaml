@@ -1,0 +1,19 @@
+# intel-theme template — one way the field is divided (docs/INTEL-THEMES-SPEC.md §1.1).
+# Written only by intel-themes: `init` creates version 1 once a person has confirmed it; after that a
+# theme changes only by a ruled reframe proposal, which bumps `version` and adds a `history` line.
+# Never deleted: a merged or retired theme stays on file so old ledger lines still resolve.
+id: INT-T-NNN
+name: "…"                           # two to five words a seller would use
+status: active                      # proposed | active | merged | retired
+version: 1
+definition: >
+  One to three sentences: what products or moves belong to this part of the field.
+includes:                           # inclusion criteria — plain statements a reader can apply to ONE claim.
+  - "…"                             # A ledger line names the criterion that admitted the claim: includes[0], includes[1], …
+excludes: []                        # what looks like it belongs and does not
+categories: []                      # claim categories its evidence is usually found in — the candidate set, never the test
+parent: ~                           # INT-T id this was split from
+merged_into: ~                      # INT-T id, when status is merged
+mandate: ~                          # RES-M id of a standing research mandate on this theme
+since: YYYY-MM-DD
+history: []                         # - {version: 2, reframe: INT-R-NNN, date: YYYY-MM-DD, change: redefine}

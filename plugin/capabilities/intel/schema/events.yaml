@@ -32,3 +32,19 @@ events:
   # ── the Wardley map (1.2.2) ───────────────────────────────────────────────────
   - intel.map.generated          # payload: path, health
   - intel.map.moved              # payload: map, component, from, to, basis — one per move since the last generation
+  # ── themes and the landscape (1.2.4, docs/INTEL-THEMES-SPEC.md) ──────────────────
+  - intel.theme.added            # payload: id, name, version — a person confirmed it (intel-themes init)
+  - intel.claims.assigned        # payload: lines, assigned, orphans, catalogue — ledger lines appended by intel-themes assign
+  - intel.landscape.generated    # payload: path, health
+  - intel.landscape.moved        # payload: entity, theme, from, to, claims — one per change of level since the last generation
+  # ── reframe (1.2.4, docs/INTEL-THEMES-SPEC.md §3) ────────────────────────────────
+  - intel.reframe.proposed       # payload: id, kind_of_change, themes, signal, objections — written by a run, parked for a person
+  - intel.reframe.ruled          # payload: id, decision (accept|reject|withdraw), by, reason, themes written
+  - intel.theme.revised          # payload: id, version, reframe — redefined by an accepted proposal
+  - intel.theme.merged           # payload: id, merged_into, reframe
+  - intel.theme.retired          # payload: id, reframe — retired, or split into its children
+  # ── stance (1.2.4, docs/INTEL-THEMES-SPEC.md §4) ─────────────────────────────────
+  - intel.stance.set             # payload: id, theme, position, decision, supersedes — a person's decision, recorded
+  # ── predictions (1.2.4, docs/INTEL-THEMES-SPEC.md §5) ────────────────────────────
+  - intel.prediction.made        # payload: id, subject, probability, due, made_by
+  - intel.prediction.resolved    # payload: id, stage (proposed|confirmed), outcome, claim, by — only a confirmed outcome is scored
