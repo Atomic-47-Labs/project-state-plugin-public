@@ -35,7 +35,7 @@ files:
   - path: "pa/profile.yaml"
     seed_from: "templates/profile.yaml"
   - path: "pa/learner.yaml"
-    seed_from: "packs/ta-operating/profiles/learner.yaml"
+    seed_from: "packs/pa-default/profiles/learner.yaml"
   - path: "pa/pages.json"
     seed: '{"schema":1,"pages":[]}'   # the published pages, a new one each week beside the earlier ones (lib/pages.py)
   - path: "state/pa.json"

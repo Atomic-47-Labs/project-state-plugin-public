@@ -317,6 +317,49 @@ def assemble(f: Facility, map_id, draft, generated_at=None):
 STANCE_LABEL = {"differentiate": "WE DIFFERENTIATE", "parity": "PARITY", "gap": "GAP", "ignore": "NOT OURS", "undecided": "UNDECIDED"}
 
 
+def layout(comps, places, X, Y, W, char=7.8):
+    """Where each dot and each label goes. Dots that share a row and nearly the same position are spread up and down the
+    row (neighbours closer than 60 px alternate), so names have room. Each label then tries the slots beside its dot
+    (above right, below right, above left, below left; left first near the right edge), then the same four a step further
+    out, which are drawn with a leader line back to the dot. It takes the first slot that collides with no dot or earlier
+    label, else the one that collides least. Without this, names on a crowded row were drawn over each other (2026-11-22).
+    Returns the points and, per component, (x, y, anchored-left, far)."""
+    rows = {}
+    for c in comps:
+        if c["id"] in places:
+            rows.setdefault(c.get("depth") or 1, []).append(c)
+    pts = {}
+    for d, cs in sorted(rows.items()):
+        cs.sort(key=lambda c: (float(places[c["id"]]["position"]), c["id"]))
+        last, k = None, 0
+        for c in cs:
+            x = X(places[c["id"]]["position"])
+            k = k + 1 if last is not None and x - last < 60 else 0
+            last = x
+            pts[c["id"]] = (x, Y(d) + (0, 24, -24, 12, -12)[k % 5])
+    taken = [(x - 11, y - 11, x + 11, y + 11) for x, y in pts.values()]
+
+    def cost(b):
+        over = sum(max(0, min(b[2], o[2]) - max(b[0], o[0])) * max(0, min(b[3], o[3]) - max(b[1], o[1])) for o in taken)
+        return over + (10 ** 6 if b[0] < 4 or b[2] > W - 4 else 0)
+    labels = {}
+    order = sorted(pts, key=lambda i: (pts[i][1], pts[i][0]))
+    for cid in order:
+        x, y = pts[cid]
+        name = next((c.get("name") or cid for c in comps if c["id"] == cid), cid)
+        w = char * len(str(name)) + 10
+        near = [(x + 12, y - 10, False, False), (x + 12, y + 22, False, False), (x - 12, y - 10, True, False), (x - 12, y + 22, True, False)]
+        far = [(x + 18, y - 28, False, True), (x + 18, y + 40, False, True), (x - 18, y - 28, True, True), (x - 18, y + 40, True, True)]
+        if float(places[cid]["position"]) > 0.78:
+            near, far = near[2:] + near[:2], far[2:] + far[:2]
+        slots = near + far
+        boxes = [((lx - w, ly - 12, lx, ly + 4) if left else (lx, ly - 12, lx + w, ly + 4)) for lx, ly, left, _ in slots]
+        best = min(range(len(slots)), key=lambda i: (cost(boxes[i]), i))
+        labels[cid] = slots[best]
+        taken.append(boxes[best])
+    return pts, labels
+
+
 def svg(fm: dict, width=980, overlays=None) -> str:
     """The drawing. `overlays` (intel 1.2.4, the Market screen) adds what the map alone cannot know — per component our
     stance, whether that stance is under pressure, and open forecasts; and, at the left edge, clusters of claims that
@@ -350,26 +393,25 @@ def svg(fm: dict, width=980, overlays=None) -> str:
     # anchor
     out.append(f'<g class="wm-anchor"><circle cx="{L + 16}" cy="{T - 54}" r="7"/><text x="{L + 30}" y="{T - 50}" class="wm-anchor-t">{e(fm.get("user"))}</text>'
                f'<text x="{L + 30}" y="{T - 36}" class="wm-need">{e(fm.get("need"))}</text></g>')
+    pts, labels = layout(comps, places, X, Y, W)
     tops = [c for c in comps if (c.get("depth") or 1) == 1]
     for c in tops:
-        p = places.get(c["id"])
-        if p:
-            out.append(f'<line x1="{L + 16}" y1="{T - 47}" x2="{X(p["position"]):.1f}" y2="{Y(1):.1f}" class="wm-link"/>')
+        if c["id"] in pts:
+            out.append(f'<line x1="{L + 16}" y1="{T - 47}" x2="{pts[c["id"]][0]:.1f}" y2="{pts[c["id"]][1]:.1f}" class="wm-link"/>')
     for c in comps:
-        p = places.get(c["id"])
-        if not p:
+        if c["id"] not in pts:
             continue
         for d in c.get("depends_on") or []:
-            q, dc = places.get(d), next((x for x in comps if x["id"] == d), None)
-            if q and dc:
-                out.append(f'<line x1="{X(p["position"]):.1f}" y1="{Y(c.get("depth") or 1):.1f}" x2="{X(q["position"]):.1f}" y2="{Y(dc.get("depth") or 1):.1f}" class="wm-link"/>')
+            if d in pts:
+                out.append(f'<line x1="{pts[c["id"]][0]:.1f}" y1="{pts[c["id"]][1]:.1f}" x2="{pts[d][0]:.1f}" y2="{pts[d][1]:.1f}" class="wm-link" data-from="{e(c["id"])}" data-to="{e(d)}"/>')
     moved = {x["component"]: x for x in fm.get("moves") or [] if x.get("kind") == "moved"}
     for c in comps:
         p = places.get(c["id"])
         if not p:
             continue
-        x, y = X(p["position"]), Y(c.get("depth") or 1)
-        g = [f'<g class="wm-c wm-{ident(p["epistemic_status"])}{" wm-stale" if p.get("stale_basis") else ""}" data-component="{e(c["id"])}" data-players="{e(" ".join(ident(w) for w in who.get(c["id"], [])))}">']
+        x, y = pts[c["id"]]
+        g = [f'<g class="wm-c wm-{ident(p["epistemic_status"])}{" wm-stale" if p.get("stale_basis") else ""}" data-component="{e(c["id"])}" data-players="{e(" ".join(ident(w) for w in who.get(c["id"], [])))}"'
+             f' tabindex="0" role="button" aria-label="{e(c["name"])}: {e(STAGE_LABEL.get(p["stage"], p["stage"]))}, {e(p["epistemic_status"])}">']
         mv = moved.get(c["id"])
         if mv and mv.get("from_position") is not None:
             ox = X(mv["from_position"])
@@ -384,12 +426,14 @@ def svg(fm: dict, width=980, overlays=None) -> str:
         g.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="8" class="wm-dot"/>')
         if p.get("stale_basis"):
             g.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="8" fill="url(#wm-hatch)"/>')
-        # a component at the far right labels to its left, so the name stays inside the drawing
-        left = float(p["position"]) > 0.78
-        lx, anchor = (x - 12, ' text-anchor="end"') if left else (x + 12, "")
-        g.append(f'<text x="{lx:.1f}" y="{y - 10:.1f}"{anchor} class="wm-label">{e(c["name"])}</text>')
+        # the label goes where layout() found room: beside the dot, above or below it, left or right of it
+        lx, ly, left, far = labels[c["id"]]
+        anchor = ' text-anchor="end"' if left else ""
+        if far:
+            g.append(f'<line x1="{x:.1f}" y1="{y + (-8 if ly < y else 8):.1f}" x2="{lx:.1f}" y2="{ly + (4 if ly < y else -12):.1f}" class="wm-leader"/>')
+        g.append(f'<text x="{lx:.1f}" y="{ly:.1f}"{anchor} class="wm-label">{e(c["name"])}</text>')
         ox = (x - 22 if left else x + 22) if o.get("pressure") else (x - 14 if left else x + 14)
-        line = y + 8
+        line = ly + 16 if ly > y else y + 8
         if o.get("stance"):
             g.append(f'<text x="{ox:.1f}" y="{line:.1f}"{anchor} class="wm-stance wm-s-{ident(o["stance"])}">{e(STANCE_LABEL.get(o["stance"], str(o["stance"]).upper()))}</text>')
             line += 15

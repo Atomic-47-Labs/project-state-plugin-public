@@ -11,7 +11,7 @@ map:
   profile_driven: true
 ---
 
-# Project Phase Gate (v2.1 — user-defined phases, terminal or continuous)
+# Project Phase Gate (user-defined phases, terminal or continuous)
 
 > **When to use — full trigger description.** The frontmatter carries a short, trigger-first
 > description so all of the suite's skills fit Claude Code's skill-listing budget (see
@@ -21,14 +21,14 @@ map:
 
 Manages the lifecycle phase transitions of a project. Each phase has a gate-in (what must be true to enter) and a gate-out (what must be true to leave). The skill refuses transitions when gate artifacts are missing.
 
-In v2.0, phase definitions are no longer hard-coded. They come from a preset (`templates/phase-presets/<preset-name>.yaml`) selected in the manifest, with optional overrides from active pack profiles.
+Phase definitions come from a preset (`templates/phase-presets/<preset-name>.yaml`) selected in the manifest, with optional overrides from active pack profiles. PIC-specific gate criteria live in `packs/pic-pcais/profiles/phase-gate.yaml`.
 
 ## Available presets
 
 The rhythm axis of onboarding (docs/PROJECT-TYPES-SPEC.md §6.1) offers `agile-default`, `stage-gate-default`,
 `countdown-default` and `cycle-default` as plain answers; the rest sit behind *Advanced*.
 
-- **`grant-default`** — LOI → Approval → Planning → Execution → Closeout → Archive. Reproduces v1.x lifecycle. Used by grant projects (PIC, NSERC, NIH, EU Horizon, etc.).
+- **`grant-default`** — LOI → Approval → Planning → Execution → Closeout → Archive. The classic six-phase grant lifecycle. Used by grant projects (PIC, NSERC, NIH, EU Horizon, etc.).
 - **`agile-default`** — Discovery → Build-loops (recurring) → Hardening → Release. For engineering teams running Scrum/Kanban with release trains.
 - **`waterfall-default`** — Requirements → Design → Build → Test → Deploy → Maintain. For traditional waterfall projects.
 - **`client-engagement-default`** — Discovery → Proposal → Engagement → Wrap. For consulting/client-services work.
@@ -62,7 +62,7 @@ A pack can ship a `phase-gate.yaml` profile that adds or modifies gate criteria 
 
 ---
 
-# The lifecycle (v2.1)
+# The lifecycle
 
 A phase ladder assumes the project ends. Most do. Some don't — a product ships and keeps shipping,
 a retainer renews, an ops facility never closes. For those, the terminal ladder loses gate history on
@@ -168,7 +168,7 @@ changing it afterwards.
 ## Terminal facilities: nothing changes
 
 Everything below activates only at `lifecycle: continuous`. On a terminal facility `transition_phase`
-behaves exactly as it did in v2.0, `phases/` holds the only phase records, `state.json:gates` is the
+moves through the phase sequence only, `phases/` holds the only phase records, `state.json:gates` is the
 only gate state, and no `increments/` directory is created. This is the compatibility contract in spec
 §5, and it is verified rather than assumed.
 
@@ -300,8 +300,3 @@ close_increment(closed_what: "v1: the loop proven across fourteen workloads and 
 - `health.overall_percent` still reads all-time; `health.increment.percent` reads v1.1 only.
 - The activity log shows an increment closing and another opening — forward, which is what happened.
 
-## Migration from v1.x
-
-The skill name is unchanged. The hard-coded six-phase grant lifecycle moves to `templates/phase-presets/grant-default.yaml` (verbatim). Existing projects' `state.json` and phase records are unchanged. The PIC-specific gate criteria move to `packs/pic-pcais/profiles/phase-gate.yaml`.
-
-A v1.x project loading the PIC pack and selecting `phases.preset: "grant-default"` gets identical behavior to v1.x. A non-grant project picks a different preset (or writes a custom one) and the same skill manages it.

@@ -16,6 +16,11 @@ first, then how long they took to decide past drafts in that lane, then a small 
     sug      suggested by the PA, not on the calendar                open     open time between meetings
 
 Times are the person's own (profile person.timezone), as hours of the day. Works on both layouts, like weekmap.py.
+
+When the project keeps the chief-of-staff ledger (ledger_items.py) the day is drawn from it instead: what waits on the
+person, what the PA is working on and what it reported come from the items; meetings and what is due come from the
+morning brief (briefs/latest.json) when it is today's; what ran comes from the ledger header and the activity log.
+The brief gives a meeting's start and not its length, so open time is not worked out there and shows as "–".
 """
 from __future__ import annotations
 
@@ -31,6 +36,7 @@ except ImportError:  # pragma: no cover
     ZoneInfo = None
 
 import details as D
+import ledger_items as L
 import stats
 from pa_lib import parse_date, parse_ts
 
@@ -84,7 +90,8 @@ def compute(base: Path, today: dt.date, layout: str = "local", now: Optional[dt.
                 horizon, hz_day = f.json(f"horizon/{p.name}") or {}, parse_date(p.stem) or today
                 break
     horizon = horizon if isinstance(horizon, dict) else {}
-    if not profile and not runs and not sig_file and not horizon:
+    led = L.load(f)
+    if not profile and not runs and not sig_file and not horizon and not L.exists(led):
         return {"date": None}
 
     tzname = (profile.get("person") or {}).get("timezone")
@@ -94,6 +101,8 @@ def compute(base: Path, today: dt.date, layout: str = "local", now: Optional[dt.
             tz = ZoneInfo(tzname)
         except Exception:
             pass
+    # a day before the person's own today (by the clock, or by the time passed in) is drawn as it stood at its end
+    past = (now.astimezone(tz).date() if now is not None else dt.datetime.now(tz).date()) > today
     if now is None:
         here = dt.datetime.now(tz)
         now = here if here.date() == today else dt.datetime.combine(today, dt.time(23, 59) if here.date() > today else dt.time(0, 0), tz)
@@ -101,6 +110,8 @@ def compute(base: Path, today: dt.date, layout: str = "local", now: Optional[dt.
     src = (lambda p: f"pa/{p}") if layout == "cloud" else (lambda p: p)
     date = today.isoformat()
     label = f"{DAY[today.weekday()]} {today.day} {today.strftime('%b')}"
+    if L.exists(led):   # the chief-of-staff routines keep a ledger; the older daily files are no longer written
+        return _ledger_day(f, led, profile, today, tz, tzname, now, now_h, src, label, past)
 
     def hour(ts) -> Optional[float]:
         """A timestamp as an hour of this day, in the person's own time. None when it is another day's."""
@@ -512,3 +523,301 @@ def compute(base: Path, today: dt.date, layout: str = "local", now: Optional[dt.
         vp = ["Today fits: ", f"{_dur(work)} of work into {_dur(open_min)} of open time", "."]
     return {"date": date, "label": label, "timezone": tzname or "UTC", "axis": {"from": AXIS[0], "to": AXIS[1]}, "work": {"from": w0, "to": w1}, "now": round(now_h, 3),
             "ran": bool(ends), "layers": layers, "marks": marks, "next": nxt, "fit": fit, "resolve": resolve, "verdict_parts": vp}
+
+
+# ── the same day, from the chief-of-staff ledger ─────────────────────────────────────────────────
+
+def _ledger_day(f, led, profile, today, tz, tzname, now, now_h, src, label, past=False) -> dict:
+    date = today.isoformat()
+    items, header = led["items"], led["header"]
+    lines = L.activity(f)
+    limits: list[str] = []
+    if past:   # the list as it stood at the end of that day, not as it stands now
+        now = min(now, dt.datetime.combine(today, dt.time(23, 59), tz))
+        items, limits = L.as_of(items, lines, now)
+    # the day record (docs/PA-DAY-RECORD-SPEC.md section 6): what was written that day, as it happened. A day without
+    # any of it keeps the older drawing, rebuilt from the items' own dates (section 6.3).
+    rec_state = L.day_state(lines, today, tz)
+    dl = L.day_lines(lines, today, tz) if rec_state != "rebuilt" else []
+    changed_ids = {x.get("id") for x in dl if x["event"] == "pa.item.status"}
+    day = "that day" if past else "today"
+    morning = "that morning's" if past else "this morning's"
+    hrs = profile.get("hours") if isinstance(profile.get("hours"), dict) else {}
+    w0, w1 = _clock(hrs.get("start"), WORK[0]), _clock(hrs.get("end"), WORK[1])
+    marks: list[dict] = []
+    tag = lambda t, tone=None: {"t": t, "tone": tone} if tone else {"t": t}
+
+    def hour(t: Optional[dt.datetime]) -> Optional[float]:
+        if t is None:
+            return None
+        t = t.astimezone(tz)
+        return round(t.hour + t.minute / 60, 3) if t.date() == today else None
+
+    def mark(key, layer, h, label_, state, det, shape="pill", **flags):
+        m = {"key": key, "layer": layer, "h": round(max(AXIS[0], min(AXIS[1], h)), 3), "label": label_, "state": state, "shape": shape, "detail": det}
+        m.update({k: v for k, v in flags.items() if v})
+        marks.append(m)
+        return m
+
+    def det(kind, title, when, state, what, why, facts=None, source="", prompt="", pill=None, sev=None, tags=None):
+        d = D.detail(kind=kind, project="Your PA", title=title, when=when, sev=sev or SEV[state], pill=pill or PILL[state], what=what, why=why, facts=facts, source=source, prompt=prompt)
+        if tags:
+            d["tags"] = [t for t in tags if t and t.get("t")]
+        return d
+
+    short = lambda s, n: f"{str(s)[:n]}{'…' if len(str(s)) > n else ''}"
+
+    # ── the items: waiting on you, the PA's work, results to confirm ─────────────────────────
+    def item_marks(group, layer, state, prefix):
+        out = []
+        for it in group:
+            days = L.age_days(it, now)
+            age = L.age_label(it, now)
+            d = D.ledger_item(it, age, days, src(it["path"]), {"path": src(it["path"]), "label": "Open the item"} if f.cloud else None)
+            h = hour(L.when(it.get("date")))
+            m = mark(f"{prefix}-{it['id']}", layer, h if h is not None else AXIS[0], f"{age} · {short(it.get('title') or it['id'], 40)}" if age != "–" else short(it.get("title") or it["id"], 44),
+                     state, d, tone="bad" if d["sev"] == "critical" else None, changed=it.get("id") in changed_ids)
+            out.append((it, m, age))
+        return out
+
+    waiting = item_marks(L.waiting_on_owner(items), "wait", "missed", "w")
+    working = item_marks(L.pa_work(items), "run", "next", "p")
+    confirm = item_marks(L.to_confirm(items), "fit", "ran", "c")
+
+    # ── the morning brief: meetings and what is due, when it is today's ──────────────────────
+    brief_name = f"briefs/{date}.json"   # the morning's dated copy (spec section 3.2); before it existed, latest.json
+    brief = f.json(brief_name)
+    if not isinstance(brief, dict):
+        brief_name = "briefs/latest.json"
+        brief = f.json(brief_name)
+    brief = brief if isinstance(brief, dict) else None
+    brief_day = str((brief or {}).get("date") or "")[:10] or None
+    fresh = brief_day == date
+    brief_src = src(brief_name)
+    planned_raw = (brief or {}).get("meetings") if fresh else None
+    planned = [m for m in planned_raw if isinstance(m, dict)] if isinstance(planned_raw, list) else []
+    held = {x["id"]: x for x in dl if x["event"] == "pa.meeting.held" and x.get("id")}
+    # the plan draws the meetings: with it, the brief's start-time rows are not drawn again; without it, only a row
+    # that a held line names (same title) gives way to the held bar
+    held_titles = {_norm(str(x.get("title") or "")) for x in held.values()} - {""}
+    skip_row = (lambda r: True) if planned else (lambda r: _norm(str(r.get("title") or "")) in held_titles)
+    meetings, due_rows, late_rows = [], [], []
+
+    def brief_det(r, kind, state, pill=None, sev=None):
+        bd = r.get("detail") if isinstance(r.get("detail"), dict) else {}
+        d = det(kind, str(bd.get("title") or r.get("title") or ""), str(r.get("when") or ""), state, str(bd.get("what") or r.get("title") or ""),
+                str(bd.get("why") or r.get("sub") or f"From {morning} brief."), facts=[{"k": "Note", "v": r.get("sub")}, {"k": "Project", "v": bd.get("project")}],
+                source=brief_src, prompt=str(bd.get("prompt") or f"What do I need for \"{r.get('title')}\" today?") + D.NOSEND,
+                pill=pill or r.get("pill"), sev=sev or (r.get("sev") if r.get("sev") in ("clear", "watch", "at-risk", "critical") else None))
+        if isinstance(bd.get("record"), dict) and bd["record"].get("path"):
+            d["record"] = bd["record"]
+        return d
+
+    if fresh:
+        for i, r in enumerate(x for x in brief.get("today") or [] if isinstance(x, dict)):
+            a = _clock(r.get("when"), None)
+            if a is not None and skip_row(r):
+                continue
+            if a is not None:   # a start time; the brief does not carry how long it runs
+                st = "yours" if a <= now_h else "next"
+                meetings.append((a, r, mark(f"m{i}", "you", a, f"{_hm(a)} {short(r.get('title') or 'Meeting', 30)}", st, brief_det(r, "Meeting", st))))
+            else:
+                st = "next" if w1 > now_h else "missed"
+                due_rows.append((r, mark(f"d{i}", "due", w1, f"{short(r.get('title') or 'Due today', 34)} · due today", st, brief_det(r, "Due today", st), end=True)))
+        for i, r in enumerate(x for x in brief.get("decisions") or [] if isinstance(x, dict)):
+            due_rows.append((r, mark(f"q{i}", "due", AXIS[0], f"{r.get('when') or ''} · {short(r.get('title') or 'Decision', 34)}".strip(" ·"), "missed", brief_det(r, "Decision", "missed"))))
+        for i, r in enumerate(x for x in brief.get("late") or [] if isinstance(x, dict)):
+            late_rows.append((r, mark(f"l{i}", "due", AXIS[0], f"{r.get('when') or ''} late · {short(r.get('title') or 'Late', 34)}".strip(" ·"), "missed", brief_det(r, "Late item", "missed"))))
+        meetings.sort(key=lambda m: m[0])
+    late_total = (brief or {}).get("late_total") if fresh else None
+
+    # ── the day record: meetings held against the plan, work in and out, documents, conversations, achievements ──
+    log_src = "logs/activity.ndjson"
+    rec_why = "From the day record: a line your PA wrote when it happened. Titles, names and counts only; no message or transcript text is kept."
+    happened = lambda x: x.get("happened") or x["at"]
+    rtitle = lambda x: str(x.get("title") or x.get("id") or "")   # a line's summary is the routine's own prose: never shown
+    transcripts = {}
+    for x in dl:
+        if x["event"] == "pa.transcript.ready":
+            transcripts.setdefault(str(x.get("meeting") or f"tr:{x.get('id')}"), x)
+
+    def meeting_mark(key, title, start, end, line, plan):
+        a, b = _clock(start, None), _clock(end, None)
+        if a is None and line:   # the plan gave no usable time: the held line's own
+            a, b = _clock(line.get("start"), None), _clock(line.get("end"), None)
+        if a is None:
+            return None
+        tr = transcripts.get(str((line or plan or {}).get("id") or ""))
+        facts = [{"k": "Planned", "v": f"{start}–{end}" if plan and end else start if plan else "not in the morning's plan"},
+                 {"k": "Held", "v": f"{line.get('start')}–{line.get('end')}" if line else None}, {"k": "Guests", "v": str(line["guests_n"]) if line and line.get("guests_n") is not None else None},
+                 {"k": "Outside guests", "v": "yes" if (line or plan or {}).get("outside") else None}, {"k": "Project", "v": (line or {}).get("project")},
+                 {"k": "Transcript", "v": (f"{_hm(hour(happened(tr)))} · {tr.get('action_items_n')} action items" if tr.get("action_items_n") is not None else _hm(hour(happened(tr)))) if tr else None}]
+        if line:   # held: a solid bar from its start to its end
+            a2, b2 = _clock(line.get("start"), a), _clock(line.get("end"), b)
+            st = "ran"
+            d = det("Meeting", title, f"{line.get('start')}–{line.get('end')}", st, f"Held {line.get('start')}–{line.get('end')}" + (", with a transcript." if tr else "."), rec_why,
+                    facts=facts, source=log_src, prompt=f"What came out of \"{title}\"?" + D.NOSEND)
+            m = mark(key, "you", a2, f"{_hm(a2)} {short(title, 30)}", st, d, shape="bar" if b2 is not None and b2 > a2 else "pill", out=bool((line or plan or {}).get("outside")))
+            if b2 is not None and b2 > a2:
+                m["h2"] = round(min(AXIS[1], b2), 3)
+            if tr and hour(happened(tr)) is not None:
+                marks.append({"key": f"{key}-tr", "layer": "you", "h": round(max(AXIS[0], min(AXIS[1], hour(happened(tr)))), 3), "state": "ran", "shape": "pip"})
+        else:     # planned, not held (or not yet): dashed at its start
+            gone = past or (b if b is not None else a) <= now_h
+            st = "next"
+            d = det("Meeting", title, start, st, "In the morning's plan; no record that it was held." if gone else "In the morning's plan, still to come.",
+                    "The morning brief lists the day's meetings; meeting prep and the evening record the ones held." , facts=facts, source=brief_src,
+                    prompt=f"What do I need for \"{title}\"?" + D.NOSEND, pill="Not held" if gone else "To come")
+            m = mark(key, "you", a, f"{_hm(a)} {short(title, 26)}" + (" · not held" if gone else ""), st, d, out=bool(plan.get("outside")))
+        return a, {"title": title}, m
+
+    for i, pm in enumerate(planned):
+        got = meeting_mark(f"mp{i}", str(pm.get("title") or "Meeting"), pm.get("start"), pm.get("end"), held.get(pm.get("id")), pm)
+        if got:
+            meetings.append(got)
+    planned_ids = {pm.get("id") for pm in planned}
+    for i, (hid, x) in enumerate(held.items()):
+        if hid not in planned_ids:
+            got = meeting_mark(f"mh{i}", rtitle(x), x.get("start"), x.get("end"), x, None)
+            if got:
+                meetings.append(got)
+    meetings.sort(key=lambda m: m[0])
+
+    def line_marks(layer, events, prefix, kind, label_of=None, facts_of=None, skip=None, pool=None):
+        out = []
+        for i, x in enumerate(x for x in (dl if pool is None else pool) if x["event"] in events and not (skip and skip(x))):
+            h = hour(happened(x))
+            if h is None:
+                continue
+            t = rtitle(x)
+            out.append(mark(f"{prefix}{i}", layer, h, short(label_of(x) if label_of else t, 40), "ran",
+                            det(kind, t, _hm(h), "ran", f"{kind} at {_hm(h)}" + (" (backfilled)" if x.get("backfill") else "") + ".", rec_why,
+                                facts=(facts_of(x) if facts_of else []) + [{"k": "Record", "v": x["event"]}, {"k": "Id", "v": x.get("id")}, {"k": "Link", "v": x.get("link")}],
+                                source=log_src, prompt=f"Tell me about \"{t}\"." + D.NOSEND)))
+        return out
+
+    added_wps = {x.get("wp") for x in dl if x["event"] == "pa.item.added" and x.get("wp")}
+    rec_in = line_marks("in", ("pa.item.added", "pa.assignment.received"), "in", "New work", skip=lambda x: x["event"] == "pa.assignment.received" and x.get("id") in added_wps,
+                        facts_of=lambda x: [{"k": "Kind", "v": x.get("kind")}, {"k": "From", "v": x.get("source")}, {"k": "Package", "v": x.get("wp")}])
+    rec_out = line_marks("out", ("pa.assignment.reported", "pa.item.archived", "pa.assignment.closed"), "out", "Work completed", pool=L.completed(dl),
+                         facts_of=lambda x: [{"k": "How", "v": x.get("how") or {"pa.assignment.reported": "reported", "pa.assignment.closed": "confirmed"}.get(x["event"])}])
+    rec_docs = line_marks("docs", ("pa.doc.written",), "doc", "Document", label_of=lambda x: f"{rtitle(x)}" + (" · yours" if x.get("by") == "owner" else ""),
+                          facts_of=lambda x: [{"k": "By", "v": "you" if x.get("by") == "owner" else "your PA" if x.get("by") == "pa" else None}, {"k": "Verb", "v": x.get("verb")}, {"k": "Project", "v": x.get("project")}])
+    rec_conv = line_marks("conv", ("pa.conversation",), "cv", "Conversation",
+                          label_of=lambda x: f"{', '.join(L.names(x.get('with'))) or rtitle(x)} · {x.get('channel') or ''} · {x.get('threads_n') or 0} thread{'s' if str(x.get('threads_n')) != '1' else ''}",
+                          facts_of=lambda x: [{"k": "With", "v": ", ".join(L.names(x.get("with")))}, {"k": "Channel", "v": x.get("channel")}, {"k": "Threads", "v": str(x.get("threads_n")) if x.get("threads_n") is not None else None},
+                                              {"k": "New items", "v": str(x.get("items_n")) if x.get("items_n") else None}])
+    rec_ach = line_marks("ach", ("pa.achievement",), "ach", "Achievement", facts_of=lambda x: [{"k": "Rests on", "v": ", ".join(L.names(x.get("from")))}, {"k": "Project", "v": x.get("project")}])
+
+    tr_n = len(transcripts)
+    held_planned = sum(1 for pm in planned if pm.get("id") in held)
+    unplanned = len(held) - held_planned
+    meet_part = (f"Planned {len(planned)} meeting{'s' if len(planned) != 1 else ''}, held {held_planned}" + (f", {unplanned} more held" if unplanned else "") if planned
+                 else f"{len(held)} meeting{'s' if len(held) != 1 else ''} held")
+    rec_summary = " · ".join(p for p in (meet_part, f"{tr_n} transcript{'s' if tr_n != 1 else ''}", f"{len(rec_in)} item{'s' if len(rec_in) != 1 else ''} in, {len(rec_out)} done",
+                                         f"{len(rec_docs)} document{'s' if len(rec_docs) != 1 else ''}", f"{len(rec_conv)} conversation{'s' if len(rec_conv) != 1 else ''}",
+                                         f"{len(rec_ach)} achievement{'s' if len(rec_ach) != 1 else ''}") if p) if dl else None
+    if past and rec_state == "recorded":
+        limits.append("Not closed: the evening's day close is not on file for this day, so it shows only the lines written as things happened.")
+    elif past and rec_state == "rebuilt":
+        limits.append("Rebuilt, not recorded: this day has no day-record lines, so it is drawn from the items' own dates.")
+    record = {"state": rec_state, "label": {"closed": "Closed", "recorded": "Not closed" if past else "Recorded so far", "rebuilt": "Rebuilt, not recorded" if past else "Not recorded"}[rec_state],
+              "summary": rec_summary}
+
+    # ── what ran today: the header's runs and the log's pa.* lines ───────────────────────────
+    recs = L.day_records(header, lines, tz).get(today, [])
+    ran = [r for r in recs if r["kind"] != "packages" and r["src"] == "header"]
+    logged = [r for r in recs if r["kind"] == "log"]
+    ledger_src = src("signals/ledger.json")
+    sweeps = [r for r in ran if r["kind"] == "sweep"]
+    for i, r in enumerate(sweeps):
+        busy = bool(r.get("assignments") or r.get("replies") or r.get("added") or r.get("closed"))
+        marks.append({"key": f"t{i}", "layer": "tick", "h": round(max(AXIS[0], min(AXIS[1], hour(r["at"]))), 3), "state": "ran", "shape": "pip", "job": busy})
+    for i, r in enumerate(r for r in ran if r["kind"] != "sweep"):
+        h = hour(r["at"])
+        name = L.RUN_LABEL[r["kind"]]
+        mark(f"r{i}", "tick", h, f"{_hm(h)} {name.lower()}", "ran", det("Routine run", f"{name} at {_hm(h)}", _hm(h), "ran", f"The {name.lower()} routine recorded a run at {_hm(h)}.",
+             "From the ledger header, which each routine updates when it finishes.",
+             facts=[{"k": "Page", "v": r.get("link")}, {"k": "Meetings prepared", "v": str(r["meetings"]) if r.get("meetings") else None}, {"k": "Decisions waiting", "v": str(r["decisions"]) if r.get("decisions") else None},
+                    {"k": "Drafts", "v": str(r["drafts"]) if r.get("drafts") else None}, {"k": "Found", "v": str(r["found"]) if r.get("found") else None}],
+             source=ledger_src, prompt=f"What did my PA's {name.lower()} do on {date}?", tags=[tag("ran"), tag(name.lower())]))
+    acted = sum(1 for r in sweeps if r.get("assignments") or r.get("replies") or r.get("added") or r.get("closed"))
+    sweep_det = det("Sweeps", f"{len(sweeps)} sweep{'s' if len(sweeps) != 1 else ''} on file {day}" if sweeps else f"No sweep on file {day}", "today", "ran" if sweeps else "next",
+                    f"{len(sweeps)} sweep{'s' if len(sweeps) != 1 else ''} recorded {day}; {acted} added, closed or took something." if sweeps else f"The ledger header holds no sweep for {day}.",
+                    f"The header keeps only its newest sweep lines, so an earlier sweep {day} may no longer be listed.",
+                    facts=[{"k": "Times", "v": ", ".join(_hm(hour(r["at"])) for r in sweeps)}, {"k": "Added", "v": str(sum(r.get("added") or 0 for r in sweeps))},
+                           {"k": "Closed", "v": str(sum(r.get("closed") or 0 for r in sweeps))}, {"k": "Assignments taken", "v": str(sum(r.get("assignments") or 0 for r in sweeps))},
+                           {"k": "Lines in the activity log", "v": str(len(logged)) if logged else None}],
+                    source=ledger_src, prompt=f"What did my PA's sweeps do on {date}?", pill=f"{len(sweeps)} {day}")
+
+    # ── the next move ────────────────────────────────────────────────────────────────────────
+    in_or_next = next(((a, r) for a, r, _ in meetings if a > now_h), None)
+    headline = (f"{_dur((in_or_next[0] - now_h) * 60)} before {in_or_next[1].get('title')}" if in_or_next else f"no more meetings {day}" if fresh and meetings else
+                f"no meetings in {'that day' if past else 'today'}'s brief" if fresh else "the list at the end of the day" if past else f"no brief for today (the one on file is for {brief_day})" if brief_day else "no morning brief on file")
+    first = waiting[0] if waiting else confirm[0] if confirm else None
+    if first:
+        it, m, age = first
+        nxt = {"headline": headline, "title": it.get("title") or it["id"], "sub": f"{'Waiting on you' if waiting else 'A result to confirm'} for {age}" + (f" · {it['owner']}" if it.get("owner") else "") + ". The oldest on the list.",
+               "key": m["key"], "detail": m["detail"]}
+    else:
+        nxt = {"headline": headline, "title": "Nothing waits on you", "sub": "No item on your PA's list is waiting for you.", "key": None, "detail": None}
+    why_not = "The morning brief gives each meeting's start and not its length, so open time is not worked out." if fresh else "Only today's morning brief is kept, so a past day's calendar is not known here." if past else "There is no morning brief for today, so the calendar is not known here."
+    fit = {"open_min": 0, "work_min": 0, "spare_min": 0, "open": "–", "work": "–", "spare": "–", "fits": True, "longest": "–", "segs": [], "unknown": why_not}
+
+    # ── what the day resolves into ───────────────────────────────────────────────────────────
+    row = lambda title, sub, sev, pill, detail=None, when="": {"when": when, "title": title, "sub": sub, "sev": sev, "pill": pill, "detail": detail}
+    irow = lambda it, m, age: row(it.get("title") or it["id"], " · ".join(x for x in (it.get("owner"), it.get("wp")) if x), m["detail"]["sev"], m["detail"]["pill"], m["detail"], age)
+    since = [row(m["detail"]["title"], m["detail"]["what"], "clear", "Ran", m["detail"], _hm(m["h"])) for m in marks if m["layer"] == "tick" and m["shape"] == "pill"]
+    if sweeps:
+        since.append(row("Sweeps", f"{acted} added, closed or took something", "clear", str(len(sweeps)), sweep_det, _hm(hour(sweeps[-1]["at"]))))
+    resolve = [
+        {"title": "Waiting on you", "sub": "from your PA's list, oldest first", "empty": "Nothing on the list waits on you.", "rows": [irow(*x) for x in waiting]},
+        {"title": "Your PA's work", "sub": "results to confirm, then what it is working on", "empty": "No result to confirm and nothing in progress.", "rows": [irow(*x) for x in confirm + working]},
+        {"title": f"What ran {day}", "sub": "from the ledger header", "empty": f"No routine has recorded a run {day}.", "rows": since},
+    ]
+
+    brief_what = (f"{len(meetings)} meeting{'s' if len(meetings) != 1 else ''} in {morning} brief, each at its start time." if fresh else
+                  f"The morning brief on file is for {brief_day}, not today, so no meetings are drawn. This is not an empty day: it is a day without a brief." if brief_day else
+                  "No morning brief is on file, so no meetings are drawn. This is not an empty day: it is a day without a brief.")
+    stale = "" if fresh else f"brief is for {brief_day}" if brief_day else "no brief on file"
+    layer = lambda id_, label_, sub, what, why, prompt, source: {"id": id_, "label": label_, "sub": sub, "detail": det("Layer", label_, label, "ran", what, why, source=source, prompt=prompt, pill="Layer")}
+    layers = [
+        layer("you", "You", "meetings, from the brief" if fresh else stale, brief_what, "Your PA reads your calendar. It never accepts, moves or declines a meeting for you.",
+              "What is my day about, and which meeting matters most?" + D.NOSEND, brief_src),
+        layer("due", "Due and late", "from the brief" if fresh else stale,
+              (f"{len(due_rows)} due or to decide today and {len(late_rows)} late shown" + (f" of {late_total} late across your projects." if isinstance(late_total, int) else ".")) if fresh else brief_what.replace("meetings are", "due items are"),
+              "Decisions and late work sit at the left edge; what is due today sits at the end of the working day.", "What of mine is due or late today?", brief_src),
+        layer("wait", "Waiting on you", f"{len(waiting)} on the list", f"{len(waiting)} item{'s' if len(waiting) != 1 else ''} wait on you: asks, promises and questions from your PA.",
+              "An item sits at the time it began if that was today, and at the left edge if it is older. Its label starts with how long it has waited.",
+              "Show me everything waiting on me, oldest first." + D.NOSEND, src("signals/items/")),
+        layer("fit", "To confirm", f"{len(confirm)} result{'s' if len(confirm) != 1 else ''}", f"{len(confirm)} result{'s' if len(confirm) != 1 else ''} your PA reported and you have not confirmed or closed.",
+              "A reported result stays on the list until you confirm it or close it.", "Show me the results my PA reported that I have not confirmed.", src("signals/items/assignment/")),
+        layer("run", "PA at work", f"{len(working)} in hand", f"{len(working)} assignment{'s' if len(working) != 1 else ''} your PA has queued or is working on.",
+              "Your PA never sends anything; each assignment ends in a report to you.", "What is my PA working on right now?", src("signals/items/assignment/")),
+        {"id": "tick", "label": "Routines", "sub": f"{len(ran)} run{'s' if len(ran) != 1 else ''} on file {day}", "detail": sweep_det},
+    ]
+    if dl:   # the day record's own layers (spec section 6.1), above the routines
+        rec_layer = lambda id_, label_, n, unit, what, prompt: layer(id_, label_, f"{n} {unit}{'s' if n != 1 else ''}", what, rec_why, prompt, log_src)
+        layers[-1:-1] = [
+            rec_layer("in", "Work assigned", len(rec_in), "item", "Each new item and assignment, at the time it came in.", f"What new work came in on {date}?"),
+            rec_layer("out", "Work completed", len(rec_out), "result", "Each reported assignment and closed item, at the time it finished.", f"What did my PA finish on {date}?"),
+            rec_layer("docs", "Documents", len(rec_docs), "document", "Each document created or edited, your PA's and yours.", f"Which documents were written on {date}?"),
+            rec_layer("conv", "Conversations", len(rec_conv), "counterpart", "One mark per person or channel you wrote to: names, channel and how many threads. Never message text.", f"Who did I talk to on {date}?"),
+            rec_layer("ach", "Achievements", len(rec_ach), "achievement", "Closed items you owed or promised, results you confirmed, documents shipped outside and decisions recorded.", f"What did I achieve on {date}?"),
+        ]
+        layers[0]["sub"] = meet_part.lower() if (planned or held) else layers[0]["sub"]
+
+    n = len(waiting)
+    oldest = waiting[0][2] if waiting else None
+    lead = [f"{n} item{'s' if n != 1 else ''} wait{'s' if n == 1 else ''} on you" if n else "Nothing waits on you", f", the oldest for {oldest}" if oldest and oldest != "–" else ""]
+    if fresh:
+        if past:
+            lead = [f"{n} item{'s' if n != 1 else ''} waited on you" if n else "Nothing waited on you", f", the oldest for {oldest}" if oldest and oldest != "–" else ""]
+        vp = ["".join(lead) + "; ", f"{len(meetings)} meeting{'s' if len(meetings) != 1 else ''} and {len(due_rows)} due or to decide", f" in {morning} brief."]
+    elif past:
+        lead = [f"{n} item{'s' if n != 1 else ''} waited on you" if n else "Nothing waited on you", f", the oldest for {oldest}" if oldest and oldest != "–" else ""]
+        vp = ["".join(lead) + " at the end of the day; ", f"{len(ran)} routine run{'s' if len(ran) != 1 else ''} on file", ". Meetings and due items are not kept for past days."]
+    else:
+        vp = ["".join(lead) + "; ", "no morning brief for today", f", so meetings and due items are not shown (the one on file is for {brief_day})." if brief_day else ", so meetings and due items are not shown."]
+    return {"date": date, "label": label, "timezone": tzname or "UTC", "axis": {"from": AXIS[0], "to": AXIS[1]}, "work": {"from": w0, "to": w1}, "now": round(now_h, 3),
+            "ran": bool(ran), "source": "ledger", "brief": {"date": brief_day, "today": fresh}, "past": past, "record": record, "limits": limits, "layers": layers, "marks": marks, "next": nxt, "fit": fit, "resolve": resolve, "verdict_parts": vp}

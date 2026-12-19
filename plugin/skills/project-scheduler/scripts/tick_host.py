@@ -24,6 +24,12 @@ USAGE
     tick_host.py check  --project-dir <dir> [--no-probe] [--now ISO] [--json]
     tick_host.py prompt --kind <kind> --project-dir <dir>
 
+    --phase time (W-330) renders a host for the time capability's daily jobs instead: it fires the model-free runner
+    (node <plugin>/server/time-jobs.mjs, or services/state-mcp/bin/time-jobs.mjs in a checkout) rather than a Claude
+    session, defaults to 06:00, and also fires at login or as soon as the machine is back, so a missed night is drafted
+    at the next start. The runner decides what is due from the project's matrix; the host carries no cadence of its own.
+    A routine cannot see a folder on disk, so --phase time refuses --kind routine.
+
 <dir> is the folder that holds project-state/ (or .project-state/), or the substrate itself.
 Standard library only: a plugin-only machine may not have PyYAML.
 
@@ -160,15 +166,73 @@ def resolve_claude(given: str | None) -> str:
     return home_bin
 
 
-def log_path(kind: str, slug: str) -> str:
+def log_path(kind: str, slug: str, phase: str = "tick") -> str:
     if kind == "launchd":
-        return os.path.expanduser(f"~/Library/Logs/project-state/{slug}-tick.log")
+        return os.path.expanduser(f"~/Library/Logs/project-state/{slug}-{phase}.log")
     if kind == "task-scheduler":
-        return os.path.join("%LOCALAPPDATA%", "project-state", f"{slug}-tick.log")
-    return os.path.expanduser(f"~/.local/state/project-state/{slug}-tick.log")
+        return os.path.join("%LOCALAPPDATA%", "project-state", f"{slug}-{phase}.log")
+    return os.path.expanduser(f"~/.local/state/project-state/{slug}-{phase}.log")
 
 
-def names(slug: str) -> dict:
+# ── the time runner (W-330) ─────────────────────────────────────────────────────────────────────────
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def resolve_runner(given: str | None) -> str:
+    """The time runner: given, else the plugin's bundled copy beside its local server, else this checkout's."""
+    if given:
+        return os.path.abspath(os.path.expanduser(given))
+    for rel in (("..", "..", "..", "server", "time-jobs.mjs"), ("..", "..", "..", "services", "state-mcp", "bin", "time-jobs.mjs")):
+        p = os.path.normpath(os.path.join(HERE, *rel))
+        if os.path.isfile(p):
+            return p
+    return os.path.normpath(os.path.join(HERE, "..", "..", "..", "server", "time-jobs.mjs"))
+
+
+def resolve_node(given: str | None) -> str:
+    if given:
+        return os.path.abspath(os.path.expanduser(given))
+    return shutil.which("node") or "node"
+
+
+def resolve_python(given: str | None) -> str:
+    """The Python the time engines need (with PyYAML): the one this shell finds now, pinned into the host, because a
+    host's PATH is shorter than the person's."""
+    if given:
+        return os.path.abspath(os.path.expanduser(given))
+    for name in (("python", "python3") if platform.system() == "Windows" else ("python3", "python")):
+        found = shutil.which(name)
+        if found and "WindowsApps" not in found:
+            return found
+    return "python" if platform.system() == "Windows" else "python3"
+
+
+def runner_args(ctx: dict) -> list[str]:
+    return [ctx["node"], ctx["runner"], "--project-dir", ctx["project_dir"], "--python", ctx["python"]]
+
+
+def time_prompt(project_dir: str, node: str, runner: str, python: str) -> str:
+    """The Desktop task's whole job: run one command and report it. Quoted for a POSIX shell inside the prompt."""
+    cmd = " ".join(shlex.quote(a) for a in (node, runner, "--project-dir", project_dir, "--python", python))
+    return ("Run this one command in the shell, unattended, and report the lines it prints: " + cmd + " . "
+            "It runs the time capability's nightly draft and morning tick for this project with no model; ask "
+            "nothing, change nothing yourself, send nothing, post nothing, commit nothing.")
+
+
+def host_args(ctx: dict) -> list[str]:
+    return runner_args(ctx) if ctx["phase"] == "time" else headless_args(ctx["claude"], ctx["prompt"])
+
+
+def names(slug: str, phase: str = "tick") -> dict:
+    if phase == "time":
+        return {
+            "desktop": f"project-state-time-{slug}",
+            "routine": f"project-state time ({slug})",
+            "launchd": f"app.project-state.time.{slug}",
+            "cron": f"project-state-time:{slug}",
+            "task-scheduler": f"project-state-time-{slug}",
+        }
     return {
         "desktop": f"project-state-tick-{slug}",
         "routine": f"project-state tick ({slug})",
@@ -186,14 +250,16 @@ def headless_args(claude: str, prompt: str) -> list[str]:
 # ── renderers ───────────────────────────────────────────────────────────────────────────────────────
 
 def render_desktop(ctx: dict) -> dict:
-    taskid = names(ctx["slug"])["desktop"]
+    taskid = names(ctx["slug"], ctx["phase"])["desktop"]
+    time = ctx["phase"] == "time"
     return {
         "artifact_kind": "Claude Desktop scheduled task",
         "tool": "create_scheduled_task",
         "arguments": {
             "taskId": taskid,
-            "title": f"project-state tick: {ctx['slug']}",
-            "description": f"Run project-orchestrator tick for {ctx['slug']}: dispatch what is due, draft into the outbox, send nothing.",
+            "title": f"project-state {'time jobs' if time else 'tick'}: {ctx['slug']}",
+            "description": (f"Run the time capability's nightly draft and morning tick for {ctx['slug']} (no model): draft events, mark expiries, send nothing."
+                            if time else f"Run project-orchestrator tick for {ctx['slug']}: dispatch what is due, draft into the outbox, send nothing."),
             "cronExpression": ctx["cron"],
             "prompt": ctx["prompt"],
         },
@@ -224,7 +290,7 @@ def render_routine(ctx: dict) -> dict:
 
 
 def render_launchd(ctx: dict) -> dict:
-    label = names(ctx["slug"])["launchd"]
+    label = names(ctx["slug"], ctx["phase"])["launchd"]
     plist_path = os.path.expanduser(f"~/Library/LaunchAgents/{label}.plist")
     hour, minute = ctx["hour"], ctx["minute"]
     if ctx["days"] == "weekdays":
@@ -234,9 +300,12 @@ def render_launchd(ctx: dict) -> dict:
         cal = f"<array>{intervals}\n    </array>"
     else:
         cal = f"<dict><key>Hour</key><integer>{hour}</integer><key>Minute</key><integer>{minute}</integer></dict>"
-    args = "".join(f"\n      <string>{xml_escape(a)}</string>" for a in headless_args(ctx["claude"], ctx["prompt"]))
-    path_env = ":".join([os.path.dirname(ctx["claude"]), "/opt/homebrew/bin", "/usr/local/bin", "/usr/bin", "/bin"])
-    log = log_path("launchd", ctx["slug"])
+    args = "".join(f"\n      <string>{xml_escape(a)}</string>" for a in host_args(ctx))
+    exe = ctx["node"] if ctx["phase"] == "time" else ctx["claude"]
+    path_env = ":".join([os.path.dirname(exe), "/opt/homebrew/bin", "/usr/local/bin", "/usr/bin", "/bin"])
+    log = log_path("launchd", ctx["slug"], ctx["phase"])
+    # the time runner also fires at login (RunAtLoad): a night missed while the Mac was off is drafted at the next start
+    at_load = "\n    <key>RunAtLoad</key>\n    <true/>" if ctx["phase"] == "time" else ""
     plist = f"""<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -251,7 +320,7 @@ def render_launchd(ctx: dict) -> dict:
     <key>EnvironmentVariables</key>
     <dict><key>PATH</key><string>{xml_escape(path_env)}</string></dict>
     <key>StartCalendarInterval</key>
-    {cal}
+    {cal}{at_load}
     <key>StandardOutPath</key>
     <string>{xml_escape(log)}</string>
     <key>StandardErrorPath</key>
@@ -270,26 +339,31 @@ def render_launchd(ctx: dict) -> dict:
         ],
         "remove": [f"launchctl bootout gui/$(id -u)/{label}", f"rm {q(plist_path)}"],
         "log": log,
-        "missed_runs": "If the Mac is asleep at the time, launchd runs the job when it wakes (missed intervals coalesce into one run). If it is shut down, the run is skipped.",
-        "first_run": f"launchctl kickstart gui/$(id -u)/{label}  then read {log}",
+        "missed_runs": ("If the Mac is asleep at the time, launchd runs the job when it wakes; it also runs at every login, and the runner drafts every night it missed (up to seven)."
+                        if ctx["phase"] == "time" else "If the Mac is asleep at the time, launchd runs the job when it wakes (missed intervals coalesce into one run). If it is shut down, the run is skipped."),
+        "first_run": (f"loading it runs it once at once (RunAtLoad); read {log}" if ctx["phase"] == "time"
+                      else f"launchctl kickstart gui/$(id -u)/{label}  then read {log}"),
     }
 
 
 def render_cron(ctx: dict) -> dict:
-    marker = names(ctx["slug"])["cron"]
-    log = log_path("cron", ctx["slug"])
-    cmd = " ".join(shlex.quote(a) for a in headless_args(ctx["claude"], ctx["prompt"]))
+    marker = names(ctx["slug"], ctx["phase"])["cron"]
+    log = log_path("cron", ctx["slug"], ctx["phase"])
+    cmd = " ".join(shlex.quote(a) for a in host_args(ctx))
     line = f"{ctx['cron']} cd {shlex.quote(ctx['project_dir'])} && {cmd} >> {shlex.quote(log)} 2>&1 # {marker}"
     # cron turns an unescaped % into a newline; nothing we render should contain one, but a path might.
     line = line.replace("%", r"\%")
+    if ctx["phase"] == "time":  # and at boot, so a night missed while the machine was off is drafted at the next start
+        line += "\n" + f"@reboot cd {shlex.quote(ctx['project_dir'])} && {cmd} >> {shlex.quote(log)} 2>&1 # {marker}".replace("%", r"\%")
     return {
         "artifact_kind": "crontab line (Linux)",
         "content": line,
         "install": [f"mkdir -p {shlex.quote(os.path.dirname(log))}",
-                    f"( crontab -l 2>/dev/null; echo {shlex.quote(line)} ) | crontab -"],
+                    f"( crontab -l 2>/dev/null; printf '%s\\n' {' '.join(shlex.quote(x) for x in line.split(chr(10)))} ) | crontab -"],
         "remove": [f"crontab -l | grep -v {shlex.quote('# ' + marker)} | crontab -"],
         "log": log,
-        "missed_runs": "cron does not catch up: a run due while the machine is off or asleep is skipped, and the next firing is the next one. A systemd user timer with Persistent=true does catch up, if the person prefers one.",
+        "missed_runs": ("cron skips a firing while the machine is off or asleep; the @reboot line runs at the next start, and the runner drafts every night it missed (up to seven)."
+                        if ctx["phase"] == "time" else "cron does not catch up: a run due while the machine is off or asleep is skipped, and the next firing is the next one. A systemd user timer with Persistent=true does catch up, if the person prefers one."),
         "first_run": f"run the command after the time fields by hand once, then read {log}",
     }
 
@@ -299,18 +373,20 @@ def ps_single(s: str) -> str:
 
 
 def render_task_scheduler(ctx: dict) -> dict:
-    name = names(ctx["slug"])["task-scheduler"]
-    claude = ctx["claude"]
-    argv = headless_args(claude, ctx["prompt"])[1:]
+    name = names(ctx["slug"], ctx["phase"])["task-scheduler"]
+    claude = ctx["node"] if ctx["phase"] == "time" else ctx["claude"]
+    argv = host_args(ctx)[1:]
     arg_str = " ".join(f'"{a}"' if (" " in a or "(" in a) else a for a in argv)
     trigger = (f"New-ScheduledTaskTrigger -Weekly -DaysOfWeek {','.join(WEEKDAY_NAMES)} -At {ctx['time']}"
                if ctx["days"] == "weekdays" else f"New-ScheduledTaskTrigger -Daily -At {ctx['time']}")
+    if ctx["phase"] == "time":  # and at logon, so a night missed while the machine was off is drafted at the next start
+        trigger = f"@(({trigger}), (New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME))"
     script = "\n".join([
         f"$action = New-ScheduledTaskAction -Execute {ps_single(claude)} -Argument {ps_single(arg_str)} -WorkingDirectory {ps_single(ctx['project_dir'])}",
         f"$trigger = {trigger}",
         "$settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Hours 1)",
         f"Register-ScheduledTask -TaskName {ps_single(name)} -Action $action -Trigger $trigger -Settings $settings "
-        f"-Description {ps_single('project-state tick for ' + ctx['slug'] + ': drafts only, sends nothing')}",
+        f"-Description {ps_single(('project-state time jobs for ' if ctx['phase'] == 'time' else 'project-state tick for ') + ctx['slug'] + ': drafts only, sends nothing')}",
     ])
     return {
         "artifact_kind": "Windows Task Scheduler task (PowerShell)",
@@ -335,23 +411,31 @@ def context(args) -> dict:
     slug = slugify(args.slug or manifest_id(substrate) or os.path.basename(project_dir))
     ctx = {"project_dir": project_dir, "substrate": substrate, "slug": slug, "hour": hour, "minute": minute,
            "time": f"{hour:02d}:{minute:02d}", "days": args.days, "cron": cron_expr(hour, minute, args.days),
-           "claude": resolve_claude(getattr(args, "claude", None))}
-    ctx["prompt"] = tick_prompt(args.kind, project_dir)
+           "claude": resolve_claude(getattr(args, "claude", None)), "phase": getattr(args, "phase", "tick") or "tick"}
+    if ctx["phase"] == "time":
+        if args.kind == "routine":
+            raise ValueError("a routine cannot see a folder on disk, so it cannot run the time jobs of a local project; the cloud scheduler runs them for a cloud project")
+        ctx["node"], ctx["runner"] = resolve_node(getattr(args, "node", None)), resolve_runner(getattr(args, "runner", None))
+        ctx["python"] = resolve_python(getattr(args, "python", None))
+        ctx["prompt"] = time_prompt(project_dir, ctx["node"], ctx["runner"], ctx["python"])
+    else:
+        ctx["prompt"] = tick_prompt(args.kind, project_dir)
     return ctx
 
 
 def record_for(ctx: dict, kind: str, artifact: dict) -> dict:
     return {
-        "id": f"tick-{kind}",
-        "phase": "tick",
+        "id": f"{ctx['phase']}-{kind}",
+        "phase": ctx["phase"],
         "kind": kind,
-        "name": names(ctx["slug"])[kind],
+        "name": names(ctx["slug"], ctx["phase"])[kind],
         "schedule": {"cron": ctx["cron"], "days": ctx["days"], "clock": "machine-local" if kind != "routine" else "the routine's own"},
         "machine": None if kind == "routine" else socket.gethostname(),
         "artifact": artifact.get("file") or artifact.get("installed_at_path"),
         "installed_at": None,
         "installed_by": None,
         "status": "active",
+        **({"runner": ctx["runner"], "node": ctx["node"], "python": ctx["python"]} if ctx["phase"] == "time" else {}),
     }
 
 
@@ -436,27 +520,60 @@ def probe(h: dict) -> str:
     return "unverifiable"  # routine: only claude.ai (or RemoteTrigger list) can say
 
 
-def check(substrate: str, now: dt.datetime, do_probe: bool = True) -> dict:
-    hosts = [h for h in read_hosts(substrate) if h.get("status", "active") == "active" and h.get("phase", "tick") == "tick"]
+def last_time_runs(substrate: str) -> dict:
+    """The newest run of the time jobs signed by the automated actor (this machine's runner or the cloud scheduler)."""
+    out = {"last_tick": None, "last_tick_host": None, "last_dispatch": None, "ticks": 0}
+    try:
+        lines = open(os.path.join(substrate, "logs", "activity.ndjson"), encoding="utf-8").read().splitlines()
+    except OSError:
+        return out
+    for line in lines:
+        if "time (automated)" not in line:
+            continue
+        try:
+            e = json.loads(line)
+        except ValueError:
+            continue
+        if not isinstance(e, dict) or e.get("actor") != "time (automated)" or not str(e.get("event", "")).startswith("time."):
+            continue
+        ts = parse_ts(e.get("ts") or e.get("timestamp"))
+        if ts is None:
+            continue
+        out["ticks"] += 1
+        if out["last_tick"] is None or ts > out["last_tick"]:
+            out["last_tick"], out["last_tick_host"] = ts, "time (automated)"
+        if e.get("event") == "time.event.drafted" and (e.get("written") or e.get("withdrawn")):
+            if out["last_dispatch"] is None or ts > out["last_dispatch"]:
+                out["last_dispatch"] = ts
+    return out
+
+
+def check(substrate: str, now: dt.datetime, do_probe: bool = True, phase: str = "tick") -> dict:
+    hosts = [h for h in read_hosts(substrate) if h.get("status", "active") == "active" and h.get("phase", "tick") == phase]
     for h in hosts:
         h["probe"] = probe(h) if do_probe else "not-probed"
-    t = last_ticks(substrate)
+    t = last_time_runs(substrate) if phase == "time" else last_ticks(substrate)
+    what = "the time jobs" if phase == "time" else "tick"
     problems = []
     if not hosts:
-        problems.append("no host is recorded for tick: nothing runs it unless someone does, by hand")
+        problems.append(f"no host is recorded for {what}: nothing runs it unless someone does, by hand")
     for h in hosts:
         if h["probe"] == "missing":
             problems.append(f"{h.get('kind')} host {h.get('name')} is recorded but not installed on this machine")
+        # the plugin's folder carries its version: after an update the runner a host was rendered with may be gone
+        if phase == "time" and h.get("runner") and h.get("machine") in (None, socket.gethostname()) and not os.path.isfile(h["runner"]):
+            problems.append(f"{h.get('kind')} host {h.get('name')} runs {h['runner']}, which is no longer there (the plugin was probably updated): render the host again and reinstall it")
     if hosts:
         days = min(STALE_AFTER_DAYS.get((h.get("schedule") or {}).get("days"), 2) for h in hosts)
         if t["last_tick"] is None:
-            problems.append("tick has never logged a run")
+            problems.append(f"{what} {'have' if phase == 'time' else 'has'} never logged a run")
         elif (now - t["last_tick"]).total_seconds() > days * 86400:
             age = (now - t["last_tick"]).days
-            problems.append(f"tick last ran {age} day(s) ago, longer than its host's schedule allows")
+            problems.append(f"{what} last ran {age} day(s) ago, longer than {'their' if phase == 'time' else 'its'} host's schedule allows")
     verdict = "ok" if not problems else ("no-host" if not hosts else "attention")
     return {
         "substrate": substrate,
+        "phase": phase,
         "verdict": verdict,
         "hosts": hosts,
         "last_tick": t["last_tick"].strftime("%Y-%m-%dT%H:%M:%SZ") if t["last_tick"] else None,
@@ -476,7 +593,11 @@ def main(argv: list[str] | None = None) -> int:
         p = sub.add_parser(name)
         p.add_argument("--kind", required=True, choices=KINDS)
         p.add_argument("--project-dir", required=True)
-        p.add_argument("--time", default="07:15")
+        p.add_argument("--time")
+        p.add_argument("--phase", default="tick", choices=["tick", "time"])
+        p.add_argument("--node")
+        p.add_argument("--runner")
+        p.add_argument("--python")
         p.add_argument("--days", default="daily", choices=["daily", "weekdays"])
         p.add_argument("--claude")
         p.add_argument("--slug")
@@ -485,6 +606,7 @@ def main(argv: list[str] | None = None) -> int:
     c.add_argument("--project-dir", required=True)
     c.add_argument("--no-probe", action="store_true")
     c.add_argument("--now")
+    c.add_argument("--phase", default="tick", choices=["tick", "time"])
     c.add_argument("--json", action="store_true")
     args = ap.parse_args(argv)
 
@@ -494,19 +616,21 @@ def main(argv: list[str] | None = None) -> int:
             print(f"no project-state/manifest.yaml under {args.project_dir}", file=sys.stderr)
             return 2
         now = parse_ts(args.now) if args.now else dt.datetime.now(dt.timezone.utc)
-        r = check(found[1], now, do_probe=not args.no_probe)
+        r = check(found[1], now, do_probe=not args.no_probe, phase=args.phase)
         if args.json:
             print(json.dumps(r, indent=2))
         else:
             print(f"verdict: {r['verdict']}")
             for h in r["hosts"]:
                 print(f"  host: {h.get('kind')} {h.get('name')} ({(h.get('schedule') or {}).get('cron')}) - {h['probe']}")
-            print(f"  last tick: {r['last_tick'] or 'never'}" + (f" by {r['last_tick_host']}" if r["last_tick_host"] else ""))
-            print(f"  last dispatch: {r['last_dispatch'] or 'never'}")
+            print(f"  last {'run' if args.phase == 'time' else 'tick'}: {r['last_tick'] or 'never'}" + (f" by {r['last_tick_host']}" if r["last_tick_host"] else ""))
+            print(f"  last {'draft that wrote events' if args.phase == 'time' else 'dispatch'}: {r['last_dispatch'] or 'never'}")
             for p in r["problems"]:
                 print(f"  problem: {p}")
         return 0 if r["verdict"] == "ok" else 1
 
+    if args.time is None:
+        args.time = "06:00" if args.phase == "time" else "07:15"
     try:
         ctx = context(args)
     except (LookupError, ValueError) as e:

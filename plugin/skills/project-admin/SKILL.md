@@ -1,6 +1,6 @@
 ---
 name: project-admin
-description: "Create, pull or list project-state projects in the local-first + GitHub-hub model — 'create a new project repo', 'pull project X', 'list our projects', 'register this project'."
+description: "Create, pull, list or register project repos in the GitHub-hub model — 'create a new project repo', 'pull project X', 'list our projects'. Not for setting up state inside a repo (project-scaffolder, project-onboarding)."
 map:
   tier: P3
   stage: keep

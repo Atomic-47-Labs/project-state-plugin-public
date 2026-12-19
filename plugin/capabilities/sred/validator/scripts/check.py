@@ -82,7 +82,7 @@ RULES = {
     "ex.single-source":        ("warn", "§7 #24", "EX with ≥3 evidence records all of one record type"),
     "evidence.parse":          ("fail", "§4.4", "an evidence-log line that is not a JSON object"),
     "evidence.required":       ("fail", "§4.4, entities.yaml", "entry missing date, description, people or logged_at, or naming neither tu_id nor ex_id"),
-    "evidence.corrects":       ("fail", "tracker update_record", "corrects: that matches no other entry's timestamp"),
+    "evidence.corrects":       ("fail", "tracker update_record", "corrects: that matches no other entry's timestamp, or corrected_fields that cannot be applied to exactly one earlier entry"),
     "evidence.entry-type":     ("warn", "entities.yaml", "entry_type outside the vocabulary"),
     "evidence.record-type":    ("warn", "entities.yaml", "record_type outside the vocabulary (tier 1, tier 2 or other)"),
     "evidence.ref-chain":      ("warn", "§4.2", "entry's tu_id differs from its EX's linked_tu"),
@@ -98,6 +98,7 @@ RULES = {
     "state.fy-key":            ("warn", "§4.7", "fiscal-year key not FY<year of fy_end>"),
     "state.counters":          ("warn", "§4.7", "a counter behind the highest id on disk (the next create would reuse an id)"),
     "state.deadline-passed":   ("warn", "§4.7", "hard deadline passed and the claim is not filed, waived or forfeited"),
+    "state.deadline-missing":  ("warn", "§4.7", "a fiscal year has its fy_end but no hard_deadline or target_date (opened after setup without them)"),
     "inbox.shape":             ("fail", "§6.3, entities.yaml", "a stub that is neither a single {date, source{surface, ref}, description_draft} nor a cluster {records, window, corroboration}"),
     "inbox.ref":               ("fail", "§6.3", "suggested_ex / suggested_tu naming an entity that does not exist"),
     "inbox.excerpt":           ("warn", "tracker confirm_evidence", "a tier-2 stub or cluster record without an excerpt (cannot be confirmed until captured)"),
@@ -162,6 +163,8 @@ RECORD_TYPES = TIER1 | TIER2 | {"other"}
 _entry = ((SCHEMA.get("files") or [{}])[0] or {}).get("entry_schema") or {}
 ENTRY_REQUIRED = _entry.get("required") or ["date", "description", "people", "logged_at"]
 ENTRY_ONE_OF = _entry.get("one_of_required") or ["tu_id", "ex_id"]
+# fields a correction may not overlay: what makes the original findable, and the correction chain itself
+CORRECTION_LOCKED = {"timestamp", "corrects", "corrects_line", "corrected_fields"}
 
 
 # ── small helpers ────────────────────────────────────────────────────────────────────────────────
@@ -342,7 +345,12 @@ def check(fac: Path, as_of: dt.date | None = None, strict: bool = False) -> dict
                 got = to_date(fy.get(field))
                 if got is not None and got != want:
                     F.add("state.deadline", "state/sred.json", key, f"{field} {got} ≠ fy_end + {months} months ({want})")
-            hd = to_date(fy.get("hard_deadline"))
+            missing = [f for f in ("target_date", "hard_deadline") if to_date(fy.get(f)) is None]
+            if missing:
+                F.add("state.deadline-missing", "state/sred.json", key,
+                      f"{' and '.join(missing)} not recorded — write target_date {add_months(end, 15)} and hard_deadline {add_months(end, 18)} (fy_end + 15 and + 18 months)")
+            # a year opened without its dates is still held to the statutory one
+            hd = to_date(fy.get("hard_deadline")) or add_months(end, 18)
             if hd and hd < as_of and fy.get("claim_status") not in ("filed", "waived", "forfeited"):
                 F.add("state.deadline-passed", "state/sred.json", key, f"hard deadline {hd} has passed and the claim is {fy.get('claim_status')} — record it as forfeited, loudly")
 
@@ -521,9 +529,42 @@ def check(fac: Path, as_of: dt.date | None = None, strict: bool = False) -> dict
             t = to_dt(e.get(k))
             if t:
                 stamps.setdefault(t, []).append(e["_n"])
+    # corrections (entries are never edited): an entry carrying corrects: and corrected_fields:
+    # overlays those fields onto the ONE earlier entry it names, before that entry is checked.
+    # corrects_line: picks the target when several entries share the timestamp.
+    by_n = {e["_n"]: e for e in entries}
+    corr_err = {}
+    for c in entries:
+        cf = c.get("corrected_fields")
+        if blank(c.get("corrects")) or cf is None:
+            continue
+        t = to_dt(c.get("corrects"))
+        hits = sorted({n for n in stamps.get(t, []) if n != c["_n"]}) if t else []
+        want = c.get("corrects_line")
+        if not isinstance(cf, dict) or not cf or any(k in CORRECTION_LOCKED for k in cf):
+            corr_err[c["_n"]] = f"corrected_fields must be a non-empty map that leaves {', '.join(sorted(CORRECTION_LOCKED))} alone"
+            continue
+        if want is not None:
+            hits = [n for n in hits if n == want]
+        if len(hits) > 1:
+            corr_err[c["_n"]] = f"corrects {c.get('corrects')!r} matches lines {hits} — name one with corrects_line"
+            continue
+        if not hits:
+            if want is not None:
+                corr_err[c["_n"]] = f"corrects_line {want} is not an entry with timestamp {c.get('corrects')!r}"
+            continue  # a corrects naming no timestamp at all is reported below
+        if hits[0] > c["_n"]:
+            corr_err[c["_n"]] = f"corrects line {hits[0]}, which comes after it — a correction follows what it corrects"
+            continue
+        tgt = by_n[hits[0]]
+        tgt.setdefault("_corrected_by", []).append(c["_n"])
+        tgt.update(cf)
+
     for e in entries:
         w = e["_where"]
         ent = e.get("ex_id") or e.get("tu_id") or f"line {e['_n']}"
+        if e["_n"] in corr_err:
+            F.add("evidence.corrects", w, ent, corr_err[e["_n"]])
         missing = [k for k in ENTRY_REQUIRED if blank(e.get(k))]
         if missing:
             extra = " (it carries appended_at, the server's stamp; logged_at is the entry's own)" if "logged_at" in missing and e.get("appended_at") else ""

@@ -2,6 +2,9 @@ plugin:
   id: "intel"
   name: "Intel — ecosystem intelligence capability"
   version: "1.2.4"
+  # draft | beta | stable | parked | ga (decision 2026-12-11-packs-and-plugins-rulings, ruling 9). parked: kept in the
+  # plugin, never offered (Admin capabilities, capability_pick), still works where already enabled.
+  maturity: "beta"
   # one sentence for a buyer (Admin → Capabilities; admin_capability returns it as `pitch`)
   pitch: "Know what competitors are doing. Sourced, dated claims become battlecards and a weekly brief your sales team can use."
   type: capability

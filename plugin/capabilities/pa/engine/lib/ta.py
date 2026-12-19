@@ -1,6 +1,6 @@
 """The teaching assistant: at most one lesson per brief, tied to a real item that needs it.
 
-Design: docs/06-teaching-assistant.md. Content: capability/packs/ta-operating.
+Design: docs/06-teaching-assistant.md. Content: capability/packs/pa-default (formerly ta-operating).
 
 A lesson's trigger is evaluated against today's signals. When a lesson is shown it remembers
 the items that triggered it. On a later run:
@@ -20,7 +20,7 @@ import yaml
 
 from pa_lib import atomic_write_text, parse_date
 
-PACK = Path(__file__).resolve().parents[2] / "packs" / "ta-operating"
+PACK = Path(__file__).resolve().parents[2] / "packs" / "pa-default"  # was ta-operating (decision 2026-12-11, ruling 4)
 REPEAT_GAP_DAYS = 3
 STUCK_AFTER = 3
 

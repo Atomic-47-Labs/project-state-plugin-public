@@ -104,7 +104,37 @@ def render_map(f: Facility, path: Path):
                 + "".join(rows) + f'</tbody></table></div><div class="wnotes">{notes_html}</div>'
                 f'<details class="wowm"><summary>OnlineWardleyMaps text — paste into onlinewardleymaps.com</summary><pre>{esc(wardley.owm(fm))}</pre></details></section>')
     return {"slug": slug, "path": f"intel/maps/{path.name}", "user": fm.get("user"), "need": fm.get("need"), "generated": on.isoformat(), "health": h,
-            "players": [{"entity": p["entity"], "name": p["name"], "self": p.get("self")} for p in players], "owm": wardley.owm(fm), "html": fragment}
+            "players": [{"entity": p["entity"], "name": p["name"], "self": p.get("self")} for p in players], "owm": wardley.owm(fm), "html": fragment,
+            "components": rail_data(f, fm, on)}
+
+
+def rail_data(f: Facility, fm: dict, on):
+    """Per component, what the Console's side panel shows when the component is clicked: where it sits and why, the
+    claims behind each of the four characteristics (with what each says), what it needs, what needs it, who plays."""
+    comps = fm.get("components") or []
+    places = {p["component"]: p for p in fm.get("placements") or []}
+    names = {c["id"]: c.get("name") or c["id"] for c in comps}
+
+    def claim(i):
+        c = f.claims.get(i) or {}
+        fr = "unknown" if not c or c.get("epistemic_status") == "unknown" else f.freshness(c, on)
+        return {"id": i, "path": c.get("_path") or f"intel/claims/{i}.yaml", "subject": f.name(f.subject(c)) if c else None,
+                "status": c.get("epistemic_status"), "freshness": fr, "category": c.get("category"), "statement": c.get("statement")}
+    out = []
+    for c in comps:
+        p = places.get(c["id"])
+        if not p:
+            continue
+        mv = p.get("moving")
+        out.append({"id": c["id"], "name": names[c["id"]], "depth": c.get("depth"), "stage": p["stage"], "stage_label": wardley.STAGE_LABEL.get(p["stage"], p["stage"]),
+                    "position": p["position"], "status": p["epistemic_status"], "stale_basis": bool(p.get("stale_basis")), "rationale": p.get("rationale"),
+                    "basis": {k: [claim(i) for i in ids] for k, ids in (p.get("basis") or {}).items()},
+                    "moving": {"toward": mv["toward"], "toward_label": wardley.STAGE_LABEL.get(mv["toward"], mv["toward"]), "claims": [claim(i) for i in mv.get("basis") or []]} if mv else None,
+                    "needs": [{"id": d, "name": names.get(d, d)} for d in c.get("depends_on") or []],
+                    "needed_by": [{"id": x["id"], "name": names[x["id"]]} for x in comps if c["id"] in (x.get("depends_on") or [])],
+                    "players": [{"entity": pl["entity"], "name": pl["name"], "self": bool(pl.get("self")), "claims": [claim(i) for i in pl.get("claims") or []]}
+                                for pl in fm.get("players") or [] if c["id"] in (pl.get("components") or [])]})
+    return out
 
 
 CSS = """
@@ -125,7 +155,14 @@ CSS = """
 .wm .wm-anchor circle{fill:var(--ink)}.wm .wm-anchor-t{fill:var(--ink);font:700 13px var(--display)}.wm .wm-need{fill:var(--muted);font:italic 12px var(--body)}
 .wm .wm-link{stroke:var(--rule);stroke-width:1.4}.wm .wm-c{transition:opacity .2s}
 .wm .wm-dot{fill:var(--accent);stroke:var(--card);stroke-width:2}.wm .wm-hypothesis .wm-dot{fill:var(--card);stroke:var(--hyp);stroke-width:2.4;stroke-dasharray:3 2}
-.wm .wm-label{fill:var(--ink);font:600 12.5px var(--body)}.wm .wm-hatch{stroke:var(--stale);stroke-width:2}
+.wm .wm-label{fill:var(--ink);font:600 12.5px var(--body);paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}.wm .wm-hatch{stroke:var(--stale);stroke-width:2}
+.wm .wm-leader{stroke:var(--muted);stroke-width:.8;stroke-dasharray:2 2}.wm .wm-c{cursor:pointer;outline:none}.wm .wm-c:hover .wm-dot,.wm .wm-c:focus-visible .wm-dot{stroke:var(--ink);stroke-width:3}.wm .wm-c.is-sel .wm-dot{stroke:var(--ink);stroke-width:3.5}.wm .wm-c.is-sel .wm-label{text-decoration:underline}
+.wm .wm-link.is-near{stroke:var(--accent);stroke-width:2}.wm.has-sel .wm-c:not(.is-sel):not(.is-near){opacity:.35}
+.wm-rail .rr-why{margin:0 0 4px;color:var(--muted)}.wm-rail .rr-sec{display:grid;gap:6px;margin-top:12px}.wm-rail .rr-stack{display:grid;gap:6px}.wm-rail .rr-chips{display:flex;flex-wrap:wrap;gap:6px 10px}
+.wm-rail .rr-h{font:600 10.5px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.wm-rail .rr-k{font:500 11px var(--mono);color:var(--muted);margin-top:2px}
+.wm-rail .rr-claim{display:grid;gap:3px;text-align:left;width:100%;background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:7px 9px;cursor:pointer;font:13px/1.45 var(--body);color:var(--ink)}
+.wm-rail .rr-claim:hover,.wm-rail .rr-claim:focus-visible{border-color:var(--accent)}.wm-rail .rr-claim small{font:500 11px var(--mono);color:var(--muted);display:flex;gap:6px;align-items:center}
+.wm-rail .rr-link{background:none;border:0;padding:0;font:600 13px var(--body);color:var(--accent);cursor:pointer;text-decoration:underline}.wm-rail .rr-none{font-style:italic;color:var(--muted);font-size:12.5px}
 .wm .wm-moving{stroke:var(--move);stroke-width:2;stroke-dasharray:5 3}.wm .wm-moved{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:2 3}.wm .wm-ghost{fill:none;stroke:var(--muted);stroke-dasharray:2 2;opacity:.7}
 .wlegend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--muted)}.wlegend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-2px}
 .wlegend .lg-inf{background:var(--accent)}.wlegend .lg-hyp{border:2px dashed var(--hyp)}.wlegend .lg-mov{border-radius:0;height:3px;background:var(--move);vertical-align:3px}.wlegend .lg-ghost{border:1.5px dashed var(--muted)}.wlegend .lg-stale{background:repeating-linear-gradient(45deg,var(--stale) 0 2px,transparent 2px 5px)}

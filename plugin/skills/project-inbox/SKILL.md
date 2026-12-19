@@ -85,8 +85,7 @@ Run the full classification pass on all documents with `triage_state: unprocesse
 
 3. **Write enriched metadata** to the document index. For documents already indexed: extend in
    place, preserving all existing fields — but REPLACE any key you are writing rather than adding a
-   second copy of it. "Preserving all existing fields" previously read as append-only and produced a
-   duplicate `classified_by` on 34 entries, which a normal YAML loader silently discards (FB-006).
+   second copy of it: a normal YAML loader silently discards all but one copy of a duplicate key.
    `classified_by` is single-valued and `project-document-curator` is authoritative over it: write it
    only when no curator pass has classified the document, and never overwrite the curator's value.
    For documents not yet indexed: create a new entry. New fields added:

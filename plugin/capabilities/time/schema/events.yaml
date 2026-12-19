@@ -1,0 +1,17 @@
+# time.* event vocabulary — appended to the project's activity log by the memory layer.
+# Worklog lines are NOT activity events: they live in time/worklog/YYYY-MM.ndjson.
+schema_version: 1
+capability: time
+events:
+  - time.event.drafted        # payload: id, source, participants
+  - time.event.confirmed      # payload: id, by, fields changed
+  - time.event.logged         # payload: id, person, seconds (a manual /time log)
+  - time.entry.attested       # payload: person, date or event, entries, seconds
+  - time.entry.superseded     # payload: id, supersedes, person
+  - time.draft.expired        # payload: person, date (7 days unattested; closed, never written)
+  - time.session.tagged       # payload: person, session, work_package
+  - time.period.closing       # payload: period, unattested_seconds, unassigned_seconds
+  - time.period.approved      # payload: period, entries, seconds, lead
+  - time.budget.marker        # payload: marker, hours, fees
+  - time.backfill.run         # payload: from, to, events, people
+  - time.report.drafted       # payload: kind, period or milestone, path

@@ -51,7 +51,7 @@ one entry per ingested document. Its schema is in `docs/SCHEMA.md` → "Document
 (`documents/index.yaml`)". *(Before 2026-08-21 this line pointed at `project-state/SCHEMA.md` entry
 "Document registry" — wrong path, and no such section existed. The shape was undocumented.)*
 
-## Provenance & lineage fields (v4.2 — every entry SHOULD carry these)
+## Provenance & lineage fields (every entry SHOULD carry these)
 
 Location never determines identity — the record does. On registration, stamp:
 
@@ -137,8 +137,8 @@ PRE-CHECK: Has project-inbox already triaged this document?
    b. Assign an id: "doc-<kind>-<yyyy-mm-dd>-<slug>" OR preserve an existing id pattern.
    c. Append a new entry to documents/index.yaml (or update the existing entry if pre-triaged).
       `classified_by` is single-valued and this skill is AUTHORITATIVE over `project-inbox`'s triage
-      pre-pass: REPLACE the key, never add a second one. Two skills appending it produced a duplicate
-      YAML key on 34 of 198 entries, and a normal loader silently discarded the first (FB-006). The
+      pre-pass: REPLACE the key, never add a second one: a normal YAML loader silently discards all but one copy
+      of a duplicate key. The
       inbox's pass is not lost by overwriting — it is already in `logs/activity.ndjson`.
    d. If SoT and supersedes an older entry, update supersedes/superseded_by links.
    e. Update manifest.yaml cross-references where applicable (dates, governing_document_status, phase evidence).

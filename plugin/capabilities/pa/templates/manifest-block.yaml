@@ -3,8 +3,8 @@
 capabilities:
   pa:
     enabled: true
-    version: "0.2.0"
-    pack: ta-operating
+    version: "0.5.1"
+    pack: pa-default
     owner: REQUIRED            # the person's email; must be the project's owner
     timezone: REQUIRED         # IANA name, e.g. America/Vancouver
     run_at: "05:30"            # local time of the daily run

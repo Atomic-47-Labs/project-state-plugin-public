@@ -280,7 +280,7 @@ The skill checks `substrate.packs_loaded` and loads the corresponding `doc-suite
 
 ## Deprecation notice
 
-`project-doc-suite-generator` is deprecated as of v3.0. It will be removed in v3.1. Use `project-doc-suite` instead. The output path changes from `reports/baseline/Baseline-Reports-YYYY-MM-DD/` to `reports/unified-suite/YYYY-MM-DD/`.
+`project-doc-suite-generator` is deprecated: use `project-doc-suite`. The old skill stays only so existing reporting-matrix entries that name it keep running; it is hidden from the model's skill list. The output path changes from `reports/baseline/Baseline-Reports-YYYY-MM-DD/` to `reports/unified-suite/YYYY-MM-DD/`.
 
 ## Reference files
 

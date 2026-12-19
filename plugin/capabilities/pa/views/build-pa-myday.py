@@ -4,7 +4,8 @@
     build-pa-myday.py <project-state dir> [--as-of ISO] --out page.html [--json data.json]
 
 The cloud reads nobody's mail, so it does not compute the brief: the person's own Claude runs the PA each morning and
-deposits pa/briefs/latest.json (the page's view model) into their private project. This draws it, in the Console look,
+deposits pa/briefs/latest.json (the page's view model) into their private project. Since 0.5.0 the morning routine
+writes it (templates/cloud-routines/pa-morning.md, step 7, schema "pa-brief/cos-1"); the engine's own run still can. This draws it, in the Console look,
 with the same renderer the person's local run uses (engine/lib/page.py), so the two never drift. With no brief yet,
 it draws an empty state that says how to start.
 """

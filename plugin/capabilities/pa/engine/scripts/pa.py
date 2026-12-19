@@ -200,7 +200,7 @@ def validate_all(root: Path) -> list[str]:
                 errs.append(f"learner: unknown lesson {lid}")
             if (rec or {}).get("state") not in ("new", "shown", "practised", "learned"):
                 errs.append(f"learner: {lid} has unknown state")
-    for f in list((root / "signals").glob("*.json")):
+    for f in list((root / "signals").glob("20*.json")):   # dated signals only, not the ledger header
         blob = f.read_text()
         for bad in ('"body"', '"description"', '"raw"', '"attendee_emails"'):
             if bad in blob:

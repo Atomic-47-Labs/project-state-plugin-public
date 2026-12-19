@@ -2,6 +2,9 @@ plugin:
   id: "research"
   name: "Research — question-driven, evidence-graded research"
   version: "0.1.2"
+  # draft | beta | stable | parked | ga (decision 2026-12-11-packs-and-plugins-rulings, ruling 9). parked: kept in the
+  # plugin, never offered (Admin capabilities, capability_pick), still works where already enabled.
+  maturity: "beta"
   # one sentence for a buyer (Admin → Capabilities; admin_capability returns it as `pitch`)
   pitch: "Answer a strategic question with graded evidence, and get told when the answer goes stale."
   type: capability

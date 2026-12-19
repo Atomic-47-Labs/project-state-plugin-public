@@ -215,6 +215,22 @@ class Glance:
         return "".join(out)
 
     # ── 3. week ──────────────────────────────────────────────────────────────
+    def time_rows(self) -> str:
+        """W-326: each member's attested hours by cost centre, from its snapshot; the unassigned share on every row."""
+        rows = []
+        share = lambda x: "—" if x.get("unassigned_share") is None else f'{x["unassigned_hours"]:g} h · {round(100 * x["unassigned_share"])}%'  # noqa: E731
+        for m in self.active:
+            t = (self.latest.get(m["id"]) or {}).get("time")
+            if not t:
+                continue
+            rows.append(f'<tr><td class="lbl">{esc(m.get("name") or m["id"])}</td><td class="mut">all</td><td class="mono">{t["hours"]:g}</td>'
+                        f'<td class="mono">{t["last_30d_hours"]:g}</td><td class="mono">{share(t)}</td></tr>')
+            if len(t["by_cost_centre"]) > 1 or (t["by_cost_centre"] and t["by_cost_centre"][0]["cost_centre"] != "(none)"):
+                for c in t["by_cost_centre"]:
+                    rows.append(f'<tr><td></td><td>{esc(c["cost_centre"])}</td><td class="mono">{c["hours"]:g}</td>'
+                                f'<td class="mono">{c["last_30d_hours"]:g}</td><td class="mono">{share(c)}</td></tr>')
+        return "".join(rows)
+
     def week_rows(self) -> str:
         rows = []
         for m in self.active:
@@ -264,6 +280,10 @@ class Glance:
         sections.append(f'''
   <section><header><div class="q">What moved this week?</div><div class="w">A diff between the last two collects</div></header>
   <div class="fig"><div class="tbl"><table><thead><tr><th>Member</th><th>Activity · 7 d</th><th>Moved</th><th>New</th></tr></thead><tbody>{self.week_rows()}</tbody></table></div></div></section>''')
+        if any((self.latest.get(m["id"]) or {}).get("time") for m in self.active):
+            sections.append(f'''
+  <section><header><div class="q">Where did the time go?</div><div class="w">Attested hours to date, by member and cost centre · the unassigned share beside every total · totals only</div></header>
+  <div class="fig"><div class="tbl"><table><thead><tr><th>Member</th><th>Cost centre</th><th>Hours</th><th>Last 30 d</th><th>Unassigned</th></tr></thead><tbody>{self.time_rows()}</tbody></table></div></div></section>''')
         sections.append(f'''
   <section><header><div class="q">What reaches the daily digest?</div><div class="w">One standing line and at most three checks: unreachable, silent, harvest stale</div></header>{self.digest()}</section>''')
         return PAGE.format(title=esc(self.run.portfolio_name), date=esc(str(self.today)), now=esc(self.run.now.strftime("%Y-%m-%d %H:%M")), body="".join(sections))

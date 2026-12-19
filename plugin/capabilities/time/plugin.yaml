@@ -1,0 +1,46 @@
+plugin:
+  id: "time"
+  name: "Timekeeping — shared timeline events and attested time per person"
+  version: "0.1.0"
+  # draft | beta | stable | parked | ga (decision 2026-12-11-packs-and-plugins-rulings, ruling 9).
+  # draft until a first project closes one live period on it (docs/TIMEKEEPING-SPEC.md §10).
+  maturity: "draft"
+  pitch: "Know who worked on what, for how long and at what model cost, from evidence each person attests, allocated to milestone, work package and the client's own references."
+  type: capability
+  description: |
+    Records what the team did on a project as shared timeline events and turns each person's
+    part of an event into an append-only, attested time entry. Time is allocated down a chain:
+    milestone, then work package (a PR or a standing activity), then any number of client
+    references. Claude drafts; each person attests their own time; a dated time lead approves
+    each period before any report leaves. Agent run time is recorded and costed, never counted
+    as hours. Raw evidence stays with the person; the organisation sees hours, never activity.
+  authors:
+    - "David Olsson <david@atomic47.co>"
+  spec: "docs/TIMEKEEPING-SPEC.md"
+  released: null
+
+compatibility:
+  substrate: ">=4.9"
+
+namespace:
+  prefix: "time"
+  skills:
+    - time-onboarding
+    - time-log
+    - time-attest
+    - time-backfill
+    - time-capture
+    - time-draft
+    - time-tick
+    - time-pr
+    - time-close
+    - time-report
+
+payload:
+  schema: "schema/"
+  skills: "skills/"
+  templates: "templates/"
+  scripts: "scripts/"
+  validator: "validator/validate-time.md"
+  packs:
+    bundled: [time-default]

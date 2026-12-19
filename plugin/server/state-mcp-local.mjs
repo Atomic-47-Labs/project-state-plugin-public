@@ -3263,8 +3263,8 @@ var require_utils = __commonJS({
       }
       return ind;
     }
-    function removeDotSegments(path39) {
-      let input2 = path39;
+    function removeDotSegments(path41) {
+      let input2 = path41;
       const output2 = [];
       let nextSlash = -1;
       let len = 0;
@@ -3337,6 +3337,37 @@ var require_utils = __commonJS({
         }
       }
       return output2.join("");
+    }
+    function removeDotSegmentsRelative(path41) {
+      if (path41 === "" || path41[0] === "/") {
+        return removeDotSegments(path41);
+      }
+      const segments = path41.split("/");
+      const last = segments.length - 1;
+      const output2 = [];
+      let trailingDirectory = false;
+      for (let i3 = 0; i3 <= last; i3++) {
+        const segment = segments[i3];
+        if (segment === "." || segment === "..") {
+          if (segment === "..") {
+            if (output2.length !== 0 && output2[output2.length - 1] !== "..") {
+              output2.pop();
+            } else {
+              output2.push("..");
+            }
+          }
+          trailingDirectory = i3 === last;
+        } else {
+          output2.push(segment);
+        }
+      }
+      if (trailingDirectory && output2[output2.length - 1] !== "..") {
+        output2.push("");
+      }
+      if (output2.length === 0 || output2[0] === "" || output2[0].includes(":")) {
+        output2.unshift(".");
+      }
+      return output2.join("/");
     }
     var HOST_DELIMS = { "@": "%40", "/": "%2F", "?": "%3F", "#": "%23", ":": "%3A" };
     var HOST_DELIM_RE = /[@/?#:]/g;
@@ -3598,6 +3629,7 @@ var require_utils = __commonJS({
       encodeFragment,
       escapePreservingEscapes,
       removeDotSegments,
+      removeDotSegmentsRelative,
       isIPv4,
       isUUID,
       normalizeIPv6,
@@ -3673,8 +3705,8 @@ var require_schemes = __commonJS({
       }
       if (wsComponent.resourceName) {
         const queryIndex = wsComponent.resourceName.indexOf("?");
-        const path39 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
-        wsComponent.path = path39 && path39 !== "/" ? path39 : void 0;
+        const path41 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
+        wsComponent.path = path41 && path41 !== "/" ? path41 : void 0;
         wsComponent.query = queryIndex === -1 ? void 0 : wsComponent.resourceName.slice(queryIndex + 1);
         wsComponent.resourceName = void 0;
       }
@@ -3821,16 +3853,18 @@ var require_schemes = __commonJS({
 var require_fast_uri = __commonJS({
   "services/state-mcp/node_modules/fast-uri/index.js"(exports, module) {
     "use strict";
-    var { normalizeIPv6, removeDotSegments, recomposeAuthority, normalizePercentEncoding, normalizePathEncoding, serializePathEncoding, normalizeQueryFragmentEncoding, encodeQuery, encodeFragment, reescapeHostDelimiters, isIPv4, nonSimpleDomain } = require_utils();
+    var { normalizeIPv6, removeDotSegments, removeDotSegmentsRelative, recomposeAuthority, normalizePercentEncoding, normalizePathEncoding, serializePathEncoding, normalizeQueryFragmentEncoding, encodeQuery, encodeFragment, reescapeHostDelimiters, isIPv4, nonSimpleDomain } = require_utils();
     var { SCHEMES, getSchemeHandler } = require_schemes();
     var VALID_SCHEME = /^[A-Za-z][A-Za-z0-9+.-]*$/u;
     var MALFORMED_SCHEME_ERROR = "URI scheme is malformed.";
-    function decodeValidScheme(scheme) {
-      const decodedScheme = unescape(String(scheme));
-      if (!VALID_SCHEME.test(decodedScheme)) {
+    var MALFORMED_HOST_ERROR = "URI host is malformed.";
+    var FORBIDDEN_DOMAIN_HOST_CHARACTER = /[\0-\x20"#/:<>?@[\\\]^`{|}\x7F]/u;
+    function validateScheme(scheme) {
+      const stringScheme = String(scheme);
+      if (!VALID_SCHEME.test(stringScheme)) {
         throw new TypeError(MALFORMED_SCHEME_ERROR);
       }
-      return decodedScheme;
+      return stringScheme;
     }
     function normalize(uri, options) {
       if (typeof uri === "string") {
@@ -3867,6 +3901,9 @@ var require_fast_uri = __commonJS({
       const resolvedSchemeHandler = getSchemeHandler(options && options.scheme || resolved.scheme);
       const resolvedHost = resolved.host;
       const resolvedHostIsIP = resolvedHost !== void 0 && resolvedHost !== "" && (isIPv4(resolvedHost) || normalizeIPv6(resolvedHost).isIPV6);
+      if (hasForbiddenDomainHost(resolved, options || {}, resolvedSchemeHandler, resolvedHostIsIP)) {
+        throw new Error(MALFORMED_HOST_ERROR);
+      }
       canonicalizeHost(resolved, options || {}, resolvedSchemeHandler, resolvedHostIsIP);
       const encodedASCIIHost = resolvedHost && resolvedHost.indexOf("%") !== -1 && !new RegExp("\\P{ASCII}", "u").test(resolvedHost);
       if (resolved.error && !encodedASCIIHost) {
@@ -3908,14 +3945,15 @@ var require_fast_uri = __commonJS({
             if (relative.path[0] === "/") {
               target.path = removeDotSegments(relative.path);
             } else {
-              if ((base.userinfo !== void 0 || base.host !== void 0 || base.port !== void 0) && !base.path) {
+              const baseHasAuthority = base.userinfo !== void 0 || base.host !== void 0 || base.port !== void 0;
+              if (baseHasAuthority && !base.path) {
                 target.path = "/" + relative.path;
               } else if (!base.path) {
                 target.path = relative.path;
               } else {
                 target.path = base.path.slice(0, base.path.lastIndexOf("/") + 1) + relative.path;
               }
-              target.path = removeDotSegments(target.path);
+              target.path = base.scheme === void 0 && !baseHasAuthority && target.path[0] !== "/" ? removeDotSegmentsRelative(target.path) : removeDotSegments(target.path);
             }
             target.query = relative.query;
           }
@@ -3953,12 +3991,13 @@ var require_fast_uri = __commonJS({
       const options = Object.assign({}, opts);
       const uriTokens = [];
       if (component.scheme) {
-        component.scheme = decodeValidScheme(component.scheme);
+        component.scheme = validateScheme(component.scheme);
       }
       const schemeHandler = getSchemeHandler(options.scheme || component.scheme);
       if (schemeHandler && schemeHandler.serialize) schemeHandler.serialize(component, options);
       const hasAuthority = component.userinfo !== void 0 || component.host !== void 0 || component.port !== void 0;
-      const pathNoScheme = !options.skipEscape && component.scheme === void 0 && !hasAuthority;
+      const schemelessReference = (component.scheme === void 0 || options.reference === "suffix") && !hasAuthority;
+      const pathNoScheme = !options.skipEscape && schemelessReference;
       if (component.path !== void 0) {
         if (!options.skipEscape) {
           component.path = serializePathEncoding(component.path, pathNoScheme);
@@ -3967,7 +4006,7 @@ var require_fast_uri = __commonJS({
         }
       }
       if (options.reference !== "suffix" && component.scheme) {
-        component.scheme = decodeValidScheme(component.scheme);
+        component.scheme = validateScheme(component.scheme);
         uriTokens.push(component.scheme, ":");
       }
       const authority = recomposeAuthority(component);
@@ -3983,9 +4022,9 @@ var require_fast_uri = __commonJS({
       if (component.path !== void 0) {
         let s = component.path;
         if (!options.absolutePath && (!schemeHandler || !schemeHandler.absolutePath)) {
-          s = removeDotSegments(s);
+          s = schemelessReference && s[0] !== "/" ? removeDotSegmentsRelative(s) : removeDotSegments(s);
         }
-        if (pathNoScheme) {
+        if (schemelessReference) {
           s = serializePathEncoding(s, true);
         }
         if (authority === void 0 && s[0] === "/" && s[1] === "/") {
@@ -4032,15 +4071,33 @@ var require_fast_uri = __commonJS({
       return hasMalformedPercentEncoding(matches2[3]) || host !== void 0 && !isIPLiteral(host) && hasMalformedPercentEncoding(host) || hasMalformedPercentEncoding(matches2[6]) || hasMalformedPercentEncoding(matches2[7]) || hasMalformedPercentEncoding(matches2[8]);
     }
     function canonicalizeHost(parsed, options, schemeHandler, isIP) {
+      if (hasForbiddenDomainHost(parsed, options, schemeHandler, isIP)) {
+        parsed.error = parsed.error || MALFORMED_HOST_ERROR;
+        return true;
+      }
       if (!options.unicodeSupport && (!schemeHandler || !schemeHandler.unicodeSupport) && parsed.host && !isIPLiteral(parsed.host) && (options.domainHost || schemeHandler && schemeHandler.domainHost) && isIP === false && nonSimpleDomain(parsed.host)) {
+        let url2;
         try {
-          parsed.host = new URL("http://" + parsed.host).hostname;
+          url2 = new URL("http://" + parsed.host);
         } catch (e) {
           parsed.error = parsed.error || "Host's domain name can not be converted to ASCII: " + e;
           return true;
         }
+        if (!isHostOnlyURL(url2)) {
+          parsed.error = parsed.error || MALFORMED_HOST_ERROR;
+          return true;
+        }
+        parsed.host = url2.hostname;
       }
       return false;
+    }
+    function hasForbiddenDomainHost(parsed, options, schemeHandler, isIP) {
+      return Boolean(
+        parsed.host && isIP === false && !isIPLiteral(parsed.host) && (options.domainHost || schemeHandler && schemeHandler.domainHost) && FORBIDDEN_DOMAIN_HOST_CHARACTER.test(parsed.host)
+      );
+    }
+    function isHostOnlyURL(url2) {
+      return url2.username === "" && url2.password === "" && url2.port === "" && url2.pathname === "/" && url2.search === "" && url2.hash === "" && url2.hostname !== "";
     }
     function parseWithStatus(uri, opts) {
       const options = Object.assign({}, opts);
@@ -4096,9 +4153,8 @@ var require_fast_uri = __commonJS({
         parsed.query = matches2[7];
         parsed.fragment = matches2[8];
         if (parsed.scheme !== void 0) {
-          const decodedScheme = unescape(parsed.scheme);
-          if (VALID_SCHEME.test(decodedScheme)) {
-            parsed.scheme = decodedScheme.toLowerCase();
+          if (VALID_SCHEME.test(parsed.scheme)) {
+            parsed.scheme = parsed.scheme.toLowerCase();
           } else {
             parsed.error = parsed.error || MALFORMED_SCHEME_ERROR;
             malformedScheme = true;
@@ -4126,7 +4182,7 @@ var require_fast_uri = __commonJS({
             malformedIPLiteral = hasIPLiteralBracket && (!bracketedIPLiteral || ipv6result.error === true);
             parsed.host = isIP ? ipv6result.host : ipv6result.host.toLowerCase();
             if (malformedIPLiteral) {
-              parsed.error = parsed.error || "URI host is malformed.";
+              parsed.error = parsed.error || MALFORMED_HOST_ERROR;
               malformedAuthorityOrPort = true;
             }
           } else {
@@ -4154,7 +4210,7 @@ var require_fast_uri = __commonJS({
           if (!isIP) {
             host = normalizePercentEncoding(host.toLowerCase());
           }
-          parsed.host = reescapeHostDelimiters(host, isIP);
+          parsed.host = isIP || options.scheme !== "null" ? reescapeHostDelimiters(host, isIP) : host;
         }
         if (!schemeHandler || schemeHandler && !schemeHandler.skipNormalize) {
           if (parsed.path) {
@@ -7187,12 +7243,12 @@ var require_dist = __commonJS({
         throw new Error(`Unknown format "${name}"`);
       return f;
     };
-    function addFormats(ajv, list, fs34, exportName) {
+    function addFormats(ajv, list, fs36, exportName) {
       var _a3;
       var _b;
       (_a3 = (_b = ajv.opts.code).formats) !== null && _a3 !== void 0 ? _a3 : _b.formats = (0, codegen_1._)`require("ajv-formats/dist/formats").${exportName}`;
       for (const f of list)
-        ajv.addFormat(f, fs34[f]);
+        ajv.addFormat(f, fs36[f]);
     }
     module.exports = exports = formatsPlugin;
     Object.defineProperty(exports, "__esModule", { value: true });
@@ -7201,7 +7257,7 @@ var require_dist = __commonJS({
 });
 
 // services/state-mcp/src/local.mjs
-import path38 from "node:path";
+import path40 from "node:path";
 
 // services/state-mcp/node_modules/@modelcontextprotocol/sdk/dist/esm/server/stdio.js
 import process2 from "node:process";
@@ -7857,6 +7913,7 @@ __export(util_exports, {
   required: () => required,
   safeExtend: () => safeExtend,
   shallowClone: () => shallowClone,
+  sizeCaps: () => sizeCaps,
   slugify: () => slugify,
   stringifyPrimitive: () => stringifyPrimitive,
   toZod: () => toZod,
@@ -8022,10 +8079,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema3) {
   return mergeDefs(schema3._zod.def);
 }
-function getElementAtPath(obj, path39) {
-  if (!path39)
+function getElementAtPath(obj, path41) {
+  if (!path41)
     return obj;
-  return path39.reduce((acc, key) => acc?.[key], obj);
+  return path41.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -8365,16 +8422,28 @@ function explicitlyAborted(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path39, issues) {
+function prefixIssues(path41, issues) {
   return issues.map((iss) => {
     var _a3;
     (_a3 = iss).path ?? (_a3.path = []);
-    iss.path.unshift(path39);
+    iss.path.unshift(path41);
     return iss;
   });
 }
 function unwrapMessage(message) {
   return typeof message === "string" ? message : message?.message;
+}
+function sizeCaps(defChecks) {
+  const caps = [];
+  for (const ch of defChecks ?? []) {
+    const d = ch._zod.def;
+    if (!/_(length|size)$|_equals$/.test(d.check))
+      break;
+    const max = d.maximum ?? d.length ?? d.size;
+    if (max >= 0)
+      caps.push([max, ch]);
+  }
+  return caps;
 }
 function attachSchema(issues, start, inst) {
   var _a3;
@@ -8819,16 +8888,16 @@ function flattenError(error62, mapper = (issue2) => issue2.message) {
 }
 function formatError(error62, mapper = (issue2) => issue2.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error63, path39 = []) => {
+  const processError = (error63, path41 = []) => {
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path39, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path41, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path39, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path41, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path39, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path41, ...issue2.path]);
       } else {
-        const fullpath = [...path39, ...issue2.path];
+        const fullpath = [...path41, ...issue2.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue2));
         } else {
@@ -8867,17 +8936,17 @@ function formatError(error62, mapper = (issue2) => issue2.message) {
 }
 function treeifyError(error62, mapper = (issue2) => issue2.message) {
   const result2 = { errors: [] };
-  const processError = (error63, path39 = []) => {
+  const processError = (error63, path41 = []) => {
     var _a3;
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path39, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path41, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path39, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path41, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path39, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path41, ...issue2.path]);
       } else {
-        const fullpath = [...path39, ...issue2.path];
+        const fullpath = [...path41, ...issue2.path];
         if (fullpath.length === 0) {
           result2.errors.push(mapper(issue2));
           continue;
@@ -8916,8 +8985,8 @@ function treeifyError(error62, mapper = (issue2) => issue2.message) {
 }
 function toDotPath(_path) {
   const segs = [];
-  const path39 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path39) {
+  const path41 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+  for (const seg of path41) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -9796,7 +9865,7 @@ ${content.join("\n")}
 var version = {
   major: 4,
   minor: 6,
-  patch: 5
+  patch: 7
 };
 
 // services/state-mcp/node_modules/zod/v4/core/schemas.js
@@ -10552,6 +10621,31 @@ var $ZodDate = /* @__PURE__ */ $constructor("$ZodDate", (inst, def) => {
     return payload;
   };
 });
+function capSize(inst, size) {
+  const caps = sizeCaps(inst._zod.def.checks);
+  if (!caps.length)
+    return;
+  const cap = Math.min(...caps.map((c) => c[0]));
+  const parse4 = inst._zod.parse;
+  inst._zod.parse = (payload, ctx) => {
+    const n = size(payload.value);
+    if (n > cap && !ctx?.skipChecks && ctx?.direction !== "backward") {
+      for (const [max, ch] of sizeCaps(inst._zod.def.checks)) {
+        if (n > max && ch._zod.def.when(payload)) {
+          const start = payload.issues.length;
+          ch._zod.check(payload);
+          payload.issues[start].continue = false;
+          attachSchema(payload.issues, start, inst);
+          return payload;
+        }
+      }
+    }
+    return parse4(payload, ctx);
+  };
+}
+var arraySize = (input2) => Array.isArray(input2) ? input2.length : -1;
+var mapSize = (input2) => input2 instanceof Map ? input2.size : -1;
+var setSize = (input2) => input2 instanceof Set ? input2.size : -1;
 function handleArrayResult(result2, final, index) {
   if (result2.issues.length) {
     final.issues.push(...prefixIssues(index, result2.issues));
@@ -10595,6 +10689,7 @@ var $ZodArray = /* @__PURE__ */ $constructor("$ZodArray", (inst, def) => {
     }
     return payload;
   };
+  capSize(inst, arraySize);
 });
 function handlePropertyResult(result2, final, key, input2, optin, optout) {
   const isPresent = key in input2;
@@ -11551,6 +11646,7 @@ var $ZodMap = /* @__PURE__ */ $constructor("$ZodMap", (inst, def) => {
       return Promise.all(proms).then(() => payload);
     return payload;
   };
+  capSize(inst, mapSize);
 });
 function handleMapResult(keyResult, valueResult, final, key, input2, inst, ctx) {
   if (keyResult.issues.length) {
@@ -11617,6 +11713,7 @@ var $ZodSet = /* @__PURE__ */ $constructor("$ZodSet", (inst, def) => {
       return Promise.all(proms).then(() => payload);
     return payload;
   };
+  capSize(inst, setSize);
 });
 function handleSetResult(result2, final) {
   if (result2.issues.length) {
@@ -12240,7 +12337,7 @@ function isRecursive(inst, stack, resolve) {
     return PROVEN;
   stack.add(inst);
   let result2 = NONE;
-  const check2 = (child) => {
+  const check3 = (child) => {
     if (result2 !== PROVEN && child?._zod) {
       const answer = isRecursive(child, stack, resolve);
       if (answer > result2)
@@ -12269,32 +12366,32 @@ function isRecursive(inst, stack, resolve) {
     case "object": {
       const raw = rawShape(def);
       merge4(raw ? shape(raw, true) : ASSUMED);
-      check2(def.catchall);
+      check3(def.catchall);
       break;
     }
     case "array":
-      check2(def.element);
+      check3(def.element);
       break;
     case "tuple":
       for (const el of def.items)
-        check2(el);
-      check2(def.rest);
+        check3(el);
+      check3(def.rest);
       break;
     case "record":
     case "map":
-      check2(def.keyType);
-      check2(def.valueType);
+      check3(def.keyType);
+      check3(def.valueType);
       break;
     case "set":
-      check2(def.valueType);
+      check3(def.valueType);
       break;
     case "union":
       for (const el of def.options)
-        check2(el);
+        check3(el);
       break;
     case "intersection":
-      check2(def.left);
-      check2(def.right);
+      check3(def.left);
+      check3(def.right);
       break;
     case "optional":
     case "nullable":
@@ -12305,15 +12402,15 @@ function isRecursive(inst, stack, resolve) {
     case "nonoptional":
     case "promise":
     case "success":
-      check2(def.innerType);
+      check3(def.innerType);
       break;
     case "pipe":
-      check2(def.in);
-      check2(def.out);
+      check3(def.in);
+      check3(def.out);
       break;
     case "function":
-      check2(def.input);
-      check2(def.output);
+      check3(def.input);
+      check3(def.output);
       break;
     // `$ZodLazy` caches its inner on the def, so a resolved edge is followed exactly
     case "lazy": {
@@ -12354,10 +12451,10 @@ function isRecursive(inst, stack, resolve) {
         if (!value || typeof value !== "object")
           continue;
         if (value._zod)
-          check2(value);
+          check3(value);
         else if (Array.isArray(value))
           for (const el of value)
-            check2(el);
+            check3(el);
       }
     }
   }
@@ -20303,8 +20400,8 @@ function generateChecks(doc, ctx, schema3, accessor) {
   if (!schemaChecks || schemaChecks.length === 0)
     return accessor;
   let currentAccessor = accessor;
-  for (const check2 of schemaChecks) {
-    const def = check2._zod.def;
+  for (const check3 of schemaChecks) {
+    const def = check3._zod.def;
     if (def.when && !WHEN_DEFAULTED_CHECKS.has(def.check)) {
       throw new ZodCompileUnsupportedError(`check with a custom "when" condition`);
     }
@@ -20352,7 +20449,7 @@ function generateChecks(doc, ctx, schema3, accessor) {
         currentAccessor = generateStringFormatCheck(doc, ctx, def, currentAccessor);
         break;
       case "custom":
-        currentAccessor = generateCustomRefineCheck(doc, ctx, check2, currentAccessor);
+        currentAccessor = generateCustomRefineCheck(doc, ctx, check3, currentAccessor);
         break;
       case "bigint_format":
         generateBigIntFormatCheck(doc, def, currentAccessor);
@@ -20368,7 +20465,7 @@ function generateChecks(doc, ctx, schema3, accessor) {
         break;
       case "overwrite": {
         const newAccessor = newVar(ctx);
-        generateOverwriteCheck(doc, ctx, check2, currentAccessor, newAccessor);
+        generateOverwriteCheck(doc, ctx, check3, currentAccessor, newAccessor);
         currentAccessor = newAccessor;
         break;
       }
@@ -20491,8 +20588,8 @@ function generatePropertyCheck(doc, ctx, def, accessor) {
   const propAccessor = `${accessor}[${JSON.stringify(def.property)}]`;
   generateCheck(doc, ctx, def.schema, propAccessor);
 }
-function generateOverwriteCheck(doc, ctx, check2, currentAccessor, newAccessor) {
-  const tx = check2._zod.def.tx;
+function generateOverwriteCheck(doc, ctx, check3, currentAccessor, newAccessor) {
+  const tx = check3._zod.def.tx;
   if (!tx) {
     throw new ZodCompileUnsupportedError("overwrite check without a transform function");
   }
@@ -20508,8 +20605,8 @@ function throwAsync() {
 function pushIssue(issue2) {
   this.issues.push(issue2);
 }
-function generateCustomRefineCheck(doc, ctx, check2, accessor) {
-  const def = check2._zod.def;
+function generateCustomRefineCheck(doc, ctx, check3, accessor) {
+  const def = check3._zod.def;
   if (def.fn) {
     if (isAsyncFunction(def.fn)) {
       throw new ZodCompileAsyncError("z.compile: async .refine() predicates are not supported");
@@ -20522,11 +20619,11 @@ function generateCustomRefineCheck(doc, ctx, check2, accessor) {
     doc.write(`if (!${resVar}) return INVALID;`);
     return accessor;
   }
-  if (check2._zod.check) {
-    if (isAsyncFunction(check2._zod.check)) {
+  if (check3._zod.check) {
+    if (isAsyncFunction(check3._zod.check)) {
       throw new ZodCompileAsyncError("z.compile: async .superRefine() / check functions are not supported");
     }
-    const checkFn = check2._zod.check;
+    const checkFn = check3._zod.check;
     const helperFn = (value) => {
       const fakePayload = { value, issues: [], addIssue: pushIssue };
       const result2 = checkFn(fakePayload);
@@ -21147,9 +21244,15 @@ function generateNullableCheck(doc, ctx, schema3, accessor, buildsValue = true) 
   doc.write(`}`);
   return outputVar;
 }
+function generateSizeGate(doc, schema3, size) {
+  for (const [max, check3] of sizeCaps(schema3._zod.def.checks)) {
+    doc.write(`if (${size} > ${numericOperand(max, check3._zod.def.check)}) return INVALID;`);
+  }
+}
 function generateArrayCheck(doc, ctx, schema3, accessor, buildsValue = true) {
   const def = schema3._zod.def;
   doc.write(`if (!Array.isArray(${accessor})) return INVALID;`);
+  generateSizeGate(doc, schema3, `${accessor}.length`);
   const outputVar = buildsValue ? newVar(ctx) : null;
   const iVar = newVar(ctx);
   const elemVar = newVar(ctx);
@@ -21549,6 +21652,7 @@ function literalPropertyKey(ctx, key) {
 function generateMapCheck(doc, ctx, schema3, accessor) {
   const def = schema3._zod.def;
   doc.write(`if (!(${accessor} instanceof Map)) return INVALID;`);
+  generateSizeGate(doc, schema3, `${accessor}.size`);
   const outputVar = newVar(ctx);
   const kVar = newVar(ctx);
   const valVar = newVar(ctx);
@@ -21565,6 +21669,7 @@ function generateMapCheck(doc, ctx, schema3, accessor) {
 function generateSetCheck(doc, ctx, schema3, accessor) {
   const def = schema3._zod.def;
   doc.write(`if (!(${accessor} instanceof Set)) return INVALID;`);
+  generateSizeGate(doc, schema3, `${accessor}.size`);
   const outputVar = newVar(ctx);
   const valVar = newVar(ctx);
   doc.write(`const ${outputVar} = new Set();`);
@@ -23438,9 +23543,9 @@ var numberProcessor = (schema3, ctx, _json, params) => {
   json4.type = isInt ? "integer" : "number";
   const exMin = typeof exclusiveMinimum === "number" && exclusiveMinimum >= (minimum ?? Number.NEGATIVE_INFINITY);
   const exMax = typeof exclusiveMaximum === "number" && exclusiveMaximum <= (maximum ?? Number.POSITIVE_INFINITY);
-  const legacy = ctx.target === "draft-04" || ctx.target === "openapi-3.0";
+  const legacy2 = ctx.target === "draft-04" || ctx.target === "openapi-3.0";
   if (exMin) {
-    if (legacy) {
+    if (legacy2) {
       json4.minimum = exclusiveMinimum;
       json4.exclusiveMinimum = true;
     } else {
@@ -23450,7 +23555,7 @@ var numberProcessor = (schema3, ctx, _json, params) => {
     json4.minimum = minimum;
   }
   if (exMax) {
-    if (legacy) {
+    if (legacy2) {
       json4.maximum = exclusiveMaximum;
       json4.exclusiveMaximum = true;
     } else {
@@ -24441,8 +24546,8 @@ var ZodType = /* @__PURE__ */ $constructor("ZodType", (inst, def) => {
     reg.add(this, meta3);
     return this;
   },
-  refine(check2, params) {
-    return this.check(refine(check2, params));
+  refine(check3, params) {
+    return this.check(refine(check3, params));
   },
   superRefine(refinement, params) {
     return this.check(superRefine(refinement, params));
@@ -26019,13 +26124,13 @@ function resolveRef(ref, ctx) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
-  const path39 = ref.slice(1).split("/").filter(Boolean);
-  if (path39.length === 0) {
+  const path41 = ref.slice(1).split("/").filter(Boolean);
+  if (path41.length === 0) {
     return ctx.rootSchema;
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
-  if (path39[0] === defsKey) {
-    const key = path39[1] === void 0 ? void 0 : decodeJSONPointerSegment(path39[1]);
+  if (path41[0] === defsKey) {
+    const key = path41[1] === void 0 ? void 0 : decodeJSONPointerSegment(path41[1]);
     if (!key || !ctx.defs[key]) {
       throw new Error(`Reference not found: ${ref}`);
     }
@@ -26660,7 +26765,7 @@ function visit(schema3, fnOrHandlers) {
     return h ? h(node2, rewritten) : node2;
   };
   const cache = /* @__PURE__ */ new Map();
-  function run2(s) {
+  function run3(s) {
     const cached3 = cache.get(s);
     if (cached3 === RESOLVING) {
       return new $ZodLazy({
@@ -26686,21 +26791,21 @@ function visit(schema3, fnOrHandlers) {
         let changed = false;
         const newShape = {};
         for (const k of keys) {
-          const mapped = run2(oldShape[k]);
+          const mapped = run3(oldShape[k]);
           if (mapped !== oldShape[k])
             changed = true;
           newShape[k] = mapped;
         }
         let newCatchall = def.catchall;
         if (def.catchall) {
-          newCatchall = run2(def.catchall);
+          newCatchall = run3(def.catchall);
           if (newCatchall !== def.catchall)
             changed = true;
         }
         return changed ? clone(s, { ...def, shape: newShape, catchall: newCatchall }) : s;
       }
       case "array": {
-        const mapped = run2(def.element);
+        const mapped = run3(def.element);
         return mapped === def.element ? s : clone(s, { ...def, element: mapped });
       }
       case "tuple": {
@@ -26708,14 +26813,14 @@ function visit(schema3, fnOrHandlers) {
         let changed = false;
         const newItems = [];
         for (const item of oldItems) {
-          const mapped = run2(item);
+          const mapped = run3(item);
           if (mapped !== item)
             changed = true;
           newItems.push(mapped);
         }
         let newRest = def.rest;
         if (def.rest) {
-          newRest = run2(def.rest);
+          newRest = run3(def.rest);
           if (newRest !== def.rest)
             changed = true;
         }
@@ -26723,12 +26828,12 @@ function visit(schema3, fnOrHandlers) {
       }
       case "record":
       case "map": {
-        const newKey = run2(def.keyType);
-        const newVal = run2(def.valueType);
+        const newKey = run3(def.keyType);
+        const newVal = run3(def.valueType);
         return newKey === def.keyType && newVal === def.valueType ? s : clone(s, { ...def, keyType: newKey, valueType: newVal });
       }
       case "set": {
-        const newVal = run2(def.valueType);
+        const newVal = run3(def.valueType);
         return newVal === def.valueType ? s : clone(s, { ...def, valueType: newVal });
       }
       case "union": {
@@ -26736,7 +26841,7 @@ function visit(schema3, fnOrHandlers) {
         let changed = false;
         const newOptions = [];
         for (const opt of oldOptions) {
-          const mapped = run2(opt);
+          const mapped = run3(opt);
           if (mapped !== opt)
             changed = true;
           newOptions.push(mapped);
@@ -26744,8 +26849,8 @@ function visit(schema3, fnOrHandlers) {
         return changed ? clone(s, { ...def, options: newOptions }) : s;
       }
       case "intersection": {
-        const newLeft = run2(def.left);
-        const newRight = run2(def.right);
+        const newLeft = run3(def.left);
+        const newRight = run3(def.right);
         return newLeft === def.left && newRight === def.right ? s : clone(s, { ...def, left: newLeft, right: newRight });
       }
       case "optional":
@@ -26757,23 +26862,23 @@ function visit(schema3, fnOrHandlers) {
       case "nonoptional":
       case "promise":
       case "success": {
-        const newInner = run2(def.innerType);
+        const newInner = run3(def.innerType);
         return newInner === def.innerType ? s : clone(s, { ...def, innerType: newInner });
       }
       case "pipe": {
-        const newIn = run2(def.in);
-        const newOut = run2(def.out);
+        const newIn = run3(def.in);
+        const newOut = run3(def.out);
         return newIn === def.in && newOut === def.out ? s : clone(s, { ...def, in: newIn, out: newOut });
       }
       case "function": {
-        const newInput = run2(def.input);
-        const newOutput = run2(def.output);
+        const newInput = run3(def.input);
+        const newOutput = run3(def.output);
         return newInput === def.input && newOutput === def.output ? s : clone(s, { ...def, input: newInput, output: newOutput });
       }
       case "lazy": {
         const original = def.getter;
         const { _cachedInner, ...rest } = def;
-        return clone(s, { ...rest, getter: () => run2(original()) });
+        return clone(s, { ...rest, getter: () => run3(original()) });
       }
       // A leaf by choice: `parts` are regex fragments, not data positions.
       case "template_literal":
@@ -26804,7 +26909,7 @@ function visit(schema3, fnOrHandlers) {
       }
     }
   }
-  return run2(schema3);
+  return run3(schema3);
 }
 
 // services/state-mcp/node_modules/zod/v4/classic/deep-partial.js
@@ -31692,6 +31797,21 @@ function problemsOf(kindName, def, rel, text) {
     const ok = want == null || String(data.id) === want || def.id_from === "filename" && want.startsWith(String(data.id) + "-");
     if (!ok) out.push({ key: "id", msg: `has id ${data.id}, but its ${def.id_from === "dirname" ? "folder" : "file name"} says ${want}` });
   }
+  if (def.capability_packs) {
+    const ids = (v3) => {
+      if (v3 == null || v3 === "") return [];
+      if (Array.isArray(v3)) return v3.flatMap((x) => x && typeof x === "object" ? [x.id ?? x.pack].filter(Boolean).map(String) : ids(x));
+      if (typeof v3 === "object") return Object.keys(v3);
+      return String(v3).split(",").map((s) => s.trim()).filter(Boolean);
+    };
+    const P = data.project && typeof data.project === "object" ? data.project : {};
+    for (const [where, found] of [["project.packs_loaded", ids(P.packs_loaded)], ["packs_loaded", ids(data.packs_loaded)], ["project.pack", ids(P.pack)], ["pack", ids(data.pack)], ["packs", ids(data.packs)], ["project.kind", ids(P.kind)]]) {
+      for (const id of found) {
+        const cap = def.capability_packs[id];
+        if (cap && !out.some((x) => x.key === `capability-pack:${id}`)) out.push({ key: `capability-pack:${id}`, msg: `lists ${id} in ${where}, but it is the ${cap} capability's bundled pack: it belongs under capabilities.${cap}.pack, not among the project's packs` });
+      }
+    }
+  }
   for (const [field, vals] of Object.entries(def.enums || {})) {
     const v3 = get(data, field);
     if (v3 == null || v3 === "") continue;
@@ -31781,7 +31901,8 @@ var registry_default = {
     "capabilities/portfolio/schema/entities.yaml",
     "capabilities/research/schema/entities.yaml",
     "capabilities/sred/schema/entities.yaml",
-    "capabilities/tender/schema/entities.yaml"
+    "capabilities/tender/schema/entities.yaml",
+    "capabilities/time/schema/entities.yaml"
   ],
   kinds: {
     milestone: {
@@ -32533,7 +32654,17 @@ var registry_default = {
       derived: false,
       doc: "Project manifest",
       kind_aliases: [],
-      listed: false
+      listed: false,
+      capability_packs: {
+        "intel-default": "intel",
+        "pa-default": "pa",
+        "ta-operating": "pa",
+        "portfolio-default": "portfolio",
+        "research-default": "research",
+        "sred-canada": "sred",
+        "tender-pursuit": "tender",
+        "time-default": "time"
+      }
     },
     state: {
       source: "core",
@@ -36050,6 +36181,261 @@ var registry_default = {
         "state/tender.json"
       ],
       format: "json"
+    },
+    "time.event": {
+      source: "capability:time",
+      capability: "time",
+      entity: false,
+      common: [],
+      required: [
+        "id",
+        "title",
+        "type",
+        "start",
+        "participants",
+        "allocation",
+        "source",
+        "confidence",
+        "status"
+      ],
+      enums: {
+        stage: [
+          "before",
+          "during",
+          "after"
+        ],
+        source: [
+          "harvested",
+          "live",
+          "manual",
+          "reconstructed"
+        ],
+        confidence: [
+          "evidenced",
+          "inferred",
+          "manual"
+        ],
+        status: [
+          "draft",
+          "confirmed",
+          "approved"
+        ]
+      },
+      strict_enums: false,
+      kind_aliases: [],
+      append_only: false,
+      append_only_log: false,
+      line_requires_one_of: null,
+      history_by_date: null,
+      derived: false,
+      doc: null,
+      patterns: [
+        "time/events/YYYY-MM/YYYY-MM-DD-<slug>.yaml"
+      ],
+      format: "yaml",
+      id_from: "filename"
+    },
+    "time.draft": {
+      source: "capability:time",
+      capability: "time",
+      entity: false,
+      common: [],
+      required: [
+        "person",
+        "date",
+        "rows"
+      ],
+      enums: {},
+      strict_enums: false,
+      kind_aliases: [],
+      append_only: false,
+      append_only_log: false,
+      line_requires_one_of: null,
+      history_by_date: null,
+      derived: false,
+      doc: null,
+      patterns: [
+        "time/drafts/<person>/YYYY-MM-DD.yaml"
+      ],
+      format: "yaml",
+      id_from: "none"
+    },
+    "time.period": {
+      source: "capability:time",
+      capability: "time",
+      entity: false,
+      common: [],
+      required: [
+        "id",
+        "start",
+        "end",
+        "status"
+      ],
+      enums: {
+        status: [
+          "open",
+          "closing",
+          "approved"
+        ]
+      },
+      strict_enums: false,
+      kind_aliases: [],
+      append_only: false,
+      append_only_log: false,
+      line_requires_one_of: null,
+      history_by_date: null,
+      derived: false,
+      doc: null,
+      patterns: [
+        "time/periods/YYYY-MM-DD.yaml"
+      ],
+      format: "yaml",
+      id_from: "filename"
+    },
+    "time.profile": {
+      source: "capability:time",
+      capability: "time",
+      entity: false,
+      common: [],
+      required: [
+        "lead",
+        "period",
+        "billable_default"
+      ],
+      enums: {},
+      strict_enums: false,
+      kind_aliases: [],
+      append_only: false,
+      append_only_log: false,
+      line_requires_one_of: null,
+      history_by_date: null,
+      derived: false,
+      doc: null,
+      patterns: [
+        "time/profile.yaml"
+      ],
+      format: "yaml",
+      id_from: "none"
+    },
+    "time:time/events": {
+      source: "capability:time",
+      capability: "time",
+      entity: false,
+      common: [],
+      required: [],
+      enums: {},
+      strict_enums: false,
+      kind_aliases: [],
+      append_only: false,
+      append_only_log: false,
+      line_requires_one_of: null,
+      history_by_date: null,
+      derived: false,
+      doc: null,
+      patterns: [
+        "time/events/**"
+      ],
+      format: "any"
+    },
+    "time:time/drafts": {
+      source: "capability:time",
+      capability: "time",
+      entity: false,
+      common: [],
+      required: [],
+      enums: {},
+      strict_enums: false,
+      kind_aliases: [],
+      append_only: false,
+      append_only_log: false,
+      line_requires_one_of: null,
+      history_by_date: null,
+      derived: false,
+      doc: null,
+      patterns: [
+        "time/drafts/**"
+      ],
+      format: "any"
+    },
+    "time:time/periods": {
+      source: "capability:time",
+      capability: "time",
+      entity: false,
+      common: [],
+      required: [],
+      enums: {},
+      strict_enums: false,
+      kind_aliases: [],
+      append_only: false,
+      append_only_log: false,
+      line_requires_one_of: null,
+      history_by_date: null,
+      derived: false,
+      doc: null,
+      patterns: [
+        "time/periods/**"
+      ],
+      format: "any"
+    },
+    "time:time/reports": {
+      source: "capability:time",
+      capability: "time",
+      entity: false,
+      common: [],
+      required: [],
+      enums: {},
+      strict_enums: false,
+      kind_aliases: [],
+      append_only: false,
+      append_only_log: false,
+      line_requires_one_of: null,
+      history_by_date: null,
+      derived: false,
+      doc: null,
+      patterns: [
+        "time/reports/**"
+      ],
+      format: "any"
+    },
+    "time.entry": {
+      source: "capability:time",
+      capability: "time",
+      entity: false,
+      common: [],
+      required: [],
+      enums: {},
+      strict_enums: false,
+      kind_aliases: [],
+      append_only: false,
+      append_only_log: true,
+      line_requires_one_of: null,
+      history_by_date: null,
+      derived: false,
+      doc: null,
+      patterns: [
+        "time/worklog/YYYY-MM.ndjson"
+      ],
+      format: "ndjson"
+    },
+    "time:time.json": {
+      source: "capability:time",
+      capability: "time",
+      entity: false,
+      common: [],
+      required: [],
+      enums: {},
+      strict_enums: false,
+      kind_aliases: [],
+      append_only: false,
+      append_only_log: false,
+      line_requires_one_of: null,
+      history_by_date: null,
+      derived: false,
+      doc: null,
+      patterns: [
+        "state/time.json"
+      ],
+      format: "json"
     }
   },
   match_order: [
@@ -36218,6 +36604,10 @@ var registry_default = {
       "tender-profile"
     ],
     [
+      "time/events/YYYY-MM/YYYY-MM-DD-<slug>.yaml",
+      "time.event"
+    ],
+    [
       "automation/hosts.json",
       "automation-hosts"
     ],
@@ -36250,6 +36640,10 @@ var registry_default = {
       "tender:events"
     ],
     [
+      "time/worklog/YYYY-MM.ndjson",
+      "time.entry"
+    ],
+    [
       "documents/index.yaml",
       "document-index"
     ],
@@ -36276,6 +36670,14 @@ var registry_default = {
     [
       "state/portfolio.json",
       "portfolio:portfolio.json"
+    ],
+    [
+      "time/drafts/<person>/YYYY-MM-DD.yaml",
+      "time.draft"
+    ],
+    [
+      "time/periods/YYYY-MM-DD.yaml",
+      "time.period"
     ],
     [
       "state/research.json",
@@ -36350,6 +36752,10 @@ var registry_default = {
       "tender:tender.json"
     ],
     [
+      "time/profile.yaml",
+      "time.profile"
+    ],
+    [
       "workloads/W-NN.yaml",
       "workload"
     ],
@@ -36396,6 +36802,10 @@ var registry_default = {
     [
       "state/sred.json",
       "sred:sred.json"
+    ],
+    [
+      "state/time.json",
+      "time:time.json"
     ],
     [
       "risks/R-NN-<slug>.yaml",
@@ -36638,6 +37048,14 @@ var registry_default = {
       "pa:pa/decisions"
     ],
     [
+      "time/periods/**",
+      "time:time/periods"
+    ],
+    [
+      "time/reports/**",
+      "time:time/reports"
+    ],
+    [
       "intel/deals/**",
       "intel:intel/deals"
     ],
@@ -36652,6 +37070,14 @@ var registry_default = {
     [
       "pa/routines/**",
       "pa:pa/routines"
+    ],
+    [
+      "time/drafts/**",
+      "time:time/drafts"
+    ],
+    [
+      "time/events/**",
+      "time:time/events"
     ],
     [
       "wiki/.index/**",
@@ -37710,8 +38136,8 @@ function getErrorMap2() {
 
 // services/state-mcp/node_modules/zod/v3/helpers/parseUtil.js
 var makeIssue = (params) => {
-  const { data, path: path39, errorMaps, issueData } = params;
-  const fullPath = [...path39, ...issueData.path || []];
+  const { data, path: path41, errorMaps, issueData } = params;
+  const fullPath = [...path41, ...issueData.path || []];
   const fullIssue = {
     ...issueData,
     path: fullPath
@@ -37826,11 +38252,11 @@ var errorUtil;
 
 // services/state-mcp/node_modules/zod/v3/types.js
 var ParseInputLazyPath = class {
-  constructor(parent, value, path39, key) {
+  constructor(parent, value, path41, key) {
     this._cachedPath = [];
     this.parent = parent;
     this.data = value;
-    this._path = path39;
+    this._path = path41;
     this._key = key;
   }
   get path() {
@@ -38008,7 +38434,7 @@ var ZodType2 = class {
     const result2 = await (isAsync(maybeAsyncResult) ? maybeAsyncResult : Promise.resolve(maybeAsyncResult));
     return handleResult(ctx, result2);
   }
-  refine(check2, message) {
+  refine(check3, message) {
     const getIssueProperties = (val) => {
       if (typeof message === "string" || typeof message === "undefined") {
         return { message };
@@ -38019,7 +38445,7 @@ var ZodType2 = class {
       }
     };
     return this._refinement((val, ctx) => {
-      const result2 = check2(val);
+      const result2 = check3(val);
       const setError = () => ctx.addIssue({
         code: ZodIssueCode2.custom,
         ...getIssueProperties(val)
@@ -38042,9 +38468,9 @@ var ZodType2 = class {
       }
     });
   }
-  refinement(check2, refinementData) {
+  refinement(check3, refinementData) {
     return this._refinement((val, ctx) => {
-      if (!check2(val)) {
+      if (!check3(val)) {
         ctx.addIssue(typeof refinementData === "function" ? refinementData(val, ctx) : refinementData);
         return false;
       } else {
@@ -38266,70 +38692,70 @@ var ZodString2 = class _ZodString2 extends ZodType2 {
     }
     const status = new ParseStatus();
     let ctx = void 0;
-    for (const check2 of this._def.checks) {
-      if (check2.kind === "min") {
-        if (input2.data.length < check2.value) {
+    for (const check3 of this._def.checks) {
+      if (check3.kind === "min") {
+        if (input2.data.length < check3.value) {
           ctx = this._getOrReturnCtx(input2, ctx);
           addIssueToContext(ctx, {
             code: ZodIssueCode2.too_small,
-            minimum: check2.value,
+            minimum: check3.value,
             type: "string",
             inclusive: true,
             exact: false,
-            message: check2.message
+            message: check3.message
           });
           status.dirty();
         }
-      } else if (check2.kind === "max") {
-        if (input2.data.length > check2.value) {
+      } else if (check3.kind === "max") {
+        if (input2.data.length > check3.value) {
           ctx = this._getOrReturnCtx(input2, ctx);
           addIssueToContext(ctx, {
             code: ZodIssueCode2.too_big,
-            maximum: check2.value,
+            maximum: check3.value,
             type: "string",
             inclusive: true,
             exact: false,
-            message: check2.message
+            message: check3.message
           });
           status.dirty();
         }
-      } else if (check2.kind === "length") {
-        const tooBig = input2.data.length > check2.value;
-        const tooSmall = input2.data.length < check2.value;
+      } else if (check3.kind === "length") {
+        const tooBig = input2.data.length > check3.value;
+        const tooSmall = input2.data.length < check3.value;
         if (tooBig || tooSmall) {
           ctx = this._getOrReturnCtx(input2, ctx);
           if (tooBig) {
             addIssueToContext(ctx, {
               code: ZodIssueCode2.too_big,
-              maximum: check2.value,
+              maximum: check3.value,
               type: "string",
               inclusive: true,
               exact: true,
-              message: check2.message
+              message: check3.message
             });
           } else if (tooSmall) {
             addIssueToContext(ctx, {
               code: ZodIssueCode2.too_small,
-              minimum: check2.value,
+              minimum: check3.value,
               type: "string",
               inclusive: true,
               exact: true,
-              message: check2.message
+              message: check3.message
             });
           }
           status.dirty();
         }
-      } else if (check2.kind === "email") {
+      } else if (check3.kind === "email") {
         if (!emailRegex.test(input2.data)) {
           ctx = this._getOrReturnCtx(input2, ctx);
           addIssueToContext(ctx, {
             validation: "email",
             code: ZodIssueCode2.invalid_string,
-            message: check2.message
+            message: check3.message
           });
           status.dirty();
         }
-      } else if (check2.kind === "emoji") {
+      } else if (check3.kind === "emoji") {
         if (!emojiRegex) {
           emojiRegex = new RegExp(_emojiRegex, "u");
         }
@@ -38338,61 +38764,61 @@ var ZodString2 = class _ZodString2 extends ZodType2 {
           addIssueToContext(ctx, {
             validation: "emoji",
             code: ZodIssueCode2.invalid_string,
-            message: check2.message
+            message: check3.message
           });
           status.dirty();
         }
-      } else if (check2.kind === "uuid") {
+      } else if (check3.kind === "uuid") {
         if (!uuidRegex.test(input2.data)) {
           ctx = this._getOrReturnCtx(input2, ctx);
           addIssueToContext(ctx, {
             validation: "uuid",
             code: ZodIssueCode2.invalid_string,
-            message: check2.message
+            message: check3.message
           });
           status.dirty();
         }
-      } else if (check2.kind === "nanoid") {
+      } else if (check3.kind === "nanoid") {
         if (!nanoidRegex.test(input2.data)) {
           ctx = this._getOrReturnCtx(input2, ctx);
           addIssueToContext(ctx, {
             validation: "nanoid",
             code: ZodIssueCode2.invalid_string,
-            message: check2.message
+            message: check3.message
           });
           status.dirty();
         }
-      } else if (check2.kind === "cuid") {
+      } else if (check3.kind === "cuid") {
         if (!cuidRegex.test(input2.data)) {
           ctx = this._getOrReturnCtx(input2, ctx);
           addIssueToContext(ctx, {
             validation: "cuid",
             code: ZodIssueCode2.invalid_string,
-            message: check2.message
+            message: check3.message
           });
           status.dirty();
         }
-      } else if (check2.kind === "cuid2") {
+      } else if (check3.kind === "cuid2") {
         if (!cuid2Regex.test(input2.data)) {
           ctx = this._getOrReturnCtx(input2, ctx);
           addIssueToContext(ctx, {
             validation: "cuid2",
             code: ZodIssueCode2.invalid_string,
-            message: check2.message
+            message: check3.message
           });
           status.dirty();
         }
-      } else if (check2.kind === "ulid") {
+      } else if (check3.kind === "ulid") {
         if (!ulidRegex.test(input2.data)) {
           ctx = this._getOrReturnCtx(input2, ctx);
           addIssueToContext(ctx, {
             validation: "ulid",
             code: ZodIssueCode2.invalid_string,
-            message: check2.message
+            message: check3.message
           });
           status.dirty();
         }
-      } else if (check2.kind === "url") {
+      } else if (check3.kind === "url") {
         try {
           new URL(input2.data);
         } catch {
@@ -38400,153 +38826,153 @@ var ZodString2 = class _ZodString2 extends ZodType2 {
           addIssueToContext(ctx, {
             validation: "url",
             code: ZodIssueCode2.invalid_string,
-            message: check2.message
+            message: check3.message
           });
           status.dirty();
         }
-      } else if (check2.kind === "regex") {
-        check2.regex.lastIndex = 0;
-        const testResult = check2.regex.test(input2.data);
+      } else if (check3.kind === "regex") {
+        check3.regex.lastIndex = 0;
+        const testResult = check3.regex.test(input2.data);
         if (!testResult) {
           ctx = this._getOrReturnCtx(input2, ctx);
           addIssueToContext(ctx, {
             validation: "regex",
             code: ZodIssueCode2.invalid_string,
-            message: check2.message
+            message: check3.message
           });
           status.dirty();
         }
-      } else if (check2.kind === "trim") {
+      } else if (check3.kind === "trim") {
         input2.data = input2.data.trim();
-      } else if (check2.kind === "includes") {
-        if (!input2.data.includes(check2.value, check2.position)) {
+      } else if (check3.kind === "includes") {
+        if (!input2.data.includes(check3.value, check3.position)) {
           ctx = this._getOrReturnCtx(input2, ctx);
           addIssueToContext(ctx, {
             code: ZodIssueCode2.invalid_string,
-            validation: { includes: check2.value, position: check2.position },
-            message: check2.message
+            validation: { includes: check3.value, position: check3.position },
+            message: check3.message
           });
           status.dirty();
         }
-      } else if (check2.kind === "toLowerCase") {
+      } else if (check3.kind === "toLowerCase") {
         input2.data = input2.data.toLowerCase();
-      } else if (check2.kind === "toUpperCase") {
+      } else if (check3.kind === "toUpperCase") {
         input2.data = input2.data.toUpperCase();
-      } else if (check2.kind === "startsWith") {
-        if (!input2.data.startsWith(check2.value)) {
+      } else if (check3.kind === "startsWith") {
+        if (!input2.data.startsWith(check3.value)) {
           ctx = this._getOrReturnCtx(input2, ctx);
           addIssueToContext(ctx, {
             code: ZodIssueCode2.invalid_string,
-            validation: { startsWith: check2.value },
-            message: check2.message
+            validation: { startsWith: check3.value },
+            message: check3.message
           });
           status.dirty();
         }
-      } else if (check2.kind === "endsWith") {
-        if (!input2.data.endsWith(check2.value)) {
+      } else if (check3.kind === "endsWith") {
+        if (!input2.data.endsWith(check3.value)) {
           ctx = this._getOrReturnCtx(input2, ctx);
           addIssueToContext(ctx, {
             code: ZodIssueCode2.invalid_string,
-            validation: { endsWith: check2.value },
-            message: check2.message
+            validation: { endsWith: check3.value },
+            message: check3.message
           });
           status.dirty();
         }
-      } else if (check2.kind === "datetime") {
-        const regex = datetimeRegex(check2);
+      } else if (check3.kind === "datetime") {
+        const regex = datetimeRegex(check3);
         if (!regex.test(input2.data)) {
           ctx = this._getOrReturnCtx(input2, ctx);
           addIssueToContext(ctx, {
             code: ZodIssueCode2.invalid_string,
             validation: "datetime",
-            message: check2.message
+            message: check3.message
           });
           status.dirty();
         }
-      } else if (check2.kind === "date") {
+      } else if (check3.kind === "date") {
         const regex = dateRegex;
         if (!regex.test(input2.data)) {
           ctx = this._getOrReturnCtx(input2, ctx);
           addIssueToContext(ctx, {
             code: ZodIssueCode2.invalid_string,
             validation: "date",
-            message: check2.message
+            message: check3.message
           });
           status.dirty();
         }
-      } else if (check2.kind === "time") {
-        const regex = timeRegex(check2);
+      } else if (check3.kind === "time") {
+        const regex = timeRegex(check3);
         if (!regex.test(input2.data)) {
           ctx = this._getOrReturnCtx(input2, ctx);
           addIssueToContext(ctx, {
             code: ZodIssueCode2.invalid_string,
             validation: "time",
-            message: check2.message
+            message: check3.message
           });
           status.dirty();
         }
-      } else if (check2.kind === "duration") {
+      } else if (check3.kind === "duration") {
         if (!durationRegex.test(input2.data)) {
           ctx = this._getOrReturnCtx(input2, ctx);
           addIssueToContext(ctx, {
             validation: "duration",
             code: ZodIssueCode2.invalid_string,
-            message: check2.message
+            message: check3.message
           });
           status.dirty();
         }
-      } else if (check2.kind === "ip") {
-        if (!isValidIP(input2.data, check2.version)) {
+      } else if (check3.kind === "ip") {
+        if (!isValidIP(input2.data, check3.version)) {
           ctx = this._getOrReturnCtx(input2, ctx);
           addIssueToContext(ctx, {
             validation: "ip",
             code: ZodIssueCode2.invalid_string,
-            message: check2.message
+            message: check3.message
           });
           status.dirty();
         }
-      } else if (check2.kind === "jwt") {
-        if (!isValidJWT2(input2.data, check2.alg)) {
+      } else if (check3.kind === "jwt") {
+        if (!isValidJWT2(input2.data, check3.alg)) {
           ctx = this._getOrReturnCtx(input2, ctx);
           addIssueToContext(ctx, {
             validation: "jwt",
             code: ZodIssueCode2.invalid_string,
-            message: check2.message
+            message: check3.message
           });
           status.dirty();
         }
-      } else if (check2.kind === "cidr") {
-        if (!isValidCidr(input2.data, check2.version)) {
+      } else if (check3.kind === "cidr") {
+        if (!isValidCidr(input2.data, check3.version)) {
           ctx = this._getOrReturnCtx(input2, ctx);
           addIssueToContext(ctx, {
             validation: "cidr",
             code: ZodIssueCode2.invalid_string,
-            message: check2.message
+            message: check3.message
           });
           status.dirty();
         }
-      } else if (check2.kind === "base64") {
+      } else if (check3.kind === "base64") {
         if (!base64Regex.test(input2.data)) {
           ctx = this._getOrReturnCtx(input2, ctx);
           addIssueToContext(ctx, {
             validation: "base64",
             code: ZodIssueCode2.invalid_string,
-            message: check2.message
+            message: check3.message
           });
           status.dirty();
         }
-      } else if (check2.kind === "base64url") {
+      } else if (check3.kind === "base64url") {
         if (!base64urlRegex.test(input2.data)) {
           ctx = this._getOrReturnCtx(input2, ctx);
           addIssueToContext(ctx, {
             validation: "base64url",
             code: ZodIssueCode2.invalid_string,
-            message: check2.message
+            message: check3.message
           });
           status.dirty();
         }
       } else {
-        util.assertNever(check2);
+        util.assertNever(check3);
       }
     }
     return { status: status.value, value: input2.data };
@@ -38558,10 +38984,10 @@ var ZodString2 = class _ZodString2 extends ZodType2 {
       ...errorUtil.errToObj(message)
     });
   }
-  _addCheck(check2) {
+  _addCheck(check3) {
     return new _ZodString2({
       ...this._def,
-      checks: [...this._def.checks, check2]
+      checks: [...this._def.checks, check3]
     });
   }
   email(message) {
@@ -38826,67 +39252,67 @@ var ZodNumber2 = class _ZodNumber extends ZodType2 {
     }
     let ctx = void 0;
     const status = new ParseStatus();
-    for (const check2 of this._def.checks) {
-      if (check2.kind === "int") {
+    for (const check3 of this._def.checks) {
+      if (check3.kind === "int") {
         if (!util.isInteger(input2.data)) {
           ctx = this._getOrReturnCtx(input2, ctx);
           addIssueToContext(ctx, {
             code: ZodIssueCode2.invalid_type,
             expected: "integer",
             received: "float",
-            message: check2.message
+            message: check3.message
           });
           status.dirty();
         }
-      } else if (check2.kind === "min") {
-        const tooSmall = check2.inclusive ? input2.data < check2.value : input2.data <= check2.value;
+      } else if (check3.kind === "min") {
+        const tooSmall = check3.inclusive ? input2.data < check3.value : input2.data <= check3.value;
         if (tooSmall) {
           ctx = this._getOrReturnCtx(input2, ctx);
           addIssueToContext(ctx, {
             code: ZodIssueCode2.too_small,
-            minimum: check2.value,
+            minimum: check3.value,
             type: "number",
-            inclusive: check2.inclusive,
+            inclusive: check3.inclusive,
             exact: false,
-            message: check2.message
+            message: check3.message
           });
           status.dirty();
         }
-      } else if (check2.kind === "max") {
-        const tooBig = check2.inclusive ? input2.data > check2.value : input2.data >= check2.value;
+      } else if (check3.kind === "max") {
+        const tooBig = check3.inclusive ? input2.data > check3.value : input2.data >= check3.value;
         if (tooBig) {
           ctx = this._getOrReturnCtx(input2, ctx);
           addIssueToContext(ctx, {
             code: ZodIssueCode2.too_big,
-            maximum: check2.value,
+            maximum: check3.value,
             type: "number",
-            inclusive: check2.inclusive,
+            inclusive: check3.inclusive,
             exact: false,
-            message: check2.message
+            message: check3.message
           });
           status.dirty();
         }
-      } else if (check2.kind === "multipleOf") {
-        if (floatSafeRemainder2(input2.data, check2.value) !== 0) {
+      } else if (check3.kind === "multipleOf") {
+        if (floatSafeRemainder2(input2.data, check3.value) !== 0) {
           ctx = this._getOrReturnCtx(input2, ctx);
           addIssueToContext(ctx, {
             code: ZodIssueCode2.not_multiple_of,
-            multipleOf: check2.value,
-            message: check2.message
+            multipleOf: check3.value,
+            message: check3.message
           });
           status.dirty();
         }
-      } else if (check2.kind === "finite") {
+      } else if (check3.kind === "finite") {
         if (!Number.isFinite(input2.data)) {
           ctx = this._getOrReturnCtx(input2, ctx);
           addIssueToContext(ctx, {
             code: ZodIssueCode2.not_finite,
-            message: check2.message
+            message: check3.message
           });
           status.dirty();
         }
       } else {
-        util.assertNever(check2);
+        util.assertNever(check3);
       }
     }
     return { status: status.value, value: input2.data };
@@ -38917,10 +39343,10 @@ var ZodNumber2 = class _ZodNumber extends ZodType2 {
       ]
     });
   }
-  _addCheck(check2) {
+  _addCheck(check3) {
     return new _ZodNumber({
       ...this._def,
-      checks: [...this._def.checks, check2]
+      checks: [...this._def.checks, check3]
     });
   }
   int(message) {
@@ -39055,45 +39481,45 @@ var ZodBigInt2 = class _ZodBigInt extends ZodType2 {
     }
     let ctx = void 0;
     const status = new ParseStatus();
-    for (const check2 of this._def.checks) {
-      if (check2.kind === "min") {
-        const tooSmall = check2.inclusive ? input2.data < check2.value : input2.data <= check2.value;
+    for (const check3 of this._def.checks) {
+      if (check3.kind === "min") {
+        const tooSmall = check3.inclusive ? input2.data < check3.value : input2.data <= check3.value;
         if (tooSmall) {
           ctx = this._getOrReturnCtx(input2, ctx);
           addIssueToContext(ctx, {
             code: ZodIssueCode2.too_small,
             type: "bigint",
-            minimum: check2.value,
-            inclusive: check2.inclusive,
-            message: check2.message
+            minimum: check3.value,
+            inclusive: check3.inclusive,
+            message: check3.message
           });
           status.dirty();
         }
-      } else if (check2.kind === "max") {
-        const tooBig = check2.inclusive ? input2.data > check2.value : input2.data >= check2.value;
+      } else if (check3.kind === "max") {
+        const tooBig = check3.inclusive ? input2.data > check3.value : input2.data >= check3.value;
         if (tooBig) {
           ctx = this._getOrReturnCtx(input2, ctx);
           addIssueToContext(ctx, {
             code: ZodIssueCode2.too_big,
             type: "bigint",
-            maximum: check2.value,
-            inclusive: check2.inclusive,
-            message: check2.message
+            maximum: check3.value,
+            inclusive: check3.inclusive,
+            message: check3.message
           });
           status.dirty();
         }
-      } else if (check2.kind === "multipleOf") {
-        if (input2.data % check2.value !== BigInt(0)) {
+      } else if (check3.kind === "multipleOf") {
+        if (input2.data % check3.value !== BigInt(0)) {
           ctx = this._getOrReturnCtx(input2, ctx);
           addIssueToContext(ctx, {
             code: ZodIssueCode2.not_multiple_of,
-            multipleOf: check2.value,
-            message: check2.message
+            multipleOf: check3.value,
+            message: check3.message
           });
           status.dirty();
         }
       } else {
-        util.assertNever(check2);
+        util.assertNever(check3);
       }
     }
     return { status: status.value, value: input2.data };
@@ -39133,10 +39559,10 @@ var ZodBigInt2 = class _ZodBigInt extends ZodType2 {
       ]
     });
   }
-  _addCheck(check2) {
+  _addCheck(check3) {
     return new _ZodBigInt({
       ...this._def,
-      checks: [...this._def.checks, check2]
+      checks: [...this._def.checks, check3]
     });
   }
   positive(message) {
@@ -39256,35 +39682,35 @@ var ZodDate2 = class _ZodDate extends ZodType2 {
     }
     const status = new ParseStatus();
     let ctx = void 0;
-    for (const check2 of this._def.checks) {
-      if (check2.kind === "min") {
-        if (input2.data.getTime() < check2.value) {
+    for (const check3 of this._def.checks) {
+      if (check3.kind === "min") {
+        if (input2.data.getTime() < check3.value) {
           ctx = this._getOrReturnCtx(input2, ctx);
           addIssueToContext(ctx, {
             code: ZodIssueCode2.too_small,
-            message: check2.message,
+            message: check3.message,
             inclusive: true,
             exact: false,
-            minimum: check2.value,
+            minimum: check3.value,
             type: "date"
           });
           status.dirty();
         }
-      } else if (check2.kind === "max") {
-        if (input2.data.getTime() > check2.value) {
+      } else if (check3.kind === "max") {
+        if (input2.data.getTime() > check3.value) {
           ctx = this._getOrReturnCtx(input2, ctx);
           addIssueToContext(ctx, {
             code: ZodIssueCode2.too_big,
-            message: check2.message,
+            message: check3.message,
             inclusive: true,
             exact: false,
-            maximum: check2.value,
+            maximum: check3.value,
             type: "date"
           });
           status.dirty();
         }
       } else {
-        util.assertNever(check2);
+        util.assertNever(check3);
       }
     }
     return {
@@ -39292,10 +39718,10 @@ var ZodDate2 = class _ZodDate extends ZodType2 {
       value: new Date(input2.data.getTime())
     };
   }
-  _addCheck(check2) {
+  _addCheck(check3) {
     return new _ZodDate({
       ...this._def,
-      checks: [...this._def.checks, check2]
+      checks: [...this._def.checks, check3]
     });
   }
   min(minDate, message) {
@@ -41381,11 +41807,11 @@ function normalizeObjectSchema(schema3) {
   }
   return void 0;
 }
-function getDotPath(path39) {
-  if (path39.length === 0) {
+function getDotPath(path41) {
+  if (path41.length === 0) {
     return "object root";
   }
-  return path39.reduce((acc, seg, index) => {
+  return path41.reduce((acc, seg, index) => {
     if (index === 0) {
       return String(seg);
     }
@@ -41591,38 +42017,38 @@ function parseBigintDef(def, refs) {
   };
   if (!def.checks)
     return res;
-  for (const check2 of def.checks) {
-    switch (check2.kind) {
+  for (const check3 of def.checks) {
+    switch (check3.kind) {
       case "min":
         if (refs.target === "jsonSchema7") {
-          if (check2.inclusive) {
-            setResponseValueAndErrors(res, "minimum", check2.value, check2.message, refs);
+          if (check3.inclusive) {
+            setResponseValueAndErrors(res, "minimum", check3.value, check3.message, refs);
           } else {
-            setResponseValueAndErrors(res, "exclusiveMinimum", check2.value, check2.message, refs);
+            setResponseValueAndErrors(res, "exclusiveMinimum", check3.value, check3.message, refs);
           }
         } else {
-          if (!check2.inclusive) {
+          if (!check3.inclusive) {
             res.exclusiveMinimum = true;
           }
-          setResponseValueAndErrors(res, "minimum", check2.value, check2.message, refs);
+          setResponseValueAndErrors(res, "minimum", check3.value, check3.message, refs);
         }
         break;
       case "max":
         if (refs.target === "jsonSchema7") {
-          if (check2.inclusive) {
-            setResponseValueAndErrors(res, "maximum", check2.value, check2.message, refs);
+          if (check3.inclusive) {
+            setResponseValueAndErrors(res, "maximum", check3.value, check3.message, refs);
           } else {
-            setResponseValueAndErrors(res, "exclusiveMaximum", check2.value, check2.message, refs);
+            setResponseValueAndErrors(res, "exclusiveMaximum", check3.value, check3.message, refs);
           }
         } else {
-          if (!check2.inclusive) {
+          if (!check3.inclusive) {
             res.exclusiveMaximum = true;
           }
-          setResponseValueAndErrors(res, "maximum", check2.value, check2.message, refs);
+          setResponseValueAndErrors(res, "maximum", check3.value, check3.message, refs);
         }
         break;
       case "multipleOf":
-        setResponseValueAndErrors(res, "multipleOf", check2.value, check2.message, refs);
+        setResponseValueAndErrors(res, "multipleOf", check3.value, check3.message, refs);
         break;
     }
   }
@@ -41678,15 +42104,15 @@ var integerDateParser = (def, refs) => {
   if (refs.target === "openApi3") {
     return res;
   }
-  for (const check2 of def.checks) {
-    switch (check2.kind) {
+  for (const check3 of def.checks) {
+    switch (check3.kind) {
       case "min":
         setResponseValueAndErrors(
           res,
           "minimum",
-          check2.value,
+          check3.value,
           // This is in milliseconds
-          check2.message,
+          check3.message,
           refs
         );
         break;
@@ -41694,9 +42120,9 @@ var integerDateParser = (def, refs) => {
         setResponseValueAndErrors(
           res,
           "maximum",
-          check2.value,
+          check3.value,
           // This is in milliseconds
-          check2.message,
+          check3.message,
           refs
         );
         break;
@@ -41842,118 +42268,118 @@ function parseStringDef(def, refs) {
     type: "string"
   };
   if (def.checks) {
-    for (const check2 of def.checks) {
-      switch (check2.kind) {
+    for (const check3 of def.checks) {
+      switch (check3.kind) {
         case "min":
-          setResponseValueAndErrors(res, "minLength", typeof res.minLength === "number" ? Math.max(res.minLength, check2.value) : check2.value, check2.message, refs);
+          setResponseValueAndErrors(res, "minLength", typeof res.minLength === "number" ? Math.max(res.minLength, check3.value) : check3.value, check3.message, refs);
           break;
         case "max":
-          setResponseValueAndErrors(res, "maxLength", typeof res.maxLength === "number" ? Math.min(res.maxLength, check2.value) : check2.value, check2.message, refs);
+          setResponseValueAndErrors(res, "maxLength", typeof res.maxLength === "number" ? Math.min(res.maxLength, check3.value) : check3.value, check3.message, refs);
           break;
         case "email":
           switch (refs.emailStrategy) {
             case "format:email":
-              addFormat(res, "email", check2.message, refs);
+              addFormat(res, "email", check3.message, refs);
               break;
             case "format:idn-email":
-              addFormat(res, "idn-email", check2.message, refs);
+              addFormat(res, "idn-email", check3.message, refs);
               break;
             case "pattern:zod":
-              addPattern2(res, zodPatterns.email, check2.message, refs);
+              addPattern2(res, zodPatterns.email, check3.message, refs);
               break;
           }
           break;
         case "url":
-          addFormat(res, "uri", check2.message, refs);
+          addFormat(res, "uri", check3.message, refs);
           break;
         case "uuid":
-          addFormat(res, "uuid", check2.message, refs);
+          addFormat(res, "uuid", check3.message, refs);
           break;
         case "regex":
-          addPattern2(res, check2.regex, check2.message, refs);
+          addPattern2(res, check3.regex, check3.message, refs);
           break;
         case "cuid":
-          addPattern2(res, zodPatterns.cuid, check2.message, refs);
+          addPattern2(res, zodPatterns.cuid, check3.message, refs);
           break;
         case "cuid2":
-          addPattern2(res, zodPatterns.cuid2, check2.message, refs);
+          addPattern2(res, zodPatterns.cuid2, check3.message, refs);
           break;
         case "startsWith":
-          addPattern2(res, RegExp(`^${escapeLiteralCheckValue(check2.value, refs)}`), check2.message, refs);
+          addPattern2(res, RegExp(`^${escapeLiteralCheckValue(check3.value, refs)}`), check3.message, refs);
           break;
         case "endsWith":
-          addPattern2(res, RegExp(`${escapeLiteralCheckValue(check2.value, refs)}$`), check2.message, refs);
+          addPattern2(res, RegExp(`${escapeLiteralCheckValue(check3.value, refs)}$`), check3.message, refs);
           break;
         case "datetime":
-          addFormat(res, "date-time", check2.message, refs);
+          addFormat(res, "date-time", check3.message, refs);
           break;
         case "date":
-          addFormat(res, "date", check2.message, refs);
+          addFormat(res, "date", check3.message, refs);
           break;
         case "time":
-          addFormat(res, "time", check2.message, refs);
+          addFormat(res, "time", check3.message, refs);
           break;
         case "duration":
-          addFormat(res, "duration", check2.message, refs);
+          addFormat(res, "duration", check3.message, refs);
           break;
         case "length":
-          setResponseValueAndErrors(res, "minLength", typeof res.minLength === "number" ? Math.max(res.minLength, check2.value) : check2.value, check2.message, refs);
-          setResponseValueAndErrors(res, "maxLength", typeof res.maxLength === "number" ? Math.min(res.maxLength, check2.value) : check2.value, check2.message, refs);
+          setResponseValueAndErrors(res, "minLength", typeof res.minLength === "number" ? Math.max(res.minLength, check3.value) : check3.value, check3.message, refs);
+          setResponseValueAndErrors(res, "maxLength", typeof res.maxLength === "number" ? Math.min(res.maxLength, check3.value) : check3.value, check3.message, refs);
           break;
         case "includes": {
-          addPattern2(res, RegExp(escapeLiteralCheckValue(check2.value, refs)), check2.message, refs);
+          addPattern2(res, RegExp(escapeLiteralCheckValue(check3.value, refs)), check3.message, refs);
           break;
         }
         case "ip": {
-          if (check2.version !== "v6") {
-            addFormat(res, "ipv4", check2.message, refs);
+          if (check3.version !== "v6") {
+            addFormat(res, "ipv4", check3.message, refs);
           }
-          if (check2.version !== "v4") {
-            addFormat(res, "ipv6", check2.message, refs);
+          if (check3.version !== "v4") {
+            addFormat(res, "ipv6", check3.message, refs);
           }
           break;
         }
         case "base64url":
-          addPattern2(res, zodPatterns.base64url, check2.message, refs);
+          addPattern2(res, zodPatterns.base64url, check3.message, refs);
           break;
         case "jwt":
-          addPattern2(res, zodPatterns.jwt, check2.message, refs);
+          addPattern2(res, zodPatterns.jwt, check3.message, refs);
           break;
         case "cidr": {
-          if (check2.version !== "v6") {
-            addPattern2(res, zodPatterns.ipv4Cidr, check2.message, refs);
+          if (check3.version !== "v6") {
+            addPattern2(res, zodPatterns.ipv4Cidr, check3.message, refs);
           }
-          if (check2.version !== "v4") {
-            addPattern2(res, zodPatterns.ipv6Cidr, check2.message, refs);
+          if (check3.version !== "v4") {
+            addPattern2(res, zodPatterns.ipv6Cidr, check3.message, refs);
           }
           break;
         }
         case "emoji":
-          addPattern2(res, zodPatterns.emoji(), check2.message, refs);
+          addPattern2(res, zodPatterns.emoji(), check3.message, refs);
           break;
         case "ulid": {
-          addPattern2(res, zodPatterns.ulid, check2.message, refs);
+          addPattern2(res, zodPatterns.ulid, check3.message, refs);
           break;
         }
         case "base64": {
           switch (refs.base64Strategy) {
             case "format:binary": {
-              addFormat(res, "binary", check2.message, refs);
+              addFormat(res, "binary", check3.message, refs);
               break;
             }
             case "contentEncoding:base64": {
-              setResponseValueAndErrors(res, "contentEncoding", "base64", check2.message, refs);
+              setResponseValueAndErrors(res, "contentEncoding", "base64", check3.message, refs);
               break;
             }
             case "pattern:zod": {
-              addPattern2(res, zodPatterns.base64, check2.message, refs);
+              addPattern2(res, zodPatterns.base64, check3.message, refs);
               break;
             }
           }
           break;
         }
         case "nanoid": {
-          addPattern2(res, zodPatterns.nanoid, check2.message, refs);
+          addPattern2(res, zodPatterns.nanoid, check3.message, refs);
         }
         case "toLowerCase":
         case "toUpperCase":
@@ -41961,7 +42387,7 @@ function parseStringDef(def, refs) {
           break;
         default:
           /* @__PURE__ */ ((_) => {
-          })(check2);
+          })(check3);
       }
     }
   }
@@ -42331,42 +42757,42 @@ function parseNumberDef(def, refs) {
   };
   if (!def.checks)
     return res;
-  for (const check2 of def.checks) {
-    switch (check2.kind) {
+  for (const check3 of def.checks) {
+    switch (check3.kind) {
       case "int":
         res.type = "integer";
-        addErrorMessage(res, "type", check2.message, refs);
+        addErrorMessage(res, "type", check3.message, refs);
         break;
       case "min":
         if (refs.target === "jsonSchema7") {
-          if (check2.inclusive) {
-            setResponseValueAndErrors(res, "minimum", check2.value, check2.message, refs);
+          if (check3.inclusive) {
+            setResponseValueAndErrors(res, "minimum", check3.value, check3.message, refs);
           } else {
-            setResponseValueAndErrors(res, "exclusiveMinimum", check2.value, check2.message, refs);
+            setResponseValueAndErrors(res, "exclusiveMinimum", check3.value, check3.message, refs);
           }
         } else {
-          if (!check2.inclusive) {
+          if (!check3.inclusive) {
             res.exclusiveMinimum = true;
           }
-          setResponseValueAndErrors(res, "minimum", check2.value, check2.message, refs);
+          setResponseValueAndErrors(res, "minimum", check3.value, check3.message, refs);
         }
         break;
       case "max":
         if (refs.target === "jsonSchema7") {
-          if (check2.inclusive) {
-            setResponseValueAndErrors(res, "maximum", check2.value, check2.message, refs);
+          if (check3.inclusive) {
+            setResponseValueAndErrors(res, "maximum", check3.value, check3.message, refs);
           } else {
-            setResponseValueAndErrors(res, "exclusiveMaximum", check2.value, check2.message, refs);
+            setResponseValueAndErrors(res, "exclusiveMaximum", check3.value, check3.message, refs);
           }
         } else {
-          if (!check2.inclusive) {
+          if (!check3.inclusive) {
             res.exclusiveMaximum = true;
           }
-          setResponseValueAndErrors(res, "maximum", check2.value, check2.message, refs);
+          setResponseValueAndErrors(res, "maximum", check3.value, check3.message, refs);
         }
         break;
       case "multipleOf":
-        setResponseValueAndErrors(res, "multipleOf", check2.value, check2.message, refs);
+        setResponseValueAndErrors(res, "multipleOf", check3.value, check3.message, refs);
         break;
     }
   }
@@ -42829,6 +43255,9 @@ var Protocol = class {
       this.setRequestHandler(GetTaskPayloadRequestSchema, async (request, extra) => {
         const handleTaskResult = async () => {
           const taskId = request.params.taskId;
+          if (!await this._taskStore.getTask(taskId, extra.sessionId)) {
+            throw new McpError(ErrorCode.InvalidParams, `Task not found: ${taskId}`);
+          }
           if (this._taskMessageQueue) {
             let queuedMessage;
             while (queuedMessage = await this._taskMessageQueue.dequeue(taskId, extra.sessionId)) {
@@ -42859,12 +43288,12 @@ var Protocol = class {
             throw new McpError(ErrorCode.InvalidParams, `Task not found: ${taskId}`);
           }
           if (!isTerminal(task.status)) {
-            await this._waitForTaskUpdate(taskId, extra.signal);
+            await this._waitForTaskUpdate(taskId, extra.signal, extra.sessionId);
             return await handleTaskResult();
           }
           if (isTerminal(task.status)) {
             const result2 = await this._taskStore.getTaskResult(taskId, extra.sessionId);
-            this._clearTaskQueue(taskId);
+            this._clearTaskQueue(taskId, extra.sessionId);
             return {
               ...result2,
               _meta: {
@@ -42901,7 +43330,7 @@ var Protocol = class {
             throw new McpError(ErrorCode.InvalidParams, `Cannot cancel task in terminal status: ${task.status}`);
           }
           await this._taskStore.updateTaskStatus(request.params.taskId, "cancelled", "Client cancelled task execution.", extra.sessionId);
-          this._clearTaskQueue(request.params.taskId);
+          this._clearTaskQueue(request.params.taskId, extra.sessionId);
           const cancelledTask = await this._taskStore.getTask(request.params.taskId, extra.sessionId);
           if (!cancelledTask) {
             throw new McpError(ErrorCode.InvalidParams, `Task not found after cancellation: ${request.params.taskId}`);
@@ -43029,6 +43458,19 @@ var Protocol = class {
     const handler = this._requestHandlers.get(request.method) ?? this.fallbackRequestHandler;
     const capturedTransport = this._transport;
     const relatedTaskId = request.params?._meta?.[RELATED_TASK_META_KEY]?.taskId;
+    const sessionId = capturedTransport?.sessionId;
+    const store2 = this._taskStore;
+    let relatedTaskFound = true;
+    let relatedTaskLookup;
+    if (relatedTaskId && store2 && this._taskMessageQueue && sessionId !== void 0) {
+      relatedTaskFound = false;
+      relatedTaskLookup = (async () => {
+        if (!await store2.getTask(relatedTaskId, sessionId)) {
+          throw new McpError(ErrorCode.InvalidParams, `Task not found: ${relatedTaskId}`);
+        }
+        relatedTaskFound = true;
+      })();
+    }
     if (handler === void 0) {
       const errorResponse = {
         jsonrpc: "2.0",
@@ -43038,7 +43480,10 @@ var Protocol = class {
           message: "Method not found"
         }
       };
-      if (relatedTaskId && this._taskMessageQueue) {
+      if (relatedTaskId && relatedTaskLookup) {
+        const queuedError = { type: "error", message: errorResponse, timestamp: Date.now() };
+        relatedTaskLookup.then(() => this._enqueueTaskMessage(relatedTaskId, queuedError, sessionId), () => capturedTransport?.send(errorResponse)).catch((error62) => this._onerror(new Error(`Failed to send an error response: ${error62}`)));
+      } else if (relatedTaskId && this._taskMessageQueue) {
         this._enqueueTaskMessage(relatedTaskId, {
           type: "error",
           message: errorResponse,
@@ -43089,7 +43534,10 @@ var Protocol = class {
       closeSSEStream: extra?.closeSSEStream,
       closeStandaloneSSEStream: extra?.closeStandaloneSSEStream
     };
-    Promise.resolve().then(() => {
+    (relatedTaskLookup ?? Promise.resolve()).then(() => {
+      if (relatedTaskLookup && abortController.signal.aborted) {
+        throw new McpError(ErrorCode.ConnectionClosed, "Request was cancelled");
+      }
       if (taskCreationParams) {
         this.assertTaskHandlerCapability(request.method);
       }
@@ -43124,7 +43572,7 @@ var Protocol = class {
           ...error62["data"] !== void 0 && { data: error62["data"] }
         }
       };
-      if (relatedTaskId && this._taskMessageQueue) {
+      if (relatedTaskId && this._taskMessageQueue && relatedTaskFound) {
         await this._enqueueTaskMessage(relatedTaskId, {
           type: "error",
           message: errorResponse,
@@ -43604,7 +44052,7 @@ var Protocol = class {
       throw new Error("Cannot enqueue task message: taskStore and taskMessageQueue are not configured");
     }
     const maxQueueSize = this._options?.maxTaskQueueSize;
-    await this._taskMessageQueue.enqueue(taskId, message, sessionId, maxQueueSize);
+    await this._taskMessageQueue.enqueue(taskId, message, sessionId ?? this._transport?.sessionId, maxQueueSize);
   }
   /**
    * Clears the message queue for a task and rejects any pending request resolvers.
@@ -43633,12 +44081,13 @@ var Protocol = class {
    * Uses polling to check for updates at the task's configured poll interval.
    * @param taskId The task ID to wait for
    * @param signal Abort signal to cancel the wait
+   * @param sessionId Session of the request that waits, passed to the task store
    * @returns Promise that resolves when an update occurs or rejects if aborted
    */
-  async _waitForTaskUpdate(taskId, signal) {
+  async _waitForTaskUpdate(taskId, signal, sessionId) {
     let interval = this._options?.defaultTaskPollInterval ?? 1e3;
     try {
-      const task = await this._taskStore?.getTask(taskId);
+      const task = await this._taskStore?.getTask(taskId, sessionId);
       if (task?.pollInterval) {
         interval = task.pollInterval;
       }
@@ -44517,6 +44966,42 @@ var ExperimentalMcpServerTasks = class {
 };
 
 // services/state-mcp/node_modules/@modelcontextprotocol/sdk/dist/esm/server/mcp.js
+function toolInputElementCount(value, max) {
+  let count = 0;
+  const stack = [value];
+  while (stack.length > 0) {
+    const node2 = stack.pop();
+    if (node2 === null || typeof node2 !== "object")
+      continue;
+    if (Array.isArray(node2)) {
+      for (const child of node2) {
+        if (++count > max)
+          return count;
+        if (child !== null && typeof child === "object")
+          stack.push(child);
+      }
+    } else {
+      for (const key in node2) {
+        if (!Object.prototype.hasOwnProperty.call(node2, key))
+          continue;
+        if (++count > max)
+          return count;
+        const child = node2[key];
+        if (child !== null && typeof child === "object")
+          stack.push(child);
+      }
+    }
+  }
+  return count;
+}
+function resolveMaxToolInputElements(value) {
+  if (value === void 0 || value === Infinity)
+    return void 0;
+  if (typeof value !== "number" || Number.isNaN(value) || value < 1) {
+    throw new RangeError(`maxToolInputElements must be a number of at least 1, or Infinity, got ${String(value)}`);
+  }
+  return value;
+}
 var McpServer = class {
   constructor(serverInfo, options) {
     this._registeredResources = {};
@@ -44528,6 +45013,16 @@ var McpServer = class {
     this._resourceHandlersInitialized = false;
     this._promptHandlersInitialized = false;
     this.server = new Server(serverInfo, options);
+    this._maxToolInputElements = resolveMaxToolInputElements(options?.maxToolInputElements);
+    if (options?.capabilities?.tools) {
+      this.setToolRequestHandlers();
+    }
+    if (options?.capabilities?.resources) {
+      this.setResourceRequestHandlers();
+    }
+    if (options?.capabilities?.prompts) {
+      this.setPromptRequestHandlers();
+    }
   }
   /**
    * Access experimental features.
@@ -44658,12 +45153,15 @@ var McpServer = class {
    * Validates tool input arguments against the tool's input schema.
    */
   async validateToolInput(tool, args, toolName) {
+    if (this._maxToolInputElements !== void 0 && toolInputElementCount(args, this._maxToolInputElements) > this._maxToolInputElements) {
+      throw new McpError(ErrorCode.InvalidParams, `Invalid arguments for tool ${toolName}: arguments contain more than the maximum of ${this._maxToolInputElements} elements`);
+    }
     if (!tool.inputSchema) {
       return void 0;
     }
     const inputObj = normalizeObjectSchema(tool.inputSchema);
     const schemaToParse = inputObj ?? tool.inputSchema;
-    const parseResult = await safeParseAsync3(schemaToParse, args);
+    const parseResult = await safeParseAsync3(schemaToParse, args ?? {});
     if (!parseResult.success) {
       const error62 = "error" in parseResult ? parseResult.error : "Unknown error";
       const errorMessage = getParseErrorMessage(error62);
@@ -44901,7 +45399,7 @@ var McpServer = class {
       }
       if (prompt.argsSchema) {
         const argsObj = normalizeObjectSchema(prompt.argsSchema);
-        const parseResult = await safeParseAsync3(argsObj, request.params.arguments);
+        const parseResult = await safeParseAsync3(argsObj, request.params.arguments ?? {});
         if (!parseResult.success) {
           const error62 = "error" in parseResult ? parseResult.error : "Unknown error";
           const errorMessage = getParseErrorMessage(error62);
@@ -45328,6 +45826,7 @@ function within(root, ...parts) {
 }
 
 // services/state-mcp/src/store.mjs
+var dbName = (org) => "ps_org_" + String(org).toLowerCase().replace(/[^a-z0-9_]/g, "_");
 function day2(v3) {
   if (v3 instanceof Date && !isNaN(v3)) return v3.toISOString().slice(0, 10);
   if (typeof v3 === "string" && /^\d{4}-\d{2}-\d{2}/.test(v3)) return v3.slice(0, 10);
@@ -45459,646 +45958,10 @@ async function dueBetween(store2, ref, start, end) {
   };
 }
 
-// services/state-mcp/src/views.mjs
-var DONE2 = /* @__PURE__ */ new Set(["complete", "completed", "delivered", "accepted", "done", "closed"]);
-var CANCELLED = /* @__PURE__ */ new Set(["cancelled", "canceled", "dropped"]);
-var COLUMNS = [
-  { id: "planned", label: "Planned", statuses: ["planned", "proposed", "not_started", ""] },
-  { id: "in_progress", label: "In progress", statuses: ["in_progress", "in-progress", "active", "started"] },
-  { id: "at_risk", label: "At risk", statuses: ["at_risk", "at-risk", "blocked"] },
-  { id: "delivered", label: "Delivered", statuses: ["delivered"] },
-  { id: "complete", label: "Complete", statuses: ["complete", "completed", "accepted", "done", "closed"] }
-];
-var AT_RISK = /* @__PURE__ */ new Set(["at_risk", "at-risk", "blocked"]);
-var LEVEL = { low: 1, medium: 2, med: 2, moderate: 2, high: 3, critical: 3, realized: 3, certain: 3 };
-var todayUTC = () => (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
-var addDays = (d, n) => {
-  const t = /* @__PURE__ */ new Date(d + "T00:00:00Z");
-  t.setUTCDate(t.getUTCDate() + n);
-  return t.toISOString().slice(0, 10);
-};
-function weekOf(d) {
-  const t = /* @__PURE__ */ new Date(d + "T00:00:00Z");
-  const dow = (t.getUTCDay() + 6) % 7;
-  const mon = addDays(d, -dow);
-  return [mon, addDays(mon, 6)];
-}
-var lc = (s) => String(s ?? "").trim().toLowerCase();
-var clip = (s, n) => {
-  const t = String(s ?? "").replace(/\s+/g, " ").trim();
-  return t.length > n ? t.slice(0, n - 1) + "\u2026" : t;
-};
-function milestone(e, today) {
-  const d = e.data || {}, status = lc(d.status);
-  const end = day2(d.planned_end), done = DONE2.has(status), cancelled = CANCELLED.has(status);
-  return {
-    id: d.id ?? null,
-    title: d.title ?? null,
-    status: d.status ?? null,
-    path: e.path,
-    planned_start: day2(d.planned_start),
-    planned_end: end,
-    actual_start: day2(d.actual_start),
-    actual_end: day2(d.actual_end),
-    owner: typeof d.owner === "string" ? d.owner : null,
-    percent_complete: typeof d.percent_complete === "number" ? d.percent_complete : null,
-    phase: typeof d.phase === "string" ? d.phase : null,
-    done,
-    cancelled,
-    overdue: !done && !cancelled && !!end && end < today
-  };
-}
-async function context(store2, ref) {
-  const { project: project2, db } = store2.resolve(ref);
-  return { project: project2, db, as_of: await store2.lastRun(db, project2) };
-}
-async function viewBoard(store2, ref, today = todayUTC()) {
-  const { project: project2, db, as_of } = await context(store2, ref);
-  const ms = (await store2.byKind(db, project2, "milestone")).map((e) => {
-    const m = milestone(e, today);
-    const dl = (Array.isArray(e.data?.deliverables) ? e.data.deliverables : []).filter((d) => d && typeof d === "object").map((d) => ({ id: d.id != null ? String(d.id) : null, title: clip(d.title ?? d.name ?? "", 120) || null, status: d.status ?? null }));
-    return { ...m, deliverables: dl, deliverables_done: dl.filter((d) => DONE2.has(lc(d.status))).length };
-  });
-  const order = (a, b) => b.overdue - a.overdue || (a.overdue ? String(a.planned_end).localeCompare(String(b.planned_end)) : String(a.planned_end || "9").localeCompare(String(b.planned_end || "9"))) || String(a.id).localeCompare(String(b.id), void 0, { numeric: true });
-  ms.sort(order);
-  const columns = COLUMNS.map((c) => ({ id: c.id, label: c.label, cards: ms.filter((m) => c.statuses.includes(lc(m.status))) }));
-  const placed = new Set(columns.flatMap((c) => c.cards));
-  const cancelled = ms.filter((m) => m.cancelled);
-  const other = ms.filter((m) => !placed.has(m) && !m.cancelled);
-  if (other.length) {
-    columns[0].cards.push(...other);
-    columns[0].cards.sort(order);
-  }
-  for (const c of columns) {
-    const p = c.cards.map((m) => m.done ? 100 : m.percent_complete).filter((n) => typeof n === "number");
-    c.avg_percent = p.length ? Math.round(p.reduce((x, y) => x + y, 0) / p.length) : null;
-  }
-  const owners = [...new Set(ms.filter((m) => !m.cancelled && m.owner).map((m) => m.owner))].sort();
-  return { project: ref, as_of, today, columns, cancelled, total: ms.length, owners };
-}
-async function viewDashboard(store2, ref, today = todayUTC()) {
-  const { project: project2, db, as_of } = await context(store2, ref);
-  const m = (await store2.entity(db, project2, "manifest.yaml"))?.data || {};
-  const s = (await store2.entity(db, project2, "state.json"))?.data || {};
-  const ms = (await store2.byKind(db, project2, "milestone")).map((e) => milestone(e, today));
-  const active = ms.filter((x) => !x.cancelled);
-  const done = active.filter((x) => x.done);
-  const inProgress = active.filter((x) => ["in_progress", "in-progress", "active", "started"].includes(lc(x.status)));
-  const overdue = active.filter((x) => x.overdue).sort((a, b) => a.planned_end < b.planned_end ? 1 : -1);
-  const upcoming = active.filter((x) => !x.done && x.planned_end && x.planned_end >= today).sort((a, b) => a.planned_end < b.planned_end ? -1 : 1);
-  const riskFiles = await store2.byKind(db, project2, "risk");
-  const riskPaths = new Map(riskFiles.map((e) => [e.data, e.path]));
-  const risks = riskFiles.map((e) => e.data || {}).filter((r) => lc(r.status) !== "closed");
-  const riskLevel = (r) => {
-    const l = LEVEL[lc(r.likelihood || r.probability)] || 0, i3 = LEVEL[lc(r.impact || r.severity)] || 0;
-    const p = l * i3;
-    return p >= 6 ? "high" : p >= 3 ? "medium" : p > 0 ? "low" : "unrated";
-  };
-  const riskCounts = { high: 0, medium: 0, low: 0, unrated: 0 };
-  for (const r of risks) riskCounts[riskLevel(r)]++;
-  const decisionFiles = await store2.byKind(db, project2, "decision");
-  const decisionPaths = new Map(decisionFiles.map((e) => [e.data, e.path]));
-  const decisions = decisionFiles.map((e) => e.data || {});
-  const openDecisions = decisions.filter((d) => ["open", "proposed"].includes(lc(d.status)));
-  const objectives = (await store2.byKind(db, project2, "objective")).map((e) => e.data || {});
-  const objByStatus = {};
-  for (const o of objectives) {
-    const k = lc(o.status) || "unset";
-    objByStatus[k] = (objByStatus[k] || 0) + 1;
-  }
-  const gantt = active.filter((x) => x.planned_start || x.planned_end).sort((a, b) => String(a.planned_start || a.planned_end).localeCompare(String(b.planned_start || b.planned_end)));
-  const dates = gantt.flatMap((x) => [x.planned_start, x.planned_end, x.actual_end]).filter(Boolean).sort();
-  const atRisk = active.filter((x) => !x.done && AT_RISK.has(lc(x.status)));
-  const open2 = active.length - done.length;
-  const reasons = [];
-  if (overdue.length) reasons.push(`${overdue.length} of ${open2} open milestone${open2 === 1 ? " is" : "s are"} past ${open2 === 1 ? "its" : "their"} end date`);
-  if (atRisk.length) reasons.push(`${atRisk.length} milestone${atRisk.length === 1 ? " is" : "s are"} marked at risk`);
-  if (riskCounts.high) reasons.push(`${riskCounts.high} open risk${riskCounts.high === 1 ? " is" : "s are"} rated high`);
-  if (!reasons.length && riskCounts.medium) reasons.push(`${riskCounts.medium} open risk${riskCounts.medium === 1 ? " is" : "s are"} rated medium`);
-  const level = !active.length ? "unknown" : open2 && overdue.length / open2 >= 0.25 ? "off_track" : overdue.length || atRisk.length || riskCounts.high ? "at_risk" : riskCounts.medium ? "watch" : "on_track";
-  const scored = risks.map((r, i3) => {
-    const l = LEVEL[lc(r.likelihood || r.probability)] || 0, im = LEVEL[lc(r.impact || r.severity)] || 0;
-    return { r, i: i3, score: typeof r.score === "number" ? r.score : l * im || null, level: riskLevel(r) };
-  });
-  scored.sort((a, b) => (b.score ?? -1) - (a.score ?? -1) || a.i - b.i);
-  const recentDecisions = decisions.map((d) => ({ id: d.id ?? null, title: d.title ?? null, status: d.status || "decided", date: day2(d.date ?? d.decided), summary: clip(d.decision ?? d.summary ?? d.question ?? "", 200) || null, path: decisionPaths.get(d) ?? null })).sort((a, b) => String(b.date || "").localeCompare(String(a.date || ""))).slice(0, 4);
-  const activity = [];
-  for await (const sg of db.collection("log_events").find({ project: project2, stream: "logs/activity.ndjson" }, { projection: { raw: 1, _id: 0 } }).sort({ seq: -1 }).limit(8)) {
-    let e;
-    try {
-      e = JSON.parse(sg.raw);
-    } catch {
-      continue;
-    }
-    activity.push({ ts: e.ts || e.timestamp || null, actor: e.actor ?? e.skill ?? null, event: e.event ?? e.action ?? null, summary: clip(e.summary ?? e.detail ?? e.note ?? e.title ?? "", 160) || null });
-  }
-  return {
-    project: ref,
-    as_of,
-    today,
-    name: m.project?.long_name ?? m.project?.name ?? null,
-    description: clip(m.project?.one_liner ?? m.project?.description ?? m.project?.summary ?? "", 2e3) || null,
-    // whole; the page folds a long one
-    current_phase: s.current_phase ?? null,
-    phase_preset: s.phase_preset ?? null,
-    lifecycle: s.lifecycle ?? null,
-    health: s.health ?? null,
-    milestones: {
-      total: active.length,
-      done: done.length,
-      in_progress: inProgress.length,
-      overdue: overdue.length,
-      at_risk: atRisk.length,
-      percent_done: active.length ? Math.round(100 * done.length / active.length) : 0,
-      overdue_top: overdue.slice(0, 6),
-      next_due: upcoming.slice(0, 6)
-    },
-    health: { level, reasons },
-    risks: { open: risks.length, by_level: riskCounts, top: scored.slice(0, 5).map(({ r, score, level: lv }) => ({ id: r.id ?? null, title: r.title ?? null, owner: typeof r.owner === "string" ? r.owner : null, score, level: lv, path: riskPaths.get(r) ?? null })) },
-    decisions: { open: openDecisions.length, total: decisions.length, recent: recentDecisions },
-    activity,
-    objectives: { total: objectives.length, by_status: objByStatus },
-    gantt: { start: dates[0] ?? null, end: dates.at(-1) ?? null, rows: gantt.map(({ id, title, status, planned_start, planned_end, actual_end, done: done2, overdue: overdue2, path: path39, owner, percent_complete }) => ({ id, title, status, planned_start, planned_end, actual_end, done: done2, overdue: overdue2, path: path39, owner, percent_complete, at_risk: !done2 && AT_RISK.has(lc(status)) })) }
-  };
-}
-async function viewRisks(store2, ref, today = todayUTC()) {
-  const { project: project2, db, as_of } = await context(store2, ref);
-  const risks = (await store2.byKind(db, project2, "risk")).map((e) => {
-    const r = e.data || {};
-    const likelihood = LEVEL[lc(r.likelihood || r.probability)] || null, impact = LEVEL[lc(r.impact || r.severity)] || null;
-    const reviewed = day2(r.last_reviewed);
-    return {
-      id: r.id ?? null,
-      title: r.title ?? null,
-      status: r.status ?? null,
-      path: e.path,
-      owner: typeof r.owner === "string" ? r.owner : null,
-      likelihood,
-      impact,
-      likelihood_label: r.likelihood || r.probability || null,
-      impact_label: typeof (r.impact || r.severity) === "string" && String(r.impact || r.severity).length < 20 ? r.impact || r.severity : null,
-      score: typeof r.score === "number" ? r.score : likelihood && impact ? likelihood * impact : null,
-      mitigation: clip(r.mitigation, 220) || null,
-      last_reviewed: reviewed,
-      review_age_days: reviewed ? Math.round((Date.parse(today) - Date.parse(reviewed)) / 864e5) : null
-    };
-  }).filter((r) => lc(r.status) !== "closed");
-  risks.sort((a, b) => (b.score ?? -1) - (a.score ?? -1) || String(a.id).localeCompare(String(b.id), void 0, { numeric: true }));
-  const grid = [3, 2, 1].map((l) => [1, 2, 3].map((i3) => ({ likelihood: l, impact: i3, ids: risks.filter((r) => r.likelihood === l && r.impact === i3).map((r) => r.id) })));
-  const decisions = (await store2.byKind(db, project2, "decision")).map((e) => {
-    const d = e.data || {};
-    return { id: d.id ?? null, title: d.title ?? null, status: d.status || "decided", date: day2(d.date ?? d.decided), needed_by: day2(d.needed_by), owner: typeof d.owner === "string" ? d.owner : null, question: clip(d.question, 220) || null, path: e.path };
-  });
-  const open2 = decisions.filter((d) => ["open", "proposed"].includes(lc(d.status))).sort((a, b) => String(a.needed_by || "9").localeCompare(String(b.needed_by || "9")));
-  const recent = decisions.filter((d) => !["open", "proposed"].includes(lc(d.status))).sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 15);
-  return { project: ref, as_of, today, risks, heatmap: { rows: grid, scale: ["low", "medium", "high"] }, unrated: risks.filter((r) => !r.likelihood || !r.impact).map((r) => r.id), decisions: { open: open2, recent, total: decisions.length } };
-}
-function attainment(k) {
-  const b = Number(k.baseline), t = Number(k.target), c = Number(k.current);
-  if (![b, t, c].every(Number.isFinite) || b === t) return null;
-  const a = lc(k.direction) === "down" ? (b - c) / (b - t) : (c - b) / (t - b);
-  return Math.max(0, Math.min(1, a));
-}
-async function viewGoals(store2, ref, today = todayUTC()) {
-  const { project: project2, db, as_of } = await context(store2, ref);
-  const kpis = (await store2.byKind(db, project2, "kpi")).map((e) => {
-    const k = e.data || {};
-    const history = (Array.isArray(k.history) ? k.history : []).map((h) => ({ date: day2(h?.date), value: Number(h?.value), note: h?.note ? clip(h.note, 80) : null })).filter((h) => h.date && Number.isFinite(h.value)).sort((a, b) => a.date.localeCompare(b.date));
-    const last = history.at(-1), prev = history.at(-2);
-    return {
-      id: k.id ?? null,
-      metric: k.metric ?? null,
-      unit: k.unit ?? null,
-      direction: k.direction ?? "up",
-      baseline: k.baseline ?? null,
-      target: k.target ?? null,
-      current: k.current ?? last?.value ?? null,
-      as_of: day2(k.as_of),
-      cadence: k.cadence ?? null,
-      delivers_to: k.delivers_to ?? null,
-      path: e.path,
-      attainment: attainment({ ...k, current: k.current ?? last?.value }),
-      trend: last && prev ? Math.sign(last.value - prev.value) : 0,
-      history
-    };
-  });
-  const kpiById = new Map(kpis.map((k) => [k.id, k]));
-  const msRows = (await store2.byKind(db, project2, "milestone")).map((e) => milestone(e, today));
-  const msById = new Map(msRows.map((m) => [m.id, m]));
-  const used = /* @__PURE__ */ new Set();
-  const objectives = (await store2.byKind(db, project2, "objective")).map((e) => {
-    const o = e.data || {};
-    const ids = /* @__PURE__ */ new Set([...Array.isArray(o.key_results) ? o.key_results : [], ...kpis.filter((k) => k.delivers_to === o.id).map((k) => k.id)]);
-    const linked = [...ids].map((id) => kpiById.get(id)).filter(Boolean);
-    linked.forEach((k) => used.add(k.id));
-    const mids = Array.isArray(o.milestones) ? o.milestones : [];
-    return {
-      id: o.id ?? null,
-      title: o.title ?? null,
-      status: o.status ?? null,
-      horizon: o.horizon ?? null,
-      category: o.category ?? null,
-      confidence: typeof o.confidence === "number" ? o.confidence : null,
-      target_date: day2(o.target_date),
-      owner: typeof o.owner === "string" ? o.owner : null,
-      narrative: clip(o.narrative, 320) || null,
-      path: e.path,
-      kpis: linked,
-      milestones: mids.map((id) => {
-        const m = msById.get(id);
-        return { id, title: m?.title ?? null, status: m?.status ?? null, done: !!m?.done, overdue: !!m?.overdue };
-      })
-    };
-  }).sort((a, b) => String(a.id).localeCompare(String(b.id), void 0, { numeric: true }));
-  return { project: ref, as_of, today, objectives, unlinked_kpis: kpis.filter((k) => !used.has(k.id)) };
-}
-var CADENCE_TEXT = (c) => {
-  if (!c || typeof c !== "object") return null;
-  const k = c.kind;
-  if (k === "daily") return c.day === "weekday" ? "Every weekday" : "Daily";
-  if (k === "weekly") return `Weekly, ${c.day}${c.hour != null ? ` ${String(c.hour).padStart(2, "0")}:${String(c.minute ?? 0).padStart(2, "0")}` : ""}`;
-  if (k === "bi-weekly") return `Every two weeks (${String(c.day || "").replace(/-/g, " ")})`;
-  if (k === "monthly") {
-    const d = c.day ?? c.day_of_month ?? c.dom ?? c.alignment ?? 1;
-    return /^\d+$/.test(String(d)) ? `Monthly, day ${d}` : `Monthly, ${String(d).replace(/-/g, " ")}`;
-  }
-  if (k === "quarterly") return c.months ? `Quarterly (${c.day?.replace(/-/g, " ") || "set day"})` : "Quarterly, first month of the quarter";
-  if (k === "deadline") return `Annual deadline, ${c.offset_months ?? 0} months after ${String(c.anchor || "").split(".").pop().replace(/_/g, " ")}`;
-  if (k === "sprint-aligned") return "End of each sprint";
-  if (k === "event-driven" || k === "ad-hoc" || k === "on-publish") return `On event: ${c.trigger || c.on_event || k}`;
-  return k || null;
-};
-function anchorDate(manifest, path39) {
-  let v3 = manifest;
-  for (const p of String(path39 || "").split(".")) v3 = v3?.[p];
-  return day2(v3) || (typeof v3 === "string" && /^\d{2}-\d{2}$/.test(v3) ? v3 : null);
-}
-function nextDeadline(c, manifest, today) {
-  const a = anchorDate(manifest, c.anchor);
-  if (!a) return null;
-  const [mm, dd] = a.length === 5 ? a.split("-") : a.slice(5).split("-");
-  for (let y = Number(today.slice(0, 4)) - 2; y <= Number(today.slice(0, 4)) + 3; y++) {
-    const t = new Date(Date.UTC(y, Number(mm) - 1 + Number(c.offset_months || 0), Number(dd)));
-    const iso2 = t.toISOString().slice(0, 10);
-    if (iso2 >= today) return iso2;
-  }
-  return null;
-}
-async function viewMatrix(store2, ref, today = todayUTC()) {
-  const { project: project2, db, as_of } = await context(store2, ref);
-  const manifest = (await store2.entity(db, project2, "manifest.yaml"))?.data || {};
-  const matrix = (await store2.entity(db, project2, "reporting-matrix.yaml"))?.data || {};
-  const horizon = addDays(today, 400);
-  const entries = (matrix.entries || []).map((e) => {
-    let next = null, why = null;
-    if (e.cadence?.kind === "deadline") {
-      next = nextDeadline(e.cadence, manifest, today);
-      if (!next) why = "anchor date not set in the manifest";
-    } else {
-      const ds = matrixDates(e.cadence, today, horizon);
-      if (ds === null) why = "depends on events or sprints, not the calendar";
-      else next = ds[0] ?? null;
-    }
-    const prep = next && e.cadence?.lead_time_days ? addDays(next, -e.cadence.lead_time_days) : null;
-    return {
-      id: e.id ?? null,
-      report: e.report ?? e.id,
-      audience: e.stakeholder_group ?? null,
-      format: e.format ?? null,
-      surface: e.surface ?? null,
-      generator: e.generator ?? null,
-      enabled: e.enabled !== false,
-      cadence: CADENCE_TEXT(e.cadence),
-      cadence_kind: e.cadence?.kind ?? null,
-      next_due: next,
-      prepare_from: prep,
-      not_computed_reason: why,
-      description: clip(e.description, 200) || null
-    };
-  });
-  entries.sort((a, b) => Number(b.enabled) - Number(a.enabled) || String(a.next_due || "9999").localeCompare(String(b.next_due || "9999")));
-  const audiences = [...new Set(entries.map((e) => e.audience).filter(Boolean))].sort();
-  const surfaces = [...new Set(entries.map((e) => e.surface).filter(Boolean))].sort();
-  return { project: ref, as_of, today, entries, audiences, surfaces, enabled: entries.filter((e) => e.enabled).length, total: entries.length };
-}
-async function viewToday(store2, ref, today = todayUTC()) {
-  const { project: project2, db, as_of } = await context(store2, ref);
-  const [start, end] = weekOf(today);
-  const due = await dueBetween(store2, ref, start, end);
-  const decisions = (await store2.byKind(db, project2, "decision")).map((e) => e.data || {}).filter((d) => ["open", "proposed"].includes(lc(d.status))).map((d) => ({ id: d.id, title: d.title, status: d.status, needed_by: day2(d.needed_by), owner: typeof d.owner === "string" ? d.owner : null }));
-  const segs = await db.collection("log_events").find({ project: project2, stream: "logs/activity.ndjson" }).sort({ seq: -1 }).limit(60).toArray();
-  const activity = [];
-  for (const sgm of segs) {
-    if (!sgm.raw) continue;
-    let e;
-    try {
-      e = JSON.parse(sgm.raw);
-    } catch {
-      continue;
-    }
-    activity.push({ ts: e.ts || e.timestamp || null, actor: e.actor ?? null, event: e.event ?? e.action ?? null, id: e.id ?? e.entity_id ?? null, summary: clip(e.summary ?? e.detail ?? e.note ?? "", 160) || null });
-    if (activity.length >= 15) break;
-  }
-  const outbox = { queue: 0, approved: 0, sent: 0, dismissed: 0, waiting: [], files: [] };
-  for (const o of await db.collection("entities").find({ project: project2, path: { $regex: "^outbox/(queue|approved|sent|dismissed)/[^/]+\\.md$" } }, { projection: { raw: 0 } }).toArray()) {
-    const m = o.path.match(/^outbox\/(queue|approved|sent|dismissed)\/([^/]+)\.md$/);
-    if (!m) continue;
-    outbox[m[1]]++;
-    if (m[1] === "queue") {
-      outbox.waiting.push({ title: o.data?.title || m[2].replace(/[-_]/g, " "), path: o.path });
-      outbox.files.push(o.path);
-    }
-  }
-  outbox.waiting = outbox.waiting.slice(0, 6);
-  const inbox = await db.collection("entities").countDocuments({ project: project2, path: { $regex: "^documents/inbox/[^/]+\\.md$" } });
-  return { project: ref, as_of, today, week: { start, end }, due: due.items, overdue: due.overdue, not_computed: due.not_computed.length, decisions_open: decisions, activity, outbox, inbox_documents: inbox };
-}
-var FAMILY = (ev) => String(ev || "").split(".")[0] || "other";
-async function viewActivity(store2, ref, { days: days3 = 60, family = null, limit = 300 } = {}, today = todayUTC()) {
-  const { project: project2, db, as_of } = await context(store2, ref);
-  const from = addDays(today, -days3);
-  const LATE = 200;
-  const stream = { project: project2, stream: "logs/activity.ndjson" };
-  const total_lines = await db.collection("log_events").countDocuments(stream);
-  const cursor = db.collection("log_events").find(stream, { projection: { raw: 1, _id: 0 }, batchSize: 250 }).sort({ seq: -1 });
-  const events = [], byDay = {}, families = {}, actors = {};
-  let older = 0;
-  for await (const sg of cursor) {
-    if (!sg.raw) continue;
-    let e;
-    try {
-      e = JSON.parse(sg.raw);
-    } catch {
-      continue;
-    }
-    const ts = e.ts || e.timestamp || "";
-    if (ts.slice(0, 10) < from) {
-      if (++older >= LATE) break;
-      continue;
-    }
-    older = 0;
-    const fam = FAMILY(e.event ?? e.action);
-    families[fam] = (families[fam] || 0) + 1;
-    const who = String(e.actor || e.skill || "unknown");
-    actors[who] = (actors[who] || 0) + 1;
-    byDay[ts.slice(0, 10)] = (byDay[ts.slice(0, 10)] || 0) + 1;
-    if (family && fam !== family) continue;
-    if (events.length < limit) events.push({ ts, actor: e.actor ?? e.skill ?? null, event: e.event ?? e.action ?? null, family: fam, id: e.id ?? e.entity_id ?? null, summary: clip(e.summary ?? e.detail ?? e.note ?? "", 240) || null });
-  }
-  const daysList = [];
-  for (let d = from; d <= today; d = addDays(d, 1)) daysList.push({ date: d, n: byDay[d] || 0 });
-  return {
-    project: ref,
-    as_of,
-    today,
-    window_days: days3,
-    family,
-    total_lines,
-    events,
-    by_day: daysList,
-    families: Object.entries(families).sort((a, b) => b[1] - a[1]).map(([id, n]) => ({ id, n })),
-    actors: Object.entries(actors).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([id, n]) => ({ id, n }))
-  };
-}
-async function viewSubstrate(store2, ref) {
-  const { project: project2, db, as_of } = await context(store2, ref);
-  const rows = await db.collection("entities").find({ project: project2 }, { projection: { path: 1, kind: 1, bytes: 1, mtime: 1, parse_error: 1 } }).toArray();
-  const blobs = await db.collection("blobs.files").find({ "metadata.project": project2 }, { projection: { "metadata.path": 1, length: 1 } }).toArray();
-  const files = rows.map((r) => ({ path: r.path, kind: r.kind, bytes: r.bytes ?? null, mtime: r.mtime ? new Date(r.mtime).toISOString() : null, parse_error: !!r.parse_error, binary: false })).concat(blobs.map((b) => ({ path: b.metadata.path, kind: "binary", bytes: b.length, mtime: null, parse_error: false, binary: true }))).sort((a, b) => a.path.localeCompare(b.path));
-  const dirs = {};
-  for (const f of files) {
-    const top = f.path.includes("/") ? f.path.split("/")[0] : "(root)";
-    const d = dirs[top] ||= { dir: top, files: 0, bytes: 0 };
-    d.files++;
-    d.bytes += f.bytes || 0;
-  }
-  return { project: ref, as_of, total: files.length, dirs: Object.values(dirs).sort((a, b) => b.files - a.files), files };
-}
-async function viewFeedback(store2, ref) {
-  const { project: project2, db, as_of } = await context(store2, ref);
-  const items = (await store2.byKind(db, project2, "feedback")).map((e) => {
-    const f = e.data || {};
-    return {
-      id: f.id ?? null,
-      title: f.title ?? null,
-      type: f.type ?? null,
-      component: f.component ?? null,
-      severity: f.severity ?? null,
-      status: f.status ?? null,
-      reported_by: f.reported_by ?? null,
-      reported_via: f.reported_via ?? null,
-      github_url: f.github_url ?? null,
-      github_issue: f.github_issue ?? null,
-      resolution: clip(f.resolution, 200) || null,
-      duplicate_of: f.duplicate_of ?? null,
-      created: day2(f.created),
-      path: e.path,
-      description: clip(f.description, 280) || null
-    };
-  }).sort((a, b) => String(b.id).localeCompare(String(a.id), void 0, { numeric: true }));
-  const tally = (k) => Object.entries(items.reduce((m, i3) => (m[i3[k] || "unset"] = (m[i3[k] || "unset"] || 0) + 1, m), {})).sort((a, b) => b[1] - a[1]).map(([id, n]) => ({ id, n }));
-  return { project: ref, as_of, total: items.length, by_status: tally("status"), by_severity: tally("severity"), by_component: tally("component"), by_type: tally("type"), items };
-}
-
-// services/state-mcp/src/harvest.mjs
-var LIMITS = { items: 100, body_bytes: 256 * 1024, request_bytes: 1024 * 1024 };
-var FRESH_HOURS = 26;
-var STALE_HOURS = 74;
-function laneFreshness(lane, now = /* @__PURE__ */ new Date()) {
-  const age = (iso2) => (now.getTime() - Date.parse(iso2)) / 36e5;
-  if (!lane?.last_deposit_at) return { state: lane?.opened_at && age(lane.opened_at) <= FRESH_HOURS ? "waiting" : "never", hours: null };
-  const hours = Math.round(age(lane.last_deposit_at) * 10) / 10;
-  return { state: hours <= FRESH_HOURS ? "fresh" : hours <= STALE_HOURS ? "aging" : "stale", hours };
-}
-var PERSON_SURFACES = [["gmail", "Gmail", "gmail"], ["gcal", "Google Calendar", "google_calendar"], ["gdocs", "Google Docs", "gdocs"], ["slack", "Slack", "slack"], ["github", "GitHub", "github"], ["jira", "Jira", "jira"], ["outlook", "Outlook", "outlook"], ["outlook-calendar", "Outlook Calendar", "outlook_calendar"]];
-var COMPUTER_ONLY = [["scsiwyg", "scsiwyg blog", "blog"], ["confluence", "Confluence", "confluence"], ["linear", "Linear", "linear"]];
-var OLD_NAME = { calendar: "gcal", google_calendar: "gcal", blog: "scsiwyg" };
-var RANK = { fresh: 0, aging: 1, waiting: 2, stale: 3, never: 4 };
-var ATTENTION = /* @__PURE__ */ new Set(["pending", "stale", "never"]);
-function personSideInputs(snap, { manifest = {}, lanes = [], now = /* @__PURE__ */ new Date() } = {}) {
-  const s = manifest.surfaces || {};
-  const on = (key) => {
-    const v3 = s[key];
-    return !!v3 && v3.enabled !== false;
-  };
-  const old = /* @__PURE__ */ new Map();
-  for (const i3 of snap.inputs || []) if (i3.kind === "harvest") old.set(OLD_NAME[i3.name] || i3.name, i3);
-  const rows = [];
-  for (const [id, name, key] of PERSON_SURFACES) {
-    const feeders = lanes.filter((l) => (l.surfaces || []).includes(id)).map((l) => {
-      const last2 = l.surface_last?.[id] || null;
-      const fr = laneFreshness({ opened_at: l.opened_at, last_deposit_at: last2 }, now);
-      return { person: l.email, last_deposit_at: last2, freshness: fr.state, hours_since: fr.hours };
-    }).sort((a, b) => RANK[a.freshness] - RANK[b.freshness]);
-    if (!feeders.length && !on(key) && !old.has(id)) continue;
-    const best = feeders[0], last = feeders.map((f) => f.last_deposit_at).filter(Boolean).sort().at(-1) || null;
-    const who = feeders.map((f) => f.person.split("@")[0]).join(", ");
-    rows.push({
-      id: `harvest:${id}`,
-      kind: "harvest",
-      name,
-      managed: "person",
-      location: feeders.length ? `harvested by ${who}` : "nobody harvests this yet",
-      status: { freshness: best ? best.freshness : "unfed", ...last ? { last_changed: last } : {}, stale: best?.freshness === "stale", update_pending: false, detail: feeders.length ? last ? "from their own accounts" : "waiting for the first delivery" : "set up your harvest to feed it" },
-      harvested_by: feeders,
-      checkCost: "none",
-      canCheck: false,
-      canIngest: false,
-      canDeep: false,
-      canRemove: false
-    });
-  }
-  for (const [id, name, key] of COMPUTER_ONLY) {
-    const was = old.get(id);
-    if (!on(key) && !on(id) && !was) continue;
-    const at = was?.status?.last_checked || null;
-    rows.push({
-      id: `harvest:${id}`,
-      kind: "harvest",
-      name,
-      managed: "computer",
-      location: "harvested only on a computer",
-      status: { freshness: "not-in-cloud", stale: false, update_pending: false, ...at ? { last_changed: at } : {}, detail: at ? `last harvested on a computer ${String(at).slice(0, 10)}` : "no person-side harvest for it yet" },
-      harvested_by: [],
-      checkCost: "none",
-      canCheck: false,
-      canIngest: false,
-      canDeep: false,
-      canRemove: false
-    });
-  }
-  const inputs = [...(snap.inputs || []).filter((i3) => i3.kind !== "harvest"), ...rows];
-  return {
-    ...snap,
-    inputs,
-    counts: { ...snap.counts || {}, harvest: rows.length },
-    pending: inputs.filter((i3) => i3.status?.freshness === "pending").length,
-    attention: inputs.filter((i3) => ATTENTION.has(i3.status?.freshness)).length
-  };
-}
-
-// services/state-mcp/src/briefing.mjs
-var CRUCIAL = 60;
-var WORK = /* @__PURE__ */ new Set(["milestone", "risk", "decision", "report", "phase"]);
-var QUESTION = { accountable: "Accountable", "this-week": "This week", evidence: "Evidence", decisions: "Decisions", stop: "Stop doing" };
-var VIEW_OF = { "/risks": "risks", "/decisions": "decisions", "/inputs": "inputs", "/reporting-matrix": "matrix", "/milestones": "milestones" };
-var msId = (href) => (String(href || "").match(/^\/milestone\/(.+)$/) || [])[1] || null;
-var shortId = (id) => (String(id || "").match(/^([A-Z]+-?\d+)/) || [])[1] || id;
-var openOf = (item) => {
-  const id = msId(item.href);
-  if (id) return { path: `milestones/${id}.yaml`, id };
-  const view = VIEW_OF[item.href];
-  return view ? { view } : null;
-};
-var keyOf = (item) => msId(item.href) || item.id;
-var pctOf = (item) => Number(String(item.meta || "").replace("%", "")) || 0;
-var lateOf = (item) => {
-  const m = (item.reasons || item.score?.reasons || []).join(" ").match(/overdue (\d+)d/);
-  return m ? Number(m[1]) : 0;
-};
-var plural2 = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-function composeBriefing(snap, today, { inbox = null, drafts = 0 } = {}) {
-  const all = snap.sections.flatMap((s) => s.items);
-  const byKey = /* @__PURE__ */ new Map();
-  for (const it of all.filter((i3) => WORK.has(i3.type))) {
-    const k = keyOf(it), had = byKey.get(k);
-    if (!had) byKey.set(k, { ...it, reasons: [...it.score.reasons], score: it.score.score });
-    else {
-      if (it.score.score > had.score) Object.assign(had, { ...it, reasons: had.reasons, score: it.score.score });
-      for (const r of it.score.reasons) if (!had.reasons.includes(r)) had.reasons.push(r);
-    }
-  }
-  const ranked = [...byKey.values()].sort((a, b) => b.score - a.score || lateOf(b) - lateOf(a));
-  const crucial = ranked.filter((i3) => i3.score >= CRUCIAL);
-  const late2 = crucial.filter((i3) => lateOf(i3) > 0);
-  const unowned = crucial.filter((i3) => !i3.owner);
-  const person = snap.as !== "all" ? snap.people.find((p) => p.id === snap.as) : null;
-  const allMine = person && crucial.length && crucial.every((i3) => i3.owner === snap.as);
-  let title, advice;
-  if (!crucial.length) {
-    title = "Nothing crucial today";
-    advice = ranked.length ? `A good day to get ahead: ${plural2(ranked.length, "item is", "items are")} on the horizon.` : "A good day to get ahead.";
-  } else if (late2.length / crucial.length >= 0.5) {
-    const most = late2.length === crucial.length ? "all of it is late" : "most of it is late";
-    const half = late2.length * 2 === crucial.length;
-    title = allMine ? `Everything crucial is ${person.name.split(" ")[0]}'s, and ${half ? "half of it is late" : most}` : late2.length === crucial.length ? "Everything that matters is late" : half ? "Half of what matters is late" : "Most of what matters is late";
-    advice = "Triage before you build.";
-  } else if (unowned.length / crucial.length >= 0.3) {
-    title = "What matters has no owner";
-    advice = "Give each one an owner first.";
-  } else {
-    title = `${plural2(crucial.length, "thing needs", "things need")} attention this week`;
-    advice = "Start at the top.";
-  }
-  const lateWords = !crucial.length ? "" : late2.length === crucial.length ? crucial.length === 1 ? ", and it is late" : `, all ${late2.length} late` : late2.length ? `, ${late2.length} of them late` : "";
-  const ownerWords = unowned.length ? ` ${plural2(unowned.length, "has", "have")} no owner.` : "";
-  const sub = `${plural2(crucial.length, "crucial item", "crucial items")}${lateWords}.${ownerWords} ${plural2(snap.counts.overdue, "milestone is", "milestones are")} overdue across the project. ${advice}`;
-  const lead = crucial[0] || ranked[0] || null;
-  const wins = crucial.filter((i3) => msId(i3.href) && lateOf(i3) > 0 && pctOf(i3) > 0).sort((a, b) => pctOf(b) - pctOf(a));
-  const win = wins[0] && wins[0] !== lead ? wins[0] : wins[1] || null;
-  const card = (i3) => i3 && { key: keyOf(i3), short: shortId(msId(i3.href) || ""), title: i3.title, context: i3.context, owner: i3.owner || null, score: i3.score, reasons: i3.reasons.slice(0, 4), late: lateOf(i3), pct: msId(i3.href) ? pctOf(i3) : null, type: i3.type, open: openOf(i3) };
-  const stopItems = snap.sections.find((s) => s.question === "stop")?.items || [];
-  const stops = stopItems.slice(0, 8).map((i3) => ({ key: keyOf(i3), short: shortId(msId(i3.href) || ""), title: String(i3.title).replace(/^Descope or cut:\s*/, ""), late: Number((String(i3.context).match(/overdue (\d+)d/) || [])[1]) || 0, pct: Number((String(i3.context).match(/at (\d+)%/) || [])[1]) || 0, open: openOf(i3) }));
-  const top = crucial.slice(0, 6);
-  const both = top.filter((i3) => stops.some((s) => s.key === keyOf(i3)));
-  const breakdown = snap.sections.map((s) => ({ question: s.question, label: QUESTION[s.question] || s.title, n: s.items.length })).filter((b) => b.n);
-  const evidenceWaiting = (snap.sections.find((s) => s.question === "evidence")?.items || []).reduce((n, i3) => n + (Number((i3.score.reasons.join(" ").match(/(\d+) waiting/) || [])[1]) || 0), 0);
-  const decisionsOwed = snap.sections.find((s) => s.question === "decisions")?.items.length || 0;
-  const next = [];
-  if (snap.counts.overdue) next.push({ label: `Triage the ${snap.counts.overdue} overdue`, open: { view: "milestones" }, primary: true });
-  const names = (xs) => {
-    const a = xs.map((i3) => shortId(msId(i3.href)) || i3.title);
-    return a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`;
-  };
-  if (both.length) next.push({ label: `Commit or cut ${names(both.slice(0, 3))}`, open: { view: "milestones" } });
-  if (win) next.push({ label: `Fastest win: ${shortId(msId(win.href)) || win.title}`, title: win.title, open: openOf(win) });
-  const waiting = inbox ?? evidenceWaiting;
-  if (waiting) next.push({ label: `Settle ${plural2(waiting, "inbox item", "inbox items")}`, open: { view: "inputs" } });
-  if (decisionsOwed) next.push({ label: plural2(decisionsOwed, "decision owed", "decisions owed"), open: { view: "decisions" } });
-  const questions = [];
-  const label = (i3) => {
-    const s = shortId(msId(i3.href) || "");
-    return s ? `${s} (${i3.title})` : `\u201C${i3.title}\u201D`;
-  };
-  if (lead) questions.push(lateOf(lead) && pctOf(lead) < 25 ? { q: `${label(lead)} is ${lateOf(lead)} days late at ${pctOf(lead)}%. Is it still worth finishing, and what would cutting it cost?`, about: keyOf(lead) } : lateOf(lead) ? { q: `What is ${label(lead)} waiting on, and what is a realistic finish date?`, about: keyOf(lead) } : { q: `What has to happen this week for ${label(lead)} to stay on track?`, about: keyOf(lead) });
-  if (both.length) questions.push({ q: `${names(both.slice(0, 3))} ${both.length === 1 ? "is both crucial and a candidate to stop. Do we commit to it, or cut it?" : "are both crucial and candidates to stop. Which should we commit to, and which cut?"}`, about: "tension" });
-  else if (unowned.length) questions.push({ q: `Who should own ${unowned.slice(0, 2).map(label).join(" and ")}?`, about: "owners" });
-  if (snap.counts.overdue > 3) questions.push({ q: `Of the ${snap.counts.overdue} overdue milestones, which could we drop without hurting what this project has to deliver?`, about: "overdue" });
-  if (decisionsOwed) questions.push({ q: decisionsOwed === 1 ? "What do we need to settle the decision that is owed, and who makes it?" : `Which of the ${decisionsOwed} owed decisions is holding up the most work?`, about: "decisions" });
-  if (drafts) questions.push({ q: `Summarise the ${plural2(drafts, "draft", "drafts")} waiting for review: what does each say, and is any wrong?`, about: "drafts" });
-  if (!questions.length) questions.push({ q: "What changed in this project in the last seven days?", about: "week" });
-  return {
-    as: snap.as,
-    as_name: person ? person.name : "Everyone",
-    people: snap.people,
-    today,
-    verdict: { title, sub },
-    counts: { crucial: crucial.length, overdue: snap.counts.overdue, unowned: unowned.length },
-    start: lead ? card(lead) : null,
-    win: card(win),
-    crucial: top.map(card),
-    more_crucial: Math.max(0, crucial.length - top.length),
-    stops,
-    tension: both.length ? { items: both.map((i3) => ({ short: shortId(msId(i3.href) || ""), title: i3.title })) } : null,
-    breakdown,
-    next: next.slice(0, 4),
-    questions: questions.slice(0, 4)
-  };
-}
-function pressureOf(overdue, today) {
-  const DAY4 = 864e5;
-  return overdue.filter((i3) => i3.kind !== "report" && i3.date && i3.id).map((i3) => ({ id: shortId(i3.id), title: i3.title, days: Math.round((Date.parse(today) - Date.parse(i3.date)) / DAY4), path: i3.path || null })).filter((p) => p.days > 0).sort((a, b) => b.days - a.days).slice(0, 7);
-}
-
-// services/state-mcp/src/kanban.mjs
-import fs25 from "node:fs";
-import path29 from "node:path";
-
 // services/state-mcp/vendor/kanban-lib.mjs
 var kanban_lib_exports = {};
 __export(kanban_lib_exports, {
   addReading: () => addReading,
-  aggregate: () => aggregate,
   appendActivity: () => appendActivity,
   backlinksFor: () => backlinksFor,
   buildIndex: () => buildIndex,
@@ -46130,13 +45993,11 @@ __export(kanban_lib_exports, {
   readGoals: () => readGoals,
   readHealth: () => readHealth,
   readInputs: () => readInputs,
-  readLedger: () => readLedger,
   readLessonIntel: () => readLessonIntel,
   readMatrixEntries: () => readMatrixEntries,
   readMilestoneIntel: () => readMilestoneIntel,
   readPage: () => readPage,
   readPages: () => readPages,
-  readRatings: () => readRatings,
   readRegistry: () => readRegistry,
   readRiskIntel: () => readRiskIntel,
   readTasks: () => readTasks,
@@ -46153,8 +46014,8 @@ __export(kanban_lib_exports, {
   writePage: () => writePage
 });
 import { createRequire as __cr } from "module";
-import fs16 from "fs";
-import path17 from "path";
+import fs15 from "fs";
+import path16 from "path";
 import os2 from "os";
 import fs4 from "fs";
 import path6 from "path";
@@ -46180,20 +46041,20 @@ import fs10 from "fs";
 import path11 from "path";
 import fs11 from "fs";
 import path12 from "path";
-import fs12 from "fs";
-import path13 from "path";
 import fs19 from "fs";
 import path21 from "path";
 import fs18 from "fs";
 import path20 from "path";
+import fs12 from "fs";
+import path13 from "path";
 import fs13 from "fs";
 import path14 from "path";
 import fs14 from "fs";
 import path15 from "path";
-import fs15 from "fs";
-import path16 from "path";
 import fs17 from "fs";
 import path19 from "path";
+import fs16 from "fs";
+import path17 from "path";
 import path18 from "path";
 import fs20 from "fs";
 import path222 from "path";
@@ -46220,7 +46081,7 @@ var __esm = (fn, res, err) => function __init() {
 };
 function readAppConfig() {
   try {
-    return JSON.parse(fs16.readFileSync(APP_CONFIG, "utf-8"));
+    return JSON.parse(fs15.readFileSync(APP_CONFIG, "utf-8"));
   } catch {
     return {};
   }
@@ -46239,8 +46100,8 @@ var DEFAULT_WORKSPACE;
 var init_registry = __esm({
   "project-state/kanban/src/lib/registry.ts"() {
     "use strict";
-    APP_CONFIG = path17.join(os2.homedir(), ".project-state", "config.json");
-    DEFAULT_WORKSPACE = path17.join(os2.homedir(), "Documents", "project-state");
+    APP_CONFIG = path16.join(os2.homedir(), ".project-state", "config.json");
+    DEFAULT_WORKSPACE = path16.join(os2.homedir(), "Documents", "project-state");
   }
 });
 var substrateStorage = new AsyncLocalStorage();
@@ -49407,6 +49268,16 @@ function daysUntil2(v3) {
   return s ? (Date.parse(s + "T00:00:00Z") - Date.now()) / DAY2 : NaN;
 }
 var splitList = (v3) => Array.isArray(v3) ? v3.map(String) : typeof v3 === "string" ? v3.split(/[\n,]+/).map((s) => s.trim()).filter(Boolean) : [];
+var optionList = (v3) => Array.isArray(v3) ? v3.map((o) => {
+  if (o && typeof o === "object" && !Array.isArray(o)) {
+    const r = o;
+    const text = (k) => typeof r[k] === "string" || typeof r[k] === "number" ? String(r[k]).trim() : "";
+    const title = text("title") || text("label") || text("name") || text("option");
+    const note = text("note") || text("description") || text("detail");
+    return title && note ? `${title}: ${note}` : title || note || text("id");
+  }
+  return o === null || o === void 0 ? "" : String(o).trim();
+}).filter(Boolean) : splitList(v3);
 function readFrontmatterDir(stateDir, dir) {
   const d = path62.join(stateDir, dir);
   if (!fs5.existsSync(d)) return [];
@@ -49534,10 +49405,10 @@ function readDecisionIntel(stateDir) {
           flag: !d.question
         },
         ...String(d.context || "").trim() ? [{ label: "Context", detail: String(d.context).trim() }] : [],
-        ...splitList(d.options).length ? [
+        ...optionList(d.options).length ? [
           {
             label: "Options on the table",
-            detail: splitList(d.options).map((o, i22) => `${i22 + 1}. ${o}`).join("\n")
+            detail: optionList(d.options).map((o, i22) => `${i22 + 1}. ${o}`).join("\n")
           }
         ] : [],
         {
@@ -49565,7 +49436,7 @@ function readDecisionIntel(stateDir) {
           overdue && `It was needed by ${isoDate2(d.needed_by)}, ${days2(daysUntil2(d.needed_by))} ago${blocks.length ? `, and is holding up ${quoteList(blocks)}` : ""}.`,
           !overdue && dueSoon && `It is needed by ${isoDate2(d.needed_by)}, in ${days2(daysUntil2(d.needed_by))}.`,
           !overdue && !dueSoon && blocks.length > 0 && `It is holding up ${quoteList(blocks)}.`,
-          splitList(d.options).length > 1 ? `Choose between the ${splitList(d.options).length} options on file and record why.` : splitList(d.options).length === 1 ? `One option is on file (${quoteList(splitList(d.options), 1)}): record it as decided, or write down the alternative.` : "No options are written down yet: list them, then decide.",
+          optionList(d.options).length > 1 ? `Choose between the ${optionList(d.options).length} options on file and record why.` : optionList(d.options).length === 1 ? `One option is on file (${quoteList(optionList(d.options), 1)}): record it as decided, or write down the alternative.` : "No options are written down yet: list them, then decide.",
           !d.owner && "Name who decides.",
           !d.needed_by && "Set a needed-by date."
         ]),
@@ -49660,16 +49531,21 @@ function readMilestoneIntel(stateDir) {
     const delBlocked = dels.filter((d) => String(d.status) === "blocked").length;
     const hasProgress = !!String(m.technical_progress || "").trim();
     const owner = String(m.owner || m.owner_person || m.owner_org || "");
-    let exp = 0;
+    const score = [];
     if (!done) {
-      if (overdue) exp += 42 + Math.min(30, Math.abs(dEnd) / 2);
-      else if (dueSoon) exp += 24;
-      exp += (100 - pct) * 0.2;
-      if (atRisk) exp += 22;
-      if (delBlocked) exp += 14;
-      if (stalled) exp += 12;
+      if (overdue)
+        score.push({ label: `Overdue ${days2(dEnd)}`, points: 42 + Math.min(30, Math.abs(dEnd) / 2) });
+      else if (dueSoon)
+        score.push({ label: dEnd <= 0 ? "Due today" : `Due in ${days2(dEnd)}`, points: 24 });
+      if (pct < 100) score.push({ label: `${100 - pct}% not done`, points: (100 - pct) * 0.2 });
+      if (atRisk) score.push({ label: "Status at risk", points: 22 });
+      if (delBlocked)
+        score.push({ label: `${delBlocked} deliverable${delBlocked === 1 ? "" : "s"} blocked`, points: 14 });
+      if (stalled) score.push({ label: `No update in ${days2(updAge)}`, points: 12 });
     }
+    const exp = score.reduce((t, x) => t + x.points, 0);
     const exposure = clampExp2(exp);
+    for (const x of score) x.points = Math.round(x.points);
     const severity = done ? "clear" : exposure >= 70 ? "critical" : exposure >= 45 ? "at-risk" : exposure >= 20 ? "watch" : "clear";
     const sched = overdue ? `overdue ${Math.round(Math.abs(dEnd))}d` : Number.isFinite(dEnd) ? dEnd <= 0 ? "due today" : `${Math.round(dEnd)}d to due` : "no end date";
     const delList = dels.map(
@@ -49750,6 +49626,24 @@ ${delList}` : "none defined",
       how,
       actions,
       href: `/milestone/${m.id}`,
+      facts: {
+        id: String(m.id),
+        status,
+        phase: m.phase ? String(m.phase) : null,
+        owner: owner || null,
+        percent: pct,
+        planned_start: isoDate2(m.planned_start) || null,
+        planned_end: isoDate2(m.planned_end) || null,
+        days_to_due: Number.isFinite(dEnd) ? Math.round(dEnd) : null,
+        deliverables: { total: dels.length, done: delDone, blocked: delBlocked },
+        last_modified: isoDate2(m.last_modified) || null,
+        update_age_days: Number.isFinite(updAge) ? Math.round(updAge) : null,
+        has_narrative: hasProgress,
+        jira_key: m.jira_key ? String(m.jira_key) : null,
+        done,
+        capped: exp > 100
+      },
+      score,
       prompt: done ? void 0 : `What is \u201C${m.title || m.id}\u201D actually waiting on, what\u2019s the realistic finish date, and what\u2019s the smallest scope that still delivers value?`
     });
   }
@@ -49944,185 +49838,10 @@ async function editArtifact(id, content) {
     appendLog("outbox.edited", id, `artifact rewritten (${content.length} chars)`);
   });
 }
-var num = (v3) => typeof v3 === "number" && Number.isFinite(v3) ? v3 : 0;
-function parseRunUsage(filePath) {
-  const empty = {
-    input: 0,
-    output: 0,
-    cache_read: 0,
-    cache_creation: 0,
-    total: 0,
-    isError: false,
-    hasResult: false
-  };
-  let raw;
-  try {
-    raw = fs7.readFileSync(filePath, "utf-8");
-  } catch {
-    return empty;
-  }
-  let cost, duration_ms, num_turns;
-  let isError = false, hasResult = false;
-  let rIn = 0, rOut = 0, rCR = 0, rCC = 0;
-  let aIn = 0, aOut = 0, aCR = 0, aCC = 0;
-  for (const line of raw.split("\n")) {
-    if (!line.trim()) continue;
-    let o;
-    try {
-      o = JSON.parse(line);
-    } catch {
-      continue;
-    }
-    if (o.type === "assistant" && o.message && typeof o.message === "object") {
-      const u = o.message.usage;
-      if (u) {
-        aIn += num(u.input_tokens);
-        aOut += num(u.output_tokens);
-        aCR += num(u.cache_read_input_tokens);
-        aCC += num(u.cache_creation_input_tokens);
-      }
-    } else if (o.type === "result") {
-      hasResult = true;
-      if (typeof o.total_cost_usd === "number") cost = o.total_cost_usd;
-      if (typeof o.duration_ms === "number") duration_ms = o.duration_ms;
-      if (typeof o.num_turns === "number") num_turns = o.num_turns;
-      if (o.is_error) isError = true;
-      const u = o.usage;
-      if (u) {
-        rIn = num(u.input_tokens);
-        rOut = num(u.output_tokens);
-        rCR = num(u.cache_read_input_tokens);
-        rCC = num(u.cache_creation_input_tokens);
-      }
-    }
-  }
-  const useResult = rIn + rOut + rCR + rCC > 0;
-  const input2 = useResult ? rIn : aIn, output2 = useResult ? rOut : aOut;
-  const cache_read = useResult ? rCR : aCR, cache_creation = useResult ? rCC : aCC;
-  return {
-    cost_usd: cost,
-    input: input2,
-    output: output2,
-    cache_read,
-    cache_creation,
-    total: input2 + output2 + cache_read + cache_creation,
-    duration_ms,
-    num_turns,
-    isError,
-    hasResult
-  };
-}
-function ledgerPath(stateDir) {
-  return path8.join(stateDir, "logs", "costs.ndjson");
-}
-function ratingsPath(stateDir) {
-  return path8.join(stateDir, "logs", "cost-ratings.json");
-}
-function recordCost(stateDir, e) {
-  try {
-    fs7.mkdirSync(path8.join(stateDir, "logs"), { recursive: true });
-    fs7.appendFileSync(ledgerPath(stateDir), JSON.stringify(e) + "\n");
-  } catch {
-  }
-}
-function entryFromUsage(args) {
-  const u = args.usage;
-  return {
-    id: args.id,
-    ts: args.ts || (/* @__PURE__ */ new Date()).toISOString(),
-    source: args.source,
-    generator: args.generator,
-    label: args.label.slice(0, 120),
-    model: args.model,
-    status: args.status,
-    cost_usd: u.cost_usd,
-    input: u.input,
-    output: u.output,
-    cache_read: u.cache_read,
-    cache_creation: u.cache_creation,
-    total_tokens: u.total,
-    duration_ms: u.duration_ms,
-    num_turns: u.num_turns
-  };
-}
-function readLedger(stateDir, limit = 500) {
-  let raw;
-  try {
-    raw = fs7.readFileSync(ledgerPath(stateDir), "utf-8");
-  } catch {
-    return [];
-  }
-  const out = [];
-  for (const line of raw.split("\n")) {
-    if (!line.trim()) continue;
-    try {
-      out.push(JSON.parse(line));
-    } catch {
-    }
-  }
-  out.sort((a, b) => b.ts.localeCompare(a.ts));
-  return out.slice(0, limit);
-}
-var DAILY_USD_CAP = Number(process.env.PS_DAILY_AI_USD_CAP || "25");
-function readRatings(stateDir) {
-  try {
-    return JSON.parse(fs7.readFileSync(ratingsPath(stateDir), "utf-8"));
-  } catch {
-    return {};
-  }
-}
-function aggregate(entries, ratings) {
-  const totals = {
-    runs: 0,
-    cost_usd: 0,
-    tokens: 0,
-    success: 0,
-    failed: 0,
-    successRate: 0,
-    rated_up: 0,
-    rated_down: 0
-  };
-  const skill = /* @__PURE__ */ new Map();
-  const source = /* @__PURE__ */ new Map();
-  const day4 = /* @__PURE__ */ new Map();
-  for (const e of entries) {
-    totals.runs++;
-    totals.cost_usd += num(e.cost_usd);
-    totals.tokens += num(e.total_tokens);
-    if (e.status === "done") totals.success++;
-    else totals.failed++;
-    if (ratings[e.id] === "up") totals.rated_up++;
-    if (ratings[e.id] === "down") totals.rated_down++;
-    const sk = e.generator || e.source;
-    const s = skill.get(sk) || { runs: 0, cost_usd: 0, tokens: 0, success: 0 };
-    s.runs++;
-    s.cost_usd += num(e.cost_usd);
-    s.tokens += num(e.total_tokens);
-    if (e.status === "done") s.success++;
-    skill.set(sk, s);
-    const so = source.get(e.source) || { runs: 0, cost_usd: 0 };
-    so.runs++;
-    so.cost_usd += num(e.cost_usd);
-    source.set(e.source, so);
-    const d = e.ts.slice(0, 10);
-    const dd = day4.get(d) || { runs: 0, cost_usd: 0, tokens: 0 };
-    dd.runs++;
-    dd.cost_usd += num(e.cost_usd);
-    dd.tokens += num(e.total_tokens);
-    day4.set(d, dd);
-  }
-  totals.successRate = totals.runs ? Math.round(totals.success / totals.runs * 100) : 0;
-  return {
-    totals,
-    bySkill: [...skill.entries()].map(([key, v3]) => ({ key, ...v3 })).sort((a, b) => b.cost_usd - a.cost_usd),
-    bySource: [...source.entries()].map(([s, v3]) => ({ source: s, ...v3 })).sort((a, b) => b.cost_usd - a.cost_usd),
-    byDay: [...day4.entries()].map(([d, v3]) => ({ day: d, ...v3 })).sort((a, b) => a.day.localeCompare(b.day)).slice(-30)
-  };
-}
 var v = (x) => x == null || x === "~" || x === "" ? void 0 : String(x);
 var safeId = (id) => id.replace(/[^a-z0-9._-]/gi, "");
 function readManifest(stateDir) {
-  const p = path9.join(stateDir, "manifest.yaml");
+  const p = path8.join(stateDir, "manifest.yaml");
   return loadYamlFile(p) ?? {};
 }
 function toLinks(d) {
@@ -50167,9 +49886,9 @@ function toPerson(d) {
   };
 }
 function readTeam(stateDir) {
-  const dir = path9.join(stateDir, "people");
+  const dir = path8.join(stateDir, "people");
   const people = [];
-  if (fs8.existsSync(dir)) {
+  if (fs7.existsSync(dir)) {
     for (const { data: d } of loadYamlDir(dir)) {
       if (d?.id) people.push(toPerson(d));
     }
@@ -50193,8 +49912,8 @@ function readTeam(stateDir) {
   };
 }
 function enrichPerson(stateDir, id, op, payload, actor2) {
-  const file2 = path9.join(stateDir, "people", `${safeId(id)}.yaml`);
-  if (!fs8.existsSync(file2)) throw new Error(`No person ${id}`);
+  const file2 = path8.join(stateDir, "people", `${safeId(id)}.yaml`);
+  if (!fs7.existsSync(file2)) throw new Error(`No person ${id}`);
   const d = loadYamlFile(file2) ?? {};
   if (op === "note") {
     const text = String(payload.text || "").trim();
@@ -50210,7 +49929,7 @@ function enrichPerson(stateDir, id, op, payload, actor2) {
   }
   d.last_modified = (/* @__PURE__ */ new Date()).toISOString();
   d.last_modified_by = actor2;
-  fs8.writeFileSync(file2, jsYaml2.dump(d, { lineWidth: 100 }));
+  fs7.writeFileSync(file2, jsYaml2.dump(d, { lineWidth: 100 }));
   return toPerson(d);
 }
 function slugify2(s, opts = {}) {
@@ -50222,18 +49941,18 @@ function titleFromSlug(s, opts = {}) {
   return id.replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 }
 var WIKI_DIR = "wiki";
-var INDEX_DIR = path10.join("wiki", ".index");
-var wikiDirAbs = (stateDir) => path10.join(stateDir, WIKI_DIR);
+var INDEX_DIR = path9.join("wiki", ".index");
+var wikiDirAbs = (stateDir) => path9.join(stateDir, WIKI_DIR);
 var pagePath = (stateDir, slug) => {
-  const dir = path10.resolve(wikiDirAbs(stateDir));
-  const file2 = path10.resolve(dir, `${slug}.md`);
-  if (path10.dirname(file2) !== dir) throw new Error(`Invalid wiki slug: ${String(slug).slice(0, 40)}`);
+  const dir = path9.resolve(wikiDirAbs(stateDir));
+  const file2 = path9.resolve(dir, `${slug}.md`);
+  if (path9.dirname(file2) !== dir) throw new Error(`Invalid wiki slug: ${String(slug).slice(0, 40)}`);
   return file2;
 };
 var v2 = (x) => x == null || x === "~" ? void 0 : String(x);
 var arr = (x) => Array.isArray(x) ? x.map(String) : v2(x) ? String(x).split(/[,\n]+/).map((s) => s.trim()).filter(Boolean) : [];
 function parsePage(file2, name) {
-  const { data: fm, body } = parseFrontmatter(fs9.readFileSync(file2, "utf-8"));
+  const { data: fm, body } = parseFrontmatter(fs8.readFileSync(file2, "utf-8"));
   const id = v2(fm.id) || name.replace(/\.md$/, "");
   const title = v2(fm.title) || titleFromSlug(id);
   const links = Array.isArray(fm.links) ? fm.links.filter((l) => l && l.type && l.target).map((l) => ({ type: String(l.type), target: String(l.target) })) : [];
@@ -50261,21 +49980,21 @@ function parsePage(file2, name) {
     review_status: v2(fm.review_status),
     sources,
     owner: v2(fm.owner),
-    path: path10.join(WIKI_DIR, name),
+    path: path9.join(WIKI_DIR, name),
     body
   };
 }
 function readPages(stateDir) {
   let files;
   try {
-    files = fs9.readdirSync(wikiDirAbs(stateDir)).filter((f) => f.endsWith(".md")).sort();
+    files = fs8.readdirSync(wikiDirAbs(stateDir)).filter((f) => f.endsWith(".md")).sort();
   } catch {
     return [];
   }
   const out = [];
   for (const f of files) {
     try {
-      out.push(parsePage(path10.join(wikiDirAbs(stateDir), f), f));
+      out.push(parsePage(path9.join(wikiDirAbs(stateDir), f), f));
     } catch {
     }
   }
@@ -50316,7 +50035,7 @@ async function writePage(stateDir, slug, input2, actor2) {
   const id = (slug || slugify2(input2.title)).trim();
   if (!id) throw new Error("A title is required");
   const dir = wikiDirAbs(stateDir);
-  fs9.mkdirSync(dir, { recursive: true });
+  fs8.mkdirSync(dir, { recursive: true });
   const file2 = pagePath(stateDir, id);
   const existing = readPage(stateDir, id);
   if (!slug && existing) throw new Error("A page with that title already exists");
@@ -50342,7 +50061,7 @@ async function writePage(stateDir, slug, input2, actor2) {
     owner: input2.owner ?? existing?.owner
   };
   await withLock(file2, actor2, () => {
-    fs9.writeFileSync(file2, `---
+    fs8.writeFileSync(file2, `---
 ${toFrontmatter(page)}
 ---
 
@@ -50357,7 +50076,7 @@ async function deletePage(stateDir, slug, actor2) {
   let ok = false;
   await withLock(file2, actor2, () => {
     try {
-      fs9.rmSync(file2);
+      fs8.rmSync(file2);
       ok = true;
     } catch {
     }
@@ -50367,8 +50086,8 @@ async function deletePage(stateDir, slug, actor2) {
 }
 function appendWikiLog(stateDir, event, detail, actor2 = "project-kanban") {
   try {
-    fs9.appendFileSync(
-      path10.join(stateDir, "logs", "activity.ndjson"),
+    fs8.appendFileSync(
+      path9.join(stateDir, "logs", "activity.ndjson"),
       JSON.stringify({ ts: (/* @__PURE__ */ new Date()).toISOString(), actor: actor2, event, detail }) + "\n"
     );
   } catch {
@@ -50441,12 +50160,12 @@ var COVERAGE_KINDS = /* @__PURE__ */ new Set(["milestone", "risk", "decision"]);
 function readEntities(stateDir) {
   const recs = [];
   for (const spec of ENTITY_SPECS) {
-    for (const { name, data } of loadYamlDir(path11.join(stateDir, spec.dir))) {
-      const stem = name.replace(/\.(ya?ml)$/, "");
-      const id = String(data.id ?? stem);
+    for (const { name, data } of loadYamlDir(path10.join(stateDir, spec.dir))) {
+      const stem2 = name.replace(/\.(ya?ml)$/, "");
+      const id = String(data.id ?? stem2);
       recs.push({
         id,
-        stem,
+        stem: stem2,
         kind: spec.kind,
         href: spec.href(id),
         title: data.title ? String(data.title) : void 0,
@@ -50616,7 +50335,7 @@ function extract(page, resolve) {
     return true;
   });
 }
-var idxAbs = (stateDir) => path11.join(stateDir, INDEX_DIR);
+var idxAbs = (stateDir) => path10.join(stateDir, INDEX_DIR);
 var inMemory = /* @__PURE__ */ new Map();
 function buildIndex(stateDir, { persist = true } = {}) {
   const pages = readPages(stateDir);
@@ -50683,18 +50402,18 @@ function buildIndex(stateDir, { persist = true } = {}) {
   inMemory.set(stateDir, { health, backlinks });
   if (!persist) return health;
   const dir = idxAbs(stateDir);
-  fs10.mkdirSync(dir, { recursive: true });
-  fs10.writeFileSync(
-    path11.join(dir, "edges.ndjson"),
+  fs9.mkdirSync(dir, { recursive: true });
+  fs9.writeFileSync(
+    path10.join(dir, "edges.ndjson"),
     allEdges.map((e) => JSON.stringify(e)).join("\n") + (allEdges.length ? "\n" : "")
   );
-  fs10.writeFileSync(
-    path11.join(dir, "aliases.yaml"),
+  fs9.writeFileSync(
+    path10.join(dir, "aliases.yaml"),
     jsYaml2.dump(Object.fromEntries(pages.flatMap((p) => p.aliases.map((a) => [a, p.id]))))
   );
-  fs10.writeFileSync(path11.join(dir, "backlinks.json"), JSON.stringify(backlinks, null, 2));
-  fs10.writeFileSync(path11.join(dir, "wanted.json"), JSON.stringify(wanted, null, 2));
-  fs10.writeFileSync(path11.join(dir, "health.json"), JSON.stringify(health, null, 2));
+  fs9.writeFileSync(path10.join(dir, "backlinks.json"), JSON.stringify(backlinks, null, 2));
+  fs9.writeFileSync(path10.join(dir, "wanted.json"), JSON.stringify(wanted, null, 2));
+  fs9.writeFileSync(path10.join(dir, "health.json"), JSON.stringify(health, null, 2));
   appendWikiLog(stateDir, "wiki.graph.rebuilt", `${pages.length} pages, ${allEdges.length} edges`);
   if (broken_refs.length)
     for (const b of broken_refs)
@@ -50703,13 +50422,13 @@ function buildIndex(stateDir, { persist = true } = {}) {
 }
 function readJson2(stateDir, file2) {
   try {
-    return JSON.parse(fs10.readFileSync(path11.join(idxAbs(stateDir), file2), "utf-8"));
+    return JSON.parse(fs9.readFileSync(path10.join(idxAbs(stateDir), file2), "utf-8"));
   } catch {
     return null;
   }
 }
 function ensureIndex(stateDir, persist = true) {
-  if (fs10.existsSync(path11.join(idxAbs(stateDir), "backlinks.json"))) return true;
+  if (fs9.existsSync(path10.join(idxAbs(stateDir), "backlinks.json"))) return true;
   buildIndex(stateDir, { persist });
   return persist;
 }
@@ -50726,21 +50445,21 @@ function readHealth(stateDir, { persist = true } = {}) {
 }
 var LOCK_TTL_MS = 3e5;
 function indexPath(stateDir) {
-  return path12.join(stateDir, "documents", "index.yaml");
+  return path11.join(stateDir, "documents", "index.yaml");
 }
 function withLock2(file2, fn) {
   const lock = file2 + ".lock";
   const deadline = Date.now() + 1e4;
   for (; ; ) {
     try {
-      const fd = fs11.openSync(lock, "wx");
-      fs11.writeSync(fd, String(process.pid));
-      fs11.closeSync(fd);
+      const fd = fs10.openSync(lock, "wx");
+      fs10.writeSync(fd, String(process.pid));
+      fs10.closeSync(fd);
       break;
     } catch {
       try {
-        if (Date.now() - fs11.statSync(lock).mtimeMs > LOCK_TTL_MS) {
-          fs11.unlinkSync(lock);
+        if (Date.now() - fs10.statSync(lock).mtimeMs > LOCK_TTL_MS) {
+          fs10.unlinkSync(lock);
           continue;
         }
       } catch {
@@ -50754,14 +50473,14 @@ function withLock2(file2, fn) {
     return fn();
   } finally {
     try {
-      fs11.unlinkSync(lock);
+      fs10.unlinkSync(lock);
     } catch {
     }
   }
 }
 function readRegistry(stateDir) {
   try {
-    const raw = jsYaml2.load(fs11.readFileSync(indexPath(stateDir), "utf-8"));
+    const raw = jsYaml2.load(fs10.readFileSync(indexPath(stateDir), "utf-8"));
     if (!raw) return { docs: [] };
     const docs = Array.isArray(raw.docs) ? raw.docs : Array.isArray(raw.entries) ? raw.entries : Array.isArray(raw.documents) ? raw.documents : [];
     const { entries: _e, documents: _d, ...rest } = raw;
@@ -50772,8 +50491,8 @@ function readRegistry(stateDir) {
 }
 function writeRegistry(stateDir, reg) {
   const file2 = indexPath(stateDir);
-  fs11.mkdirSync(path12.dirname(file2), { recursive: true });
-  fs11.writeFileSync(file2, jsYaml2.dump(reg, { lineWidth: 120, noRefs: true }));
+  fs10.mkdirSync(path11.dirname(file2), { recursive: true });
+  fs10.writeFileSync(file2, jsYaml2.dump(reg, { lineWidth: 120, noRefs: true }));
 }
 function updateDocument(stateDir, slug, patch) {
   return withLock2(indexPath(stateDir), () => {
@@ -50850,14 +50569,14 @@ var TECH_REPORT_CATALOG = [
 ];
 var TECH_REPORT_IDS = TECH_REPORT_CATALOG.map((r) => r.id);
 var CATALOG_BY_ID = new Map(TECH_REPORT_CATALOG.map((r) => [r.id, r]));
-var rootDir = () => path13.join(getStateDir(), "reports", "tech");
-var safeId2 = (s) => path13.basename(s).replace(/[^a-z0-9._-]/gi, "");
+var rootDir = () => path12.join(getStateDir(), "reports", "tech");
+var safeId2 = (s) => path12.basename(s).replace(/[^a-z0-9._-]/gi, "");
 function stampToIso(stamp2) {
   const m = stamp2.match(/^(\d{4}-\d{2}-\d{2})T(\d{2})-(\d{2})-(\d{2})Z?$/);
   return m ? `${m[1]}T${m[2]}:${m[3]}:${m[4]}Z` : stamp2;
 }
 function readManifest2() {
-  return loadYamlFile(path13.join(getStateDir(), "manifest.yaml")) ?? {};
+  return loadYamlFile(path12.join(getStateDir(), "manifest.yaml")) ?? {};
 }
 function projectName() {
   const m = readManifest2();
@@ -50879,20 +50598,20 @@ var CODE_MARKERS = [
 ];
 function hasCode(dir) {
   try {
-    return CODE_MARKERS.some((m) => fs12.existsSync(path13.join(dir, m)));
+    return CODE_MARKERS.some((m) => fs11.existsSync(path12.join(dir, m)));
   } catch {
     return false;
   }
 }
 function resolveTechSource() {
-  const enclosing = path13.dirname(getStateDir());
+  const enclosing = path12.dirname(getStateDir());
   const m = readManifest2();
   const cfg = m?.tech_reports?.source ?? {};
   const surfaces = m?.surfaces ?? {};
   const kind = String(cfg.kind || "auto");
   const local = () => ({
     kind: "local",
-    label: `Enclosing repo \xB7 ${path13.basename(enclosing) || enclosing}`,
+    label: `Enclosing repo \xB7 ${path12.basename(enclosing) || enclosing}`,
     ready: hasCode(enclosing),
     detail: enclosing,
     hint: hasCode(enclosing) ? void 0 : "The folder containing project-state/ has no code \u2014 connect a repo or set tech_reports.source."
@@ -50907,7 +50626,7 @@ function resolveTechSource() {
   const path_ = () => ({
     kind: "path",
     label: `Path \xB7 ${cfg.path || "(unset)"}`,
-    ready: !!cfg.path && fs12.existsSync(String(cfg.path)),
+    ready: !!cfg.path && fs11.existsSync(String(cfg.path)),
     detail: cfg.path
   });
   const conn = (k) => {
@@ -50950,10 +50669,10 @@ function resolveTechSource() {
 function versionsOf(id) {
   const root = rootDir();
   const out = [];
-  const reportDir = path13.join(root, safeId2(id));
+  const reportDir = path12.join(root, safeId2(id));
   try {
-    if (fs12.existsSync(reportDir) && fs12.statSync(reportDir).isDirectory()) {
-      for (const f of fs12.readdirSync(reportDir)) {
+    if (fs11.existsSync(reportDir) && fs11.statSync(reportDir).isDirectory()) {
+      for (const f of fs11.readdirSync(reportDir)) {
         if (!f.endsWith(".md")) continue;
         const stamp2 = f.replace(/\.md$/, "");
         out.push({ stamp: stamp2, iso: stampToIso(stamp2), file: `${safeId2(id)}/${f}` });
@@ -50962,10 +50681,10 @@ function versionsOf(id) {
   } catch {
   }
   try {
-    const flat = path13.join(root, `${safeId2(id)}.md`);
-    if (fs12.existsSync(flat) && fs12.statSync(flat).isFile()) {
-      const iso2 = new Date(fs12.statSync(flat).mtime).toISOString();
-      out.push({ stamp: "legacy", iso: iso2, file: `${safeId2(id)}.md` });
+    const flat = path12.join(root, `${safeId2(id)}.md`);
+    if (fs11.existsSync(flat) && fs11.statSync(flat).isFile()) {
+      const iso3 = new Date(fs11.statSync(flat).mtime).toISOString();
+      out.push({ stamp: "legacy", iso: iso3, file: `${safeId2(id)}.md` });
     }
   } catch {
   }
@@ -50978,8 +50697,8 @@ function readTechState() {
   });
   return { project: projectName(), source: resolveTechSource(), reports };
 }
-var manifestPath = (stateDir) => path14.join(stateDir, "manifest.yaml");
-var statePath = (stateDir) => path14.join(stateDir, "state.json");
+var manifestPath = (stateDir) => path13.join(stateDir, "manifest.yaml");
+var statePath = (stateDir) => path13.join(stateDir, "state.json");
 function readSources(stateDir) {
   try {
     const m = loadYamlFile(manifestPath(stateDir));
@@ -50990,7 +50709,7 @@ function readSources(stateDir) {
 }
 function readCursors(stateDir) {
   try {
-    const st = JSON.parse(fs13.readFileSync(statePath(stateDir), "utf-8"));
+    const st = JSON.parse(fs12.readFileSync(statePath(stateDir), "utf-8"));
     return st.source_cursors || {};
   } catch {
     return {};
@@ -51000,17 +50719,17 @@ function readSourceCursors(stateDir) {
   return readCursors(stateDir);
 }
 function inboxDir() {
-  const d = path15.join(getStateDir(), "documents", "inbox");
-  fs14.mkdirSync(d, { recursive: true });
+  const d = path14.join(getStateDir(), "documents", "inbox");
+  fs13.mkdirSync(d, { recursive: true });
   return d;
 }
 function workingDir() {
-  const d = path15.join(getStateDir(), "documents", "working");
-  fs14.mkdirSync(d, { recursive: true });
+  const d = path14.join(getStateDir(), "documents", "working");
+  fs13.mkdirSync(d, { recursive: true });
   return d;
 }
 function ingestedPath() {
-  return path15.join(getStateDir(), "documents", "ingested.yaml");
+  return path14.join(getStateDir(), "documents", "ingested.yaml");
 }
 function listIngested() {
   try {
@@ -51021,7 +50740,7 @@ function listIngested() {
   }
 }
 function safeName(name) {
-  const base = path15.basename(name);
+  const base = path14.basename(name);
   if (base !== name || base.includes("/") || base.includes("\\") || base.startsWith(".")) {
     throw new Error(`Unsafe filename: ${name}`);
   }
@@ -51029,20 +50748,20 @@ function safeName(name) {
 }
 function listInbox() {
   const dir = inboxDir();
-  return fs14.readdirSync(dir).filter((f) => !f.startsWith(".")).map((f) => {
-    const st = fs14.statSync(path15.join(dir, f));
+  return fs13.readdirSync(dir).filter((f) => !f.startsWith(".")).map((f) => {
+    const st = fs13.statSync(path14.join(dir, f));
     return {
       name: f,
       size: st.size,
       mtime: st.mtime.toISOString(),
-      ext: path15.extname(f).toLowerCase()
+      ext: path14.extname(f).toLowerCase()
     };
-  }).filter((f) => fs14.statSync(path15.join(dir, f.name)).isFile()).sort((a, b) => b.mtime.localeCompare(a.mtime));
+  }).filter((f) => fs13.statSync(path14.join(dir, f.name)).isFile()).sort((a, b) => b.mtime.localeCompare(a.mtime));
 }
 function appendLog2(event, detail) {
   try {
-    fs14.appendFileSync(
-      path15.join(getStateDir(), "logs", "activity.ndjson"),
+    fs13.appendFileSync(
+      path14.join(getStateDir(), "logs", "activity.ndjson"),
       JSON.stringify({ ts: (/* @__PURE__ */ new Date()).toISOString(), actor: "project-kanban", event, detail }) + "\n"
     );
   } catch {
@@ -51051,9 +50770,9 @@ function appendLog2(event, detail) {
 function deleteFiles(names) {
   let n = 0;
   for (const name of names) {
-    const p = path15.join(inboxDir(), safeName(name));
-    if (fs14.existsSync(p)) {
-      fs14.rmSync(p);
+    const p = path14.join(inboxDir(), safeName(name));
+    if (fs13.existsSync(p)) {
+      fs13.rmSync(p);
       n++;
     }
   }
@@ -51064,7 +50783,7 @@ function clearInboxStatus(absPath) {
   if (!/\.(md|mdx|markdown)$/i.test(absPath)) return;
   let txt;
   try {
-    txt = fs14.readFileSync(absPath, "utf-8");
+    txt = fs13.readFileSync(absPath, "utf-8");
   } catch {
     return;
   }
@@ -51082,7 +50801,7 @@ function clearInboxStatus(absPath) {
     if (/^status:\s*inbox\s*$/.test(lines[i22])) {
       lines[i22] = "status: working";
       try {
-        fs14.writeFileSync(absPath, lines.join("\n"));
+        fs13.writeFileSync(absPath, lines.join("\n"));
       } catch {
       }
       return;
@@ -51095,10 +50814,10 @@ async function ingestFiles(names) {
     let n = 0;
     for (const raw of names) {
       const name = safeName(raw);
-      const src = path15.join(inboxDir(), name);
-      if (!fs14.existsSync(src)) continue;
-      const dest = path15.join(workingDir(), name);
-      fs14.renameSync(src, dest);
+      const src = path14.join(inboxDir(), name);
+      if (!fs13.existsSync(src)) continue;
+      const dest = path14.join(workingDir(), name);
+      fs13.renameSync(src, dest);
       clearInboxStatus(dest);
       docs.push({
         title: name.replace(/\.[^.]+$/, ""),
@@ -51109,18 +50828,18 @@ async function ingestFiles(names) {
       n++;
     }
     if (n) {
-      fs14.writeFileSync(ingestedPath(), jsYaml2.dump({ documents: docs }, { lineWidth: 120 }));
+      fs13.writeFileSync(ingestedPath(), jsYaml2.dump({ documents: docs }, { lineWidth: 120 }));
       appendLog2("inbox.ingested", names.join(", "));
     }
     return n;
   });
 }
-function ledgerPath2(stateDir) {
-  return path16.join(stateDir, "references", "inbox-triaged.json");
+function ledgerPath(stateDir) {
+  return path15.join(stateDir, "references", "inbox-triaged.json");
 }
-function readLedger2(stateDir) {
+function readLedger(stateDir) {
   try {
-    const raw = fs15.readFileSync(ledgerPath2(stateDir), "utf-8");
+    const raw = fs14.readFileSync(ledgerPath(stateDir), "utf-8");
     const d = JSON.parse(raw);
     return d && typeof d === "object" ? d : {};
   } catch {
@@ -51128,14 +50847,113 @@ function readLedger2(stateDir) {
   }
 }
 function hasTriagedLedger(stateDir) {
-  const d = readLedger2(stateDir);
+  const d = readLedger(stateDir);
   return !!d.files && Object.keys(d.files).length > 0;
 }
 function triagedSet(stateDir) {
-  const d = readLedger2(stateDir);
+  const d = readLedger(stateDir);
   return new Set(Object.keys(d.files ?? {}));
 }
 init_registry();
+var num = (v3) => typeof v3 === "number" && Number.isFinite(v3) ? v3 : 0;
+function parseRunUsage(filePath) {
+  const empty = {
+    input: 0,
+    output: 0,
+    cache_read: 0,
+    cache_creation: 0,
+    total: 0,
+    isError: false,
+    hasResult: false
+  };
+  let raw;
+  try {
+    raw = fs16.readFileSync(filePath, "utf-8");
+  } catch {
+    return empty;
+  }
+  let cost, duration_ms, num_turns;
+  let isError = false, hasResult = false;
+  let rIn = 0, rOut = 0, rCR = 0, rCC = 0;
+  let aIn = 0, aOut = 0, aCR = 0, aCC = 0;
+  for (const line of raw.split("\n")) {
+    if (!line.trim()) continue;
+    let o;
+    try {
+      o = JSON.parse(line);
+    } catch {
+      continue;
+    }
+    if (o.type === "assistant" && o.message && typeof o.message === "object") {
+      const u = o.message.usage;
+      if (u) {
+        aIn += num(u.input_tokens);
+        aOut += num(u.output_tokens);
+        aCR += num(u.cache_read_input_tokens);
+        aCC += num(u.cache_creation_input_tokens);
+      }
+    } else if (o.type === "result") {
+      hasResult = true;
+      if (typeof o.total_cost_usd === "number") cost = o.total_cost_usd;
+      if (typeof o.duration_ms === "number") duration_ms = o.duration_ms;
+      if (typeof o.num_turns === "number") num_turns = o.num_turns;
+      if (o.is_error) isError = true;
+      const u = o.usage;
+      if (u) {
+        rIn = num(u.input_tokens);
+        rOut = num(u.output_tokens);
+        rCR = num(u.cache_read_input_tokens);
+        rCC = num(u.cache_creation_input_tokens);
+      }
+    }
+  }
+  const useResult = rIn + rOut + rCR + rCC > 0;
+  const input2 = useResult ? rIn : aIn, output2 = useResult ? rOut : aOut;
+  const cache_read = useResult ? rCR : aCR, cache_creation = useResult ? rCC : aCC;
+  return {
+    cost_usd: cost,
+    input: input2,
+    output: output2,
+    cache_read,
+    cache_creation,
+    total: input2 + output2 + cache_read + cache_creation,
+    duration_ms,
+    num_turns,
+    isError,
+    hasResult
+  };
+}
+function ledgerPath2(stateDir) {
+  return path17.join(stateDir, "logs", "costs.ndjson");
+}
+function recordCost(stateDir, e) {
+  try {
+    fs16.mkdirSync(path17.join(stateDir, "logs"), { recursive: true });
+    fs16.appendFileSync(ledgerPath2(stateDir), JSON.stringify(e) + "\n");
+  } catch {
+  }
+}
+function entryFromUsage(args) {
+  const u = args.usage;
+  return {
+    id: args.id,
+    ts: args.ts || (/* @__PURE__ */ new Date()).toISOString(),
+    source: args.source,
+    generator: args.generator,
+    label: args.label.slice(0, 120),
+    model: args.model,
+    status: args.status,
+    cost_usd: u.cost_usd,
+    input: u.input,
+    output: u.output,
+    cache_read: u.cache_read,
+    cache_creation: u.cache_creation,
+    total_tokens: u.total,
+    duration_ms: u.duration_ms,
+    num_turns: u.num_turns
+  };
+}
+var DAILY_USD_CAP = Number(process.env.PS_DAILY_AI_USD_CAP || "25");
 init_registry();
 var CONFIG_DIR = path18.join(process.env.HOME ?? "", ".keep-state");
 var CONFIG_FILE = path18.join(CONFIG_DIR, "config.yaml");
@@ -52861,8 +52679,8 @@ function readYaml22(stateDir, file2) {
   return loadYamlFile(path27.join(stateDir, file2)) ?? {};
 }
 var clamp012 = (x) => Math.max(0, Math.min(1, x));
-var daysUntil3 = (iso2) => iso2 && Number.isFinite(Date.parse(iso2)) ? (Date.parse(iso2) - Date.now()) / DAY3 : NaN;
-var ageDays3 = (iso2) => iso2 && Number.isFinite(Date.parse(iso2)) ? (Date.now() - Date.parse(iso2)) / DAY3 : NaN;
+var daysUntil3 = (iso3) => iso3 && Number.isFinite(Date.parse(iso3)) ? (Date.parse(iso3) - Date.now()) / DAY3 : NaN;
+var ageDays3 = (iso3) => iso3 && Number.isFinite(Date.parse(iso3)) ? (Date.now() - Date.parse(iso3)) / DAY3 : NaN;
 function urgencyDue(endIso, horizon, reasons) {
   const d = daysUntil3(endIso);
   if (!Number.isFinite(d)) return 0.3;
@@ -52874,8 +52692,8 @@ function urgencyDue(endIso, horizon, reasons) {
   if (d <= horizon) reasons.push(`${Math.round(d)}d to due`);
   return u;
 }
-function urgencyAge(iso2, horizon, label, reasons) {
-  const a = ageDays3(iso2);
+function urgencyAge(iso3, horizon, label, reasons) {
+  const a = ageDays3(iso3);
   if (!Number.isFinite(a)) {
     reasons.push(`never ${label}`);
     return 0.7;
@@ -53359,9 +53177,14 @@ function listInstalledCapabilities() {
     return [];
   }
 }
-function enableCapability(stateDir, capId, actor2 = "operator") {
+function enableCapability(stateDir, capId, actor2 = "operator", config2 = {}) {
   const surfaces = loadSurfaces(capId);
   if (!surfaces) return { ok: false, error: "Capability is not installed on this appliance" };
+  const missing = (surfaces.enablement?.required ?? []).filter(
+    (k) => config2[k] === void 0 || config2[k] === null || config2[k] === "" || config2[k] === "REQUIRED"
+  );
+  if (missing.length)
+    return { ok: false, missing, error: `${capId} needs ${missing.join(", ")} before it can be enabled` };
   const manifestPath2 = path28.join(stateDir, "manifest.yaml");
   const lock = manifestPath2 + ".lock";
   try {
@@ -53378,7 +53201,8 @@ function enableCapability(stateDir, capId, actor2 = "operator") {
     block[capId] = {
       enabled: true,
       ...surfaces.version ? { version: surfaces.version } : {},
-      ...surfaces.enablement?.defaults ?? {}
+      ...surfaces.enablement?.defaults ?? {},
+      ...config2
     };
     fs24.writeFileSync(manifestPath2, jsYaml2.dump(manifest, { lineWidth: 120, noRefs: true }));
     const paths = /* @__PURE__ */ new Set([
@@ -53425,7 +53249,994 @@ function enableCapability(stateDir, capId, actor2 = "operator") {
   }
 }
 
+// services/state-mcp/src/report-schedule.mjs
+var EVENTS = /* @__PURE__ */ new Set(["event-driven", "ad-hoc", "on-publish", "on-demand", "on-event", "manual"]);
+var NEVER2 = "never runs: not in the schedule";
+var addDays = (d, n) => {
+  const t = /* @__PURE__ */ new Date(`${d}T00:00:00Z`);
+  t.setUTCDate(t.getUTCDate() + n);
+  return t.toISOString().slice(0, 10);
+};
+var monthDayOf = (v3) => typeof v3 === "string" && /^(--)?(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(v3.trim()) ? v3.trim().replace(/^--/, "") : null;
+function nextFire(cadence, today, horizon = 400) {
+  if (cadence?.kind === "deadline") {
+    const d = day2(cadence.due);
+    return d && d >= today ? d : null;
+  }
+  const start = day2(cadence?.start);
+  if (cadence?.kind === "once") return start && start >= today ? start : null;
+  const named = cadence?.day != null && ["monthly", "quarterly"].includes(cadence.kind) ? matrixDates(cadence, today, addDays(today, horizon)) : cadence?.kind === "daily" && cadence.day === "weekday" ? matrixDates(cadence, today, addDays(today, 7)) : null;
+  if (named) return named.find((d) => !start || d >= start) ?? null;
+  const c = { ...cadence, ...start ? { start } : {} };
+  for (let i3 = 0; i3 <= horizon; i3++) {
+    const d = addDays(today, i3);
+    if (start && d < start) continue;
+    const a = periodAnchor(c, /* @__PURE__ */ new Date(`${d}T23:59:59`));
+    if (a == null) return null;
+    const t = new Date(a), on = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+    if (on === d) return d;
+  }
+  return null;
+}
+function reportSchedule(file2, today) {
+  const tasks = Array.isArray(file2?.tasks) ? file2.tasks : null;
+  const isEvent = (c) => EVENTS.has(c?.kind);
+  return {
+    source: tasks ? "tasks" : "plan",
+    of(id, plan) {
+      if (!tasks) return isEvent(plan) ? { scheduled: "event", next: null, why: "runs on an event, not a date", cadence: plan } : { scheduled: "plan" };
+      const all = tasks.filter((t) => t?.target?.kind === "matrix" && t.target.ref === id);
+      const live = all.filter((t) => t.enabled !== false && t.status !== "proposed");
+      if (!live.length) {
+        if (!all.length && isEvent(plan)) return { scheduled: "event", next: null, why: "runs on an event, not a date", cadence: plan };
+        return { scheduled: "none", next: null, cadence: plan, why: all.length ? all.some((t) => t.status === "proposed") ? "never runs: its place in the schedule is only proposed" : "never runs: switched off in the schedule" : NEVER2 };
+      }
+      const dated = live.filter((t) => !isEvent(t.cadence));
+      if (!dated.length) return { scheduled: "event", next: null, why: "runs on an event, not a date", cadence: live[0].cadence?.on_event || live[0].cadence?.trigger ? live[0].cadence : { ...live[0].cadence, trigger: live[0].trigger ?? plan?.trigger ?? plan?.on_event } };
+      const soon = dated.map((t) => ({ t, next: nextFire(t.cadence, today) })).filter((x) => x.next).sort((a, b) => a.next.localeCompare(b.next))[0];
+      const c = soon?.t.cadence || dated.at(-1).cadence;
+      const said = c.kind === "deadline" && plan?.kind === "deadline" ? plan : c;
+      return {
+        scheduled: "task",
+        next: soon?.next ?? null,
+        cadence: said,
+        lead: c.lead_days ?? c.lead_time_days ?? null,
+        why: soon ? null : c.kind === "sprint-aligned" ? "follows the sprint calendar, not a date" : ["deadline", "once"].includes(c.kind) ? "its last date in the schedule has passed" : "its schedule gives no date"
+      };
+    }
+  };
+}
+
+// services/state-mcp/src/destinations.mjs
+var LABEL = { slack: "Slack", gmail: "Gmail draft", google_calendar: "Google Calendar", gdocs: "Google Docs", github: "GitHub", jira: "Jira", confluence: "Confluence", linear: "Linear", blog: "Blog", website: "Website" };
+var SAME = { scsiwyg: "blog", email: "gmail", "gmail.draft": "gmail", calendar: "google_calendar", site: "website" };
+var HERE2 = /* @__PURE__ */ new Set(["", "none", "console", "substrate", "dashboard", "report", "file"]);
+var OFF_UNLESS_ON = /* @__PURE__ */ new Set(["blog", "website"]);
+var idOf = (word) => {
+  const w = String(word || "").trim().toLowerCase();
+  if (HERE2.has(w)) return "console";
+  const id = SAME[w] || w;
+  return /^github(-|$)/.test(id) ? "github" : id;
+};
+var isOn = (id, manifest) => {
+  if (id === "console") return true;
+  const s = manifest?.surfaces?.[id];
+  return s && typeof s === "object" && s.enabled != null ? s.enabled !== false : s === false ? false : s === true || !OFF_UNLESS_ON.has(id);
+};
+function goesTo(surface, manifest) {
+  const ids = [...new Set(String(surface ?? "").split(/[+,]/).map(idOf))];
+  return ids.map((id) => ({ id, label: id === "console" ? "Console" : LABEL[id] || id, on: isOn(id, manifest) }));
+}
+function destinationsOf(manifest) {
+  const on = Object.keys(LABEL).filter((id) => {
+    const s = manifest?.surfaces?.[id];
+    return s === true || s?.enabled === true;
+  });
+  return [{ id: "console", label: "Console" }, ...on.map((id) => ({ id, label: LABEL[id] }))];
+}
+
+// services/state-mcp/src/views.mjs
+var DONE2 = /* @__PURE__ */ new Set(["complete", "completed", "delivered", "accepted", "done", "closed"]);
+var CANCELLED = /* @__PURE__ */ new Set(["cancelled", "canceled", "dropped"]);
+var COLUMNS = [
+  { id: "planned", label: "Planned", statuses: ["planned", "proposed", "not_started", ""] },
+  { id: "in_progress", label: "In progress", statuses: ["in_progress", "in-progress", "active", "started"] },
+  { id: "at_risk", label: "At risk", statuses: ["at_risk", "at-risk", "blocked"] },
+  { id: "delivered", label: "Delivered", statuses: ["delivered"] },
+  { id: "complete", label: "Complete", statuses: ["complete", "completed", "accepted", "done", "closed"] }
+];
+var AT_RISK = /* @__PURE__ */ new Set(["at_risk", "at-risk", "blocked"]);
+var LEVEL = { low: 1, medium: 2, med: 2, moderate: 2, high: 3, critical: 3, realized: 3, certain: 3 };
+var todayUTC = () => (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+var addDays2 = (d, n) => {
+  const t = /* @__PURE__ */ new Date(d + "T00:00:00Z");
+  t.setUTCDate(t.getUTCDate() + n);
+  return t.toISOString().slice(0, 10);
+};
+function weekOf(d) {
+  const t = /* @__PURE__ */ new Date(d + "T00:00:00Z");
+  const dow = (t.getUTCDay() + 6) % 7;
+  const mon = addDays2(d, -dow);
+  return [mon, addDays2(mon, 6)];
+}
+var lc = (s) => String(s ?? "").trim().toLowerCase();
+var RETIRED_OBJECTIVE = /* @__PURE__ */ new Set(["dropped", "cancelled", "canceled", "retired", "superseded", "abandoned"]);
+var isRetiredObjective = (o) => RETIRED_OBJECTIVE.has(lc(o?.status));
+var clip = (s, n) => {
+  const t = String(s ?? "").replace(/\s+/g, " ").trim();
+  return t.length > n ? t.slice(0, n - 1) + "\u2026" : t;
+};
+function milestone(e, today) {
+  const d = e.data || {}, status = lc(d.status);
+  const end = day2(d.planned_end), done = DONE2.has(status), cancelled = CANCELLED.has(status);
+  return {
+    id: d.id ?? null,
+    title: d.title ?? null,
+    status: d.status ?? null,
+    path: e.path,
+    planned_start: day2(d.planned_start),
+    planned_end: end,
+    actual_start: day2(d.actual_start),
+    actual_end: day2(d.actual_end),
+    owner: typeof d.owner === "string" ? d.owner : null,
+    percent_complete: typeof d.percent_complete === "number" ? d.percent_complete : null,
+    phase: typeof d.phase === "string" ? d.phase : null,
+    done,
+    cancelled,
+    overdue: !done && !cancelled && !!end && end < today
+  };
+}
+async function context(store2, ref) {
+  const { project: project2, db } = store2.resolve(ref);
+  return { project: project2, db, as_of: await store2.lastRun(db, project2) };
+}
+async function viewBoard(store2, ref, today = todayUTC()) {
+  const { project: project2, db, as_of } = await context(store2, ref);
+  const ms = (await store2.byKind(db, project2, "milestone")).map((e) => {
+    const m = milestone(e, today);
+    const dl = (Array.isArray(e.data?.deliverables) ? e.data.deliverables : []).filter((d) => d && typeof d === "object").map((d) => ({ id: d.id != null ? String(d.id) : null, title: clip(d.title ?? d.name ?? "", 120) || null, status: d.status ?? null }));
+    return { ...m, deliverables: dl, deliverables_done: dl.filter((d) => DONE2.has(lc(d.status))).length };
+  });
+  const order = (a, b) => b.overdue - a.overdue || (a.overdue ? String(a.planned_end).localeCompare(String(b.planned_end)) : String(a.planned_end || "9").localeCompare(String(b.planned_end || "9"))) || String(a.id).localeCompare(String(b.id), void 0, { numeric: true });
+  ms.sort(order);
+  const columns = COLUMNS.map((c) => ({ id: c.id, label: c.label, cards: ms.filter((m) => c.statuses.includes(lc(m.status))) }));
+  const placed = new Set(columns.flatMap((c) => c.cards));
+  const cancelled = ms.filter((m) => m.cancelled);
+  const other = ms.filter((m) => !placed.has(m) && !m.cancelled);
+  if (other.length) {
+    columns[0].cards.push(...other);
+    columns[0].cards.sort(order);
+  }
+  for (const c of columns) {
+    const p = c.cards.map((m) => m.done ? 100 : m.percent_complete).filter((n) => typeof n === "number");
+    c.avg_percent = p.length ? Math.round(p.reduce((x, y) => x + y, 0) / p.length) : null;
+  }
+  const owners = [...new Set(ms.filter((m) => !m.cancelled && m.owner).map((m) => m.owner))].sort();
+  return { project: ref, as_of, today, columns, cancelled, total: ms.length, owners };
+}
+var WP_DONE = /* @__PURE__ */ new Set(["reconciled", "done", "complete", "completed", "merged", "released", "accepted"]);
+var WP_RUNNING = /* @__PURE__ */ new Set(["dispatched", "in_progress", "in-progress", "claimed", "reported", "needs_human", "started"]);
+var WP_HIDDEN = /* @__PURE__ */ new Set(["superseded", "cancelled", "canceled", "dropped"]);
+var SIZE_DAYS = { S: 0.5, M: 1.5, L: 4 };
+var num3 = (id) => {
+  const m = String(id ?? "").match(/(\d+)/);
+  return m ? Number(m[1]) : Infinity;
+};
+var byNum = (a, b) => num3(a) - num3(b) || String(a).localeCompare(String(b));
+var mKey = (v3) => {
+  const m = String(v3 ?? "").trim().match(/^(M\d+)\b/i);
+  return m ? m[1].toUpperCase() : null;
+};
+var stem = (p) => String(p ?? "").split("/").pop().replace(/\.ya?ml$/i, "");
+function parseSize(v3) {
+  const s = String(v3 ?? "").trim();
+  const m = s.match(/^([SML])\b/i);
+  if (!m) return { size: null, size_days: null };
+  const size = m[1].toUpperCase();
+  const d = s.match(/(\d+(?:\.\d+)?)\s*(?:ideal\s*)?days?/i);
+  return { size, size_days: d ? Number(d[1]) : SIZE_DAYS[size] };
+}
+var TASK_DONE = /* @__PURE__ */ new Set(["complete", "completed", "done", "delivered", "accepted", "closed"]);
+var orgKey = (s) => {
+  const raw = String(s ?? "").trim().toLowerCase();
+  const key = raw.replace(/[^a-z0-9 ]+/g, " ").replace(/\b(labs?|inc|ltd|llc|corp|co|company|limited)\b/g, " ").replace(/\s+/g, "");
+  return key || raw.replace(/\s+/g, "");
+};
+function isOurs(owner, ownerOrg) {
+  const org = orgKey(ownerOrg);
+  if (!String(owner ?? "").trim() || !org) return true;
+  return String(owner).split(/\s*(?:\/|&|\+|,|\band\b)\s*/i).some((part) => {
+    const key = orgKey(part);
+    return key && key === org;
+  });
+}
+var taskStatus = (v3) => String(v3 ?? "planned").trim().toLowerCase().replace(/[\s-]+/g, "_") || "planned";
+function planItems(m, mine, today) {
+  const raw = Array.isArray(m._data.tasks) ? m._data.tasks : [];
+  const list = (v3) => (Array.isArray(v3) ? v3 : v3 != null && v3 !== "" ? [v3] : []).filter((x) => x != null && x !== "").map(String);
+  const tasks = raw.map((t, i3) => [t, i3]).filter(([t]) => t && typeof t === "object" && (t.name || t.title || t.id)).map(([t, i3]) => {
+    const id = String(t.id ?? `task-${i3 + 1}`);
+    const linked = mine.filter((w) => w.tasks.includes(id));
+    const live = linked.filter((w) => !w.hidden);
+    const stored = taskStatus(t.status);
+    const derived2 = !live.length ? null : live.every((w) => w.done) ? "done" : live.some((w) => w.done || w.running) ? "in_progress" : "planned";
+    const status = derived2 ?? stored;
+    const end = day2(t.end), done = derived2 ? derived2 === "done" : TASK_DONE.has(stored) || WP_HIDDEN.has(stored);
+    return {
+      id,
+      wbs: t.wbs != null ? String(t.wbs) : null,
+      kind: String(t.kind ?? "task"),
+      name: String(t.name ?? t.title ?? id),
+      owner: t.owner != null ? String(t.owner) : null,
+      side: isOurs(t.owner, m._data.owner_org) ? "ours" : "client",
+      start: day2(t.start),
+      end,
+      status: stored,
+      derived_status: derived2,
+      done: derived2 ? derived2 === "done" : TASK_DONE.has(stored),
+      overdue: !!(end && !done && end < today),
+      deps: list(t.deps),
+      work_packages: linked.map((w) => w.id),
+      work: { total: live.length, done: live.filter((w) => w.done).length }
+    };
+  });
+  const ids = new Set(tasks.map((t) => t.id));
+  for (const w of mine) {
+    const unknown2 = w.tasks.filter((t) => !ids.has(t));
+    if (unknown2.length) w.tasks_unknown = unknown2;
+  }
+  m.tasks = tasks;
+  m.plan = {
+    total: tasks.filter((t) => !WP_HIDDEN.has(t.status)).length,
+    done: tasks.filter((t) => t.done).length,
+    not_planned: tasks.filter((t) => t.side === "ours" && !t.done && !WP_HIDDEN.has(t.status) && !t.work.total).length,
+    work_packages_without_task: mine.filter((w) => !w.hidden && !w.tasks.some((t) => ids.has(t))).length
+  };
+}
+async function viewTimeline(store2, ref, today = todayUTC()) {
+  const { project: project2, db, as_of } = await context(store2, ref);
+  const ms = (await store2.byKind(db, project2, "milestone")).map((e) => {
+    const m = milestone(e, today);
+    return {
+      id: m.id ?? stem(e.path),
+      title: m.title,
+      status: m.status,
+      owner: m.owner,
+      planned_start: m.planned_start,
+      planned_end: m.planned_end,
+      actual_start: m.actual_start,
+      actual_end: m.actual_end,
+      percent_complete: m.percent_complete,
+      done: m.done,
+      cancelled: m.cancelled,
+      overdue: m.overdue,
+      at_risk: !m.done && AT_RISK.has(lc(m.status)),
+      path: e.path,
+      _data: e.data || {}
+    };
+  });
+  const find = /* @__PURE__ */ new Map(), shared = /* @__PURE__ */ new Set();
+  for (const m of ms) for (const k of new Set([m.id, stem(m.path), mKey(m.id), mKey(stem(m.path))].filter(Boolean).map((x) => String(x).toUpperCase()))) {
+    if (!find.has(k)) find.set(k, m);
+    else if (find.get(k) !== m) shared.add(k);
+  }
+  const lookup2 = (v3) => {
+    if (v3 == null || v3 === "") return null;
+    const s = String(v3).trim().toUpperCase();
+    return find.has(s) ? s : find.has(mKey(s) || "") ? mKey(s) : null;
+  };
+  const match = (v3) => {
+    const k = lookup2(v3);
+    return k ? find.get(k) : null;
+  };
+  const wps = (await store2.byKind(db, project2, "workload")).map((e) => {
+    const d = e.data || {}, status = lc(d.status), key = lookup2(d.milestone), owner = key ? find.get(key) : null;
+    const deps = Array.isArray(d.depends_on) ? d.depends_on.map(String) : d.depends_on ? [String(d.depends_on)] : [];
+    const tasks = (Array.isArray(d.tasks) ? d.tasks : d.tasks != null && d.tasks !== "" ? [d.tasks] : []).filter((t) => t != null && t !== "").map(String);
+    return {
+      id: d.id != null ? String(d.id) : stem(e.path),
+      title: d.title ?? null,
+      status: d.status ?? null,
+      milestone: owner ? owner.id : d.milestone ?? null,
+      milestone_ref: d.milestone ?? null,
+      milestone_path: owner ? owner.path : null,
+      ...key && shared.has(key) ? { milestone_shared: true } : {},
+      ...parseSize(d.size),
+      review_tier: d.review_tier != null ? String(d.review_tier) : null,
+      depends_on: deps,
+      planned_start: day2(d.planned_start),
+      planned_end: day2(d.planned_end),
+      started: day2(d.started) || day2(d.dispatched),
+      reconciled: day2(d.reconciled),
+      tasks,
+      done: WP_DONE.has(status),
+      running: WP_RUNNING.has(status),
+      hidden: WP_HIDDEN.has(status),
+      path: e.path,
+      _owner: owner
+    };
+  }).sort((a, b) => byNum(a.id, b.id));
+  for (const m of ms) {
+    const mine = wps.filter((w) => w._owner === m && !w.hidden);
+    const total = mine.length, done = mine.filter((w) => w.done).length;
+    const percent = total ? Math.round(100 * done / total) : null;
+    const dates = mine.flatMap((w) => [w.planned_start, w.planned_end, w.started, w.reconciled]).filter(Boolean).sort();
+    m.work = {
+      total,
+      done,
+      running: mine.filter((w) => w.running).length,
+      percent,
+      disagrees: percent != null && (m.done || typeof m.percent_complete === "number") && Math.abs((m.done ? 100 : m.percent_complete) - percent) > 20
+    };
+    m.work_span = { start: dates[0] ?? null, end: dates.at(-1) ?? null };
+    planItems(m, wps.filter((w) => w._owner === m), today);
+  }
+  const startOf = (m) => m.planned_start || m.planned_end || m.actual_start || m.actual_end;
+  ms.sort((a, b) => {
+    const x = startOf(a), y = startOf(b);
+    return (x ? 0 : 1) - (y ? 0 : 1) || String(x || "").localeCompare(String(y || "")) || byNum(a.id, b.id);
+  });
+  const all = [...ms.flatMap((m) => [m.planned_start, m.planned_end, m.actual_start, m.actual_end]), ...wps.filter((w) => !w.hidden).flatMap((w) => [w.planned_start, w.planned_end, w.started, w.reconciled])].filter(Boolean).sort();
+  const wpIds = new Map(wps.map((w) => [String(w.id).toUpperCase(), w]));
+  const time_events = [];
+  const wl = [];
+  for (const sg of await db.collection("log_events").find({ project: project2, stream: { $regex: "^time/worklog/" } }, { projection: { raw: 1, _id: 0 } }).toArray()) {
+    try {
+      const x = JSON.parse(sg.raw);
+      if (x && (x.line ?? "entry") === "entry") wl.push(x);
+    } catch {
+    }
+  }
+  const gone = new Set(wl.flatMap((x) => typeof x.supersedes === "string" ? [x.supersedes] : Array.isArray(x.supersedes) ? x.supersedes : []));
+  const attestedBy = /* @__PURE__ */ new Map();
+  for (const x of wl) {
+    if (gone.has(x.id) || !(Number(x.seconds) > 0)) continue;
+    const al = x.allocation || {};
+    (attestedBy.get(x.event) || attestedBy.set(x.event, []).get(x.event)).push({ person: x.person, wp: al.work_package ? String(al.work_package).toUpperCase() : null, milestone: al.milestone ?? null, seconds: Number(x.seconds) });
+  }
+  const lineKey = (wp, ms2) => wp ? `wp:${String(wp).toUpperCase()}` : `ms:${ms2 ?? ""}`;
+  for (const e of await db.collection("entities").find({ project: project2, path: { $regex: "^time/events/" } }, { projection: { raw: 0 } }).toArray()) {
+    const d = e.data || {}, start = day2(d.start);
+    if (!start || !d.id) continue;
+    const parts = Array.isArray(d.participants) ? d.participants : [];
+    const people = parts.filter((p) => p && p.mode !== "agent" && !p.expired);
+    const agent = parts.filter((p) => p?.mode === "agent").reduce((n, p) => n + (Number(p.seconds) || 0), 0);
+    const drafted = people.filter((p) => !p.attested).reduce((n, p) => n + (Number(p.seconds) || 0), 0);
+    const attestedPeople = new Set(people.filter((p) => p.attested).map((p) => p.person));
+    const mine = (attestedBy.get(d.id) || []).filter((x) => attestedPeople.has(x.person));
+    const attested = people.length > 0 && people.every((p) => p.attested);
+    const lines = (Array.isArray(d.allocation) && d.allocation.length ? d.allocation : [{ share: 1 }]).map((a) => ({ a, share: Number(a?.share ?? 1), extra: 0 }));
+    const known = new Set(lines.map((l) => lineKey(l.a?.work_package, l.a?.milestone)));
+    for (const x of mine) {
+      const k = lineKey(x.wp, x.milestone);
+      if (!known.has(k)) {
+        known.add(k);
+        lines.push({ a: { work_package: x.wp, milestone: x.milestone }, share: 0, extra: 1 });
+      }
+    }
+    for (const { a, share } of lines) {
+      const k = lineKey(a?.work_package, a?.milestone);
+      const fromEntries = mine.filter((x) => lineKey(x.wp, x.milestone) === k).reduce((n, x) => n + x.seconds, 0);
+      const w = a?.work_package ? wpIds.get(String(a.work_package).toUpperCase()) : null, m = w?._owner || match(a?.milestone);
+      time_events.push({
+        id: String(d.id),
+        title: d.title ?? null,
+        type: d.type ?? null,
+        stage: d.stage ?? null,
+        start,
+        end: day2(d.end) || start,
+        status: d.status ?? null,
+        attested,
+        milestone: m ? m.id : a?.milestone ?? null,
+        milestone_path: m ? m.path : null,
+        work_package: w ? w.id : a?.work_package ?? null,
+        share,
+        people: people.length,
+        seconds: Math.round(fromEntries + drafted * share),
+        agent_seconds: Math.round(agent * share),
+        outputs: (Array.isArray(d.outputs) ? d.outputs : []).map(String),
+        path: e.path
+      });
+    }
+  }
+  time_events.sort((x, y) => x.start.localeCompare(y.start) || x.id.localeCompare(y.id));
+  const evCount = /* @__PURE__ */ new Map();
+  for (const t of time_events) if (t.work_package) evCount.set(t.work_package, (evCount.get(t.work_package) || 0) + 1);
+  const work_packages = wps.map(({ _owner, ...w }) => evCount.has(w.id) ? { ...w, events: evCount.get(w.id) } : w);
+  for (const m of ms) delete m._data;
+  return {
+    project: ref,
+    as_of,
+    today,
+    range: { start: all[0] ?? null, end: all.at(-1) ?? null },
+    milestones: ms,
+    work_packages,
+    unassigned: wps.filter((w) => !w._owner && !w.hidden).length,
+    ...time_events.length ? { time_events } : {}
+  };
+}
+async function viewDashboard(store2, ref, today = todayUTC()) {
+  const { project: project2, db, as_of } = await context(store2, ref);
+  const m = (await store2.entity(db, project2, "manifest.yaml"))?.data || {};
+  const s = (await store2.entity(db, project2, "state.json"))?.data || {};
+  const ms = (await store2.byKind(db, project2, "milestone")).map((e) => milestone(e, today));
+  const active = ms.filter((x) => !x.cancelled);
+  const done = active.filter((x) => x.done);
+  const inProgress = active.filter((x) => ["in_progress", "in-progress", "active", "started"].includes(lc(x.status)));
+  const overdue = active.filter((x) => x.overdue).sort((a, b) => a.planned_end < b.planned_end ? 1 : -1);
+  const upcoming = active.filter((x) => !x.done && x.planned_end && x.planned_end >= today).sort((a, b) => a.planned_end < b.planned_end ? -1 : 1);
+  const riskFiles = await store2.byKind(db, project2, "risk");
+  const riskPaths = new Map(riskFiles.map((e) => [e.data, e.path]));
+  const risks = riskFiles.map((e) => e.data || {}).filter((r) => lc(r.status) !== "closed");
+  const riskLevel = (r) => {
+    const l = LEVEL[lc(r.likelihood || r.probability)] || 0, i3 = LEVEL[lc(r.impact || r.severity)] || 0;
+    const p = l * i3;
+    return p >= 6 ? "high" : p >= 3 ? "medium" : p > 0 ? "low" : "unrated";
+  };
+  const riskCounts = { high: 0, medium: 0, low: 0, unrated: 0 };
+  for (const r of risks) riskCounts[riskLevel(r)]++;
+  const decisionFiles = await store2.byKind(db, project2, "decision");
+  const decisionPaths = new Map(decisionFiles.map((e) => [e.data, e.path]));
+  const decisions = decisionFiles.map((e) => e.data || {});
+  const openDecisions = decisions.filter((d) => ["open", "proposed"].includes(lc(d.status)));
+  const allObjectives = (await store2.byKind(db, project2, "objective")).map((e) => e.data || {});
+  const objectives = allObjectives.filter((o) => !isRetiredObjective(o));
+  const objByStatus = {};
+  for (const o of objectives) {
+    const k = lc(o.status) || "unset";
+    objByStatus[k] = (objByStatus[k] || 0) + 1;
+  }
+  const gantt = active.filter((x) => x.planned_start || x.planned_end).sort((a, b) => String(a.planned_start || a.planned_end).localeCompare(String(b.planned_start || b.planned_end)));
+  const dates = gantt.flatMap((x) => [x.planned_start, x.planned_end, x.actual_end]).filter(Boolean).sort();
+  const atRisk = active.filter((x) => !x.done && AT_RISK.has(lc(x.status)));
+  const open2 = active.length - done.length;
+  const reasons = [];
+  if (overdue.length) reasons.push(`${overdue.length} of ${open2} open milestone${open2 === 1 ? " is" : "s are"} past ${open2 === 1 ? "its" : "their"} end date`);
+  if (atRisk.length) reasons.push(`${atRisk.length} milestone${atRisk.length === 1 ? " is" : "s are"} marked at risk`);
+  if (riskCounts.high) reasons.push(`${riskCounts.high} open risk${riskCounts.high === 1 ? " is" : "s are"} rated high`);
+  if (!reasons.length && riskCounts.medium) reasons.push(`${riskCounts.medium} open risk${riskCounts.medium === 1 ? " is" : "s are"} rated medium`);
+  const level = !active.length ? "unknown" : open2 && overdue.length / open2 >= 0.25 ? "off_track" : overdue.length || atRisk.length || riskCounts.high ? "at_risk" : riskCounts.medium ? "watch" : "on_track";
+  const scored = risks.map((r, i3) => {
+    const l = LEVEL[lc(r.likelihood || r.probability)] || 0, im = LEVEL[lc(r.impact || r.severity)] || 0;
+    return { r, i: i3, score: typeof r.score === "number" ? r.score : l * im || null, level: riskLevel(r) };
+  });
+  scored.sort((a, b) => (b.score ?? -1) - (a.score ?? -1) || a.i - b.i);
+  const recentDecisions = decisions.map((d) => ({ id: d.id ?? null, title: d.title ?? null, status: d.status || "decided", date: day2(d.date ?? d.decided), summary: clip(d.decision ?? d.summary ?? d.question ?? "", 200) || null, path: decisionPaths.get(d) ?? null })).sort((a, b) => String(b.date || "").localeCompare(String(a.date || ""))).slice(0, 4);
+  const activity = [];
+  for await (const sg of db.collection("log_events").find({ project: project2, stream: "logs/activity.ndjson" }, { projection: { raw: 1, _id: 0 } }).sort({ seq: -1 }).limit(8)) {
+    let e;
+    try {
+      e = JSON.parse(sg.raw);
+    } catch {
+      continue;
+    }
+    activity.push({ ts: e.ts || e.timestamp || null, actor: e.actor ?? e.skill ?? null, event: e.event ?? e.action ?? null, summary: clip(e.summary ?? e.detail ?? e.note ?? e.title ?? "", 160) || null });
+  }
+  return {
+    project: ref,
+    as_of,
+    today,
+    name: m.project?.long_name ?? m.project?.name ?? null,
+    description: clip(m.project?.one_liner ?? m.project?.description ?? m.project?.summary ?? "", 2e3) || null,
+    // whole; the page folds a long one
+    current_phase: s.current_phase ?? null,
+    phase_preset: s.phase_preset ?? null,
+    lifecycle: s.lifecycle ?? null,
+    health: s.health ?? null,
+    milestones: {
+      total: active.length,
+      done: done.length,
+      in_progress: inProgress.length,
+      overdue: overdue.length,
+      at_risk: atRisk.length,
+      percent_done: active.length ? Math.round(100 * done.length / active.length) : 0,
+      overdue_top: overdue.slice(0, 6),
+      next_due: upcoming.slice(0, 6)
+    },
+    health: { level, reasons },
+    risks: { open: risks.length, by_level: riskCounts, top: scored.slice(0, 5).map(({ r, score, level: lv }) => ({ id: r.id ?? null, title: r.title ?? null, owner: typeof r.owner === "string" ? r.owner : null, score, level: lv, path: riskPaths.get(r) ?? null })) },
+    decisions: { open: openDecisions.length, total: decisions.length, recent: recentDecisions },
+    activity,
+    objectives: { total: objectives.length, by_status: objByStatus, retired: allObjectives.length - objectives.length },
+    gantt: { start: dates[0] ?? null, end: dates.at(-1) ?? null, rows: gantt.map(({ id, title, status, planned_start, planned_end, actual_end, done: done2, overdue: overdue2, path: path41, owner, percent_complete }) => ({ id, title, status, planned_start, planned_end, actual_end, done: done2, overdue: overdue2, path: path41, owner, percent_complete, at_risk: !done2 && AT_RISK.has(lc(status)) })) }
+  };
+}
+async function viewRisks(store2, ref, today = todayUTC()) {
+  const { project: project2, db, as_of } = await context(store2, ref);
+  const risks = (await store2.byKind(db, project2, "risk")).map((e) => {
+    const r = e.data || {};
+    const likelihood = LEVEL[lc(r.likelihood || r.probability)] || null, impact = LEVEL[lc(r.impact || r.severity)] || null;
+    const reviewed = day2(r.last_reviewed);
+    return {
+      id: r.id ?? null,
+      title: r.title ?? null,
+      status: r.status ?? null,
+      path: e.path,
+      owner: typeof r.owner === "string" ? r.owner : null,
+      likelihood,
+      impact,
+      likelihood_label: r.likelihood || r.probability || null,
+      impact_label: typeof (r.impact || r.severity) === "string" && String(r.impact || r.severity).length < 20 ? r.impact || r.severity : null,
+      score: typeof r.score === "number" ? r.score : likelihood && impact ? likelihood * impact : null,
+      mitigation: clip(r.mitigation, 220) || null,
+      last_reviewed: reviewed,
+      review_age_days: reviewed ? Math.round((Date.parse(today) - Date.parse(reviewed)) / 864e5) : null
+    };
+  }).filter((r) => lc(r.status) !== "closed");
+  risks.sort((a, b) => (b.score ?? -1) - (a.score ?? -1) || String(a.id).localeCompare(String(b.id), void 0, { numeric: true }));
+  const grid = [3, 2, 1].map((l) => [1, 2, 3].map((i3) => ({ likelihood: l, impact: i3, ids: risks.filter((r) => r.likelihood === l && r.impact === i3).map((r) => r.id) })));
+  const decisions = (await store2.byKind(db, project2, "decision")).map((e) => {
+    const d = e.data || {};
+    return { id: d.id ?? null, title: d.title ?? null, status: d.status || "decided", date: day2(d.date ?? d.decided), needed_by: day2(d.needed_by), owner: typeof d.owner === "string" ? d.owner : null, question: clip(d.question, 220) || null, path: e.path };
+  });
+  const open2 = decisions.filter((d) => ["open", "proposed"].includes(lc(d.status))).sort((a, b) => String(a.needed_by || "9").localeCompare(String(b.needed_by || "9")));
+  const recent = decisions.filter((d) => !["open", "proposed"].includes(lc(d.status))).sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 15);
+  return { project: ref, as_of, today, risks, heatmap: { rows: grid, scale: ["low", "medium", "high"] }, unrated: risks.filter((r) => !r.likelihood || !r.impact).map((r) => r.id), decisions: { open: open2, recent, total: decisions.length } };
+}
+function attainment(k) {
+  const b = Number(k.baseline), t = Number(k.target), c = Number(k.current);
+  if (![b, t, c].every(Number.isFinite) || b === t) return null;
+  const a = lc(k.direction) === "down" ? (b - c) / (b - t) : (c - b) / (t - b);
+  return Math.max(0, Math.min(1, a));
+}
+async function viewGoals(store2, ref, today = todayUTC()) {
+  const { project: project2, db, as_of } = await context(store2, ref);
+  const kpis = (await store2.byKind(db, project2, "kpi")).map((e) => {
+    const k = e.data || {};
+    const history = (Array.isArray(k.history) ? k.history : []).map((h) => ({ date: day2(h?.date), value: Number(h?.value), note: h?.note ? clip(h.note, 80) : null })).filter((h) => h.date && Number.isFinite(h.value)).sort((a, b) => a.date.localeCompare(b.date));
+    const last = history.at(-1), prev = history.at(-2);
+    return {
+      id: k.id ?? null,
+      metric: k.metric ?? null,
+      unit: k.unit ?? null,
+      direction: k.direction ?? "up",
+      baseline: k.baseline ?? null,
+      target: k.target ?? null,
+      current: k.current ?? last?.value ?? null,
+      as_of: day2(k.as_of),
+      cadence: k.cadence ?? null,
+      delivers_to: k.delivers_to ?? null,
+      path: e.path,
+      attainment: attainment({ ...k, current: k.current ?? last?.value }),
+      trend: last && prev ? Math.sign(last.value - prev.value) : 0,
+      history
+    };
+  });
+  const kpiById = new Map(kpis.map((k) => [k.id, k]));
+  const msRows = (await store2.byKind(db, project2, "milestone")).map((e) => milestone(e, today));
+  const msById = new Map(msRows.map((m) => [m.id, m]));
+  const used = /* @__PURE__ */ new Set();
+  const all = (await store2.byKind(db, project2, "objective")).map((e) => {
+    const o = e.data || {};
+    const ids = /* @__PURE__ */ new Set([...Array.isArray(o.key_results) ? o.key_results : [], ...kpis.filter((k) => k.delivers_to === o.id).map((k) => k.id)]);
+    const linked = [...ids].map((id) => kpiById.get(id)).filter(Boolean);
+    linked.forEach((k) => used.add(k.id));
+    const mids = Array.isArray(o.milestones) ? o.milestones : [];
+    return {
+      id: o.id ?? null,
+      title: o.title ?? null,
+      status: o.status ?? null,
+      horizon: o.horizon ?? null,
+      category: o.category ?? null,
+      confidence: typeof o.confidence === "number" ? o.confidence : null,
+      target_date: day2(o.target_date),
+      owner: typeof o.owner === "string" ? o.owner : null,
+      narrative: clip(o.narrative, 320) || null,
+      path: e.path,
+      kpis: linked,
+      _narrative: o.narrative,
+      milestones: mids.map((id) => {
+        const m = msById.get(id);
+        return { id, title: m?.title ?? null, status: m?.status ?? null, done: !!m?.done, overdue: !!m?.overdue };
+      })
+    };
+  }).sort((a, b) => String(a.id).localeCompare(String(b.id), void 0, { numeric: true }));
+  const live = all.filter((o) => !isRetiredObjective(o));
+  const liveKpis = new Set(live.flatMap((o) => o.kpis.map((k) => k.id)));
+  const liveMs = new Set(live.flatMap((o) => o.milestones.map((m) => m.id)));
+  const lastNote = (t) => {
+    const m = [...String(t || "").matchAll(/(\d{4}-\d{2}-\d{2}):\s*/g)].at(-1);
+    return m ? { date: m[1], text: clip(String(t).slice(m.index + m[0].length), 400) || null } : null;
+  };
+  for (const o of all) {
+    o.retired_note = isRetiredObjective(o) ? lastNote(o._narrative) : void 0;
+    delete o._narrative;
+  }
+  const retired = all.filter(isRetiredObjective).map((o) => ({ ...o, kpis: o.kpis.filter((k) => !liveKpis.has(k.id)), milestones: o.milestones.filter((m) => !liveMs.has(m.id)) }));
+  return { project: ref, as_of, today, objectives: live, retired, unlinked_kpis: kpis.filter((k) => !used.has(k.id)) };
+}
+var CADENCE_TEXT = (c) => {
+  if (!c || typeof c !== "object") return null;
+  const k = c.kind;
+  if (k === "daily") return c.day === "weekday" ? "Every weekday" : "Daily";
+  if (k === "weekly") return `Weekly, ${c.day}${c.hour != null ? ` ${String(c.hour).padStart(2, "0")}:${String(c.minute ?? 0).padStart(2, "0")}` : ""}`;
+  if (k === "bi-weekly") return `Every two weeks (${String(c.day || "").replace(/-/g, " ")})`;
+  if (k === "monthly") {
+    const d = c.day ?? c.day_of_month ?? c.dom ?? c.alignment ?? 1;
+    return /^\d+$/.test(String(d)) ? `Monthly, day ${d}` : `Monthly, ${String(d).replace(/-/g, " ")}`;
+  }
+  if (k === "quarterly") return c.months ? `Quarterly (${c.day?.replace(/-/g, " ") || "set day"})` : c.dom ? `Quarterly, day ${c.dom} of the first month` : "Quarterly, first month of the quarter";
+  if (k === "deadline" && !c.anchor) return "Set dates, once a year";
+  if (k === "once") return "Once";
+  if (k === "annual") return "Yearly";
+  if (k === "deadline") return `Annual deadline, ${c.offset_months ?? 0} months after ${String(c.anchor || "").split(".").pop().replace(/_/g, " ")}`;
+  if (k === "sprint-aligned") return "End of each sprint";
+  if (k === "event-driven" || k === "ad-hoc" || k === "on-publish") return `On event: ${c.trigger || c.on_event || k}`;
+  return k || null;
+};
+function anchorDate(manifest, path41) {
+  let v3 = manifest;
+  for (const p of String(path41 || "").split(".")) v3 = v3?.[p];
+  return day2(v3) || monthDayOf(v3);
+}
+function nextDeadline(c, manifest, today) {
+  const a = anchorDate(manifest, c.anchor);
+  if (!a) return null;
+  const [mm, dd] = a.length === 5 ? a.split("-") : a.slice(5).split("-");
+  for (let y = Number(today.slice(0, 4)) - 2; y <= Number(today.slice(0, 4)) + 3; y++) {
+    const t = new Date(Date.UTC(y, Number(mm) - 1 + Number(c.offset_months || 0), Number(dd)));
+    const iso3 = t.toISOString().slice(0, 10);
+    if (iso3 >= today) return iso3;
+  }
+  return null;
+}
+async function viewMatrix(store2, ref, today = todayUTC()) {
+  const { project: project2, db, as_of } = await context(store2, ref);
+  const [man, mx, reg] = await Promise.all(["manifest.yaml", "reporting-matrix.yaml", "automation/tasks.yaml"].map((p) => store2.entity(db, project2, p)));
+  const manifest = man?.data || {}, matrix = mx?.data || {};
+  const schedule = reportSchedule(reg?.data, today);
+  const horizon = addDays2(today, 400);
+  const planned = (c) => {
+    if (c?.kind === "deadline") {
+      const next = nextDeadline(c, manifest, today);
+      return { next, why: next ? null : "anchor date not set in the manifest" };
+    }
+    const ds = matrixDates(c, today, horizon);
+    return ds === null ? { next: null, why: "depends on events or sprints, not the calendar" } : { next: ds[0] ?? null, why: null };
+  };
+  const entries = (matrix.entries || []).map((e) => {
+    const c = e.cadence && typeof e.cadence === "object" ? e.cadence : { kind: e.cadence };
+    const mine = schedule.of(e.id, c), plan = planned(c);
+    const from = mine.scheduled === "plan" ? { next: plan.next, why: plan.why, cadence: c, lead: c?.lead_time_days } : mine;
+    const prep = from.next && from.lead ? addDays2(from.next, -from.lead) : null;
+    const surfaces2 = goesTo(e.surface, manifest);
+    return {
+      id: e.id ?? null,
+      report: e.report ?? e.id,
+      audience: e.stakeholder_group ?? null,
+      format: e.format ?? null,
+      surface: e.surface ?? null,
+      goes_to: surfaces2,
+      surface_off: surfaces2.filter((x) => !x.on).map((x) => x.label),
+      generator: e.generator ?? null,
+      enabled: e.enabled !== false,
+      cadence: CADENCE_TEXT(from.cadence || c),
+      cadence_kind: (from.cadence || c)?.kind ?? null,
+      scheduled: mine.scheduled,
+      next_due: from.next,
+      prepare_from: prep,
+      not_computed_reason: from.why,
+      ...mine.scheduled === "none" ? { planned_next: plan.next } : {},
+      description: clip(e.description, 200) || null
+    };
+  });
+  entries.sort((a, b) => Number(b.enabled) - Number(a.enabled) || String(a.next_due || "9999").localeCompare(String(b.next_due || "9999")));
+  const audiences = [...new Set(entries.map((e) => e.audience).filter(Boolean))].sort();
+  const surfaces = [...new Set(entries.map((e) => e.surface).filter(Boolean))].sort();
+  return { project: ref, as_of, today, entries, audiences, surfaces, destinations: destinationsOf(manifest), schedule: schedule.source, enabled: entries.filter((e) => e.enabled).length, total: entries.length, never_runs: entries.filter((e) => e.enabled && e.scheduled === "none").length };
+}
+async function viewToday(store2, ref, today = todayUTC()) {
+  const { project: project2, db, as_of } = await context(store2, ref);
+  const [start, end] = weekOf(today);
+  const due = await dueBetween(store2, ref, start, end);
+  const decisions = (await store2.byKind(db, project2, "decision")).map((e) => e.data || {}).filter((d) => ["open", "proposed"].includes(lc(d.status))).map((d) => ({ id: d.id, title: d.title, status: d.status, needed_by: day2(d.needed_by), owner: typeof d.owner === "string" ? d.owner : null }));
+  const segs = await db.collection("log_events").find({ project: project2, stream: "logs/activity.ndjson" }).sort({ seq: -1 }).limit(60).toArray();
+  const activity = [];
+  for (const sgm of segs) {
+    if (!sgm.raw) continue;
+    let e;
+    try {
+      e = JSON.parse(sgm.raw);
+    } catch {
+      continue;
+    }
+    activity.push({ ts: e.ts || e.timestamp || null, actor: e.actor ?? null, event: e.event ?? e.action ?? null, id: e.id ?? e.entity_id ?? null, summary: clip(e.summary ?? e.detail ?? e.note ?? "", 160) || null });
+    if (activity.length >= 15) break;
+  }
+  const outbox = { queue: 0, approved: 0, sent: 0, dismissed: 0, waiting: [], files: [] };
+  for (const o of await db.collection("entities").find({ project: project2, path: { $regex: "^outbox/(queue|approved|sent|dismissed)/[^/]+\\.md$" } }, { projection: { raw: 0 } }).toArray()) {
+    const m = o.path.match(/^outbox\/(queue|approved|sent|dismissed)\/([^/]+)\.md$/);
+    if (!m) continue;
+    outbox[m[1]]++;
+    if (m[1] === "queue") {
+      outbox.waiting.push({ title: o.data?.title || m[2].replace(/[-_]/g, " "), path: o.path });
+      outbox.files.push(o.path);
+    }
+  }
+  outbox.waiting = outbox.waiting.slice(0, 6);
+  const inbox = await db.collection("entities").countDocuments({ project: project2, path: { $regex: "^documents/inbox/[^/]+\\.md$" } });
+  return { project: ref, as_of, today, week: { start, end }, due: due.items, overdue: due.overdue, not_computed: due.not_computed.length, decisions_open: decisions, activity, outbox, inbox_documents: inbox };
+}
+var FAMILY = (ev) => String(ev || "").split(".")[0] || "other";
+async function viewActivity(store2, ref, { days: days3 = 60, family = null, limit = 300 } = {}, today = todayUTC()) {
+  const { project: project2, db, as_of } = await context(store2, ref);
+  const from = addDays2(today, -days3);
+  const LATE = 200;
+  const stream = { project: project2, stream: "logs/activity.ndjson" };
+  const total_lines = await db.collection("log_events").countDocuments(stream);
+  const cursor = db.collection("log_events").find(stream, { projection: { raw: 1, _id: 0 }, batchSize: 250 }).sort({ seq: -1 });
+  const events = [], byDay = {}, families = {}, actors = {};
+  let older = 0;
+  for await (const sg of cursor) {
+    if (!sg.raw) continue;
+    let e;
+    try {
+      e = JSON.parse(sg.raw);
+    } catch {
+      continue;
+    }
+    const ts = e.ts || e.timestamp || "";
+    if (ts.slice(0, 10) < from) {
+      if (++older >= LATE) break;
+      continue;
+    }
+    older = 0;
+    const fam = FAMILY(e.event ?? e.action);
+    families[fam] = (families[fam] || 0) + 1;
+    const who = String(e.actor || e.skill || "unknown");
+    actors[who] = (actors[who] || 0) + 1;
+    byDay[ts.slice(0, 10)] = (byDay[ts.slice(0, 10)] || 0) + 1;
+    if (family && fam !== family) continue;
+    if (events.length < limit) events.push({ ts, actor: e.actor ?? e.skill ?? null, event: e.event ?? e.action ?? null, family: fam, id: e.id ?? e.entity_id ?? null, summary: clip(e.summary ?? e.detail ?? e.note ?? "", 240) || null });
+  }
+  const daysList = [];
+  for (let d = from; d <= today; d = addDays2(d, 1)) daysList.push({ date: d, n: byDay[d] || 0 });
+  return {
+    project: ref,
+    as_of,
+    today,
+    window_days: days3,
+    family,
+    total_lines,
+    events,
+    by_day: daysList,
+    families: Object.entries(families).sort((a, b) => b[1] - a[1]).map(([id, n]) => ({ id, n })),
+    actors: Object.entries(actors).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([id, n]) => ({ id, n }))
+  };
+}
+async function viewSubstrate(store2, ref) {
+  const { project: project2, db, as_of } = await context(store2, ref);
+  const rows = await db.collection("entities").find({ project: project2 }, { projection: { path: 1, kind: 1, bytes: 1, mtime: 1, parse_error: 1 } }).toArray();
+  const blobs = await db.collection("blobs.files").find({ "metadata.project": project2 }, { projection: { "metadata.path": 1, length: 1 } }).toArray();
+  const files = rows.map((r) => ({ path: r.path, kind: r.kind, bytes: r.bytes ?? null, mtime: r.mtime ? new Date(r.mtime).toISOString() : null, parse_error: !!r.parse_error, binary: false })).concat(blobs.map((b) => ({ path: b.metadata.path, kind: "binary", bytes: b.length, mtime: null, parse_error: false, binary: true }))).sort((a, b) => a.path.localeCompare(b.path));
+  const dirs2 = {};
+  for (const f of files) {
+    const top = f.path.includes("/") ? f.path.split("/")[0] : "(root)";
+    const d = dirs2[top] ||= { dir: top, files: 0, bytes: 0 };
+    d.files++;
+    d.bytes += f.bytes || 0;
+  }
+  return { project: ref, as_of, total: files.length, dirs: Object.values(dirs2).sort((a, b) => b.files - a.files), files };
+}
+async function viewFeedback(store2, ref) {
+  const { project: project2, db, as_of } = await context(store2, ref);
+  const items = (await store2.byKind(db, project2, "feedback")).map((e) => {
+    const f = e.data || {};
+    return {
+      id: f.id ?? null,
+      title: f.title ?? null,
+      type: f.type ?? null,
+      component: f.component ?? null,
+      severity: f.severity ?? null,
+      status: f.status ?? null,
+      reported_by: f.reported_by ?? null,
+      reported_via: f.reported_via ?? null,
+      github_url: f.github_url ?? null,
+      github_issue: f.github_issue ?? null,
+      resolution: clip(f.resolution, 200) || null,
+      duplicate_of: f.duplicate_of ?? null,
+      created: day2(f.created),
+      path: e.path,
+      description: clip(f.description, 280) || null
+    };
+  }).sort((a, b) => String(b.id).localeCompare(String(a.id), void 0, { numeric: true }));
+  const tally = (k) => Object.entries(items.reduce((m, i3) => (m[i3[k] || "unset"] = (m[i3[k] || "unset"] || 0) + 1, m), {})).sort((a, b) => b[1] - a[1]).map(([id, n]) => ({ id, n }));
+  return { project: ref, as_of, total: items.length, by_status: tally("status"), by_severity: tally("severity"), by_component: tally("component"), by_type: tally("type"), items };
+}
+
+// services/state-mcp/src/harvest.mjs
+var LIMITS = { items: 100, body_bytes: 256 * 1024, request_bytes: 1024 * 1024 };
+var FRESH_HOURS = 26;
+var STALE_HOURS = 74;
+function laneFreshness(lane, now = /* @__PURE__ */ new Date()) {
+  const age = (iso3) => (now.getTime() - Date.parse(iso3)) / 36e5;
+  if (!lane?.last_deposit_at) return { state: lane?.opened_at && age(lane.opened_at) <= FRESH_HOURS ? "waiting" : "never", hours: null };
+  const hours = Math.round(age(lane.last_deposit_at) * 10) / 10;
+  return { state: hours <= FRESH_HOURS ? "fresh" : hours <= STALE_HOURS ? "aging" : "stale", hours };
+}
+var PERSON_SURFACES = [["gmail", "Gmail", "gmail"], ["gcal", "Google Calendar", "google_calendar"], ["gdocs", "Google Docs", "gdocs"], ["slack", "Slack", "slack"], ["github", "GitHub", "github"], ["jira", "Jira", "jira"], ["outlook", "Outlook", "outlook"], ["outlook-calendar", "Outlook Calendar", "outlook_calendar"]];
+var COMPUTER_ONLY = [["scsiwyg", "scsiwyg blog", "blog"], ["confluence", "Confluence", "confluence"], ["linear", "Linear", "linear"]];
+var OLD_NAME = { calendar: "gcal", google_calendar: "gcal", blog: "scsiwyg" };
+var RANK = { fresh: 0, aging: 1, waiting: 2, stale: 3, never: 4 };
+var ATTENTION = /* @__PURE__ */ new Set(["pending", "stale", "never"]);
+function personSideInputs(snap, { manifest = {}, lanes = [], now = /* @__PURE__ */ new Date() } = {}) {
+  const s = manifest.surfaces || {};
+  const on = (key) => {
+    const v3 = s[key];
+    return !!v3 && v3.enabled !== false;
+  };
+  const old = /* @__PURE__ */ new Map();
+  for (const i3 of snap.inputs || []) if (i3.kind === "harvest") old.set(OLD_NAME[i3.name] || i3.name, i3);
+  const rows = [];
+  for (const [id, name, key] of PERSON_SURFACES) {
+    const feeders = lanes.filter((l) => (l.surfaces || []).includes(id)).map((l) => {
+      const last2 = l.surface_last?.[id] || null;
+      const fr = laneFreshness({ opened_at: l.opened_at, last_deposit_at: last2 }, now);
+      return { person: l.email, last_deposit_at: last2, freshness: fr.state, hours_since: fr.hours };
+    }).sort((a, b) => RANK[a.freshness] - RANK[b.freshness]);
+    if (!feeders.length && !on(key) && !old.has(id)) continue;
+    const best = feeders[0], last = feeders.map((f) => f.last_deposit_at).filter(Boolean).sort().at(-1) || null;
+    const who = feeders.map((f) => f.person.split("@")[0]).join(", ");
+    rows.push({
+      id: `harvest:${id}`,
+      kind: "harvest",
+      name,
+      managed: "person",
+      location: feeders.length ? `harvested by ${who}` : "nobody harvests this yet",
+      status: { freshness: best ? best.freshness : "unfed", ...last ? { last_changed: last } : {}, stale: best?.freshness === "stale", update_pending: false, detail: feeders.length ? last ? "from their own accounts" : "waiting for the first delivery" : "set up your harvest to feed it" },
+      harvested_by: feeders,
+      checkCost: "none",
+      canCheck: false,
+      canIngest: false,
+      canDeep: false,
+      canRemove: false
+    });
+  }
+  for (const [id, name, key] of COMPUTER_ONLY) {
+    const was = old.get(id);
+    if (!on(key) && !on(id) && !was) continue;
+    const at = was?.status?.last_checked || null;
+    rows.push({
+      id: `harvest:${id}`,
+      kind: "harvest",
+      name,
+      managed: "computer",
+      location: "harvested only on a computer",
+      status: { freshness: "not-in-cloud", stale: false, update_pending: false, ...at ? { last_changed: at } : {}, detail: at ? `last harvested on a computer ${String(at).slice(0, 10)}` : "no person-side harvest for it yet" },
+      harvested_by: [],
+      checkCost: "none",
+      canCheck: false,
+      canIngest: false,
+      canDeep: false,
+      canRemove: false
+    });
+  }
+  const inputs = [...(snap.inputs || []).filter((i3) => i3.kind !== "harvest"), ...rows];
+  return {
+    ...snap,
+    inputs,
+    counts: { ...snap.counts || {}, harvest: rows.length },
+    pending: inputs.filter((i3) => i3.status?.freshness === "pending").length,
+    attention: inputs.filter((i3) => ATTENTION.has(i3.status?.freshness)).length
+  };
+}
+
+// services/state-mcp/src/briefing.mjs
+var CRUCIAL = 60;
+var WORK = /* @__PURE__ */ new Set(["milestone", "risk", "decision", "report", "phase"]);
+var QUESTION = { accountable: "Accountable", "this-week": "This week", evidence: "Evidence", decisions: "Decisions", stop: "Stop doing" };
+var VIEW_OF = { "/risks": "risks", "/decisions": "decisions", "/inputs": "inputs", "/reporting-matrix": "matrix", "/milestones": "milestones" };
+var msId = (href) => (String(href || "").match(/^\/milestone\/(.+)$/) || [])[1] || null;
+var shortId = (id) => (String(id || "").match(/^([A-Z]+-?\d+)/) || [])[1] || id;
+var openOf = (item) => {
+  const id = msId(item.href);
+  if (id) return { path: `milestones/${id}.yaml`, id };
+  const view = VIEW_OF[item.href];
+  return view ? { view } : null;
+};
+var keyOf = (item) => msId(item.href) || item.id;
+var pctOf = (item) => Number(String(item.meta || "").replace("%", "")) || 0;
+var lateOf = (item) => {
+  const m = (item.reasons || item.score?.reasons || []).join(" ").match(/overdue (\d+)d/);
+  return m ? Number(m[1]) : 0;
+};
+var plural2 = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+function composeBriefing(snap, today, { inbox = null, drafts = 0 } = {}) {
+  const all = snap.sections.flatMap((s) => s.items);
+  const byKey = /* @__PURE__ */ new Map();
+  for (const it of all.filter((i3) => WORK.has(i3.type))) {
+    const k = keyOf(it), had = byKey.get(k);
+    if (!had) byKey.set(k, { ...it, reasons: [...it.score.reasons], score: it.score.score });
+    else {
+      if (it.score.score > had.score) Object.assign(had, { ...it, reasons: had.reasons, score: it.score.score });
+      for (const r of it.score.reasons) if (!had.reasons.includes(r)) had.reasons.push(r);
+    }
+  }
+  const ranked = [...byKey.values()].sort((a, b) => b.score - a.score || lateOf(b) - lateOf(a));
+  const crucial = ranked.filter((i3) => i3.score >= CRUCIAL);
+  const late2 = crucial.filter((i3) => lateOf(i3) > 0);
+  const unowned = crucial.filter((i3) => !i3.owner);
+  const person = snap.as !== "all" ? snap.people.find((p) => p.id === snap.as) : null;
+  const allMine = person && crucial.length && crucial.every((i3) => i3.owner === snap.as);
+  let title, advice;
+  if (!crucial.length) {
+    title = "Nothing crucial today";
+    advice = ranked.length ? `A good day to get ahead: ${plural2(ranked.length, "item is", "items are")} on the horizon.` : "A good day to get ahead.";
+  } else if (late2.length / crucial.length >= 0.5) {
+    const most = late2.length === crucial.length ? "all of it is late" : "most of it is late";
+    const half = late2.length * 2 === crucial.length;
+    title = allMine ? `Everything crucial is ${person.name.split(" ")[0]}'s, and ${half ? "half of it is late" : most}` : late2.length === crucial.length ? "Everything that matters is late" : half ? "Half of what matters is late" : "Most of what matters is late";
+    advice = "Triage before you build.";
+  } else if (unowned.length / crucial.length >= 0.3) {
+    title = "What matters has no owner";
+    advice = "Give each one an owner first.";
+  } else {
+    title = `${plural2(crucial.length, "thing needs", "things need")} attention this week`;
+    advice = "Start at the top.";
+  }
+  const lateWords = !crucial.length ? "" : late2.length === crucial.length ? crucial.length === 1 ? ", and it is late" : `, all ${late2.length} late` : late2.length ? `, ${late2.length} of them late` : "";
+  const ownerWords = unowned.length ? ` ${plural2(unowned.length, "has", "have")} no owner.` : "";
+  const sub = `${plural2(crucial.length, "crucial item", "crucial items")}${lateWords}.${ownerWords} ${plural2(snap.counts.overdue, "milestone is", "milestones are")} overdue across the project. ${advice}`;
+  const lead = crucial[0] || ranked[0] || null;
+  const wins = crucial.filter((i3) => msId(i3.href) && lateOf(i3) > 0 && pctOf(i3) > 0).sort((a, b) => pctOf(b) - pctOf(a));
+  const win = wins[0] && wins[0] !== lead ? wins[0] : wins[1] || null;
+  const card = (i3) => i3 && { key: keyOf(i3), short: shortId(msId(i3.href) || ""), title: i3.title, context: i3.context, owner: i3.owner || null, score: i3.score, reasons: i3.reasons.slice(0, 4), late: lateOf(i3), pct: msId(i3.href) ? pctOf(i3) : null, type: i3.type, open: openOf(i3) };
+  const stopItems = snap.sections.find((s) => s.question === "stop")?.items || [];
+  const stops = stopItems.slice(0, 8).map((i3) => ({ key: keyOf(i3), short: shortId(msId(i3.href) || ""), title: String(i3.title).replace(/^Descope or cut:\s*/, ""), late: Number((String(i3.context).match(/overdue (\d+)d/) || [])[1]) || 0, pct: Number((String(i3.context).match(/at (\d+)%/) || [])[1]) || 0, open: openOf(i3) }));
+  const top = crucial.slice(0, 6);
+  const both = top.filter((i3) => stops.some((s) => s.key === keyOf(i3)));
+  const breakdown = snap.sections.map((s) => ({ question: s.question, label: QUESTION[s.question] || s.title, n: s.items.length })).filter((b) => b.n);
+  const evidenceWaiting = (snap.sections.find((s) => s.question === "evidence")?.items || []).reduce((n, i3) => n + (Number((i3.score.reasons.join(" ").match(/(\d+) waiting/) || [])[1]) || 0), 0);
+  const decisionsOwed = snap.sections.find((s) => s.question === "decisions")?.items.length || 0;
+  const next = [];
+  if (snap.counts.overdue) next.push({ label: `Triage the ${snap.counts.overdue} overdue`, open: { view: "milestones" }, primary: true });
+  const names = (xs) => {
+    const a = xs.map((i3) => shortId(msId(i3.href)) || i3.title);
+    return a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`;
+  };
+  if (both.length) next.push({ label: `Commit or cut ${names(both.slice(0, 3))}`, open: { view: "milestones" } });
+  if (win) next.push({ label: `Fastest win: ${shortId(msId(win.href)) || win.title}`, title: win.title, open: openOf(win) });
+  const waiting = inbox ?? evidenceWaiting;
+  if (waiting) next.push({ label: `Settle ${plural2(waiting, "inbox item", "inbox items")}`, open: { view: "inputs" } });
+  if (decisionsOwed) next.push({ label: plural2(decisionsOwed, "decision owed", "decisions owed"), open: { view: "decisions" } });
+  const questions = [];
+  const label = (i3) => {
+    const s = shortId(msId(i3.href) || "");
+    return s ? `${s} (${i3.title})` : `\u201C${i3.title}\u201D`;
+  };
+  if (lead) questions.push(lateOf(lead) && pctOf(lead) < 25 ? { q: `${label(lead)} is ${lateOf(lead)} days late at ${pctOf(lead)}%. Is it still worth finishing, and what would cutting it cost?`, about: keyOf(lead) } : lateOf(lead) ? { q: `What is ${label(lead)} waiting on, and what is a realistic finish date?`, about: keyOf(lead) } : { q: `What has to happen this week for ${label(lead)} to stay on track?`, about: keyOf(lead) });
+  if (both.length) questions.push({ q: `${names(both.slice(0, 3))} ${both.length === 1 ? "is both crucial and a candidate to stop. Do we commit to it, or cut it?" : "are both crucial and candidates to stop. Which should we commit to, and which cut?"}`, about: "tension" });
+  else if (unowned.length) questions.push({ q: `Who should own ${unowned.slice(0, 2).map(label).join(" and ")}?`, about: "owners" });
+  if (snap.counts.overdue > 3) questions.push({ q: `Of the ${snap.counts.overdue} overdue milestones, which could we drop without hurting what this project has to deliver?`, about: "overdue" });
+  if (decisionsOwed) questions.push({ q: decisionsOwed === 1 ? "What do we need to settle the decision that is owed, and who makes it?" : `Which of the ${decisionsOwed} owed decisions is holding up the most work?`, about: "decisions" });
+  if (drafts) questions.push({ q: `Summarise the ${plural2(drafts, "draft", "drafts")} waiting for review: what does each say, and is any wrong?`, about: "drafts" });
+  if (!questions.length) questions.push({ q: "What changed in this project in the last seven days?", about: "week" });
+  return {
+    as: snap.as,
+    as_name: person ? person.name : "Everyone",
+    people: snap.people,
+    today,
+    verdict: { title, sub },
+    counts: { crucial: crucial.length, overdue: snap.counts.overdue, unowned: unowned.length },
+    start: lead ? card(lead) : null,
+    win: card(win),
+    crucial: top.map(card),
+    more_crucial: Math.max(0, crucial.length - top.length),
+    stops,
+    tension: both.length ? { items: both.map((i3) => ({ short: shortId(msId(i3.href) || ""), title: i3.title })) } : null,
+    breakdown,
+    next: next.slice(0, 4),
+    questions: questions.slice(0, 4)
+  };
+}
+function pressureOf(overdue, today) {
+  const DAY7 = 864e5;
+  return overdue.filter((i3) => i3.kind !== "report" && i3.date && i3.id).map((i3) => ({ id: shortId(i3.id), title: i3.title, days: Math.round((Date.parse(today) - Date.parse(i3.date)) / DAY7), path: i3.path || null })).filter((p) => p.days > 0).sort((a, b) => b.days - a.days).slice(0, 7);
+}
+
 // services/state-mcp/src/kanban.mjs
+import fs25 from "node:fs";
+import path29 from "node:path";
 var CACHE_ROOT = null;
 var building = /* @__PURE__ */ new Map();
 var cacheBase = (ref) => {
@@ -53517,10 +54328,6 @@ async function outboxCards(store2, ref) {
   return substrateStorage.run(dir, () => listOutbox({ withExcerpt: false }));
 }
 var viewQueue = (store2, ref) => wrap(store2, ref, () => ({ queue: listOutbox({ withExcerpt: true }) }));
-var viewCosts = (store2, ref) => wrap(store2, ref, (dir) => {
-  const entries = readLedger(dir, 500);
-  return { costs: aggregate(entries, readRatings(dir)), runs: entries.slice(-120).reverse() };
-});
 var viewTeam = (store2, ref) => wrap(store2, ref, async (dir, { project: project2, db }) => {
   const team = readTeam(dir), paths = await pathsOf(store2, db, project2, "person");
   return { team: { ...team, groups: team.groups.map((g) => ({ ...g, people: withPath(g.people, paths) })) } };
@@ -53597,6 +54404,333 @@ var viewJobs = (store2, ref) => wrap(store2, ref, (dir) => {
   const by = (s) => jobs.filter((j) => j.status === s).length;
   return { jobs: jobs.slice(0, 150), counts: { total: jobs.length, running: by("running"), queued: by("queued"), done: by("done"), failed: by("failed"), cancelled: by("cancelled") }, runner: "Jobs run on the machine that hosts the project; this view shows their records." };
 });
+
+// services/state-mcp/src/costs.mjs
+import crypto2 from "node:crypto";
+
+// services/state-mcp/src/refusal.mjs
+var Refusal = class extends Error {
+  constructor(code, message, { operator = null, ...extra } = {}) {
+    super(message);
+    this.name = "Refusal";
+    this.code = code;
+    this.operator = operator;
+    Object.assign(this, extra);
+  }
+};
+var refusal = (code, message, opts) => new Refusal(code, message, opts);
+var isRefusal = (err) => err instanceof Refusal || err && err.name === "Refusal" && typeof err.code === "string";
+
+// services/state-mcp/src/costs.mjs
+var DAY4 = 864e5;
+var PAGE = 50;
+var SOURCES = { nightly: "Nightly runs", request: "Run on request", chat: "Web chat", app: "Desktop app", session: "Agent sessions" };
+var APP_LABEL = { time: "Timekeeping", chat: "Chat", onboarding: "Onboarding", summary: "Dashboard summary", coach: "Coach", research: "Research", job: "Other jobs" };
+var PHASE_SKILL = { tick: ["nightly-check", "Nightly check"], digest: ["digest", "Digest"] };
+var PRIVATE = "(private)";
+var REMOVED = "(removed)";
+var LUMP = { [PRIVATE]: "Private projects", [REMOVED]: "Projects no longer here" };
+var num4 = (v3) => typeof v3 === "number" && Number.isFinite(v3) ? v3 : null;
+var round = (n) => Math.round(n * 1e6) / 1e6;
+var iso2 = (v3) => {
+  const t = v3 instanceof Date ? v3 : new Date(v3);
+  return isNaN(t) ? null : t.toISOString();
+};
+var words = (s) => {
+  const t = String(s).replace(/^project-/, "").replace(/[-_]+/g, " ");
+  return t.charAt(0).toUpperCase() + t.slice(1);
+};
+var addDays3 = (d, n) => new Date(Date.parse(`${d}T00:00:00Z`) + n * DAY4).toISOString().slice(0, 10);
+var costOf = (usd, tokens) => {
+  const c = num4(usd);
+  return c == null || c === 0 && tokens > 0 ? null : c;
+};
+function appRun(project2, e) {
+  const ts = iso2(e?.ts);
+  if (!ts || !e.id) return null;
+  const parts = [e.input, e.cache_creation, e.output].map(num4);
+  const tokens = parts.every((x) => x == null) ? null : parts.reduce((n, x) => n + (x || 0), 0);
+  const skill = e.generator || e.source || "job";
+  return {
+    id: String(e.id),
+    ts,
+    project: project2,
+    source: e.source === "session" ? "session" : "app",
+    skill,
+    skill_label: e.generator ? words(e.generator) : APP_LABEL[e.source] || words(skill),
+    label: e.label || words(skill),
+    model: e.model && e.model !== "default" ? e.model : null,
+    status: e.status === "done" ? "done" : "failed",
+    tokens,
+    cache_read: num4(e.cache_read),
+    cost_usd: costOf(e.cost_usd, tokens),
+    duration_s: num4(e.duration_ms) == null ? null : Math.round(e.duration_ms / 100) / 10,
+    input: num4(e.input),
+    output: num4(e.output),
+    // a person's agent sessions, posted by the time capability at attestation (W-320). On a key not metered for the
+    // project there is no cost to record: unmetered, never "not recorded"
+    ...e.source === "session" && e.metered === false ? { unmetered: true } : {}
+  };
+}
+function oncePerRun(runs) {
+  const seen = /* @__PURE__ */ new Map(), out = [];
+  for (const r of [...runs].sort((a, b) => a.ts.localeCompare(b.ts))) {
+    const k = JSON.stringify([r.project, r.id, r.status, r.tokens, r.cache_read, r.cost_usd, r.duration_s]), t = Date.parse(r.ts);
+    if (seen.has(k) && t - seen.get(k) < 6e4) continue;
+    seen.set(k, t);
+    out.push(r);
+  }
+  return out;
+}
+var FAN_STATUS = { ok: "done", quiet: "done", failed: "failed", cancelled: "cancelled" };
+function fanoutRun(r) {
+  const status = FAN_STATUS[r.status];
+  if (!status) return null;
+  if (String(r.job || "").startsWith("matrix:") && !num4(r.tokens) && !num4(r.cost_usd)) return null;
+  const ts = iso2(r.ts);
+  if (!ts) return null;
+  const [skill, label] = PHASE_SKILL[r.phase] || [String(r.job || r.phase || "other").replace(/^[a-z]+:/, ""), null];
+  const tokens = num4(r.tokens);
+  return {
+    id: String(r._id),
+    ts,
+    ended: iso2(r.finished_at) || ts,
+    project: r.project,
+    source: r.request_id ? "request" : "nightly",
+    skill,
+    skill_label: label || words(skill),
+    label: label || words(skill),
+    model: r.model || null,
+    status,
+    tokens,
+    cache_read: num4(r.cache_read),
+    cost_usd: costOf(r.cost_usd, tokens),
+    duration_s: num4(r.duration_s)
+  };
+}
+function chatRuns(messages, projectOf) {
+  const by = /* @__PURE__ */ new Map();
+  for (const m of messages) {
+    const k = String(m.session);
+    if (!by.has(k)) by.set(k, []);
+    by.get(k).push(m);
+  }
+  const out = [];
+  for (const [session, rows] of by) {
+    rows.sort((a, b) => a.seq - b.seq);
+    let cur = null;
+    for (const m of rows) {
+      if (m.role === "user") {
+        if ((m.ui || []).some((u2) => u2?.type === "user")) cur = null;
+        continue;
+      }
+      if (m.role !== "assistant" || !(m.usage || num4(m.cost_usd))) continue;
+      if (!cur) {
+        cur = { id: `chat-${crypto2.createHash("sha256").update(`${session}:${m.seq}`).digest("hex").slice(0, 12)}`, ts: iso2(m.at), project: projectOf(session), source: "chat", skill: "chat", skill_label: "Chat", label: "Chat reply", model: m.model || null, status: "done", tokens: 0, cache_read: 0, cost_usd: 0, duration_s: null };
+        out.push(cur);
+      }
+      const u = m.usage || {}, t = (u.input_tokens || 0) + (u.cache_creation_input_tokens || 0) + (u.output_tokens || 0), c = costOf(m.cost_usd, t);
+      cur.tokens += t;
+      cur.cache_read += u.cache_read_input_tokens || 0;
+      cur.cost_usd = c == null || cur.cost_usd == null ? null : round(cur.cost_usd + c);
+      cur.ended = iso2(m.at);
+    }
+  }
+  return out.filter((r) => r.ts);
+}
+async function readApp(db, projects, since2) {
+  if (!projects.length) return [];
+  const rows = await db.collection("log_events").find({ project: { $in: projects }, stream: "logs/costs.ndjson" }, { projection: { _id: 0, project: 1, raw: 1 } }).toArray();
+  const runs = [];
+  for (const s of rows) {
+    if (!s.raw) continue;
+    let e;
+    try {
+      e = JSON.parse(s.raw);
+    } catch {
+      continue;
+    }
+    const r = appRun(s.project, e);
+    if (r) runs.push(r);
+  }
+  return oncePerRun(runs).filter((r) => r.ts >= since2);
+}
+async function readFanout(control, org, project2, since2) {
+  const rows = await control.col("fanout").find({ org, ...project2 ? { project: project2 } : {}, ts: { $gte: since2 } }, { projection: { summary: 0, lines: 0, token: 0, actor: 0 } }).toArray();
+  return rows.map(fanoutRun).filter(Boolean);
+}
+async function readChat(control, org, project2, since2) {
+  const names = project2 ? await control.col("chat_sessions").find({ org, project: `${org}/${project2}` }, { projection: { project: 1 } }).toArray() : null;
+  if (names && !names.length) return [];
+  const from = new Date(Date.parse(since2) - DAY4);
+  const rows = await control.col("chat_messages").find({ org, at: { $gte: from }, ...names ? { session: { $in: names.map((s) => s._id) } } : {} }, { projection: { _id: 0, session: 1, seq: 1, role: 1, at: 1, usage: 1, model: 1, cost_usd: 1, "ui.type": 1 } }).toArray();
+  const sessions = names || (rows.length ? await control.col("chat_sessions").find({ _id: { $in: [...new Set(rows.map((r) => r.session))] } }, { projection: { project: 1 } }).toArray() : []);
+  const at = new Map(sessions.map((s) => [String(s._id), String(s.project || "").split("/")[1] || null]));
+  return chatRuns(rows, (s) => at.get(s) || null).filter((r) => r.ts >= since2);
+}
+var zero = () => ({ runs: 0, done: 0, failed: 0, cancelled: 0, tokens: 0, cache_read: 0, cost_usd: 0, not_recorded: 0 });
+function add(t, r) {
+  t.runs++;
+  t[r.status]++;
+  t.tokens += r.tokens || 0;
+  t.cache_read += r.cache_read || 0;
+  t.cost_usd += r.cost_usd || 0;
+  if (r.cost_usd == null && r.tokens !== 0 && !r.unmetered) t.not_recorded++;
+  return t;
+}
+var tidy = (t) => ({ ...t, cost_usd: round(t.cost_usd) });
+var dayIn = (tz) => {
+  const f = new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" });
+  return (ts) => f.format(new Date(ts));
+};
+var okZone = (tz) => {
+  try {
+    new Intl.DateTimeFormat("en-CA", { timeZone: tz });
+    return true;
+  } catch {
+    return false;
+  }
+};
+function bucketsFor(from, to, days3) {
+  const kind = days3 <= 30 ? "day" : days3 <= 90 ? "week" : "month", out = [];
+  for (let a = from; a <= to; ) {
+    let b = a;
+    if (kind === "week") b = addDays3(a, (7 - (/* @__PURE__ */ new Date(`${a}T00:00:00Z`)).getUTCDay()) % 7);
+    if (kind === "month") {
+      const [y, m] = a.split("-").map(Number);
+      b = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
+    }
+    if (b > to) b = to;
+    out.push({ from: a, to: b });
+    a = addDays3(b, 1);
+  }
+  return { kind, buckets: out };
+}
+var KEY = {
+  project: (r) => [r.project, LUMP[r.project] || r.project],
+  skill: (r) => [r.skill, r.skill_label],
+  source: (r) => [r.source, SOURCES[r.source]]
+};
+function addUp(all, { days: days3 = 30, by = "skill", where = {}, tz = "UTC", now = /* @__PURE__ */ new Date(), cursor = void 0 } = {}) {
+  const local = dayIn(tz), to = local(now), from = addDays3(to, 1 - days3), before = addDays3(from, -days3);
+  const kept = all.filter((r) => ["project", "skill", "source"].every((k) => where[k] == null || r[k] === where[k])).map((r) => ({ r, d: local(r.ts) }));
+  const inWin2 = kept.filter((x) => x.d >= from && x.d <= to), prev = kept.filter((x) => x.d >= before && x.d < from);
+  const { kind, buckets } = bucketsFor(from, to, days3);
+  const at = (d) => buckets.findIndex((b) => d >= b.from && d <= b.to);
+  const totals = zero(), perBucket = buckets.map(zero), rows = /* @__PURE__ */ new Map();
+  for (const { r, d } of inWin2) {
+    const i3 = at(d), [key, label] = KEY[by](r);
+    if (!rows.has(key)) rows.set(key, { key, label, t: zero(), p: 0, b: buckets.map(zero) });
+    const row = rows.get(key);
+    add(totals, r);
+    add(perBucket[i3], r);
+    add(row.t, r);
+    add(row.b[i3], r);
+  }
+  for (const { r } of prev) {
+    const row = rows.get(KEY[by](r)[0]);
+    if (row) row.p += r.cost_usd || 0;
+  }
+  const order = [...rows.values()].sort((a, b) => b.t.cost_usd - a.t.cost_usd || b.t.runs - a.t.runs || String(a.key).localeCompare(String(b.key)));
+  const bad = inWin2.filter(({ r }) => r.cost_usd == null && r.tokens !== 0 && !r.unmetered).map((x) => x.d).sort();
+  const out = {
+    window: { from, to, days: days3, tz, bucket: kind },
+    by,
+    where,
+    totals: tidy(totals),
+    previous: { from: before, to: addDays3(from, -1), ...tidy(prev.reduce((t, x) => add(t, x.r), zero())) },
+    buckets: buckets.map((b, i3) => ({ ...b, ...tidy(perBucket[i3]) })),
+    rows: order.map((x) => ({ key: x.key, label: x.label, ...tidy(x.t), previous_cost_usd: round(x.p) })),
+    by_period: order.map((x) => ({ key: x.key, label: x.label, values: x.b.map((t) => ({ runs: t.runs, failed: t.failed, tokens: t.tokens, cost_usd: round(t.cost_usd), not_recorded: t.not_recorded })) })),
+    not_recorded: { runs: bad.length, from: bad[0] || null, to: bad.at(-1) || null }
+  };
+  const newest = inWin2.map((x) => x.r).sort((a, b) => b.ts.localeCompare(a.ts) || b.id.localeCompare(a.id));
+  if (cursor !== void 0) {
+    const start = cursor ? newest.findIndex((r) => `${r.ts}|${r.id}` < cursor) : 0;
+    const items = start < 0 ? [] : newest.slice(start, start + PAGE), last = items.at(-1);
+    out.run_page = { items: items.map(pub), total: newest.length, next: last && start + PAGE < newest.length ? `${last.ts}|${last.id}` : null };
+  }
+  return { out, newest };
+}
+var pub = ({ ended, input: input2, output: output2, skill_label, ...r }) => r;
+function legacy(v3, newest, tz) {
+  const split = (by) => addUp(newest, { ...v3.opts, by }).out.rows.map((r) => ({ key: r.label, source: r.key, runs: r.runs, cost_usd: r.cost_usd, tokens: r.tokens, success: r.done }));
+  const t = v3.out.totals, perDay = /* @__PURE__ */ new Map(), local = dayIn(tz);
+  for (const r of newest) {
+    const d = local(r.ts);
+    if (!perDay.has(d)) perDay.set(d, zero());
+    add(perDay.get(d), r);
+  }
+  const last = Math.min(30, v3.out.window.days);
+  return {
+    costs: {
+      totals: { runs: t.runs, cost_usd: t.cost_usd, tokens: t.tokens, success: t.done, failed: t.failed, successRate: t.runs ? Math.round(t.done / t.runs * 100) : 0, rated_up: 0, rated_down: 0 },
+      bySkill: split("skill"),
+      bySource: split("source"),
+      byDay: Array.from({ length: last }, (_, i3) => {
+        const d = addDays3(v3.out.window.to, i3 + 1 - last), x = tidy(perDay.get(d) || zero());
+        return { day: d, runs: x.runs, cost_usd: x.cost_usd, tokens: x.tokens };
+      })
+    },
+    runs: newest.slice(0, 120).map((r) => ({ id: r.id, ts: r.ts, source: r.source, generator: r.skill, label: r.label, model: r.model, status: r.status, cost_usd: r.cost_usd, input: r.input ?? null, output: r.output ?? null, total_tokens: r.tokens, duration_ms: r.duration_s == null ? null : r.duration_s * 1e3 }))
+  };
+}
+var isGuest = (principal2, org) => !principal2?.service && principal2?.orgs?.[org] === "guest";
+var COSTS_PATH = /^(logs\/(costs\.ndjson|cost-ratings\.json)|outbox\/jobs\/[^/]+\.json)$/;
+var costFile = (p) => COSTS_PATH.test(String(p || ""));
+var refuseGuest = (principal2, org) => {
+  if (isGuest(principal2, org)) throw refusal("costs_not_for_guests", "What AI runs cost is shown to the team only, not to guests.");
+};
+async function zoneOf(control, org, manifest) {
+  const hb = control && org ? await control.col("scheduler_controls").findOne({ _id: `heartbeat:${org}` }, { projection: { tz: 1 } }) : null;
+  return [hb?.tz, manifest?.automation?.timezone, "UTC"].find((z2) => z2 && okZone(z2));
+}
+async function viewCosts(store2, { control = null, principal: principal2 = null } = {}, args = {}, now = /* @__PURE__ */ new Date()) {
+  const { project: ref, days: days3 = 30, by = ref ? "skill" : "project", where = {}, runs, unless_as_of } = args;
+  const local = store2.driver === "fs", cloud = !local && control?.col ? control : null;
+  const since2 = new Date(now.getTime() - (2 * days3 + 2) * DAY4).toISOString();
+  let org, all, changed = null, manifest = null;
+  if (ref) {
+    const r = store2.resolve(ref);
+    org = r.org;
+    refuseGuest(principal2, org);
+    const [m, last, app, fan, chat] = await Promise.all([
+      store2.entity(r.db, r.project, "manifest.yaml"),
+      store2.lastRun(r.db, r.project),
+      readApp(r.db, [r.project], since2),
+      cloud ? readFanout(cloud, org, r.project, since2) : [],
+      cloud ? readChat(cloud, org, r.project, since2) : []
+    ]);
+    manifest = m?.data;
+    changed = iso2(last);
+    all = [...app, ...fan, ...chat];
+  } else {
+    if (local) throw new Error("give a project: this server has no organizations");
+    org = args.org;
+    if (!org) throw new Error('give a project ("org/project") or an org');
+    if (principal2 ? !principal2.orgs?.[org] : !store2.orgs?.includes(org)) throw refusal("not_member", `You are not a member of "${org}".`);
+    refuseGuest(principal2, org);
+    const open2 = new Set((await store2.projectRefs({ archived: true })).filter((x) => x.startsWith(`${org}/`)).map((x) => x.slice(org.length + 1)));
+    const admin = !!(principal2 && cloud?.isOrgAdmin(principal2, org));
+    const hidden = admin ? Object.keys((await cloud.col("orgs").findOne({ _id: org }, { projection: { private_projects: 1 } }))?.private_projects || {}).filter((p) => !open2.has(p)) : [];
+    const [app, fan, chat] = await Promise.all([readApp(store2.client.db(dbName(org)), [...open2, ...hidden], since2), cloud ? readFanout(cloud, org, null, since2) : [], cloud ? readChat(cloud, org, null, since2) : []]);
+    const priv = new Set(hidden);
+    all = [...app, ...fan, ...chat].flatMap((r) => {
+      if (r.project && open2.has(r.project)) return [r];
+      if (!admin) return [];
+      const to = priv.has(r.project) ? PRIVATE : REMOVED;
+      return [{ ...r, id: `x-${crypto2.createHash("sha256").update(`${org}:${r.project}:${r.id}`).digest("hex").slice(0, 12)}`, project: to, skill: "not-shown", skill_label: "Not shown", label: LUMP[to] }];
+    });
+  }
+  const ends = all.map((r) => r.ended || r.ts).sort().at(-1) || null;
+  const as_of = [changed, ends].filter(Boolean).sort().at(-1) || null;
+  if (unless_as_of && as_of === unless_as_of && !(ends && now - Date.parse(ends) < 12e4)) return { ...ref ? { project: ref } : { org }, as_of, unchanged: true };
+  const tz = await zoneOf(cloud, org, manifest);
+  const opts = { days: days3, by, where, tz, now };
+  const v3 = addUp(all, { ...opts, ...runs ? { cursor: runs.cursor || "" } : {} });
+  const note = local ? "Runs started on this computer. Cloud runs and the web chat are not included: open the project in the Console for those." : "Every run the cloud, the web chat and the desktop app recorded.";
+  return { ...ref ? { project: ref } : { org }, as_of, ...v3.out, includes: local ? ["app"] : ["nightly", "request", "chat", "app"], note: `${note} Runs on a person's own Claude plan are not billed to us, so they are not counted.`, ...ref ? legacy({ out: v3.out, opts }, v3.newest, tz) : {} };
+}
 
 // services/state-mcp/src/capabilities.mjs
 import fs26 from "node:fs";
@@ -53684,6 +54818,8 @@ function portfolioView({ name, cfg = {}, today, members: members3 = [], snapshot
       objectives: snap.objectives ? { total: snap.objectives.total ?? 0, by_status: snap.objectives.by_status || {}, rows: (snap.objectives.rows || []).slice(0, 12) } : null,
       kpis: Array.isArray(snap.kpis) ? snap.kpis.slice(0, 12) : null,
       budget: snap.budget && typeof snap.budget === "object" ? snap.budget : null,
+      // W-326: attested hours by cost centre, totals only, with the unassigned share (the time capability's members)
+      time: snap.time && typeof snap.time === "object" ? { hours: snap.time.hours ?? 0, last_30d_hours: snap.time.last_30d_hours ?? 0, unassigned_hours: snap.time.unassigned_hours ?? 0, unassigned_share: snap.time.unassigned_share ?? null, by_cost_centre: Array.isArray(snap.time.by_cost_centre) ? snap.time.by_cost_centre.slice(0, 20) : [] } : null,
       // one point per collect, for the map's scrubber: what the collector saw that day, never interpolated
       history: all.filter((s) => s.reachable !== false && day3(s.captured_at)).map((s) => ({ date: day3(s.captured_at), phase: s.project?.current_phase || null, stage: stageOf(m, s).stage, total: s.milestones?.total ?? 0, complete: s.milestones?.complete ?? 0, in_progress: s.milestones?.in_progress ?? 0, overdue: s.milestones?.overdue ?? 0, risks_open: s.risks?.open ?? 0, events_7d: s.activity?.events_7d ?? 0 }))
     };
@@ -53800,14 +54936,14 @@ function stageOf(m, snap) {
 }
 
 // services/state-mcp/src/capabilities.mjs
-var HERE2 = path30.dirname(fileURLToPath2(import.meta.url));
+var HERE3 = path30.dirname(fileURLToPath2(import.meta.url));
 function builder(rel) {
-  const dirs = [process.env.PROJECT_STATE_CAPABILITIES_DIR, path30.join(HERE2, "..", "capabilities"), path30.join(HERE2, "..", "vendor"), path30.join(HERE2, "..", "..", "..", "capabilities")].filter(Boolean);
-  for (const d of dirs) {
+  const dirs2 = [process.env.PROJECT_STATE_CAPABILITIES_DIR, path30.join(HERE3, "..", "capabilities"), path30.join(HERE3, "..", "vendor"), path30.join(HERE3, "..", "..", "..", "capabilities")].filter(Boolean);
+  for (const d of dirs2) {
     const f = path30.join(d, rel);
     if (fs26.existsSync(f)) return f;
   }
-  throw new Error(`the ${rel.split("/")[0]} view builder was not found (${rel}; looked in ${dirs.join(", ")})`);
+  throw new Error(`the ${rel.split("/")[0]} view builder was not found (${rel}; looked in ${dirs2.join(", ")})`);
 }
 var CACHE = /* @__PURE__ */ new Map();
 var TTL_MS = 10 * 60 * 1e3;
@@ -53832,10 +54968,13 @@ var RUNNERS = {
   // pa: the person's own run deposits the brief and the weekly log into their private project; these only draw them
   pa: { prefixes: ["manifest.yaml", "pa/briefs/latest.json"], cmd: (dir, asOf, out) => [PYTHON, [builder("pa/views/build-pa-myday.py"), dir, "--as-of", asOf, "--out", path30.join(out, "x.html"), "--json", path30.join(out, "data.json")]] },
   "pa-weekly": { prefixes: ["manifest.yaml", "pa/weekly/", "pa/themes/"], cmd: (dir, asOf, out) => [PYTHON, [builder("pa/views/build-pa-weekly.py"), dir, "--as-of", asOf, "--out", path30.join(out, "x.html"), "--json", path30.join(out, "data.json")]] },
-  "pa-themes": { prefixes: ["manifest.yaml", "pa/themes/"], cmd: (dir, asOf, out) => [PYTHON, [builder("pa/views/build-pa-themes.py"), dir, "--as-of", asOf, "--out", path30.join(out, "x.html"), "--json", path30.join(out, "data.json")]] },
-  "pa-day": { prefixes: ["manifest.yaml", "state/pa.json", "pa/profile.yaml", "pa/runs/", "pa/signals/", "pa/horizon/", "pa/work-orders/", "pa/routines/"], cmd: (dir, asOf, out) => [PYTHON, [builder("pa/views/build-pa-day.py"), dir, "--as-of", asOf, "--out", path30.join(out, "x.html"), "--json", path30.join(out, "data.json")]] },
-  "pa-week": { prefixes: ["manifest.yaml", "state/pa.json", "pa/profile.yaml", "pa/runs/", "pa/horizon/", "pa/work-orders/", "pa/routines/", "pa/weekly/", "pa/themes/"], cmd: (dir, asOf, out) => [PYTHON, [builder("pa/views/build-pa-week.py"), dir, "--as-of", asOf, "--out", path30.join(out, "x.html"), "--json", path30.join(out, "data.json")]] },
-  "pa-stats": { prefixes: ["manifest.yaml", "state/pa.json", "pa/runs/", "pa/signals/", "pa/work-orders/", "pa/patterns/", "pa/routines/", "pa/weekly/", "pa/themes/", "pa/learner.yaml"], cmd: (dir, asOf, out) => [PYTHON, [builder("pa/views/build-pa-stats.py"), dir, "--as-of", asOf, "--out", path30.join(out, "x.html"), "--json", path30.join(out, "data.json")]] }
+  "pa-themes": { prefixes: ["manifest.yaml", "pa/themes/", "pa/weekly/"], cmd: (dir, asOf, out) => [PYTHON, [builder("pa/views/build-pa-themes.py"), dir, "--as-of", asOf, "--out", path30.join(out, "x.html"), "--json", path30.join(out, "data.json")]] },
+  "pa-day": { prefixes: ["manifest.yaml", "state/pa.json", "pa/profile.yaml", "pa/runs/", "pa/signals/", "pa/horizon/", "pa/work-orders/", "pa/routines/", "pa/briefs/", "logs/activity.ndjson"], cmd: (dir, asOf, out, asked) => [PYTHON, [builder("pa/views/build-pa-day.py"), dir, "--as-of", asOf, ...asked ? ["--day"] : [], "--out", path30.join(out, "x.html"), "--json", path30.join(out, "data.json")]] },
+  "pa-week": { prefixes: ["manifest.yaml", "state/pa.json", "pa/profile.yaml", "pa/runs/", "pa/horizon/", "pa/work-orders/", "pa/routines/", "pa/weekly/", "pa/themes/", "pa/signals/ledger.json", "pa/briefs/", "logs/activity.ndjson"], cmd: (dir, asOf, out) => [PYTHON, [builder("pa/views/build-pa-week.py"), dir, "--as-of", asOf, "--out", path30.join(out, "x.html"), "--json", path30.join(out, "data.json")]] },
+  // time: the Time screen (docs/TIMEKEEPING-SPEC.md §8, W-321). Only the viewer's own drafts are written for it: My time
+  // is theirs alone, and the other people's draft days never leave the database for this screen
+  time: { prefixes: ["manifest.yaml", "reporting-matrix.yaml", "time/events/", "time/worklog/", "time/profile.yaml", "logs/costs.ndjson", "milestones/", "workloads/", "people/"], perViewer: true, cmd: (dir, asOf, out, asked, viewer) => [PYTHON, [builder("time/views/build-time-glance.py"), dir, "--as-of", asOf, ...viewer?.email ? ["--viewer-email", viewer.email] : [], "--out", path30.join(out, "x.html"), "--json", path30.join(out, "data.json")]] },
+  "pa-stats": { prefixes: ["manifest.yaml", "state/pa.json", "pa/profile.yaml", "pa/runs/", "pa/signals/", "pa/work-orders/", "pa/patterns/", "pa/routines/", "pa/weekly/", "pa/themes/", "pa/learner.yaml", "logs/activity.ndjson"], cmd: (dir, asOf, out) => [PYTHON, [builder("pa/views/build-pa-stats.py"), dir, "--as-of", asOf, "--out", path30.join(out, "x.html"), "--json", path30.join(out, "data.json")]] }
 };
 async function materialize(db, project2, prefixes, dir) {
   const re = new RegExp("^(" + prefixes.map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")");
@@ -53851,19 +54990,68 @@ async function materialize(db, project2, prefixes, dir) {
   }
   return n;
 }
+async function viewerDrafts(db, project2, dir, email3, today = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10)) {
+  const { id, prof } = await viewerPerson(db, project2, email3);
+  if (!id) return 0;
+  if (id === leadOn(prof.lead, today)) return materialize(db, project2, ["time/drafts/"], dir);
+  return materialize(db, project2, [`time/drafts/${id}/`], dir);
+}
+async function viewerPerson(db, project2, email3) {
+  const want = String(email3 || "").toLowerCase();
+  const hit = (r) => [r?.email, r?.github, ...Array.isArray(r?.emails) ? r.emails : []].some((k) => k && String(k).toLowerCase() === want);
+  const prof = (await db.collection("entities").findOne({ project: project2, path: "time/profile.yaml" }, { projection: { data: 1 } }))?.data || {};
+  const rows = Array.isArray(prof.people) ? prof.people : [];
+  let id = rows.find(hit)?.person;
+  if (!id) for await (const e of db.collection("entities").find({ project: project2, path: { $regex: "^people/[^/]+\\.ya?ml$" } }, { projection: { path: 1, data: 1 } })) {
+    const pid = e.data?.id || path30.basename(e.path).replace(/\.ya?ml$/, "");
+    if (hit(e.data) && rows.some((r) => r.person === pid)) {
+      id = pid;
+      break;
+    }
+  }
+  return { id: want && id && /^[A-Za-z0-9._-]+$/.test(id) ? id : null, prof };
+}
+function leadOn(rows, on) {
+  if (typeof rows === "string") return rows;
+  let best = null;
+  for (const r of Array.isArray(rows) ? rows : []) {
+    const from = r?.from ? String(r.from).slice(0, 10) : "0000", to = r?.to ? String(r.to).slice(0, 10) : null;
+    if (from <= on && (!to || on < to) && (!best || from >= (best.from ? String(best.from).slice(0, 10) : "0000"))) best = r;
+  }
+  return best?.person ?? null;
+}
 function run(bin, args) {
   return new Promise((resolve, reject) => execFile(bin, args, { env: { ...process.env, ...PYTHON_ENV }, timeout: 6e4, maxBuffer: 8 << 20 }, (err, stdout, stderr) => err ? reject(new Error(`${path30.basename(args[0])}: ${String(stderr || err.message).trim().split("\n").slice(-2).join(" ")}`)) : resolve(stdout)));
 }
-function enabledCapabilities(manifest) {
-  return Object.entries(manifest?.capabilities || {}).filter(([, v3]) => v3 && typeof v3 === "object" && v3.enabled !== false).map(([id, v3]) => ({ id, version: v3.version ?? null, pack: v3.pack ?? null }));
+var ALIASES = /* @__PURE__ */ new Map();
+function packAliases(id) {
+  if (!ALIASES.has(id)) {
+    let a = null;
+    try {
+      a = yaml.load(fs26.readFileSync(builder(`${id}/surfaces.yaml`), "utf8"))?.enablement?.pack_aliases || null;
+    } catch {
+    }
+    ALIASES.set(id, a);
+  }
+  return ALIASES.get(id);
 }
-async function capabilityGlance(store2, ref, cap, today = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10)) {
+function enabledCapabilities(manifest) {
+  const pack = (id, v3) => {
+    if (v3 == null) return null;
+    const a = packAliases(id);
+    return a && Object.hasOwn(a, v3) && typeof a[v3] === "string" ? a[v3] : v3;
+  };
+  return Object.entries(manifest?.capabilities || {}).filter(([, v3]) => v3 && typeof v3 === "object" && v3.enabled !== false).map(([id, v3]) => ({ id, version: v3.version ?? null, pack: pack(id, v3.pack) }));
+}
+async function capabilityGlance(store2, ref, cap, today, viewer = null) {
+  const asked = Boolean(today);
+  today = today || (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
   const { project: project2, db } = store2.resolve(ref);
   const as_of = await store2.lastRun(db, project2);
   const manifest = (await store2.entity(db, project2, "manifest.yaml"))?.data || {};
   const base = cap.startsWith("intel-") ? "intel" : cap.startsWith("pa-") ? "pa" : cap;
   if (!enabledCapabilities(manifest).some((c) => c.id === base)) throw new Error(`the ${base} capability is not enabled on ${ref}`);
-  const key = `${ref}|${cap}|${as_of}|${today}`;
+  const key = `${ref}|${cap}|${as_of}|${today}|${asked}${RUNNERS[cap]?.perViewer ? `|${viewer?.email || ""}` : ""}`;
   const hit = CACHE.get(key);
   if (hit && Date.now() - hit.at < TTL_MS) return hit.value;
   let data;
@@ -53877,7 +55065,8 @@ async function capabilityGlance(store2, ref, cap, today = (/* @__PURE__ */ new D
       fs26.mkdirSync(fac, { recursive: true });
       fs26.mkdirSync(out);
       await materialize(db, project2, r.prefixes, fac);
-      const [bin, args] = r.cmd(fac, today, out);
+      if (r.perViewer && viewer?.email) await viewerDrafts(db, project2, fac, viewer.email, today);
+      const [bin, args] = r.cmd(fac, today, out, asked, viewer);
       await run(bin, args);
       data = JSON.parse(fs26.readFileSync(path30.join(out, "data.json"), "utf8"));
     } finally {
@@ -53909,7 +55098,7 @@ async function portfolio(store2, db, project2, manifest, today) {
   });
 }
 var KIND_DIRS = { sred: { "uncertainties": "sred/uncertainties/", "experiments": "sred/experiments/", "advancements": "sred/advancements/" }, intel: { entities: "intel/entities/", signals: "intel/signals/", claims: "intel/claims/", mandates: "intel/mandates/" }, tender: { tenders: "tenders/t-", profiles: "tenders/profiles/" }, portfolio: { members: "portfolio/members/", snapshots: "portfolio/snapshots/", findings: "portfolio/findings/" }, pa: { prepared: "pa/work-orders/", tasks: "pa/patterns/", routines: "pa/routines/" }, research: { mandates: "research/mandates/", findings: "research/findings/", challenges: "research/challenges/", changes: "research/changes/" } };
-var LABEL = { sred: "SR&ED", intel: "Competitive intelligence", tender: "Tenders", portfolio: "Portfolio", research: "Research", pa: "PA" };
+var LABEL2 = { sred: "SR&ED", intel: "Competitive intelligence", tender: "Tenders", portfolio: "Portfolio", research: "Research", pa: "PA" };
 var ABOUT = {
   sred: "Captures SR&ED evidence as the work happens: uncertainties, experiments, advancements and the evidence log, with the filing window and an advisor handoff checklist.",
   intel: "Keeps a desk of entities, signals, claims and mandates, with freshness from half-lives and a tiered research agenda.",
@@ -53926,14 +55115,16 @@ async function viewCapabilities(store2, ref) {
   for (const c of enabled) {
     const counts = {};
     for (const [k, prefix] of Object.entries(KIND_DIRS[c.id] || {})) counts[k] = await db.collection("entities").countDocuments({ project: project2, path: { $regex: "^" + prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ".*\\.ya?ml$" } });
-    out.push({ ...c, label: LABEL[c.id] || c.id, about: ABOUT[c.id] || null, counts, glances: c.id === "intel" ? ["intel-now", "intel-market", "intel-players", "intel-evidence", "intel", "intel-competitive", "intel-battlecards", "intel-map", "intel-landscape"] : c.id === "pa" ? ["pa", "pa-day", "pa-weekly", "pa-themes", "pa-week", "pa-stats"] : [c.id] });
+    out.push({ ...c, label: LABEL2[c.id] || c.id, about: ABOUT[c.id] || null, counts, glances: c.id === "intel" ? ["intel-now", "intel-market", "intel-players", "intel-evidence", "intel", "intel-competitive", "intel-battlecards", "intel-map", "intel-landscape"] : c.id === "pa" ? ["pa", "pa-day", "pa-weekly", "pa-themes", "pa-week", "pa-stats"] : [c.id] });
   }
-  return { project: ref, as_of: await store2.lastRun(db, project2), capabilities: out, available: Object.keys(LABEL).filter((k) => !enabled.some((c) => c.id === k)).map((k) => ({ id: k, label: LABEL[k], about: ABOUT[k] })) };
+  return { project: ref, as_of: await store2.lastRun(db, project2), capabilities: out, available: Object.keys(LABEL2).filter((k) => !enabled.some((c) => c.id === k)).map((k) => ({ id: k, label: LABEL2[k], about: ABOUT[k] })) };
 }
 
-// services/state-mcp/src/tools-write.mjs
-import fs30 from "node:fs";
-import path35 from "node:path";
+// services/state-mcp/src/tools-time.mjs
+import fs31 from "node:fs";
+import path36 from "node:path";
+import { execFile as execFile3 } from "node:child_process";
+import { fileURLToPath as fileURLToPath4 } from "node:url";
 
 // services/state-mcp/src/writer.mjs
 import fs28 from "node:fs";
@@ -53943,21 +55134,21 @@ import path33 from "node:path";
 import fs27 from "node:fs";
 import os4 from "node:os";
 import path31 from "node:path";
-import crypto2 from "node:crypto";
+import crypto3 from "node:crypto";
 import { fileURLToPath as fileURLToPath3 } from "node:url";
 var CAPABILITIES = ["sred", "intel", "tender", "portfolio"];
 var fmtBytes = (b) => b == null ? "unlimited" : b >= 1e9 ? `${+(b / 1e9).toFixed(2)} GB` : b >= 1e6 ? `${+(b / 1e6).toFixed(1)} MB` : `${Math.round(b / 1e3)} KB`;
-var HERE3 = path31.dirname(fileURLToPath3(import.meta.url));
+var HERE4 = path31.dirname(fileURLToPath3(import.meta.url));
 function canonical(v3) {
   if (Array.isArray(v3)) return `[${v3.map(canonical).join(",")}]`;
   if (v3 && typeof v3 === "object") return `{${Object.keys(v3).sort().map((k) => `${JSON.stringify(k)}:${canonical(v3[k])}`).join(",")}}`;
   return JSON.stringify(v3);
 }
-var kidOf = (jwk) => crypto2.createHash("sha256").update(jwk.n).digest("hex").slice(0, 16);
+var kidOf = (jwk) => crypto3.createHash("sha256").update(jwk.n).digest("hex").slice(0, 16);
 function trustedKeys() {
   const env = process.env.PROJECT_STATE_ENTITLEMENT_KEYS;
   const files = env ? [env] : [];
-  if (!env) for (let d = HERE3; ; d = path31.dirname(d)) {
+  if (!env) for (let d = HERE4; ; d = path31.dirname(d)) {
     files.push(path31.join(d, "keys", "entitlement-keys.json"));
     if (path31.dirname(d) === d) break;
   }
@@ -53976,7 +55167,7 @@ function verify(ent, keys = trustedKeys(), today = (/* @__PURE__ */ new Date()).
   if (!p || !ent.signature) return { ok: false, reason: "not an entitlement file" };
   const key = keys.find((k) => (k.kid || kidOf(k)) === p.kid);
   if (!key) return { ok: false, reason: `signed with a key this install does not trust (${p.kid})` };
-  const good = crypto2.verify("sha256", Buffer.from(canonical(p)), crypto2.createPublicKey({ key: { kty: "RSA", n: key.n, e: key.e }, format: "jwk" }), Buffer.from(ent.signature, "base64"));
+  const good = crypto3.verify("sha256", Buffer.from(canonical(p)), crypto3.createPublicKey({ key: { kty: "RSA", n: key.n, e: key.e }, format: "jwk" }), Buffer.from(ent.signature, "base64"));
   if (!good) return { ok: false, reason: "the signature does not match" };
   if (p.expires && p.expires < today) return { ok: false, reason: `expired on ${p.expires}` };
   return { ok: true };
@@ -54041,10 +55232,10 @@ function validateAll(changes, before, after, workDir) {
 var SERVICE_ACTORS = /* @__PURE__ */ new Set(["project-kanban", "operator", "kanban", "sources", "project-state", "portfolio-collector", ""]);
 var chain = Promise.resolve();
 var serialize = (fn) => {
-  const run2 = chain.then(fn, fn);
-  chain = run2.catch(() => {
+  const run3 = chain.then(fn, fn);
+  chain = run3.catch(() => {
   });
-  return run2;
+  return run3;
 };
 function walk2(root) {
   const out = /* @__PURE__ */ new Map();
@@ -54205,6 +55396,10 @@ async function commitToDisk(root, workDir, changes, before, after, { result: res
   return { result: result2, as_of: (/* @__PURE__ */ new Date()).toISOString(), changed: changes.map((c) => ({ path: c.rel, op: c.op })), ...warnings.length ? { warnings: warnings.slice(0, 20) } : {} };
 }
 var DROP = /^documents\/inbox\/portfolio-proposal-[A-Za-z0-9-]+\.md$/;
+async function refuseIfClosed(control, org, project2, o) {
+  const status = control?.statusRow ? (await control.statusRow(org, project2, o)).status : "active";
+  if (status !== "active") throw new WriteRefused(status === "trash" ? `${org}/${project2} is in the trash; restore it first` : `${org}/${project2} is archived. Unarchive it to make changes.`);
+}
 async function write(store2, ref, { email: email3, control, label, L, drop, outsideLock }, fn) {
   const { org, project: project2, db, access, root } = store2.resolve(ref);
   const fence = await store2.fence(db, project2);
@@ -54215,6 +55410,7 @@ async function write(store2, ref, { email: email3, control, label, L, drop, outs
   } else if (fence.home !== "server") throw new WriteRefused(
     fence.home === "moving" ? `${ref} is being moved right now; try again in a minute` : fence.home === "broken" ? `${ref} is fenced after a failed move; an admin must re-run the upload` : fence.checked_out ? `${ref} is checked out to disk${fence.checked_out.by ? " by " + fence.checked_out.by : ""}; the cloud copy is read-only until it is moved back` : `${ref} is a read-only mirror of a project whose home is on disk; changes are made there, not here`
   );
+  if (!local) await refuseIfClosed(control || store2.control, org, project2);
   if (access !== "editor" && !(drop && access === "viewer")) throw new WriteRefused(`you have ${access} access to ${ref}; changing it needs editor access`);
   if (!email3) throw new WriteRefused("writes need a signed-in person to attribute them to");
   const ctx = { store: store2, ref, org, project: project2, db, local, root, email: email3, control, label, drop };
@@ -54251,8 +55447,8 @@ var sameBytes = (a, b) => {
 };
 async function writeOutsideLock(ctx, { L }, fn) {
   const { store: store2, ref, db, project: project2, email: email3 } = ctx;
-  const scratch = `${cacheBase(ref)}.long-${process.pid}-${Date.now()}`;
-  const snapDir = path33.join(scratch, "base", "project-state"), jobDir = path33.join(scratch, "job", "project-state");
+  const scratch2 = `${cacheBase(ref)}.long-${process.pid}-${Date.now()}`;
+  const snapDir = path33.join(scratch2, "base", "project-state"), jobDir = path33.join(scratch2, "job", "project-state");
   let result2, own2;
   try {
     const startDir = await substrateDir(store2, ref);
@@ -54263,11 +55459,11 @@ async function writeOutsideLock(ctx, { L }, fn) {
     attribute(jobDir, snapDir, email3);
     own2 = diff(walk2(snapDir), walk2(jobDir));
   } catch (err) {
-    fs28.rmSync(scratch, { recursive: true, force: true });
+    fs28.rmSync(scratch2, { recursive: true, force: true });
     throw err;
   }
   if (!own2.length) {
-    fs28.rmSync(scratch, { recursive: true, force: true });
+    fs28.rmSync(scratch2, { recursive: true, force: true });
     return { result: result2, as_of: await store2.lastRun(db, project2), changed: [] };
   }
   return serialize(async () => {
@@ -54303,10 +55499,10 @@ async function writeOutsideLock(ctx, { L }, fn) {
       if (conflicts.length) throw new WriteRefused(`refused: ${conflicts.slice(0, 8).join(", ")}${conflicts.length > 8 ? ` and ${conflicts.length - 8} more` : ""} changed while this ran; run it again`);
     } catch (err) {
       fs28.rmSync(path33.dirname(workDir), { recursive: true, force: true });
-      fs28.rmSync(scratch, { recursive: true, force: true });
+      fs28.rmSync(scratch2, { recursive: true, force: true });
       throw err;
     }
-    fs28.rmSync(scratch, { recursive: true, force: true });
+    fs28.rmSync(scratch2, { recursive: true, force: true });
     return commit(ctx, { baseDir, workDir, before: walk2(baseDir), result: result2 });
   });
 }
@@ -54369,6 +55565,7 @@ async function commit({ store: store2, ref, org, project: project2, db, local, r
       await session.withTransaction(async () => {
         const o = { session };
         const fence = await db.collection("fences").findOne({ _id: project2 }, o);
+        await refuseIfClosed(control || store2.control, org, project2, o);
         interleaved = !!fence?.last_write_at && fence.last_write_at > baseAsOf;
         for (const c of changes) {
           const id = `${project2}:${c.rel}`;
@@ -54450,8 +55647,12 @@ async function commit({ store: store2, ref, org, project: project2, db, local, r
   }
 }
 
+// services/state-mcp/src/tools-write.mjs
+import fs30 from "node:fs";
+import path35 from "node:path";
+
 // services/state-mcp/src/yaml-patch.mjs
-var KEY = /^[A-Za-z_][A-Za-z0-9_.-]*$/;
+var KEY2 = /^[A-Za-z_][A-Za-z0-9_.-]*$/;
 var render = (k, v3) => emitYaml(null, { [k]: v3 }).trimEnd();
 function span(lines, i3) {
   let j = i3 + 1;
@@ -54463,7 +55664,7 @@ function span(lines, i3) {
 var sorted = (v3) => v3 instanceof Date ? v3.toISOString() : Array.isArray(v3) ? v3.map(sorted) : v3 && typeof v3 === "object" ? Object.fromEntries(Object.keys(v3).sort().map((k) => [k, sorted(v3[k])])) : v3;
 var same = (a, b) => JSON.stringify(sorted(a)) === JSON.stringify(sorted(b));
 function patchYamlText(text, set4 = {}, unset = []) {
-  for (const k of [...Object.keys(set4), ...unset]) if (!KEY.test(k)) throw new Error(`"${k}" is not a plain top-level key`);
+  for (const k of [...Object.keys(set4), ...unset]) if (!KEY2.test(k)) throw new Error(`"${k}" is not a plain top-level key`);
   const doc = yaml.load(text) ?? {};
   if (typeof doc !== "object" || Array.isArray(doc)) throw new Error("the file is not a YAML mapping");
   const want = { ...doc, ...set4 };
@@ -54858,9 +56059,46 @@ function registerWriteTools(server2, { store: store2, control, principal: princi
     const card = await transition(id, to, { reason });
     return { id, status: card.status };
   })));
+  function mergeItems(existing, changes, { prefix, name, today, required: required2, fields, byUrl, milestone: milestone2 }) {
+    if (existing != null && existing !== "" && !Array.isArray(existing)) throw new Error(`${milestone2} has ${name} that is not a list; fix it in the file first, so nothing written there is lost`);
+    const list = Array.isArray(existing) ? existing.map((x) => x && typeof x === "object" ? { ...x } : x) : [];
+    if (list.length + changes.length > 200) throw new Error(`${milestone2} would have more than 200 ${name} items`);
+    const norm = (v3) => v3 instanceof Date && !isNaN(v3) ? v3.toISOString().slice(0, 10) : v3 == null ? v3 : String(v3).trim();
+    const fresh = /* @__PURE__ */ new Set();
+    const used = list.map((x) => String(x?.id ?? "").match(new RegExp(`^${prefix}-(\\d+)$`))?.[1]).filter(Boolean).map(Number);
+    let next = (used.length ? Math.max(...used) : 0) + 1, added = 0, changed = 0, closed = 0;
+    for (const c of changes) {
+      const item = c.id != null ? list.find((x) => x && String(x.id) === c.id) : byUrl && c.url ? list.find((x) => x && x.url === c.url) : null;
+      if (c.id != null && !item) throw new Error(`${milestone2} has no ${name} item ${c.id}`);
+      if (item && fresh.has(item)) throw new Error(`two ${name} items in one change share the url ${c.url}`);
+      if (!item) {
+        if (!c[required2]?.trim()) throw new Error(`a new ${name} item needs ${required2}`);
+        if (c.close) throw new Error(`a new ${name} item cannot be closed in the same change; add it, then close it by id`);
+        const add2 = { id: `${prefix}-${next++}` };
+        for (const f of fields) if (c[f] != null && String(c[f]).trim()) add2[f] = String(c[f]).trim();
+        if (prefix === "WO") add2.opened = today;
+        list.push(add2);
+        fresh.add(add2);
+        added++;
+        continue;
+      }
+      let touched = false;
+      for (const f of fields) if (c[f] != null && String(c[f]).trim() && norm(item[f]) !== String(c[f]).trim()) {
+        item[f] = String(c[f]).trim();
+        touched = true;
+      }
+      if (touched) changed++;
+      if (c.close && !item.closed) {
+        item.closed = today;
+        closed++;
+      }
+    }
+    const said = [added && `${added} added`, changed && `${changed} changed`, closed && `${closed} closed`].filter(Boolean).join(", ");
+    return { list, said };
+  }
   server2.registerTool("milestone_update", {
     title: "Move or update a milestone",
-    description: `Update a milestone, as the Kanban board and the Console's milestone form do: status (${MILESTONE_STATUSES.join(", ")}), percent complete, a new planned end date, deliverable statuses, and a progress note appended to technical_progress under today's date. Send only what changes. Stamps last_modified and logs milestone.updated.`,
+    description: `Update a milestone, as the Kanban board and the Console's milestone form do: status (${MILESTONE_STATUSES.join(", ")}), percent complete, a new planned end date, deliverable statuses, a progress note appended to technical_progress under today's date, what it is waiting on (waiting_on: add an item, change it by id, or close it, which keeps it with a closed date) and its outputs (artifacts: add one, or change one by id or url). Record waits and outputs there, not in the note: the note says only what changed. Send only what changes. Stamps last_modified and logs milestone.updated.`,
     inputSchema: {
       project: PROJECT,
       id: external_exports.string().describe('Milestone id, e.g. "M03"'),
@@ -54868,13 +56106,30 @@ function registerWriteTools(server2, { store: store2, control, principal: princi
       percent_complete: external_exports.number().int().min(0).max(100).optional(),
       planned_end: external_exports.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().describe("A new planned end date (YYYY-MM-DD): a re-baseline, logged as such"),
       deliverables: external_exports.array(external_exports.object({ id: external_exports.string().max(40), status: external_exports.enum(DELIVERABLE_STATUSES) })).max(60).optional().describe("Deliverable statuses to set, by deliverable id; others are kept"),
-      note: external_exports.string().max(2e3).optional().describe('What changed and what it is waiting on; appended to technical_progress as "YYYY-MM-DD: note"'),
+      note: external_exports.string().max(2e3).optional().describe('What changed; appended to technical_progress as "YYYY-MM-DD: note". Waits and outputs go in waiting_on and artifacts, not here'),
+      waiting_on: external_exports.array(external_exports.object({
+        id: external_exports.string().max(20).optional().describe("An existing item (WO-1, ...) to change or close; leave out to add one"),
+        what: external_exports.string().max(300).optional().describe("What the milestone is waiting on; required to add one"),
+        owner: external_exports.string().max(120).optional().describe("Who it is waiting on"),
+        due: external_exports.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+        blocks: external_exports.string().max(120).optional().describe("The plan item or deliverable it blocks"),
+        ref: external_exports.string().max(300).optional().describe("A link or record path"),
+        close: external_exports.boolean().optional().describe("true closes it (closed: today); it is kept, never deleted")
+      })).max(30).optional().describe("What the milestone is waiting on: add, change by id, or close"),
+      artifacts: external_exports.array(external_exports.object({
+        id: external_exports.string().max(20).optional().describe("An existing output (A-1, ...) to change; leave out to add one, or to match by url"),
+        title: external_exports.string().max(200).optional(),
+        url: external_exports.string().max(500).regex(/^https?:\/\//i, "an http(s) link").optional(),
+        kind: external_exports.string().max(40).optional().describe("document, design, pull request, spec, recording, ..."),
+        date: external_exports.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+        state: external_exports.string().max(40).optional().describe("draft, shared, sent, accepted, ...")
+      })).max(30).optional().describe("The outputs the milestone has produced: add, or change by id or url"),
       base_last_modified: external_exports.string().optional().describe("The last_modified you read; the change is refused if the milestone has changed since")
     },
     annotations: ACT
-  }, wrap2("milestone_update", async ({ project: project2, id, status, percent_complete, planned_end, deliverables, note, base_last_modified }) => w(project2, `milestone ${id}`, async (dir) => {
+  }, wrap2("milestone_update", async ({ project: project2, id, status, percent_complete, planned_end, deliverables, note, waiting_on, artifacts, base_last_modified }) => w(project2, `milestone ${id}`, async (dir) => {
     note = note?.trim() || void 0;
-    if (status === void 0 && percent_complete === void 0 && planned_end === void 0 && !deliverables?.length && !note) throw new Error("nothing to change");
+    if (status === void 0 && percent_complete === void 0 && planned_end === void 0 && !deliverables?.length && !note && !waiting_on?.length && !artifacts?.length) throw new Error("nothing to change");
     const file2 = findMilestone(dir, id);
     if (!file2) throw new Error(`no milestone ${id}`);
     return withLock(file2, email3, () => {
@@ -54911,6 +56166,20 @@ function registerWriteTools(server2, { store: store2, control, principal: princi
         if (n) {
           set4.deliverables = list;
           said.push(`${n} deliverable${n === 1 ? "" : "s"} updated`);
+        }
+      }
+      if (waiting_on?.length) {
+        const r = mergeItems(cur.waiting_on, waiting_on, { prefix: "WO", name: "waiting_on", today, required: "what", fields: ["what", "owner", "due", "blocks", "ref"], milestone: id });
+        if (r.said) {
+          set4.waiting_on = r.list;
+          said.push(`waiting on: ${r.said}`);
+        }
+      }
+      if (artifacts?.length) {
+        const r = mergeItems(cur.artifacts, artifacts, { prefix: "A", name: "artifacts", today, required: "title", fields: ["title", "url", "kind", "date", "state"], byUrl: true, milestone: id });
+        if (r.said) {
+          set4.artifacts = r.list;
+          said.push(`outputs: ${r.said}`);
         }
       }
       if (note) {
@@ -55167,22 +56436,684 @@ function registerWriteTools(server2, { store: store2, control, principal: princi
   }));
 }
 
-// services/state-mcp/src/refusal.mjs
-var Refusal = class extends Error {
-  constructor(code, message, { operator = null, ...extra } = {}) {
-    super(message);
-    this.name = "Refusal";
-    this.code = code;
-    this.operator = operator;
-    Object.assign(this, extra);
+// services/state-mcp/src/tools-time.mjs
+import { spawn } from "node:child_process";
+import os5 from "node:os";
+
+// services/state-mcp/src/time-evidence.mjs
+var LANES = ["calendar", "meetings", "slack", "gmail", "drive", "jira", "manual"];
+var DAY5 = /^\d{4}-\d{2}-\d{2}$/;
+var owner_ = (email3) => {
+  const e = String(email3 || "").trim().toLowerCase();
+  if (!e || !e.includes("@")) throw new Error("time evidence belongs to a person, named by their email");
+  return e;
+};
+var check2 = (day4, lane) => {
+  if (day4 != null && !DAY5.test(day4)) throw new Error(`not a day: ${day4}`);
+  if (lane != null && !LANES.includes(lane)) throw new Error(`not a capture lane: ${lane}`);
+};
+function evidenceStore(store2, ref) {
+  const { db, project: project2 } = store2.resolve(ref);
+  if (store2.driver === "fs") throw new Error("on your own machine, time evidence stays in your own store: capture it with the time-capture skill (capture.py), not this tool");
+  const col = db.collection("time_evidence");
+  let indexed = null;
+  const ready = () => indexed ||= col.createIndex({ project: 1, owner: 1, day: 1 }).catch(() => {
+  });
+  return {
+    where: "server",
+    async put(email3, day4, lane, rows) {
+      const owner = owner_(email3);
+      check2(day4, lane);
+      await ready();
+      await col.replaceOne({ _id: `${project2}|${owner}|${day4}|${lane}` }, { project: project2, owner, day: day4, lane, rows, updated_at: /* @__PURE__ */ new Date() }, { upsert: true });
+    },
+    async day(email3, day4) {
+      const owner = owner_(email3);
+      check2(day4);
+      const out = {};
+      for (const d of await col.find({ project: project2, owner, day: day4 }).toArray()) out[d.lane] = d.rows || [];
+      return out;
+    },
+    async list(email3) {
+      const owner = owner_(email3);
+      const days3 = {};
+      for (const d of await col.find({ project: project2, owner }, { projection: { day: 1, lane: 1, rows: 1 } }).toArray()) (days3[d.day] ||= {})[d.lane] = (d.rows || []).length;
+      return { days: Object.keys(days3).sort().map((day4) => ({ day: day4, lanes: days3[day4] })) };
+    },
+    async prune(email3, through) {
+      const owner = owner_(email3);
+      check2(through);
+      return (await col.deleteMany({ project: project2, owner, day: { $lte: through } })).deletedCount;
+    },
+    async drop(email3) {
+      return (await col.deleteMany({ project: project2, owner: owner_(email3) })).deletedCount;
+    }
+  };
+}
+
+// services/state-mcp/src/project-day.mjs
+var okZone2 = (z2) => {
+  try {
+    new Intl.DateTimeFormat("en-CA", { timeZone: z2 });
+    return true;
+  } catch {
+    return false;
   }
 };
-var isRefusal = (err) => err instanceof Refusal || err && err.name === "Refusal" && typeof err.code === "string";
+function projectToday(manifest, now = /* @__PURE__ */ new Date()) {
+  const z2 = [manifest?.automation?.timezone, manifest?.timezone, manifest?.project?.timezone].find((x) => typeof x === "string" && x && okZone2(x)) || "UTC";
+  return new Intl.DateTimeFormat("en-CA", { timeZone: z2, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+}
+var dayBefore = (d) => {
+  const t = /* @__PURE__ */ new Date(d + "T00:00:00Z");
+  t.setUTCDate(t.getUTCDate() - 1);
+  return t.toISOString().slice(0, 10);
+};
+
+// services/state-mcp/src/tools-time.mjs
+var HERE5 = path36.dirname(fileURLToPath4(import.meta.url));
+var ACT2 = { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false };
+var READ = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
+var PROJECT2 = external_exports.string().regex(REF_RE, REF_HINT).describe('"org/project" \u2014 a project with the time capability enabled, whose home is this server; you need editor access');
+var DAY6 = external_exports.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+function engine(name) {
+  const dirs2 = [process.env.PROJECT_STATE_CAPABILITIES_DIR, path36.join(HERE5, "..", "capabilities"), path36.join(HERE5, "..", "..", "..", "capabilities"), path36.join(HERE5, "..", "vendor")].filter(Boolean);
+  for (const d of dirs2) {
+    const f = path36.join(d, "time", "scripts", `${name}.py`);
+    if (fs31.existsSync(f)) return f;
+  }
+  throw new Error(`the time capability's ${name}.py was not found (capabilities/time/scripts/${name}.py)`);
+}
+function personIn(dir, email3) {
+  const want = String(email3 || "").toLowerCase();
+  if (!want) return null;
+  const hit = (r) => [r?.email, r?.github, ...Array.isArray(r?.emails) ? r.emails : []].some((k) => k && String(k).toLowerCase() === want);
+  let prof = {};
+  try {
+    prof = yaml.load(fs31.readFileSync(path36.join(dir, "time", "profile.yaml"), "utf8")) || {};
+  } catch {
+  }
+  const rows = Array.isArray(prof.people) ? prof.people : [];
+  let id = rows.find(hit)?.person;
+  if (!id) try {
+    for (const f of fs31.readdirSync(path36.join(dir, "people"))) {
+      if (!/\.ya?ml$/.test(f)) continue;
+      let d = {};
+      try {
+        d = yaml.load(fs31.readFileSync(path36.join(dir, "people", f), "utf8")) || {};
+      } catch {
+        continue;
+      }
+      const pid = d.id || f.replace(/\.ya?ml$/, "");
+      if (hit(d) && rows.some((r) => r.person === pid)) {
+        id = pid;
+        break;
+      }
+    }
+  } catch {
+  }
+  return id && /^[A-Za-z0-9._-]+$/.test(String(id)) ? String(id) : null;
+}
+var runText = (script, args) => new Promise((resolve, reject) => execFile3(
+  PYTHON,
+  [engine(script), ...args],
+  { env: { ...process.env, ...PYTHON_ENV }, timeout: 12e4, maxBuffer: 32 << 20 },
+  (err, stdout, stderr) => err ? reject(new Error(`${script}.py: ${String(stderr || err.message).trim().split("\n").slice(-2).join(" ")}`)) : resolve(String(stdout))
+));
+var runIn = (script, args, input2, env) => new Promise((resolve, reject) => {
+  const p = spawn(PYTHON, [engine(script), ...args], { env: { ...process.env, ...PYTHON_ENV, ...env }, stdio: ["pipe", "pipe", "pipe"] });
+  let out = "", err = "";
+  const t = setTimeout(() => p.kill(), 12e4);
+  p.stdout.on("data", (d) => {
+    out += d;
+  });
+  p.stderr.on("data", (d) => {
+    err += d;
+  });
+  p.on("close", (code) => {
+    clearTimeout(t);
+    code === 0 ? resolve(out) : reject(new Error(`${script}.py: ${String(err).trim().split("\n").slice(-2).join(" ")}`));
+  });
+  p.stdin.end(input2);
+});
+async function scratch(fn) {
+  const d = fs31.mkdtempSync(path36.join(os5.tmpdir(), "ps-time-ev-"));
+  try {
+    fs31.chmodSync(d, 448);
+  } catch {
+  }
+  try {
+    return await fn(d);
+  } finally {
+    fs31.rmSync(d, { recursive: true, force: true });
+  }
+}
+var run2 = (script, args) => new Promise((resolve, reject) => execFile3(
+  PYTHON,
+  [engine(script), ...args],
+  { env: { ...process.env, ...PYTHON_ENV }, timeout: 12e4, maxBuffer: 32 << 20 },
+  (err, stdout, stderr) => {
+    if (err) return reject(new Error(`${script}.py: ${String(stderr || err.message).trim().split("\n").slice(-2).join(" ")}`));
+    try {
+      resolve(JSON.parse(stdout));
+    } catch {
+      reject(new Error(`${script}.py did not answer with JSON`));
+    }
+  }
+));
+function ownPath(rel) {
+  const p = path36.posix.normalize(String(rel || ""));
+  if (p.startsWith("..") || path36.posix.isAbsolute(p) || !/^(time\/(events|drafts|periods)\/|state\/time\.json$)/.test(p)) throw new Error(`the time engine asked to write ${rel}, outside its own files`);
+  return p;
+}
+function putFile(dir, rel, data, email3) {
+  rel = ownPath(rel);
+  const abs = path36.join(dir, rel), isNew = !fs31.existsSync(abs);
+  const text = stamp(rel, emitFor(rel, data), email3, isNew);
+  checkParses(rel, text);
+  fs31.mkdirSync(path36.dirname(abs), { recursive: true });
+  fs31.writeFileSync(abs, text);
+  return rel;
+}
+var CARD_RE = /^outbox\/queue\/time-(attest-[a-z0-9][a-z0-9_-]*|budget-[0-9]+(\.[0-9]+)?h)\.(meta\.yaml|md)$/;
+function cardPath(rel) {
+  const p = path36.posix.normalize(String(rel || ""));
+  if (!CARD_RE.test(p)) throw new Error(`the time tick may write only its own outbox cards, not ${rel}`);
+  return p;
+}
+function putCard(dir, id, meta3, body, email3) {
+  const m = cardPath(`outbox/queue/${id}.meta.yaml`), b = cardPath(`outbox/queue/${id}.md`);
+  const mAbs = path36.join(dir, m), isNew = !fs31.existsSync(mAbs);
+  const text = stamp(m, emitFor(m, { ...meta3, id, artifact: `${id}.md` }), email3, isNew);
+  checkParses(m, text);
+  fs31.mkdirSync(path36.dirname(mAbs), { recursive: true });
+  fs31.writeFileSync(path36.join(dir, b), body);
+  fs31.writeFileSync(mAbs, text);
+  return m;
+}
+function dropCard(dir, id) {
+  const gone = [];
+  for (const rel of [`outbox/queue/${id}.meta.yaml`, `outbox/queue/${id}.md`]) {
+    const abs = path36.join(dir, cardPath(rel));
+    if (fs31.existsSync(abs)) {
+      fs31.rmSync(abs);
+      gone.push(rel);
+    }
+  }
+  return gone;
+}
+var slugOf2 = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
+var addDays4 = (d, n) => {
+  const x = /* @__PURE__ */ new Date(`${d}T00:00:00Z`);
+  x.setUTCDate(x.getUTCDate() + n);
+  return x.toISOString().slice(0, 10);
+};
+var hhmmOf = (s) => `${Math.floor(s / 3600)}:${String(Math.round(s % 3600 / 60)).padStart(2, "0")}`;
+function deliverTick(dir, { today, offers = [], alerts = [], state = {}, email: email3, now = /* @__PURE__ */ new Date() }) {
+  let prof = {};
+  try {
+    prof = yaml.load(fs31.readFileSync(path36.join(dir, "time", "profile.yaml"), "utf8")) || {};
+  } catch {
+  }
+  const who = Object.fromEntries((prof.people || []).filter((p) => p?.person).map((p) => [String(p.person), p]));
+  const lead = leadOn(prof.lead, today) || null;
+  const at = now.toISOString().replace(/\.\d+Z$/, "Z"), floor = addDays4(today, -21);
+  const offered = {}, written = [], removed = [];
+  const byPerson = /* @__PURE__ */ new Map();
+  for (const o of offers) if (o?.person && /^\d{4}-\d{2}-\d{2}$/.test(o.day || "")) (byPerson.get(o.person) || byPerson.set(o.person, []).get(o.person)).push(o);
+  const people = /* @__PURE__ */ new Map();
+  for (const p of [...byPerson.keys(), ...Object.keys(state.offered || {})]) {
+    const s = slugOf2(p);
+    if (s && !people.has(s)) people.set(s, p);
+  }
+  try {
+    for (const f of fs31.readdirSync(path36.join(dir, "outbox", "queue"))) {
+      const m = /^time-attest-(.+)\.meta\.yaml$/.exec(f);
+      if (m && !people.has(m[1])) people.set(m[1], m[1]);
+    }
+  } catch {
+  }
+  for (const [slug, person] of [...people].sort()) {
+    const id = `time-attest-${slug}`;
+    let waiting = [];
+    try {
+      waiting = (yaml.load(fs31.readFileSync(path36.join(dir, "outbox", "queue", `${id}.meta.yaml`), "utf8")) || {}).days || [];
+    } catch {
+    }
+    const gone = (state.offered?.[person] || []).filter((d) => !waiting.includes(d));
+    const mine = (byPerson.get(person) || []).filter((o) => !gone.includes(o.day)).sort((a, b) => a.day < b.day ? -1 : 1);
+    const keep = [.../* @__PURE__ */ new Set([...gone, ...mine.map((o) => o.day)])].filter((d) => d >= floor).sort();
+    if (keep.length) offered[person] = keep;
+    if (!mine.length) {
+      removed.push(...dropCard(dir, id));
+      continue;
+    }
+    const p = who[person] || {}, days3 = mine.map((o) => o.day), secs = mine.reduce((s, o) => s + (Number(o.seconds) || 0), 0);
+    if (waiting.length && waiting.join() === days3.join()) continue;
+    written.push(putCard(dir, id, {
+      kind: "message",
+      title: `Time: ${person}, ${days3.length} clean day(s) to attest (${hhmmOf(secs)})`,
+      produced_by: "time-tick",
+      produced_at: at,
+      status: "queued",
+      surface: "slack",
+      channel: "direct",
+      recipients: [person],
+      ...p.email ? { recipient_email: p.email } : {},
+      ...p.slack ? { recipient_slack: p.slack } : {},
+      audience: "recipient only",
+      days: days3,
+      action_required: `Send to ${person} alone, as a direct message. ${person} replies "attest <day>" in their own Claude; nobody attests for anyone, and a reply read by someone else's Claude is not an attestation.`,
+      expires: addDays4(days3[0], 7)
+    }, [`Good morning ${person},`, "", ...mine.map((o) => `- ${o.text}`), "", "Drafted by the time capability's morning tick. Nothing has been attested for you.", ""].join("\n"), email3));
+  }
+  for (const a of alerts) {
+    const h = Number(a?.hours);
+    if (!(h > 0)) continue;
+    const id = `time-budget-${String(h).replace(/[^0-9.]/g, "")}h`;
+    written.push(putCard(dir, id, {
+      kind: "message",
+      title: `Time: budget marker ${h} h passed`,
+      produced_by: "time-tick",
+      produced_at: at,
+      status: "queued",
+      surface: "slack",
+      channel: "direct",
+      recipients: lead ? [lead] : [],
+      ...who[lead]?.email ? { recipient_email: who[lead].email } : {},
+      audience: "time lead",
+      marker_hours: h,
+      marker_action: a.action || "alert_lead",
+      action_required: a.action && a.action !== "alert_lead" ? `For ${lead || "the time lead"} to review. The marker asks for ${a.action}: draft it from this, for review; nothing is sent to the client from here.` : `Send to ${lead || "the time lead"}, as a direct message.`
+    }, [`${a.text}`, "", "Drafted by the time capability's morning tick; nothing has been sent.", ""].join("\n"), email3));
+  }
+  return { written, removed, offered };
+}
+var JOBS = { "nightly-draft": "time-nightly-draft", "morning-tick": "time-morning-tick" };
+function packEntry(id) {
+  const dirs2 = [process.env.PROJECT_STATE_CAPABILITIES_DIR, path36.join(HERE5, "..", "capabilities"), path36.join(HERE5, "..", "..", "..", "capabilities"), path36.join(HERE5, "..", "vendor")].filter(Boolean);
+  for (const d of dirs2) {
+    const f = path36.join(d, "time", "packs", "time-default", "reporting-matrix-defaults.yaml");
+    if (fs31.existsSync(f)) {
+      const e = (yaml.load(fs31.readFileSync(f, "utf8"))?.entries || []).find((x) => x?.id === id);
+      if (e) return e;
+    }
+  }
+  throw new Error(`the time-default pack's ${id} entry was not found`);
+}
+function setEntryEnabled(text, id, on) {
+  const before = text.trim() ? yaml.load(text) : {};
+  if (before != null && (typeof before !== "object" || Array.isArray(before))) throw new Error("reporting-matrix.yaml is not a mapping");
+  const list = Array.isArray(before?.entries) ? before.entries : null;
+  const idx = list ? list.findIndex((e) => e?.id === id) : -1;
+  let next;
+  if (idx < 0) {
+    const entry = { ...packEntry(id), enabled: on };
+    const block = yaml.dump([entry], { lineWidth: 120 }).replace(/^/gm, "  ").replace(/\s+$/, "") + "\n";
+    if (!list) next = (text.trim() ? text.replace(/\s*$/, "\n") : "") + "entries:\n" + block;
+    else if (/^entries:\s*\[\]\s*$/m.test(text)) next = text.replace(/^entries:\s*\[\]\s*$/m, "entries:\n" + block.replace(/\n$/, ""));
+    else {
+      const lines = text.split("\n"), at = lines.findIndex((l) => /^entries:\s*(#.*)?$/.test(l));
+      if (at < 0) throw new Error("reporting-matrix.yaml keeps its entries in a form this edit does not recognise; switch it in the file");
+      let end = at + 1;
+      while (end < lines.length && (lines[end].trim() === "" || /^\s/.test(lines[end]) || /^\s*#/.test(lines[end]) || /^-/.test(lines[end]))) end++;
+      while (end > at + 1 && lines[end - 1].trim() === "") end--;
+      lines.splice(end, 0, ...block.replace(/\n$/, "").split("\n"));
+      next = lines.join("\n");
+    }
+  } else {
+    const lines = text.split("\n");
+    const start = lines.findIndex((l) => new RegExp(`^(\\s*)-\\s+id:\\s*['"]?${id.replace(/[-]/g, "\\-")}['"]?\\s*(#.*)?$`).test(l));
+    if (start < 0) throw new Error(`${id} is in reporting-matrix.yaml in a form this edit does not recognise; switch it in the file`);
+    const dash = lines[start].match(/^(\s*)-/)[1].length, field = " ".repeat(dash + 2);
+    let end = start + 1;
+    while (end < lines.length && (lines[end].trim() === "" || lines[end].trim().startsWith("#") || lines[end].match(/^(\s*)/)[1].length > dash)) end++;
+    const at = lines.slice(start + 1, end).findIndex((l) => new RegExp(`^${field}enabled:`).test(l));
+    if (at >= 0) lines[start + 1 + at] = `${field}enabled: ${on}`;
+    else lines.splice(start + 1, 0, `${field}enabled: ${on}`);
+    next = lines.join("\n");
+  }
+  let after;
+  try {
+    after = yaml.load(next);
+  } catch {
+    throw new Error(`switching ${id} would leave reporting-matrix.yaml unreadable; switch it in the file`);
+  }
+  const want = { ...before || {}, entries: idx < 0 ? [...list || [], { ...packEntry(id), enabled: on }] : list.map((e, i3) => i3 === idx ? { ...e, enabled: on } : e) };
+  if (JSON.stringify(after) !== JSON.stringify(want)) throw new Error(`switching ${id} would change more of reporting-matrix.yaml than its enabled line; switch it in the file`);
+  return next;
+}
+async function timeAutomationView(value, { store: store2, control, principal: principal2 }) {
+  const a = value?.data?.automation;
+  if (!a) return value;
+  const cloud = store2.driver !== "fs";
+  const { org, project: project2 } = store2.resolve(value.project);
+  const admin = !principal2?.service && (!cloud || principal2?.superadmin || principal2?.orgs?.[org] === "admin");
+  const runs = {};
+  if (cloud && control?.col) {
+    for (const j of a.jobs) {
+      const r = await control.col("fanout").find({ org, project: project2, job: `matrix:${j.id}` }, { projection: { status: 1, summary: 1, finished_at: 1, ts: 1 } }).sort({ ts: -1 }).limit(1).next().catch(() => null);
+      if (r) runs[j.id] = { status: r.status, summary: r.summary || null, at: r.finished_at || r.ts };
+    }
+  }
+  const host = cloud ? "the cloud scheduler, with no model" : "the Desktop tick on this computer";
+  return { ...value, data: { ...value.data, automation: { ...a, host, can_switch: Boolean(a.can_switch || admin), jobs: a.jobs.map((j) => ({ ...j, ...runs[j.id] ? { last_run: runs[j.id] } : {} })) } } };
+}
+function registerTimeTools(server2, { store: store2, principal: principal2, control, wrap: wrap2 }) {
+  const email3 = principal2?.email || null;
+  async function gate(ref) {
+    const { db, project: project2, access } = store2.resolve(ref);
+    const manifest = (await store2.entity(db, project2, "manifest.yaml"))?.data || {};
+    const t = manifest.capabilities?.time;
+    if (!t || typeof t !== "object" || t.enabled === false) throw new Error(`${ref} does not have the time capability enabled`);
+    if (access !== "editor") throw new Error(`the time tools need editor access to ${ref}; you have ${access}`);
+    return { db, project: project2, manifest };
+  }
+  const w = (ref, label, fn) => write(store2, ref, { email: email3, control, label, L: kanban_lib_exports }, fn);
+  const log = (dir, event, fields) => appendActivity(dir, { ...fields, actor: email3, via: "time", event });
+  async function mergeDay(dir, day4, on) {
+    const plan = await run2("draft", ["merge", dir, "--day", day4, "--today", on]);
+    const written = (plan.write || []).map((x) => putFile(dir, x.path, x.data, email3));
+    const withdrawn = [];
+    for (const rel of plan.withdraw || []) {
+      const p = ownPath(rel);
+      if (!p.startsWith("time/events/")) throw new Error(`the drafter may withdraw only events, not ${rel}`);
+      const abs = path36.join(dir, p);
+      if (fs31.existsSync(abs)) {
+        fs31.rmSync(abs);
+        withdrawn.push(p);
+      }
+    }
+    log(dir, "time.event.drafted", { day: day4, written: written.length, withdrawn: withdrawn.length, kept: (plan.kept || []).length, summary: `drafted ${day4}: ${written.length} written, ${withdrawn.length} withdrawn, ${(plan.kept || []).length} kept` });
+    return { written, withdrawn, kept: plan.kept || [], refused: plan.refused || [], unjoined: plan.unjoined ?? 0 };
+  }
+  server2.registerTool("time_merge", {
+    title: "Time: draft a day's events",
+    description: "Run the time capability's drafter over one day: join every person's draft rows for that day into events (one meeting with every attendee, one build event per work package), write those events, withdraw the drafter's own events no row supports any more, and leave every attested row and every event it did not draft untouched. Logs time.event.drafted. Returns what it wrote, withdrew and kept, and any draft file it refused. Nothing is attested.",
+    inputSchema: { project: PROJECT2, day: DAY6.optional().describe("the day to draft, YYYY-MM-DD (defaults to yesterday in the project's time zone)"), today: DAY6.optional().describe("the date to treat as today (defaults to today in the project's time zone)"), window: external_exports.number().int().min(1).max(14).optional().describe("also redraft the days before `day`, this many days in all (default 1; the nightly draft uses 7)") },
+    annotations: ACT2
+  }, wrap2("time_merge", async ({ project: project2, day: day4, today, window }) => {
+    const { manifest } = await gate(project2);
+    const on = today || projectToday(manifest);
+    day4 = day4 || dayBefore(on);
+    const n = Math.max(1, Math.min(14, window || 1));
+    const days3 = [];
+    for (let d = day4, i3 = 0; i3 < n; i3++, d = dayBefore(d)) days3.unshift(d);
+    return w(project2, `time merge ${n > 1 ? `${days3[0]}..${day4}` : day4}`, async (dir) => {
+      const runs = [];
+      for (const d of days3) runs.push(await mergeDay(dir, d, on));
+      const last = runs.at(-1);
+      const all = (k) => runs.flatMap((r) => r[k]);
+      return { project: project2, day: day4, ...n > 1 ? { days: days3 } : {}, written: all("written"), withdrawn: all("withdrawn"), kept: all("kept"), refused: all("refused"), unjoined: last.unjoined };
+    });
+  }));
+  server2.registerTool("time_tick", {
+    title: "Time: the morning tick",
+    description: "Run the time capability's morning tick: mark drafts unattested for seven days expired (closed, never written as hours), mark a period that has ended closing (only the lead approves it), and record the tick in state/time.json. Logs what it did. Returns the briefing lines (counts and hours only), the one-reply attestation offers for each person's clean days and the budget alerts. It drafts them into the outbox (outbox/queue/time-attest-<person>, one rolling card each; time-budget-<hours>h for the lead), for a person to send: it sends nothing and attests nothing.",
+    inputSchema: { project: PROJECT2, today: DAY6.optional().describe("the date to treat as today (defaults to today in the project's time zone)") },
+    annotations: ACT2
+  }, wrap2("time_tick", async ({ project: project2, today }) => {
+    const { manifest } = await gate(project2);
+    const on = today || projectToday(manifest);
+    return w(project2, `time tick ${on}`, async (dir) => {
+      const plan = await run2("tick", ["plan", dir, "--today", on]);
+      const ex = plan.expire || {};
+      const expired = [...ex.drafts || [], ...ex.events || []].map((x) => putFile(dir, x.path, x.data, email3));
+      const closing = plan.closing ? putFile(dir, plan.closing.path, plan.closing.data, email3) : null;
+      if (plan.state && typeof plan.state === "object") {
+        const rel = ownPath("state/time.json"), abs = path36.join(dir, rel);
+        let cur = {};
+        try {
+          cur = JSON.parse(fs31.readFileSync(abs, "utf8"));
+        } catch {
+        }
+        const text = JSON.stringify({ ...cur, ...plan.state }, null, 2) + "\n";
+        checkParses(rel, text);
+        fs31.mkdirSync(path36.dirname(abs), { recursive: true });
+        fs31.writeFileSync(abs, text);
+      }
+      for (const l of plan.log || []) if (l && /^time\.[a-z0-9_.-]+$/.test(String(l.event))) log(dir, l.event, { ...l.fields || {} });
+      const sAbs = path36.join(dir, "state", "time.json");
+      let st = {};
+      try {
+        st = JSON.parse(fs31.readFileSync(sAbs, "utf8"));
+      } catch {
+      }
+      const dl = deliverTick(dir, { today: on, offers: plan.offers || [], alerts: plan.alerts || [], state: st, email: email3 });
+      const sText = JSON.stringify({ ...st, offered: dl.offered }, null, 2) + "\n";
+      checkParses("state/time.json", sText);
+      fs31.mkdirSync(path36.dirname(sAbs), { recursive: true });
+      fs31.writeFileSync(sAbs, sText);
+      if (dl.written.length || dl.removed.length) log(dir, "time.offers.drafted", { day: on, drafted: dl.written.length, removed: dl.removed.length / 2, summary: `drafted ${dl.written.length} card(s) for people into the outbox; nothing sent` });
+      return { project: project2, today: on, expired, closing, briefing: plan.briefing || [], offers: plan.offers || [], alerts: plan.alerts || [], people: plan.people || {}, drafted: dl.written, withdrawn_cards: dl.removed.filter((r) => r.endsWith(".meta.yaml")) };
+    });
+  }));
+  async function maySwitch(ref) {
+    if (principal2?.service) return { ok: false, why: "a service token cannot switch the time capability's daily jobs; the time lead does" };
+    const { org, db, project: project2 } = store2.resolve(ref);
+    if (store2.driver === "fs") return { ok: true, as: "owner" };
+    if (principal2?.superadmin || principal2?.orgs?.[org] === "admin") return { ok: true, as: "admin" };
+    const { id, prof } = await viewerPerson(db, project2, email3);
+    const lead = leadOn(prof.lead, (/* @__PURE__ */ new Date()).toISOString().slice(0, 10));
+    if (id && lead && id === lead) return { ok: true, as: "lead" };
+    return { ok: false, why: `only the time lead${lead ? ` (${lead})` : ""} or an org admin can switch the daily jobs` };
+  }
+  server2.registerTool("time_automation", {
+    title: "Time: switch the daily jobs",
+    description: "Switch the time capability's nightly draft (04:00: joins yesterday's rows into draft events) and morning tick (06:00: closes stale drafts, marks an ended period closing, offers one-reply attestation) on or off, in the project's reporting-matrix.yaml. Only `enabled` on those entries changes; a missing entry is added from the time-default pack. The time lead named for today or an org admin only. Logs time.automation.switched. On a cloud project the cloud scheduler runs them with no model; on disk, the Desktop tick.",
+    inputSchema: { project: PROJECT2, job: external_exports.enum(["nightly-draft", "morning-tick", "both"]), on: external_exports.boolean() },
+    annotations: { ...ACT2, idempotentHint: true }
+  }, wrap2("time_automation", async ({ project: project2, job, on }) => {
+    await gate(project2);
+    const may = await maySwitch(project2);
+    if (!may.ok) throw new Error(may.why);
+    const ids = job === "both" ? Object.values(JOBS) : [JOBS[job]];
+    return w(project2, `time automation ${job} ${on ? "on" : "off"}`, async (dir) => {
+      const rel = "reporting-matrix.yaml", abs = path36.join(dir, rel);
+      const was = fs31.existsSync(abs) ? fs31.readFileSync(abs, "utf8") : "";
+      let text = was;
+      for (const id of ids) text = setEntryEnabled(text, id, on);
+      if (text === was) return { project: project2, job, on, changed: [] };
+      checkParses(rel, text);
+      fs31.writeFileSync(abs, stamp(rel, text, email3, !was));
+      log(dir, "time.automation.switched", { job, on, as: may.as, summary: `${ids.join(" and ")} switched ${on ? "on" : "off"}` });
+      return { project: project2, job, on, switched: ids };
+    });
+  }));
+  server2.registerTool("time_attest", {
+    title: "Time: attest my own time",
+    description: "Attest the caller's own time on this project, and only theirs: one event (`event`, optionally with `seconds`, `split` across work packages, or `correct` to supersede their live entry), or every clean row of one day (`day`: evidenced, on a milestone, with hours) in one action, as the reply to the morning offer. Writes the worklog entries, marks their row attested on each event and their draft rows attested. Refuses anyone who is not one of the project's people, a row that is not theirs, a row with no hours, and any automated caller: nobody attests for anyone.",
+    inputSchema: {
+      project: PROJECT2,
+      event: external_exports.string().regex(/^\d{4}-\d{2}-\d{2}-[a-z0-9][a-z0-9-]*$/).optional().describe("the event id to attest (time/events/YYYY-MM/<id>.yaml)"),
+      day: DAY6.optional().describe("instead of event: attest every clean row of this day, as drafted"),
+      seconds: external_exports.number().int().min(60).max(86400).optional().describe("with event: the caller's own seconds, when the drafted figure is wrong or missing"),
+      split: external_exports.string().regex(/^[A-Za-z0-9._-]+=[0-9.]+(,[A-Za-z0-9._-]+=[0-9.]+)*$/).optional().describe('with event: work packages and shares summing to 1, e.g. "W-14=0.5,W-15=0.5"'),
+      correct: external_exports.boolean().optional().describe("with event: supersede the caller's live entry on it (a correction lands in the next open period)")
+    },
+    annotations: { ...ACT2, idempotentHint: false }
+  }, wrap2("time_attest", async ({ project: project2, event, day: day4, seconds, split, correct }) => {
+    if (!event === !day4) throw new Error("give one of event or day");
+    if (day4 && (seconds || split || correct)) throw new Error("seconds, split and correct go with one event, not a day");
+    if (principal2?.service || !email3 || email3 === "time (automated)") throw new Error("only the person whose time it is attests it; an automated caller never does");
+    await gate(project2);
+    return w(project2, `time attest ${event || day4}`, async (dir) => {
+      const me = personIn(dir, email3);
+      if (!me) throw new Error(`${email3} is not one of this project's people (time/profile.yaml); only the person whose time it is attests it`);
+      const evs = {};
+      const evDir = path36.join(dir, "time", "events");
+      for (const m of fs31.existsSync(evDir) ? fs31.readdirSync(evDir) : []) for (const f of fs31.readdirSync(path36.join(evDir, m))) {
+        if (!f.endsWith(".yaml")) continue;
+        try {
+          const d = yaml.load(fs31.readFileSync(path36.join(evDir, m, f), "utf8")) || {};
+          if (d.id) evs[d.id] = { rel: `time/events/${m}/${f}`, data: d };
+        } catch {
+        }
+      }
+      const mine = (ev) => (ev.data.participants || []).find((p) => p?.person === me);
+      let todo;
+      if (event) {
+        const ev = evs[event];
+        if (!ev) throw new Error(`no event ${event}`);
+        const p = mine(ev);
+        if (!p) throw new Error(`${me} is not a participant in ${event}; you attest only your own time`);
+        if (p.attested && !correct) throw new Error(`${me}'s row on ${event} is already attested; pass correct to supersede it`);
+        if (p.expired) throw new Error(`${me}'s row on ${event} expired unattested; log the time again with /time log`);
+        todo = [ev];
+      } else {
+        todo = Object.values(evs).filter((ev) => String(ev.data.start || "").slice(0, 10) === day4).filter((ev) => {
+          const p = mine(ev);
+          return p && p.mode !== "agent" && !p.attested && !p.expired && !p.needs_hours && Number(p.seconds) > 0 && ev.data.confidence === "evidenced" && (ev.data.allocation || []).length && (ev.data.allocation || []).every((a) => a?.milestone && a.milestone !== "unassigned");
+        });
+        if (!todo.length) throw new Error(`${me} has no clean unattested row on ${day4}; review the day with /time attest ${day4}`);
+      }
+      const at = (/* @__PURE__ */ new Date()).toISOString().replace(/\.\d+Z$/, "Z"), lines = [];
+      for (const ev of todo) {
+        const args = ["entries", dir, ev.data.id, "--person", me, "--attested-at", at];
+        if (seconds) args.push("--seconds", String(seconds));
+        if (split) args.push("--split", split);
+        if (correct) args.push("--correct");
+        const out = await runText("timecore", args);
+        const got = out.split("\n").filter(Boolean).map((l) => JSON.parse(l));
+        if (!got.length || got.some((x) => x.person !== me || x.attested_by !== me || x.event !== ev.data.id)) throw new Error(`the engine answered with entries that are not ${me}'s on ${ev.data.id}`);
+        lines.push(...got);
+      }
+      const wl = `time/worklog/${at.slice(0, 7)}.ndjson`, wAbs = path36.join(dir, wl);
+      if (!/^time\/worklog\/\d{4}-\d{2}\.ndjson$/.test(wl)) throw new Error(`time_attest may append only to a month's worklog, not ${wl}`);
+      fs31.mkdirSync(path36.dirname(wAbs), { recursive: true });
+      const prev = fs31.existsSync(wAbs) ? fs31.readFileSync(wAbs, "utf8") : "";
+      fs31.writeFileSync(wAbs, prev + (prev && !prev.endsWith("\n") ? "\n" : "") + lines.map((l) => JSON.stringify(l)).join("\n") + "\n");
+      for (const ev of todo) {
+        const data = { ...ev.data, participants: ev.data.participants.map((p) => p?.person === me ? { ...p, attested: true, ...seconds ? { seconds } : {} } : p) };
+        if ((ev.data.participants || []).some((p) => p?.mode === "agent")) data.reviewed = [...(ev.data.reviewed || []).filter((r) => r?.person !== me), { person: me, at }];
+        delete data.last_modified;
+        delete data.last_modified_by;
+        putFile(dir, ev.rel, data, email3);
+        const dd = ev.data.drafted?.day, keys = ev.data.drafted?.keys || (ev.data.drafted?.key ? [ev.data.drafted.key] : []);
+        if (dd && keys.length) {
+          const rel = `time/drafts/${me}/${dd}.yaml`, abs = path36.join(dir, rel);
+          if (fs31.existsSync(abs)) {
+            const doc = yaml.load(fs31.readFileSync(abs, "utf8")) || {};
+            if ((doc.rows || []).some((r) => keys.includes(r.key) && r.state !== "attested")) {
+              const nd = { ...doc, rows: doc.rows.map((r) => keys.includes(r.key) ? { ...r, state: "attested" } : r) };
+              delete nd.last_modified;
+              delete nd.last_modified_by;
+              putFile(dir, rel, nd, email3);
+            }
+          }
+        }
+      }
+      const secs = lines.reduce((s, l) => s + (Number(l.seconds) || 0), 0);
+      log(dir, "time.entry.attested", { person: me, window: event || day4, events: todo.length, entries: lines.length, seconds: secs, summary: `${me} attested ${todo.length} event(s), ${lines.length} entr(ies), ${Math.round(secs / 60)} min` });
+      return { project: project2, person: me, events: todo.map((e) => e.data.id), entries: lines.length, seconds: secs, unassigned_seconds: lines.filter((l) => l.allocation?.milestone === "unassigned").reduce((s, l) => s + l.seconds, 0), worklog: wl };
+    });
+  }));
+  async function evidenceCaller(ref, { anyone = false } = {}) {
+    if (principal2?.service || !email3 || email3 === "time (automated)") throw new Error("time evidence is read and written only by the person it belongs to; an automated caller never touches it");
+    const { manifest } = await gate(ref);
+    const ev = evidenceStore(store2, ref);
+    if (anyone) return { me: null, ev, manifest };
+    const me = personIn(await substrateDir(store2, ref), email3);
+    if (!me) throw new Error(`${email3} is not one of this project's people (time/profile.yaml); evidence is kept only for the project's own people`);
+    return { me, ev, manifest };
+  }
+  server2.registerTool("time_capture", {
+    title: "Time: keep my evidence for a day",
+    description: "Keep the caller's own evidence for one day and one lane (calendar, meetings, slack, gmail, drive, jira, manual), for their time drafts, in a store on the server only they can read (for someone who works only in claude.ai; on a machine, the time-capture skill keeps it there). Each item needs start (a time, not a date), pointer and, where known, end, plus the lane's attributes; only those allowlisted attributes are kept (titles, attendees, thread ids, counts; never message text or bodies). A re-run for the same day and lane replaces it. Nothing is written to the project; kept for the life of the project (in its backups too), and kept when they leave; gone when an admin archives the project or a deleted project is finally erased. Called by the person's own harvest routine; never by a scheduled job.",
+    inputSchema: {
+      project: PROJECT2,
+      day: DAY6.describe("the day the items happened"),
+      lane: external_exports.enum(LANES),
+      items: external_exports.array(external_exports.record(external_exports.string(), external_exports.any())).max(500).describe("[{start, end, pointer, ...lane attributes}]: calendar {title, attendees, event_id}; meetings {title, attendees, meeting_id}; slack {channel, thread, count}; gmail {thread, participants, count}; drive {doc, title}; jira {key, action}; manual {what}")
+    },
+    annotations: ACT2
+  }, wrap2("time_capture", async ({ project: project2, day: day4, lane, items }) => {
+    const { me, ev } = await evidenceCaller(project2);
+    const rows = await scratch(async (d) => {
+      await runIn("capture", ["ingest", "--project", "p/p", "--day", day4, "--lane", lane], JSON.stringify(items), { PS_TIME_STORE: d });
+      const f = path36.join(d, "p__p", "evidence", day4, `${lane}.ndjson`);
+      return fs31.existsSync(f) ? fs31.readFileSync(f, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)) : [];
+    });
+    await ev.put(email3, day4, lane, rows);
+    return { project: project2, person: me, day: day4, lane, kept: rows.length, dropped: items.length - rows.length, kept_in: "your private store on the server" };
+  }));
+  server2.registerTool("time_draft_rows", {
+    title: "Time: draft my rows for a day",
+    description: "Turn the caller's own kept evidence for one day into their draft rows, time/drafts/<person>/<day>.yaml: one row per thing they did, with a title, span, seconds, a proposed allocation and evidence pointers, never raw rows. Rows they already attested or discarded keep their state, and rows drafted on their own machine (sessions, commits, browser) stay as they are. The day is then merged at once, joining everyone's rows into shared events. The caller's own rows only.",
+    inputSchema: { project: PROJECT2, day: DAY6 },
+    annotations: ACT2
+  }, wrap2("time_draft_rows", async ({ project: project2, day: day4 }) => {
+    const { me, ev, manifest } = await evidenceCaller(project2);
+    const lanes = await ev.day(email3, day4);
+    const { org, project: name } = store2.resolve(project2);
+    const key = `${org}/${name}`;
+    return w(project2, `time draft rows ${me} ${day4}`, async (dir) => {
+      if (personIn(dir, email3) !== me) throw new Error("the project's people changed during this call; try again");
+      const doc = await scratch(async (d) => {
+        const at = path36.join(d, key.replace("/", "__"), "evidence", day4);
+        fs31.mkdirSync(at, { recursive: true });
+        for (const [lane, rows] of Object.entries(lanes)) fs31.writeFileSync(path36.join(at, `${lane}.ndjson`), rows.map((r) => JSON.stringify(r)).join("\n") + (rows.length ? "\n" : ""));
+        return JSON.parse(await runIn("draft", ["rows", dir, "--project", key, "--person", me, "--day", day4], "", { PS_TIME_STORE: d }));
+      });
+      if (doc.person !== me || doc.date !== day4) throw new Error(`the drafter answered for ${doc.person} on ${doc.date}, not ${me} on ${day4}`);
+      let prev = {};
+      try {
+        prev = yaml.load(fs31.readFileSync(path36.join(dir, "time", "drafts", me, `${day4}.yaml`), "utf8")) || {};
+      } catch {
+      }
+      const mine = new Set((doc.rows || []).map((r) => r.key));
+      const kept = (Array.isArray(prev.rows) ? prev.rows : []).filter((r) => r && r.key && !LANES.includes(r.lane) && !mine.has(r.key));
+      if (kept.length) doc.rows = [...doc.rows || [], ...kept].sort((a, b) => String(a.start).localeCompare(String(b.start)) || String(a.key).localeCompare(String(b.key)));
+      const rel = putFile(dir, `time/drafts/${me}/${day4}.yaml`, doc, email3);
+      log(dir, "time.draft.rows", { person: me, day: day4, rows: (doc.rows || []).length, summary: `${me} drafted ${(doc.rows || []).length} row(s) for ${day4}` });
+      const merged = await mergeDay(dir, day4, projectToday(manifest));
+      return { project: project2, person: me, day: day4, path: rel, rows: (doc.rows || []).length, lanes: Object.fromEntries(Object.entries(lanes).map(([k, v3]) => [k, v3.length])), merged: { written: merged.written.length, withdrawn: merged.withdrawn.length } };
+    });
+  }));
+  server2.registerTool("time_evidence", {
+    title: "Time: my kept evidence",
+    description: "The caller's own kept time evidence, and only theirs: `list` (days and row counts per lane), `show` (their rows for one `day`), `prune` (delete every day up to `through`, e.g. once those days are attested), `delete` (all of it, for this project). Nobody else, admins included, can read or delete it.",
+    inputSchema: { project: PROJECT2, action: external_exports.enum(["list", "show", "prune", "delete"]), day: DAY6.optional(), through: DAY6.optional() },
+    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false }
+  }, wrap2("time_evidence", async ({ project: project2, action, day: day4, through }) => {
+    const { me, ev } = await evidenceCaller(project2, { anyone: action === "list" || action === "delete" });
+    if (action === "list") return { project: project2, person: me, kept: "for the life of the project, until it is archived or erased", ...await ev.list(email3) };
+    if (action === "show") {
+      if (!day4) throw new Error("show needs a day");
+      return { project: project2, person: me, day: day4, lanes: await ev.day(email3, day4) };
+    }
+    if (action === "prune") {
+      if (!through) throw new Error("prune needs through");
+      return { project: project2, person: me, pruned: await ev.prune(email3, through), through };
+    }
+    return { project: project2, person: me, deleted: await ev.drop(email3) };
+  }));
+  server2.registerTool("time_close_plan", {
+    title: "Time: what closing a period would do",
+    description: "For the time lead: what approving a period's close would stamp \u2014 whether it is ready, the refusals, unattested and unassigned seconds, the entries it stamps, late corrections listed as adjustments, and the period file and worklog line approving writes. Writes nothing: closing is the lead's own act (time-close).",
+    inputSchema: { project: PROJECT2, period: DAY6.describe("the period's start date"), today: DAY6.optional(), early: external_exports.boolean().optional().describe("plan a close before the period has ended") },
+    annotations: READ
+  }, wrap2("time_close_plan", async ({ project: project2, period, today, early }) => {
+    await gate(project2);
+    const dir = await substrateDir(store2, project2);
+    return { project: project2, ...await run2("close", ["plan", dir, "--period", period, ...today ? ["--today", today] : [], ...early ? ["--early"] : []]) };
+  }));
+  server2.registerTool("time_report_numbers", {
+    title: "Time: a period's report numbers",
+    description: "The numbers behind a period's time report or invoice pack, from attested entries only: hours by milestone, deliverable and person, invoiced hours rounded per the profile, fees, materials from metered agent runs, and whether the period is approved. Writes nothing; the report itself is drafted for the lead to review.",
+    inputSchema: { project: PROJECT2, period: DAY6.describe("the period's start date"), kind: external_exports.enum(["time-report", "invoice-pack"]).optional().describe("default time-report") },
+    annotations: READ
+  }, wrap2("time_report_numbers", async ({ project: project2, period, kind }) => {
+    await gate(project2);
+    const dir = await substrateDir(store2, project2);
+    return { project: project2, kind: kind || "time-report", ...await run2("report", [kind || "time-report", dir, "--period", period, "--json"]) };
+  }));
+}
 
 // services/state-mcp/src/tools.mjs
 var pathForKind = (kind, id) => pathFor(REGISTRY, kind, id);
-var READ = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
-var PROJECT2 = external_exports.string().regex(REF_RE, REF_HINT).describe('Project id as "org/project", from project_list (e.g. "worksona/project-state")');
+var READ2 = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
+var PROJECT3 = external_exports.string().regex(REF_RE, REF_HINT).describe('Project id as "org/project", from project_list (e.g. "worksona/project-state")');
 var DATE = external_exports.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe("YYYY-MM-DD");
 var MAX_RAW = 6e4;
 var MAX_LOG = 2e6;
@@ -55204,7 +57135,7 @@ function summary(e) {
 }
 var CONTROL_PLANE_TOOLS = /* @__PURE__ */ new Set(["admin_member", "admin_access", "admin_org", "admin_token", "admin_chat", "admin_web", "admin_plan", "admin_claude", "scheduler_admin", "capability_request"]);
 function buildServer(store2, { audit, control, principal: principal2, transfer, registrars = [], readOnly: readOnly2 = false, exportOnly = false, onlyTools = null, surfaces = null, memo: memo2 = null, info = null } = {}) {
-  const server2 = new McpServer({ name: "project-state", version: "5.7.8" ? "5.7.8" : "0.1.0" }, {
+  const server2 = new McpServer({ name: "project-state", version: "5.7.9" ? "5.7.9" : "0.1.0" }, {
     // The local server (the plugin's, over folders on this machine) and the cloud one share every tool but not their
     // rules: until 2026-09-28 the local one sent the cloud's text, telling Claude that only projects whose home is
     // "server" take writes, which is every project the local server does not serve.
@@ -55251,26 +57182,28 @@ function buildServer(store2, { audit, control, principal: principal2, transfer, 
   const remember = memo2 && store2.driver !== "fs" && store2.lastRun;
   const unlessChanged = (name, fn) => async (args) => {
     if (!args.project || !store2.lastRun || !(args.unless_as_of || remember && name)) return fn(args);
-    const { project: project2, db, access } = store2.resolve(args.project);
+    const { org, project: project2, db, access } = store2.resolve(args.project);
     const v3 = await store2.lastRun(db, project2), as_of = v3 instanceof Date ? v3.toISOString() : v3;
     if (args.unless_as_of && as_of && String(as_of) === args.unless_as_of) return { project: args.project, as_of, unchanged: true };
-    return remember && name ? memo2.get(name, args, as_of, access, () => fn(args)) : fn(args);
+    if (name === "view_capability" && args.capability === "time") return fn(args);
+    return remember && name ? memo2.get(name, args, as_of, isGuest(principal2, org) ? `${access}:guest` : access, () => fn(args)) : fn(args);
   };
   server2.registerTool("project_list", {
     title: "List projects",
     description: "List the projects this server can read, with their current phase and when each copy was last mirrored, and `surfaces`: where you open Project State (the Console and other Claude pages, the web admin, the kanban, snapshots).",
-    inputSchema: {},
-    annotations: READ
-  }, wrap2("project_list", async () => {
-    const note = store2.note?.(), projects = await store2.projects();
+    inputSchema: { include_archived: external_exports.boolean().optional().describe('also list archived projects (status "archived": read only). Default false; archived_count says how many there are') },
+    annotations: READ2
+  }, wrap2("project_list", async ({ include_archived } = {}) => {
+    const note = store2.note?.(), projects = await store2.projects({ archived: include_archived === true });
+    const archived = principal2?.status && control ? Object.entries(principal2.status).filter(([ref, s]) => s === "archived" && control.access(principal2, ...ref.split("/"))).length : 0;
     const where = surfaces ? await surfaces(projects).catch(() => null) : null;
-    return { projects, ...where ? { surfaces: where } : {}, ...note ? { note } : {}, console_build: consoleBuild() };
+    return { projects, ...archived ? { archived_count: archived } : {}, ...where ? { surfaces: where } : {}, ...note ? { note } : {}, console_build: consoleBuild() };
   }));
   server2.registerTool("project_overview", {
     title: "Project overview",
     description: "Manifest summary, current phase and health from state.json, and how many entities of each kind the project holds.",
-    inputSchema: { project: PROJECT2 },
-    annotations: READ
+    inputSchema: { project: PROJECT3 },
+    annotations: READ2
   }, wrap2("project_overview", unlessChanged("project_overview", async ({ project: ref }) => {
     const { project: project2, db } = store2.resolve(ref);
     const m = (await store2.entity(db, project2, "manifest.yaml"))?.data || {};
@@ -55299,11 +57232,24 @@ function buildServer(store2, { audit, control, principal: principal2, transfer, 
       entity_counts: Object.fromEntries(kinds.map((k) => [k._id, k.n]))
     };
   })));
+  const DRAFT = /^time\/drafts\/([^/]+)(\/|$)/;
+  const draftMine = /* @__PURE__ */ new Map();
+  async function draftReadable(db, project2, p) {
+    const m = DRAFT.exec(String(p || "").replace(/^\.?\//, ""));
+    if (!m || store2.driver === "fs") return true;
+    if (principal2?.service || !principal2?.email) return false;
+    const k = `${project2}`;
+    if (!draftMine.has(k)) draftMine.set(k, (await viewerPerson(db, project2, principal2.email)).id);
+    return draftMine.get(k) === m[1];
+  }
+  const refuseDraft = (p) => {
+    throw new Error(`${p} is another person's time draft; only they can read it (the Time screen shows the lead counts)`);
+  };
   server2.registerTool("due_between", {
     title: "What is due in a date range",
     description: 'Everything due between two dates (inclusive): milestones ending or starting, open decisions needed, decision reviews, objective targets, steering-committee dates, and report deliverables from calendar-based reporting-matrix cadences. Also returns items already overdue, and lists matrix entries whose cadence cannot be computed from the calendar. For "this week", pass Monday to Sunday.',
-    inputSchema: { project: PROJECT2, start: DATE, end: DATE, rev: REV },
-    annotations: READ
+    inputSchema: { project: PROJECT3, start: DATE, end: DATE, rev: REV },
+    annotations: READ2
   }, wrap2("due_between", unlessChanged("due_between", async ({ project: project2, start, end }) => {
     if (start > end) throw new Error("start must be on or before end");
     return dueBetween(store2, project2, start, end);
@@ -55312,17 +57258,21 @@ function buildServer(store2, { audit, control, principal: principal2, transfer, 
     title: "List entities of a kind",
     description: 'List entities of one kind (or every file under a path prefix, such as "pa/requests/") with their key fields. Kinds come from the kind registry: milestone, decision, risk, objective, kpi, person, feedback, lesson, wiki-page, sc-meeting, change-log, change-order, event, outbox-card (draft metadata), content (documents and reports), plus capability kinds such as intel-signal or sred.experiment.',
     inputSchema: {
-      project: PROJECT2,
+      project: PROJECT3,
       kind: external_exports.string().optional().describe('Entity kind, e.g. "milestone". Required unless prefix is given'),
       prefix: external_exports.string().max(200).regex(/^[A-Za-z0-9_.\-/]+$/).optional().describe('Only files whose path starts with this, e.g. "pa/requests/"'),
       status: external_exports.string().optional().describe("Only entities with this status"),
       limit: external_exports.number().int().min(1).max(200).optional().describe("Default 50")
     },
-    annotations: READ
+    annotations: READ2
   }, wrap2("list_entities", unlessChanged("list_entities", async ({ project: ref, kind, prefix, status, limit }) => {
     const { project: project2, db } = store2.resolve(ref);
     if (!kind && !prefix) throw new Error("give a kind, or a path prefix");
     const rows = prefix ? await db.collection("entities").find({ project: project2, path: { $regex: "^" + prefix.replace(/[.\-/]/g, (c) => "\\" + c) }, ...kind ? { kind } : {}, ...status ? { "data.status": status } : {} }, { projection: { raw: 0 } }).toArray() : await store2.byKind(db, project2, kind, status ? { "data.status": status } : {});
+    const visible = [];
+    for (const r of rows) if (await draftReadable(db, project2, r.path)) visible.push(r);
+    rows.length = 0;
+    rows.push(...visible);
     rows.sort((a, b) => a.path.localeCompare(b.path));
     const n = limit ?? 50;
     return { project: ref, kind, as_of: await store2.lastRun(db, project2), total: rows.length, returned: Math.min(n, rows.length), entities: rows.slice(0, n).map(summary) };
@@ -55330,24 +57280,26 @@ function buildServer(store2, { audit, control, principal: principal2, transfer, 
   server2.registerTool("get_entity", {
     title: "Read one entity",
     description: 'Read one substrate file by its path (as returned by other tools), e.g. "milestones/M03-foo.yaml", or by kind and id (e.g. kind "decision", id "2026-09-26-pricing"). Returns the raw text, the parsed fields and the sha256 to pass when replacing it. A file over 60,000 characters comes back in pieces: truncated is true and next_offset says where the next piece starts; pass it as offset to read on. An NDJSON log (logs/activity.ndjson) comes back as its lines; pass since to get only the lines from that time on.',
-    inputSchema: { project: PROJECT2, path: external_exports.string().optional().describe("Path relative to project-state/"), kind: external_exports.string().optional().describe("instead of path: the entity kind"), id: external_exports.string().optional().describe("with kind: the entity id"), since: external_exports.string().regex(/^\d{4}-\d{2}-\d{2}/).optional().describe("for an NDJSON log: only lines whose ts is at or after this date or time"), offset: external_exports.number().int().min(0).optional().describe("for a file over 60,000 characters: where to start (next_offset from the previous piece)"), rev: REV },
-    annotations: READ
+    inputSchema: { project: PROJECT3, path: external_exports.string().optional().describe("Path relative to project-state/"), kind: external_exports.string().optional().describe("instead of path: the entity kind"), id: external_exports.string().optional().describe("with kind: the entity id"), since: external_exports.string().regex(/^\d{4}-\d{2}-\d{2}/).optional().describe("for an NDJSON log: only lines whose ts is at or after this date or time"), offset: external_exports.number().int().min(0).optional().describe("for a file over 60,000 characters: where to start (next_offset from the previous piece)"), rev: REV },
+    annotations: READ2
   }, wrap2("get_entity", unlessChanged("get_entity", async ({ project: ref, path: p, kind, id, since: since2, offset = 0 }) => {
     const { project: project2, db } = store2.resolve(ref);
-    let path39 = p;
-    if (!path39) {
+    let path41 = p;
+    if (!path41) {
       if (!kind) throw new Error("give a path, or a kind and an id");
       const hit = await db.collection("entities").findOne({ project: project2, kind, ...id ? { "data.id": String(id) } : {} }, { projection: { path: 1 } });
-      path39 = hit?.path || pathForKind(kind, id);
+      path41 = hit?.path || pathForKind(kind, id);
     }
-    const e = await store2.entity(db, project2, path39);
-    if (!e) throw new Error(`no entity at ${path39}`);
+    if (costFile(path41)) refuseGuest(principal2, store2.resolve(ref).org);
+    if (!await draftReadable(db, project2, path41)) refuseDraft(path41);
+    const e = await store2.entity(db, project2, path41);
+    if (!e) throw new Error(`no entity at ${path41}`);
     if (e.kind === "log-stream") return logStream(ref, db, project2, e, since2);
     const raw = e.raw ?? null, len = (raw || "").length;
     let end = Math.min(len, offset + MAX_RAW);
     if (end < len && end > offset && /[\uD800-\uDBFF]/.test(raw[end - 1])) end--;
     const truncated = end < len;
-    return { project: ref, path: path39, kind: e.kind, as_of: await store2.lastRun(db, project2), sha256: e.sha256 ?? null, raw: raw == null ? null : raw.slice(offset, end), truncated, ...truncated ? { next_offset: end, length: len } : {}, ...offset ? {} : { data: e.data ?? null }, parse_error: e.parse_error ?? null };
+    return { project: ref, path: path41, kind: e.kind, as_of: await store2.lastRun(db, project2), sha256: e.sha256 ?? null, raw: raw == null ? null : raw.slice(offset, end), truncated, ...truncated ? { next_offset: end, length: len } : {}, ...offset ? {} : { data: e.data ?? null }, parse_error: e.parse_error ?? null };
   })));
   async function logStream(ref, db, project2, e, since2) {
     const segs = await db.collection("log_events").find({ project: project2, stream: e.path }).sort({ seq: 1 }).toArray();
@@ -55369,8 +57321,8 @@ function buildServer(store2, { audit, control, principal: principal2, transfer, 
   server2.registerTool("recent_activity", {
     title: "Recent activity",
     description: "The most recent entries from the project activity log (logs/activity.ndjson), newest first.",
-    inputSchema: { project: PROJECT2, limit: external_exports.number().int().min(1).max(200).optional().describe("Default 30"), since: DATE.optional(), rev: REV, unless_as_of: UNLESS },
-    annotations: READ
+    inputSchema: { project: PROJECT3, limit: external_exports.number().int().min(1).max(200).optional().describe("Default 30"), since: DATE.optional(), rev: REV, unless_as_of: UNLESS },
+    annotations: READ2
   }, wrap2("recent_activity", unlessChanged("recent_activity", async ({ project: ref, limit, since: since2 }) => {
     const { project: project2, db } = store2.resolve(ref);
     const want = limit ?? 30;
@@ -55396,6 +57348,7 @@ function buildServer(store2, { audit, control, principal: principal2, transfer, 
     ["view_today", "Today screen", "Everything the Today screen shows: this week's due items, overdue items, open decisions, recent activity, the outbox queue and the inbox count.", viewToday],
     ["view_dashboard", "Project at a glance", "Dashboard: a health level with its reasons, phase, milestone progress (done, in progress, at risk, overdue, next due), open risks by level and the top five, open and recent decisions, objectives by status, the latest activity, and Gantt rows with progress.", viewDashboard],
     ["view_board", "Milestones board", "Milestones grouped into board columns (planned, in progress, at risk, delivered, complete), late cards first, each with dates, owner, percent complete, deliverables and an overdue flag; each column gives its average percent done.", viewBoard],
+    ["view_timeline", "Timeline", "Timeline screen: every milestone, dated or not, with status, owner, planned and actual dates, percent complete and its work-package rollup (total, done, running, percent, and a flag when that disagrees with the milestone percent by over 20 points); every work package (CC4PS workload record) with its milestone, size, review tier, depends_on and its planned, started and reconciled dates; the date range; and how many work packages name no milestone. Per milestone, its plan: the inline tasks with side (ours or client), dates, status and a status derived from the work packages that name them in tasks:, and plan counts (done, not planned). With the time capability, time_events: each event under the milestone and work package its allocation names, with its type, dates, status, people, hours, agent hours and outputs. No date is derived from size.", viewTimeline],
     ["view_risks", "Risks and decisions", "Open risks with likelihood and impact on a 3x3 scale, the heatmap cells, and decisions split into open and recently decided.", viewRisks],
     ["view_goals", "Goals and KPIs", "Objectives with their linked KPIs (current, target, attainment, trend, dated history) and linked milestones.", viewGoals],
     ["view_matrix", "Reporting matrix", "Each reporting-matrix entry with audience, format, surface, a readable cadence and its next due date.", viewMatrix]
@@ -55403,7 +57356,7 @@ function buildServer(store2, { audit, control, principal: principal2, transfer, 
   for (const [name, title, description, fn] of views.filter(([n]) => n !== "view_today")) {
     server2.registerTool(
       name,
-      { title, description, inputSchema: { project: PROJECT2, today: TODAY, rev: REV, unless_as_of: UNLESS }, annotations: READ },
+      { title, description, inputSchema: { project: PROJECT3, today: TODAY, rev: REV, unless_as_of: UNLESS }, annotations: READ2 },
       wrap2(name, unlessChanged(name, async ({ project: project2, today }) => fn(store2, project2, today)))
     );
   }
@@ -55412,7 +57365,7 @@ function buildServer(store2, { audit, control, principal: principal2, transfer, 
     const AS = external_exports.string().max(120).optional().describe(`Whose day: a person id from the project's people/, or "all" for the whole team (the default)`);
     server2.registerTool(
       name,
-      { title, description: `${description} Plus a briefing: a one-line verdict, the item to start with, the crucial few ranked by the app's score, stop-doing candidates and next moves.`, inputSchema: { project: PROJECT2, today: TODAY, as: AS, rev: REV, unless_as_of: UNLESS }, annotations: READ },
+      { title, description: `${description} Plus a briefing: a one-line verdict, the item to start with, the crucial few ranked by the app's score, stop-doing candidates and next moves.`, inputSchema: { project: PROJECT3, today: TODAY, as: AS, rev: REV, unless_as_of: UNLESS }, annotations: READ2 },
       wrap2(name, unlessChanged(name, async ({ project: project2, today, as }) => {
         const v3 = await viewToday(store2, project2, today);
         try {
@@ -55438,18 +57391,17 @@ function buildServer(store2, { audit, control, principal: principal2, transfer, 
       }))
     );
   }
-  const P = { project: PROJECT2 };
+  const P = { project: PROJECT3 };
   const more = [
     ["view_gaps", "Gaps", "The eight silent killers (decision latency, blocked time, stakeholder surprise, context loss, handoff rot, key-person risk, communication debt, rework): severity, exposure, findings and remedies, computed by the app's own code.", P, ({ project: project2 }) => viewGaps(store2, project2)],
-    ["view_intel", "Entity intelligence", "Scored intelligence for milestones, risks, decisions or lessons: severity, exposure, what we see, how to act. Same computation as the app.", { project: PROJECT2, kind: external_exports.enum(["milestones", "risks", "decisions", "lessons"]) }, ({ project: project2, kind }) => viewIntel(store2, project2, kind)],
+    ["view_intel", "Entity intelligence", "Scored intelligence for milestones, risks, decisions or lessons: severity, exposure, what we see, how to act. Same computation as the app.", { project: PROJECT3, kind: external_exports.enum(["milestones", "risks", "decisions", "lessons"]) }, ({ project: project2, kind }) => viewIntel(store2, project2, kind)],
     ["view_queue", "Sign-off queue", "Everything leaving the project, by lane: queued, approved, dismissed, sent, with type, expiry and an excerpt.", P, ({ project: project2 }) => viewQueue(store2, project2)],
-    ["view_costs", "Costing", "AI run costs: totals, by skill, by source, by day, and the recent run log.", P, ({ project: project2 }) => viewCosts(store2, project2)],
     ["view_team", "Team", "People grouped by organisation with role, bio and links.", P, ({ project: project2 }) => viewTeam(store2, project2)],
     ["view_wiki", "Wiki", "Wiki pages (title, tags, parent, excerpt) and wiki health: coverage, orphans, wanted and stale pages.", P, ({ project: project2 }) => viewWiki(store2, project2)],
-    ["view_wiki_page", "Wiki page", "One wiki page with its body and the pages and entities that link to it.", { project: PROJECT2, slug: external_exports.string() }, ({ project: project2, slug }) => viewWikiPage(store2, project2, slug)],
+    ["view_wiki_page", "Wiki page", "One wiki page with its body and the pages and entities that link to it.", { project: PROJECT3, slug: external_exports.string() }, ({ project: project2, slug }) => viewWikiPage(store2, project2, slug)],
     ["view_tech_reports", "Tech reports", "The technical report catalog: which reports exist, how fresh, latest version and history.", P, ({ project: project2 }) => viewTechReports(store2, project2)],
     ["view_documents", "Documents", "The document library: registered documents, the inbox with triage state, working and source-of-truth documents, and generated reports.", P, ({ project: project2 }) => viewDocuments(store2, project2)],
-    ["view_activity", "Activity", "The activity log as a timeline: events per day, event families, actors and the latest events, optionally filtered to one family.", { project: PROJECT2, days: external_exports.number().int().min(1).max(365).optional(), family: external_exports.string().optional().describe("Event family, e.g. decision, job, outbox, wiki") }, ({ project: project2, days: days3, family }) => viewActivity(store2, project2, { days: days3 ?? 60, family: family ?? null })],
+    ["view_activity", "Activity", "The activity log as a timeline: events per day, event families, actors and the latest events, optionally filtered to one family.", { project: PROJECT3, days: external_exports.number().int().min(1).max(365).optional(), family: external_exports.string().optional().describe("Event family, e.g. decision, job, outbox, wiki") }, ({ project: project2, days: days3, family }) => viewActivity(store2, project2, { days: days3 ?? 60, family: family ?? null })],
     ["view_substrate", "Substrate", "Every file in the substrate with kind, size and date, grouped by top-level folder.", P, ({ project: project2 }) => viewSubstrate(store2, project2)],
     ["view_feedback", "Feedback", "The feedback register: every FB item with type, component, severity, status and resolution, plus tallies.", P, ({ project: project2 }) => viewFeedback(store2, project2)],
     ["view_capabilities", "Capabilities", "Which capability plugins are enabled on the project, what each holds, and which are available.", P, ({ project: project2 }) => viewCapabilities(store2, project2)],
@@ -55464,7 +57416,10 @@ function buildServer(store2, { audit, control, principal: principal2, transfer, 
     ["view_meetings", "Meetings", "Meetings on the project calendar (events/): date, time, attendees, location, notes.", P, ({ project: project2 }) => viewMeetings(store2, project2)],
     ["view_automation", "Automation", "Scheduled automation tasks and the reporting-matrix entries they run, with cadence and whether each is enabled.", P, ({ project: project2 }) => viewAutomation(store2, project2)],
     ["view_outputs", "Outputs", "Everything the project has produced: reports, drafts and job outputs by status and surface, and dated report bundles.", P, ({ project: project2 }) => viewOutputs(store2, project2)],
-    ["view_jobs", "Processing", "AI job records: what ran, for whom, when, status and cost.", P, ({ project: project2 }) => viewJobs(store2, project2)],
+    ["view_jobs", "Processing", "AI job records: what ran, for whom, when, status and cost.", P, async ({ project: project2 }) => {
+      const v3 = await viewJobs(store2, project2);
+      return isGuest(principal2, store2.resolve(project2).org) ? { ...v3, jobs: v3.jobs.map((j) => ({ ...j, cost_usd: null })) } : v3;
+    }],
     ["view_changes", "Change register", "Change-log entries and change orders, newest first, with classification and status.", P, async ({ project: ref }) => {
       const { project: project2, db } = store2.resolve(ref);
       const rows = (await db.collection("entities").find({ project: project2, path: { $regex: "^changes/" } }, { projection: { raw: 0 } }).toArray()).map((e) => {
@@ -55473,8 +57428,9 @@ function buildServer(store2, { audit, control, principal: principal2, transfer, 
       }).sort((a, b) => String(b.date).localeCompare(String(a.date)));
       return { project: ref, as_of: await store2.lastRun(db, project2), changes: rows };
     }],
-    ["history", "File history", "The history of one file: its server-side revisions (who changed it, when, how) and the activity-log events that mention it. Projects whose home is on disk have git history there instead.", { project: PROJECT2, path: external_exports.string() }, async ({ project: ref, path: p }) => {
+    ["history", "File history", "The history of one file: its server-side revisions (who changed it, when, how) and the activity-log events that mention it. Projects whose home is on disk have git history there instead.", { project: PROJECT3, path: external_exports.string() }, async ({ project: ref, path: p }) => {
       const { project: project2, db } = store2.resolve(ref);
+      if (!await draftReadable(db, project2, p)) refuseDraft(p);
       const e = await store2.entity(db, project2, p);
       const revisions = await db.collection("revisions").find({ project: project2, path: p }, { projection: { _id: 0, prev_raw: 0 } }).sort({ at: -1 }).limit(50).toArray();
       const id = e?.data?.id ? String(e.data.id) : null;
@@ -55495,37 +57451,55 @@ function buildServer(store2, { audit, control, principal: principal2, transfer, 
       }
       return { project: ref, path: p, as_of: await store2.lastRun(db, project2), exists: !!e, last_modified: e?.data?.last_modified ?? null, last_modified_by: e?.data?.last_modified_by ?? null, revisions, events };
     }],
-    ["view_capability", "Capability glance", "A capability's at-a-glance data, computed by the capability's own builder: sred, intel, intel-competitive, intel-battlecards, intel-map, intel-landscape (themes, who plays where, our stance, forecasts), intel-now | intel-market | intel-players | intel-evidence (the four Intel screens: what changed and needs a person, the map with our stance, a card per player, what to fix in our filing), tender, portfolio, research, pa (My day), pa-day (today as layers over time: meetings, open time and what could go in it, due and late, drafts waiting), pa-weekly (the weekly flight log), pa-themes (personal themes), pa-week (the week as layers over time: schedule, what ran, themes) or pa-stats (how the PA itself is doing).", { project: PROJECT2, capability: external_exports.enum(["sred", "intel", "intel-competitive", "intel-battlecards", "intel-map", "intel-landscape", "intel-now", "intel-market", "intel-players", "intel-evidence", "tender", "portfolio", "research", "pa", "pa-day", "pa-weekly", "pa-themes", "pa-week", "pa-stats"]), today: TODAY }, ({ project: project2, capability, today }) => capabilityGlance(store2, project2, capability, today)]
+    ["view_capability", "Capability glance", "A capability's at-a-glance data, computed by the capability's own builder: sred, intel, intel-competitive, intel-battlecards, intel-map, intel-landscape (themes, who plays where, our stance, forecasts), intel-now | intel-market | intel-players | intel-evidence (the four Intel screens: what changed and needs a person, the map with our stance, a card per player, what to fix in our filing), tender, portfolio, research, pa (My day), pa-day (today as layers over time: meetings, open time and what could go in it, due and late, drafts waiting), pa-weekly (the weekly flight log), pa-themes (personal themes), pa-week (the week as layers over time: schedule, what ran, themes) or pa-stats (how the PA itself is doing), or time (hours by milestone, work package, person, role and event type, attested against draft, agent time and model cost; each work package's people, roles and outputs; and My time, the caller's own drafts only).", { project: PROJECT3, capability: external_exports.enum(["sred", "intel", "intel-competitive", "intel-battlecards", "intel-map", "intel-landscape", "intel-now", "intel-market", "intel-players", "intel-evidence", "tender", "portfolio", "research", "pa", "pa-day", "pa-weekly", "pa-themes", "pa-week", "pa-stats", "time"]), today: TODAY }, async ({ project: project2, capability, today }) => {
+      const v3 = await capabilityGlance(store2, project2, capability, today, principal2?.email ? { email: principal2.email } : null);
+      return capability === "time" ? timeAutomationView(v3, { store: store2, control, principal: principal2 }) : v3;
+    }]
   ];
   const NOT_REMEMBERED = /* @__PURE__ */ new Set(["view_inputs"]);
-  for (const [name, title, description, inputSchema, fn] of more) server2.registerTool(name, { title, description, inputSchema: { ...inputSchema, rev: REV, unless_as_of: UNLESS }, annotations: READ }, wrap2(name, unlessChanged(NOT_REMEMBERED.has(name) ? null : name, fn)));
+  for (const [name, title, description, inputSchema, fn] of more) server2.registerTool(name, { title, description, inputSchema: { ...inputSchema, rev: REV, unless_as_of: UNLESS }, annotations: READ2 }, wrap2(name, unlessChanged(NOT_REMEMBERED.has(name) ? null : name, fn)));
+  server2.registerTool("view_costs", {
+    title: "Costing",
+    description: "What AI runs cost, from every record: the cloud's nightly runs, the web chat and the desktop app. Totals with the previous period beside them, one row per project, skill or source, the same rows over time, and with `runs` the runs themselves, newest first. Give a project, or an org for all the projects you can open. tokens are input, cache writes and output; cache reads are separate. cost_usd null means it was not recorded, never free. Not shown to guests.",
+    inputSchema: {
+      project: PROJECT3.optional(),
+      org: external_exports.string().optional().describe("instead of a project: every project you can open in this org"),
+      days: external_exports.union([external_exports.literal(14), external_exports.literal(30), external_exports.literal(90), external_exports.literal(365)]).optional().describe("the last 14, 30, 90 or 365 days, today included. Default 30"),
+      by: external_exports.enum(["project", "skill", "source"]).optional().describe("what the rows are. Default skill for a project, project for an org"),
+      where: external_exports.object({ project: external_exports.string().optional(), skill: external_exports.string().optional(), source: external_exports.string().optional() }).optional().describe("keep only these runs: a row's key from an earlier answer"),
+      runs: external_exports.object({ cursor: external_exports.string().max(200).optional() }).optional().describe("also list the runs, 50 at a time; pass next as cursor for more"),
+      rev: REV,
+      unless_as_of: UNLESS
+    },
+    annotations: READ2
+  }, wrap2("view_costs", (args) => viewCosts(store2, { control, principal: principal2 }, args)));
   registerWriteTools(server2, { store: store2, control, principal: principal2, wrap: wrap2 });
   for (const reg of registrars) reg(server2, { control, principal: principal2, wrap: wrap2, transfer, store: store2, surfaces, info });
   return server2;
 }
 
 // services/state-mcp/src/tools-portfolio.mjs
-import fs31 from "node:fs";
-import os5 from "node:os";
-import path36 from "node:path";
-import { execFile as execFile3 } from "node:child_process";
-import { fileURLToPath as fileURLToPath4 } from "node:url";
-var HERE4 = path36.dirname(fileURLToPath4(import.meta.url));
+import fs33 from "node:fs";
+import os6 from "node:os";
+import path37 from "node:path";
+import { execFile as execFile4 } from "node:child_process";
+import { fileURLToPath as fileURLToPath5 } from "node:url";
+var HERE6 = path37.dirname(fileURLToPath5(import.meta.url));
 var LIVE2 = ["active", "paused", "closing"];
 var CLOSED = ["resolved", "dismissed"];
 function template() {
-  const dirs = [process.env.PROJECT_STATE_CAPABILITIES_DIR, path36.join(HERE4, "..", "capabilities"), path36.join(HERE4, "..", "..", "..", "capabilities"), path36.join(HERE4, "..", "vendor")].filter(Boolean);
-  for (const d of dirs) {
-    const f = path36.join(d, "portfolio", "templates", "inbox-proposal.md");
-    if (fs31.existsSync(f)) return fs31.readFileSync(f, "utf8");
+  const dirs2 = [process.env.PROJECT_STATE_CAPABILITIES_DIR, path37.join(HERE6, "..", "capabilities"), path37.join(HERE6, "..", "..", "..", "capabilities"), path37.join(HERE6, "..", "vendor")].filter(Boolean);
+  for (const d of dirs2) {
+    const f = path37.join(d, "portfolio", "templates", "inbox-proposal.md");
+    if (fs33.existsSync(f)) return fs33.readFileSync(f, "utf8");
   }
   throw new Error("the portfolio capability's inbox-proposal template was not found (capabilities/portfolio/templates/inbox-proposal.md)");
 }
 function collector() {
-  for (const f of [path36.join(HERE4, "..", "..", "..", "capabilities", "portfolio", "skills", "portfolio-collector", "scripts", "collect.py"), path36.join(HERE4, "..", "vendor", "portfolio", "collector", "collect.py")]) if (fs31.existsSync(f)) return f;
+  for (const f of [path37.join(HERE6, "..", "..", "..", "capabilities", "portfolio", "skills", "portfolio-collector", "scripts", "collect.py"), path37.join(HERE6, "..", "vendor", "portfolio", "collector", "collect.py")]) if (fs33.existsSync(f)) return f;
   throw new Error("the portfolio collector was not found (capabilities/portfolio/skills/portfolio-collector/scripts/collect.py)");
 }
-var python = (args, env) => new Promise((resolve, reject) => execFile3(
+var python = (args, env) => new Promise((resolve, reject) => execFile4(
   PYTHON,
   args,
   { env: { ...process.env, ...PYTHON_ENV, ...env }, timeout: 3e5, maxBuffer: 32 << 20 },
@@ -55550,8 +57524,8 @@ function memberRef(store2, pfRoot, row) {
   if (loc.type === "server") return { why: `member ${row.id} lives in the cloud (${loc.ref}); drop through the Project State connector` };
   if (loc.ref) hit = served.find((f) => f.ref === loc.ref);
   else if (typeof loc.path === "string" && loc.path) {
-    const abs = path36.resolve(pfRoot, loc.path);
-    hit = served.find((f) => f.root === abs || path36.dirname(f.root) === abs);
+    const abs = path37.resolve(pfRoot, loc.path);
+    hit = served.find((f) => f.root === abs || path37.dirname(f.root) === abs);
   }
   hit ||= served.find((f) => f.name === row.id);
   if (!hit) return { why: `member ${row.id} is not among the projects this server serves (the workspace registry, within the portfolio's workspace_root)` };
@@ -55630,24 +57604,24 @@ function registerPortfolioTools(server2, { store: store2, control, principal: pr
       proposal: { kind: as, body: proposal.trim() }
     });
     await write(store2, target.ref, { email: email3, label: `portfolio proposal ${fid}`, drop: { path: rel, op: "add" } }, async (dir) => {
-      const abs = path36.join(dir, rel);
-      if (fs31.existsSync(abs)) throw new Error(`${target.ref} already has ${rel}; the portfolio never re-drops a finding`);
-      fs31.mkdirSync(path36.dirname(abs), { recursive: true });
-      fs31.writeFileSync(abs, text, { flag: "wx" });
+      const abs = path37.join(dir, rel);
+      if (fs33.existsSync(abs)) throw new Error(`${target.ref} already has ${rel}; the portfolio never re-drops a finding`);
+      fs33.mkdirSync(path37.dirname(abs), { recursive: true });
+      fs33.writeFileSync(abs, text, { flag: "wx" });
     });
     try {
       const done = await write(store2, ref, { email: email3, label: `promote ${fid} to ${mid}`, L: kanban_lib_exports }, async (dir) => {
-        const abs = path36.join(dir, fe.path);
-        const cur = yaml.load(fs31.readFileSync(abs, "utf8")) || {};
+        const abs = path37.join(dir, fe.path);
+        const cur = yaml.load(fs33.readFileSync(abs, "utf8")) || {};
         const became = [...cur.became || [], { member: mid, entity: rel, at, kind: "proposal-dropped" }];
-        fs31.writeFileSync(abs, patchYamlText(fs31.readFileSync(abs, "utf8"), { status: "promoted", became, last_modified: at, last_modified_by: email3 }));
+        fs33.writeFileSync(abs, patchYamlText(fs33.readFileSync(abs, "utf8"), { status: "promoted", became, last_modified: at, last_modified_by: email3 }));
         appendActivity(dir, { actor: email3, event: "portfolio.finding.promoted", id: fid, member: mid, path: `${target.ref}:${rel}`, summary: `${fid} proposed to ${m.name || mid} as a ${as}` });
         return { finding: fid, member: mid, member_project: target.ref, dropped: rel, status: "promoted" };
       });
       return { ...done.result, as_of: done.as_of, changed: done.changed, warnings: done.warnings };
     } catch (err) {
       await write(store2, target.ref, { email: email3, label: `take back portfolio proposal ${fid}`, drop: { path: rel, op: "remove" } }, async (dir) => {
-        fs31.rmSync(path36.join(dir, rel), { force: true });
+        fs33.rmSync(path37.join(dir, rel), { force: true });
       }).catch(() => {
       });
       throw err;
@@ -55684,12 +57658,12 @@ function registerPortfolioTools(server2, { store: store2, control, principal: pr
       }
     }
     for (const p of await store2.projects()) if (p.project.startsWith(`${org}/`) && p.project !== ref && !rows.some((r) => r.ref === p.project)) rows.push({ ref: p.project, name: p.name, home: p.home });
-    const tmp = fs31.mkdtempSync(path36.join(os5.tmpdir(), "ps-collect-"));
-    const reg = path36.join(tmp, "registry.json");
-    fs31.writeFileSync(reg, JSON.stringify({ projects: [], cloud: { ok: true, projects: rows } }));
+    const tmp = fs33.mkdtempSync(path37.join(os6.tmpdir(), "ps-collect-"));
+    const reg = path37.join(tmp, "registry.json");
+    fs33.writeFileSync(reg, JSON.stringify({ projects: [], cloud: { ok: true, projects: rows } }));
     const core3 = !!await paid(org);
     try {
-      const run2 = () => write(store2, ref, { email: email3, control, label: "portfolio collect", outsideLock: true }, async (dir) => {
+      const run3 = () => write(store2, ref, { email: email3, control, label: "portfolio collect", outsideLock: true }, async (dir) => {
         const out = await python(
           [collector(), "--portfolio", dir, "all", "--json", "--transport", "files", ...core3 ? ["--core"] : [], ...week ? ["--week"] : [], ...force ? ["--force"] : [], ...as_of ? ["--as-of", as_of] : []],
           { PORTFOLIO_CLOUD_FOLDERS: JSON.stringify(folders), PROJECT_STATE_REGISTRY: reg, PS_MCP_URL: "", PS_MCP_TOKEN: "" }
@@ -55699,22 +57673,44 @@ function registerPortfolioTools(server2, { store: store2, control, principal: pr
       });
       let done;
       try {
-        done = await run2();
+        done = await run3();
       } catch (err) {
         if (!/changed while this ran/.test(err?.message || "")) throw err;
-        done = await run2();
+        done = await run3();
       }
       const r = done.result || {};
       return { project: ref, as_of: done.as_of, core: core3, ...core3 ? { skipped: r.skipped } : {}, members: r.members, checks: r.checks, index: r.index, discovered: r.discovered, changed: done.changed.length, ...done.warnings ? { warnings: done.warnings } : {} };
     } finally {
-      fs31.rmSync(tmp, { recursive: true, force: true });
+      fs33.rmSync(tmp, { recursive: true, force: true });
     }
   }));
 }
 
+// services/state-mcp/src/capability-maturity.mjs
+import fs34 from "node:fs";
+import path38 from "node:path";
+import { fileURLToPath as fileURLToPath6 } from "node:url";
+var HERE7 = path38.dirname(fileURLToPath6(import.meta.url));
+var dirs = () => [process.env.PS_CAPABILITIES_DIR, process.env.PROJECT_STATE_CAPABILITIES_DIR, path38.join(HERE7, "..", "capabilities"), path38.join(HERE7, "..", "vendor"), path38.join(HERE7, "..", "..", "..", "capabilities")].filter(Boolean);
+function maturityOf(id) {
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(String(id))) return null;
+  for (const d of dirs()) {
+    const f = path38.join(d, id, "plugin.yaml");
+    try {
+      if (fs34.existsSync(f)) {
+        const v3 = (yaml.load(fs34.readFileSync(f, "utf8")) || {}).plugin?.maturity;
+        if (v3) return String(v3);
+      }
+    } catch {
+    }
+  }
+  return null;
+}
+var isParked = (id) => maturityOf(id) === "parked";
+
 // services/state-mcp/src/tools-entitlements.mjs
-var READ2 = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
-var ACT2 = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false };
+var READ3 = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
+var ACT3 = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false };
 var CAP = external_exports.enum(CAPABILITIES);
 var ORG = external_exports.string().describe('The org slug, e.g. "atomic47" (the part before "/" in a project id)');
 var entitlementTools = ({ key } = {}) => (server2, { store: store2, control, principal: principal2, wrap: wrap2 }) => {
@@ -55723,13 +57719,13 @@ var entitlementTools = ({ key } = {}) => (server2, { store: store2, control, pri
       title: "Is a paid capability unlocked here?",
       description: "Whether this install may run a capability's paid verbs (portfolio: the index, understanding pages, at-a-glance, weekly note, cited answers, findings, promote), checked offline against the signed entitlement files in ~/.config/project-state/entitlements/. enforced: false means this install has no trusted key yet, so nothing is checked. Ask before a paid verb; when not entitled, say what the plan unlocks and how to activate, never work around it.",
       inputSchema: { capability: CAP.optional() },
-      annotations: READ2
+      annotations: READ3
     }, wrap2("entitlement_status", async ({ capability }) => localStatus(capability)));
     server2.registerTool("entitlement_save", {
       title: "Keep an activated entitlement on this install",
       description: "Save the signed entitlement file that capability_activate (Project State connector) returned, so this install unlocks that plan's paid verbs offline until it expires. Pass the file exactly as returned. The signature is checked; a file this install cannot verify is refused.",
       inputSchema: { entitlement: external_exports.object({ payload: external_exports.record(external_exports.string(), external_exports.any()), signature: external_exports.string() }).passthrough() },
-      annotations: ACT2
+      annotations: ACT3
     }, wrap2("entitlement_save", async ({ entitlement }) => {
       const file2 = saveLocal(entitlement);
       return { saved: file2, org: entitlement.payload.org, capabilities: entitlement.payload.capabilities, expires: entitlement.payload.expires };
@@ -55744,22 +57740,25 @@ var entitlementTools = ({ key } = {}) => (server2, { store: store2, control, pri
     title: "Activate a paid capability for yourself",
     description: "Count your seat for a paid capability in one of your orgs and get a signed entitlement file, so a local install of the plugin unlocks that capability's paid verbs offline (hand the file to entitlement_save on the local project-state server). Needs an active, non-guest seat in the org and a plan that unlocks the capability: Practitioner unlocks the one capability its org picked (an org admin activating first makes the pick), Firm and Enterprise unlock all four. The file lasts through the paid period plus 30 days, and is renewed by activating again.",
     inputSchema: { org: ORG, capability: CAP },
-    annotations: ACT2
+    annotations: ACT3
   }, wrap2("capability_activate", async ({ org, capability }) => {
     const ent = await control.activate(me(), { org, capability, key });
     return { entitlement: ent, expires: ent.payload.expires, capabilities: ent.payload.capabilities, next: "entitlement_save on the local project-state server keeps it on this machine" };
   }));
   server2.registerTool("capability_pick", {
     title: "Pick a Practitioner org's capability",
-    description: "Org admins: choose the one capability a Practitioner plan unlocks (sred, intel, tender or portfolio). It can change at most once a calendar month. Confirm with the user before calling.",
+    description: "Org admins: choose the one capability a Practitioner plan unlocks (sred, intel or portfolio). It can change at most once a calendar month. A parked capability (tender) is not offered. Confirm with the user before calling.",
     inputSchema: { org: ORG, capability: CAP },
-    annotations: ACT2
-  }, wrap2("capability_pick", async ({ org, capability }) => control.pick(me(), { org, capability })));
+    annotations: ACT3
+  }, wrap2("capability_pick", async ({ org, capability }) => {
+    if (isParked(capability)) throw refusal("not_offered", `${capability} is parked: it is not offered while no customer asks for it`);
+    return control.pick(me(), { org, capability });
+  }));
   server2.registerTool("entitlement_status", {
     title: "What an org's plan unlocks",
     description: "The org's plan, its Practitioner pick, the paid period, which capabilities' paid verbs it unlocks, and its storage for uploaded files (used, quota, and ok, warn past 80%, or full). Members of the org only.",
     inputSchema: { org: ORG },
-    annotations: READ2
+    annotations: READ3
   }, wrap2("entitlement_status", async ({ org }) => {
     const p = me();
     if (!p.superadmin && !p.orgs[org]) throw new Error(`you are not a member of "${org}"`);
@@ -55768,22 +57767,22 @@ var entitlementTools = ({ key } = {}) => (server2, { store: store2, control, pri
 };
 
 // services/state-mcp/src/surfaces.mjs
-import fs33 from "node:fs";
-import os6 from "node:os";
-import path37 from "node:path";
-var SNAPSHOT_DIR = path37.join(os6.homedir(), ".project-state", "snapshots");
-var SNAPSHOT_INDEX = path37.join(SNAPSHOT_DIR, "index.json");
+import fs35 from "node:fs";
+import os7 from "node:os";
+import path39 from "node:path";
+var SNAPSHOT_DIR = path39.join(os7.homedir(), ".project-state", "snapshots");
+var SNAPSHOT_INDEX = path39.join(SNAPSHOT_DIR, "index.json");
 var KANBAN_URL = "http://localhost:3355";
 var readIndex = (file2) => {
   try {
-    return JSON.parse(fs33.readFileSync(file2, "utf8"));
+    return JSON.parse(fs35.readFileSync(file2, "utf8"));
   } catch {
     return {};
   }
 };
 var real2 = (p) => {
   try {
-    return fs33.realpathSync(p);
+    return fs35.realpathSync(p);
   } catch {
     return p;
   }
@@ -55804,7 +57803,7 @@ function localSurfaces(rows, { index = SNAPSHOT_INDEX } = {}) {
 }
 
 // services/state-mcp/src/local.mjs
-if (!process.env.PROJECT_STATE_CAPABILITIES_DIR && process.env.CLAUDE_PLUGIN_ROOT) process.env.PROJECT_STATE_CAPABILITIES_DIR = path38.join(process.env.CLAUDE_PLUGIN_ROOT, "capabilities");
+if (!process.env.PROJECT_STATE_CAPABILITIES_DIR && process.env.CLAUDE_PLUGIN_ROOT) process.env.PROJECT_STATE_CAPABILITIES_DIR = path40.join(process.env.CLAUDE_PLUGIN_ROOT, "capabilities");
 var argv = process.argv.slice(2);
 var i2 = argv.indexOf("--root");
 var store = await new FsStore(i2 >= 0 ? { root: argv[i2 + 1] } : {}).connect();
@@ -55813,7 +57812,7 @@ store.actor = actor;
 var readOnly = /^(1|true|yes)$/i.test(process.env.PROJECT_STATE_READ_ONLY || "");
 if (readOnly) store.readOnly = "this session is read-only (PROJECT_STATE_READ_ONLY): another session is this project's single writer, so propose the change there instead of making it";
 var principal = actor ? { email: actor.email, superadmin: false, orgs: { local: "admin" }, projects: {} } : null;
-var server = buildServer(store, { principal, readOnly, surfaces: async (rows) => localSurfaces(rows), registrars: [registerPortfolioTools, entitlementTools()] });
+var server = buildServer(store, { principal, readOnly, surfaces: async (rows) => localSurfaces(rows), registrars: [registerPortfolioTools, registerTimeTools, entitlementTools()] });
 await server.connect(new StdioServerTransport());
 var others = store.others().length;
 console.error(`project-state MCP (local): ${store.root ? `serving ${store.ref()} from ${store.root}` : "no project-state/ folder yet; looking again on each call"}${others ? `, plus ${others} registry project(s) read-only` : ""}${readOnly ? ", read-only (PROJECT_STATE_READ_ONLY): no write tools" : actor ? `, writes signed as ${actor.email} (${actor.source})` : ", read-only (no actor)"}`);

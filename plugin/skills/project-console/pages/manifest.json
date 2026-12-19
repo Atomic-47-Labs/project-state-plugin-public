@@ -9,6 +9,7 @@
       "today",
       "dashboard",
       "board",
+      "timeline",
       "calendar",
       "goals",
       "milestones",
@@ -38,17 +39,20 @@
       "cap-tender",
       "cap-portfolio",
       "cap-research",
-      "cap-pa"
+      "cap-pa",
+      "cap-time"
     ],
     "tools": [
       "project_list",
       "view_projects",
       "project_group",
+      "private_project",
       "view_today",
       "get_entity",
       "milestone_update",
       "view_dashboard",
       "view_board",
+      "view_timeline",
       "due_between",
       "view_meetings",
       "meeting_save",
@@ -95,6 +99,7 @@
       "capability_pick",
       "admin_claude",
       "admin_project",
+      "admin_private",
       "scheduler_admin",
       "admin_token",
       "server_usage",
@@ -103,9 +108,10 @@
       "entity_patch",
       "log_append",
       "entity_put",
+      "time_automation",
       "history"
     ],
-    "bytes": 802293
+    "bytes": 1068198
   },
   {
     "key": "today",
@@ -124,7 +130,7 @@
       "entity_put",
       "whoami"
     ],
-    "bytes": 801821
+    "bytes": 1067704
   },
   {
     "key": "overview",
@@ -142,7 +148,7 @@
       "entity_put",
       "whoami"
     ],
-    "bytes": 801817
+    "bytes": 1067700
   },
   {
     "key": "milestones",
@@ -161,7 +167,7 @@
       "entity_put",
       "whoami"
     ],
-    "bytes": 801818
+    "bytes": 1067701
   },
   {
     "key": "calendar",
@@ -181,7 +187,7 @@
       "entity_put",
       "whoami"
     ],
-    "bytes": 801835
+    "bytes": 1067718
   },
   {
     "key": "risks",
@@ -200,7 +206,7 @@
       "entity_put",
       "whoami"
     ],
-    "bytes": 801817
+    "bytes": 1067700
   },
   {
     "key": "goals",
@@ -220,7 +226,7 @@
       "entity_put",
       "whoami"
     ],
-    "bytes": 801797
+    "bytes": 1067680
   },
   {
     "key": "reporting",
@@ -235,7 +241,7 @@
       "view_matrix",
       "whoami"
     ],
-    "bytes": 801838
+    "bytes": 1067721
   },
   {
     "key": "sred",
@@ -256,7 +262,7 @@
       "history",
       "entity_put"
     ],
-    "bytes": 801864
+    "bytes": 1067747
   },
   {
     "key": "research",
@@ -275,7 +281,7 @@
       "history",
       "entity_put"
     ],
-    "bytes": 801938
+    "bytes": 1067821
   },
   {
     "key": "pa",
@@ -291,7 +297,7 @@
       "entity_put",
       "whoami"
     ],
-    "bytes": 801978
+    "bytes": 1067861
   },
   {
     "key": "intel",
@@ -310,7 +316,7 @@
       "history",
       "entity_put"
     ],
-    "bytes": 801873
+    "bytes": 1067756
   },
   {
     "key": "queue",
@@ -329,7 +335,7 @@
       "entity_put",
       "whoami"
     ],
-    "bytes": 801823
+    "bytes": 1067706
   },
   {
     "key": "gaps",
@@ -347,7 +353,7 @@
       "entity_put",
       "whoami"
     ],
-    "bytes": 801810
+    "bytes": 1067693
   },
   {
     "key": "admin",
@@ -376,11 +382,13 @@
       "capability_pick",
       "admin_claude",
       "admin_project",
+      "private_project",
+      "admin_private",
       "scheduler_admin",
       "admin_token",
       "server_usage"
     ],
-    "bytes": 801966
+    "bytes": 1067849
   },
   {
     "key": "runs",
@@ -398,7 +406,7 @@
       "server_usage",
       "whoami"
     ],
-    "bytes": 801921
+    "bytes": 1067804
   },
   {
     "key": "harvest",
@@ -414,7 +422,7 @@
       "harvest_context",
       "whoami"
     ],
-    "bytes": 801940
+    "bytes": 1067823
   },
   {
     "key": "inputs",
@@ -433,6 +441,6 @@
       "entity_put",
       "whoami"
     ],
-    "bytes": 801828
+    "bytes": 1067711
   }
 ]

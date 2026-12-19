@@ -27,11 +27,12 @@ def main() -> int:
     ap.add_argument("--out", required=True)
     ap.add_argument("--json")
     a = ap.parse_args()
-    snaps = sorted((Path(a.dir) / "pa" / "themes").glob("20*-W*.json"))
+    root = Path(a.dir) / "pa"
+    snaps = sorted((root / "themes").glob("20*-W*.json"))
     data, out = {"week": None}, "<title>Themes</title><p>No themes yet.</p>"
-    if snaps:
+    snap, problems = themes.latest(root)   # a snapshot the cloud routine wrote is measured and checked here first
+    if snap:
         try:
-            snap = json.loads(snaps[-1].read_text())
             wk = snap["week"]
             m = snap.get("measured") or {}
             units = {u["id"]: u for u in m.get("units") or []}
@@ -41,7 +42,7 @@ def main() -> int:
             for row in s["themes"]:
                 row["detail"] = D.theme(by_key.get(row["key"]) or {}, cands.get(row["key"]), units, wk)
             peak = max([v["hours"] + v["builds"] + v["items"] for v in s["time"].values()] or [1]) or 1
-            data = dict(s, weeks=[p.stem for p in snaps],
+            data = dict(s, weeks=[p.stem for p in snaps], problems=problems,
                         time=[{"name": k, **v, "pct": round(100 * (v["hours"] + v["builds"] + v["items"]) / peak), "detail": D.workstream(k, v, wk)} for k, v in s["time"].items()],
                         loops=[dict(l, detail=D.loop(l, wk)) for l in snap.get("loops") or []],
                         units_total=m.get("units_total", 0), footprints=len(cands),
@@ -50,6 +51,12 @@ def main() -> int:
             out = themes.to_html(snap)
         except (ValueError, KeyError, TypeError) as e:
             data = {"week": None, "error": e.__class__.__name__}
+    elif problems:
+        data["problems"] = problems
+    try:
+        data["to_write"] = themes.to_write(root)   # read by the weekly routine: the week to describe, and its measurement
+    except (ValueError, KeyError, TypeError) as e:
+        data["to_write"] = {"error": e.__class__.__name__}
     Path(a.out).write_text(out)
     if a.json:
         Path(a.json).write_text(json.dumps(data, indent=2, default=str))

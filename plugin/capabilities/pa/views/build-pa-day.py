@@ -2,7 +2,7 @@
 """The day map, for the Console's PA screen: one day as layers over time. The calendar, the open time and what could
 go in it, what is due and late, what waits on the person, and what the PA did.
 
-    build-pa-day.py <project-state dir> [--as-of ISO] --out page.html [--json data.json]
+    build-pa-day.py <project-state dir> [--as-of ISO] [--day] --out page.html [--json data.json]
 
 Computed from the files the PA syncs to the private project (engine/lib/daymap.py). A suggestion is never on the
 calendar, and a slot with no record is shown as not run, never filled in. This runs only over the person's own
@@ -30,6 +30,7 @@ def main() -> int:
     ap.add_argument("--as-of")
     ap.add_argument("--out", required=True)
     ap.add_argument("--json")
+    ap.add_argument("--day", action="store_true", help="the --as-of date was asked for: draw that day, even yesterday")
     a = ap.parse_args()
     now = parse_ts(a.as_of) if a.as_of and len(a.as_of) > 10 else None
     try:
@@ -43,6 +44,8 @@ def main() -> int:
         asked = dt.date.fromisoformat(a.as_of[:10]) if a.as_of else None
         if now is not None:
             today = local_date_of(a.as_of, tz) or asked
+        elif a.day and asked is not None:
+            today = asked             # the person picked this day (the Console's earlier/later arrows)
         elif asked is None or abs((local_today(tz) - asked).days) <= 1:
             today = local_today(tz)   # the server passes its own (UTC) date: within a day of the person's, it means "today"
         else:

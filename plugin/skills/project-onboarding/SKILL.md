@@ -1,6 +1,6 @@
 ---
 name: project-onboarding
-description: "Set up or re-orient a project — 'set up project-state', 'onboard this project', 'start the setup'. Asks what the work is, who hears about it and how it moves, then seeds a starting plan."
+description: "Set up or re-orient a project by interview — 'set up project-state', 'onboard this project'. Asks what the work is, who hears about it, how it moves. Not for setting up from documents (project-intake) or a new repo (project-admin)."
 map:
   tier: P0
   stage: ingest

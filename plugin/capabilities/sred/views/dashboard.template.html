@@ -457,9 +457,11 @@ footer .disclaim{color:var(--ink-3); font-size:12.5px}
     h.appendChild(el('span', 'pill accent', f.claim_status || 'unset'));
     if (f.escalation && f.escalation.length) h.appendChild(el('span', 'pill warn', plural(f.escalation.length, 'tier') + ' fired'));
     var days = el('span', 'fy-days');
-    if (f.daysToHard !== null) {
-      days.appendChild(el('b', '', f.daysToHard.toLocaleString()));
-      days.appendChild(document.createTextNode(' days to the hard deadline'));
+    if (f.daysToHard !== null && f.daysToHard !== undefined) {
+      days.appendChild(el('b', '', Math.abs(f.daysToHard).toLocaleString()));
+      days.appendChild(document.createTextNode(f.daysToHard < 0 ? ' days past the hard deadline' : ' days to the hard deadline'));
+    } else {
+      days.appendChild(document.createTextNode('no deadline on file'));
     }
     h.appendChild(days);
     s.appendChild(h);

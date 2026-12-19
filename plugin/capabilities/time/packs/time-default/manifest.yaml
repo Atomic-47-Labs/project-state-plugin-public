@@ -1,0 +1,30 @@
+pack:
+  id: "time-default"
+  name: "Timekeeping Default — event types, standing activities, cadence"
+  version: "0.1.0"
+  compatible_core: ">=4.9"
+  description: |
+    Bundled default pack of the `time` capability. Carries the standing activities a project
+    usually tracks and the cadence defaults. Behaviour only: kinds, skills, templates and the
+    validator ship with the capability (capabilities/time/). Seeds two report drafts for the
+    lead: the time report and the invoice pack for the latest closed period.
+  authors:
+    - "David Olsson <david@atomic47.co>"
+  governing_documents:
+    - "docs/TIMEKEEPING-SPEC.md"
+  released: null
+  maturity: "starter"
+  axis: capability   # bundled by a capability; never listed in a project pack picker
+
+provides:
+  reporting_matrix_defaults: reporting-matrix-defaults.yaml
+
+defaults:
+  attest_cadence: daily
+  draft_expiry_days: 7
+  standing_activities:
+    - {slug: onboarding-and-access, title: "Onboarding and access"}
+    - {slug: client-meetings, title: "Client meetings"}
+    - {slug: requirements-alignment, title: "Requirements alignment"}
+    - {slug: project-management, title: "Project management and status"}
+    - {slug: internal-setup, title: "Quality and internal set-up", billable: false}

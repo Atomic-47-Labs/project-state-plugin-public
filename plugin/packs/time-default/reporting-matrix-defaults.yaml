@@ -1,0 +1,55 @@
+# Seeded into reporting-matrix.yaml when the time capability is enabled with this pack.
+# Both are drafts for the time lead's review; neither is ever sent. They draft for the latest CLOSED period, so
+# nothing is reported before the lead approves a period (time-close).
+entries:
+  # The two daily jobs below run python engines (scripts/draft.py, scripts/tick.py), which the state server wraps as
+  # tools (time_merge, time_tick; M99 W-328). On a cloud project the cloud scheduler runs them itself, with no model,
+  # like portfolio-collector (W-329): the server tick skips them. On a project kept on disk, the Desktop tick calls the
+  # same tools on the plugin's local server. Either way nothing is attested, approved or sent.
+  - id: time-nightly-draft
+    stakeholder: internal
+    report: "Nightly draft: yesterday's rows from every person joined into draft events"
+    cadence: daily
+    at: "04:00"                # after the people's harvest window
+    format: yaml
+    surface: "time/events/"
+    producer: time-draft
+    producer_args: "merge yesterday"
+    host: "cloud scheduler (time_merge, no model); on disk, the Desktop tick"
+    enabled: true
+    unattended: true           # drafts only; each person attests their own rows
+    review: none
+  - id: time-morning-tick
+    stakeholder: internal
+    report: "Morning tick: unattested days, clean-day offers, period closing, budget markers"
+    cadence: daily
+    at: "06:00"
+    format: json
+    surface: "state/time.json"
+    producer: time-tick
+    host: "cloud scheduler (time_tick, no model); on disk, the Desktop tick"
+    enabled: true
+    unattended: true           # lists and marks; never attests, approves or sends
+    review: none
+  - id: time-period-report
+    stakeholder: internal
+    report: "Time report for the latest closed period — hours by milestone, work package, person, role and type"
+    cadence: { kind: weekly, day: monday }
+    at: "07:00"
+    format: markdown
+    surface: "time/reports/time-report-{period}.md"
+    producer: time-report
+    producer_args: "time-report latest-closed"
+    unattended: true
+    review: lead
+  - id: time-invoice-pack
+    stakeholder: client
+    report: "Invoice pack for the latest closed period — time by deliverable, position to date, materials at cost"
+    cadence: { kind: weekly, day: monday }
+    at: "07:05"
+    format: markdown
+    surface: "time/reports/invoice-pack-{period}.md"
+    producer: time-report
+    producer_args: "invoice-pack latest-closed"
+    unattended: true
+    review: lead

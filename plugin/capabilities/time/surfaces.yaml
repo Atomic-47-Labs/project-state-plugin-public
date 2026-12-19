@@ -1,0 +1,50 @@
+capability: time
+label: Timekeeping
+description: Shared timeline events and attested time per person, allocated to milestone, work package and client references, with model cost. Claude drafts, each person attests their own time, a dated time lead approves each period.
+version: 0.1.0
+entities:
+- kind: time.event
+  label: Events
+  dir: time/events
+  id_field: id
+  title_field: title
+  status_field: status
+  columns:
+  - path: id
+    label: ID
+  - path: type
+    label: Type
+  - path: start
+    label: Start
+  - path: source
+    label: Source
+  - path: status
+    label: Status
+  board:
+    lanes:
+    - label: Draft
+      statuses: [draft]
+    - label: Confirmed
+      statuses: [confirmed]
+    - label: Approved
+      statuses: [approved]
+overview: '**Timekeeping turns the work already on the record into attested hours.** Claude drafts events from each person''s own evidence; each person attests their own time; the time lead approves each period before any report leaves. Agent run time is recorded and costed, never counted as hours.'
+enablement:
+  # enable refuses without these and never guesses them (docs/TIMEKEEPING-SPEC.md §9.2)
+  required: [lead, period, billable_default]
+  defaults:
+    pack: time-default
+    gate: period
+  scaffold:
+  - time/events
+  - time/drafts
+  - time/periods
+  - time/reports
+  - time/worklog
+  state_init:
+    schema_version: 1
+    open_events: {}
+    session_tags: {}
+    last_draft: null
+    last_close: null
+    live_since: null

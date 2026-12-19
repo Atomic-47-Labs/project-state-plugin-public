@@ -45,6 +45,8 @@ files:
         backfilled: "REQUIRED true when logged_at - date > 7 days"
         source: "for entry_type: harvested — {surface, ref} provenance"
         corrects: "optional — the timestamp of an earlier entry this one corrects (entries are never edited)"
+        corrects_line: "optional — the line number of the entry corrected, when several entries share that timestamp"
+        corrected_fields: "optional {field: value} — the corrected values; the validator reads the earlier entry with these applied (timestamp, corrects, corrects_line and corrected_fields cannot be overlaid)"
         logged_by: "name"
         logged_at: "ISO8601"
   - path: "state/sred.json"

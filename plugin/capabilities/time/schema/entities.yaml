@@ -1,0 +1,61 @@
+# time capability — schema extension registered at enable time.
+# Normative source: docs/TIMEKEEPING-SPEC.md §2, §7, §9.
+# Evidence is NOT here: it stays on each person's machine (spec §2, §3) and never enters the substrate.
+schema_version: 1
+capability: time
+
+directories:
+  - path: "time/events"
+    kind: time.event              # one file per event, under a YYYY-MM folder of its start date
+  - path: "time/drafts"
+    kind: time.draft              # one file per person per day: their participations awaiting attestation
+  - path: "time/periods"
+    kind: time.period             # one file per closed period, named by its start date
+  - path: "time/reports"
+    kind: none                    # time reports and invoice packs: drafts for review, regenerable
+
+files:
+  - path: "time/worklog/YYYY-MM.ndjson"
+    log_kind: time.entry          # the ledger: append-only, one line per person per allocation line
+  - path: "time/profile.yaml"
+    kind: time.profile
+  - path: "state/time.json"
+    seed: '{"schema_version":1,"open_events":{},"session_tags":{},"last_draft":null,"last_close":null,"live_since":null}'
+
+kinds:
+  time.event:
+    id_format: "YYYY-MM-DD-<slug>"
+    file: "time/events/YYYY-MM/YYYY-MM-DD-<slug>.yaml"
+    required: [id, title, type, start, participants, allocation, source, confidence, status]
+    enums:
+      type: [meeting, discussion, research, design, build, review, test, document, plan, report, onboard, support, travel]
+      stage: [before, during, after]
+      source: [harvested, live, manual, reconstructed]
+      confidence: [evidenced, inferred, manual]
+      status: [draft, confirmed, approved]
+    extensible: [type]            # a project's profile may add event types (spec §2.4)
+    invariants:
+      - "evidence non-empty unless source == manual"
+      - "allocation shares sum to 1"
+    mutable: true                 # shared facts are corrected by participants; entries are the record
+    # optional sred: {tu: [TU-NN], ex: [EX-NN]} on a project with the sred capability: frozen onto each entry at
+    # attestation and read by sred_hours.py (W-325); never in allocation refs, which are client references
+
+  time.draft:
+    id_format: "<person>/YYYY-MM-DD"
+    file: "time/drafts/<person>/YYYY-MM-DD.yaml"
+    required: [person, date, rows]
+    mutable: true                 # rewritten by each draft run until attested; then pruned
+
+  time.period:
+    id_format: "YYYY-MM-DD"
+    file: "time/periods/YYYY-MM-DD.yaml"
+    required: [id, start, end, status]
+    enums:
+      status: [open, closing, approved]
+    mutable: true
+
+  time.profile:
+    file: "time/profile.yaml"
+    required: [lead, period, billable_default]
+    mutable: true

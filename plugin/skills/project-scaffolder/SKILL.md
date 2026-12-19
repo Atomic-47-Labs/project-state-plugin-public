@@ -1,6 +1,6 @@
 ---
 name: project-scaffolder
-description: "Create a new project-state/ facility — 'set up a new project', 'scaffold a project', 'init project-state here'. Also seed-pack / adopt-seeds for a project's starting milestones and risks."
+description: "Create the project-state/ folder in this repo — 'scaffold a project', 'init project-state here'; seed-pack / adopt-seeds for starting milestones and risks. Not for the planning interview (project-onboarding) or a new repo (project-admin)."
 map:
   tier: P0
   stage: ingest
@@ -385,16 +385,17 @@ is hard to move, which is why Step 6 shows it again.
 - ProgressBar (5 of 6 active)
 - SectionTitle: "Which surfaces does the team use?"
 - SectionSubtitle: "You can enable or reconfigure these at any time in manifest.yaml."
-- 4 ToggleCards, all off by default:
+- 3 ToggleCards, all off by default:
 
   | Surface | What it does |
   |---------|-------------|
   | **Slack** | Posts status updates and alerts to configured channels |
   | **Gmail** | Creates drafts — never auto-sends |
   | **Google Calendar** | Proposes meeting holds and deadline reminders |
-  | **scsiwyg blog** | Publishes project narrative posts through a review queue |
 
-- Each toggle card, when enabled, expands a FormField for the key config value (channel name / calendar ID / site slug)
+- Each toggle card, when enabled, expands a FormField for the key config value (channel name / calendar ID)
+- The Console is not listed: every report is kept in the project and read there, whatever is switched on
+- Do not offer a blog or a website: both start off. Add the matching row only when a chosen pack sends reports there (`open-source-community`, `pic-pcais`) or the person asks for one; then also collect its site slug or address
 - NavRow: ← Back | Continue →
 
 **Markdown output:**
@@ -408,7 +409,6 @@ Which surfaces does the team use? Toggle on/off.
 | 1 | Slack            | [ ]    | Posts updates to a channel                |
 | 2 | Gmail            | [ ]    | Creates drafts (never auto-sends)         |
 | 3 | Google Calendar  | [ ]    | Proposes meeting holds                    |
-| 4 | scsiwyg blog     | [ ]    | Publishes posts through a review queue    |
 
 > Type numbers to enable (e.g. 1 2), or press Enter to skip:
 ```

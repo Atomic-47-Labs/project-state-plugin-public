@@ -11,7 +11,7 @@ map:
   profile_driven: true
 ---
 
-# Project External Comms (v2.0 — was project-publications)
+# Project External Comms
 
 > **When to use — full trigger description.** The frontmatter carries a short, trigger-first
 > description so all of the suite's skills fit Claude Code's skill-listing budget (see
@@ -26,6 +26,9 @@ The skill itself is generic. Audience-bound review rules come from the profile:
 - **PIC pack** profile (`packs/pic-pcais/profiles/external-comms.yaml`) — 30-day full publication review, 14-day abstract review, mandatory PIC + ISED + Government of Canada funding acknowledgement, patent-filing-delay coordination, SC-as-reviewer.
 - **Corporate-PR pack** profile — 7-day legal review, brand-team approval, embargo coordination.
 - **Client-confidentiality pack** profile — customer NDA review, sensitive-data scrubbing, customer-approval-required.
+
+
+**Where things live.** The 30/14-day MPA review clock is in the PIC pack profile, and the funding acknowledgement template (PIC + ISED) is a fragment in the PIC pack. Publication records are in `publications/`. A project with no funder or MPA loads a corporate-PR or open-source profile; one that publishes nothing externally loads none, and the skill is inert.
 
 ## What it owns
 
@@ -80,8 +83,3 @@ Approving in the UI reveals the publish/send action; it never publishes. The
 existing review-clock and signoff logic is unchanged — emission is an additional
 step inside `clear`, after the status flip is logged.
 
-## Migration from v1.x
-
-`project-publications` is renamed to `project-external-comms`. The 30/14-day MPA clock survives in the PIC pack profile. Existing publication records in `publications/` are unchanged. The funding acknowledgement template (PIC + ISED) moves into the PIC pack as a referenceable fragment.
-
-Projects without a funder/MPA can load a corporate-PR or open-source profile with different windows. Projects that publish nothing externally simply don't load any external-comms profile — the skill becomes inert.

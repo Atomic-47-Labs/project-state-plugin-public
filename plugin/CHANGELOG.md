@@ -1,5 +1,64 @@
 # Changelog
 
+## v5.7.9 - 2026-12-19
+
+Timekeeping arrives as a draft capability, admins get archive, trash, owners and a redesigned admin, and milestones
+carry their plan, their waits and their outputs on a new Timeline. Also SR&ED deadlines for a claim year opened late,
+and the PA's screens read one dated record a day.
+
+### Added
+- **Timekeeping (draft).** A `time` capability that turns the work people already do into attested hours: events
+  drafted from calendar, meetings, Slack, mail, documents, Jira, commits and Claude Code sessions; a person attests
+  their own day; the lead closes a period into an invoice pack. A Time screen in the Console (dashboard, timesheet,
+  range and selection inputs), time events on the Timeline, attested hours for SR&ED, and hours by member in the
+  portfolio. The nightly draft and morning tick run without a model, in the cloud or through a local host. Browser
+  history and VPN lanes stay off until a person turns them on. `docs/TIMEKEEPING-SPEC.md` (v1.0); the `time-default`
+  pack is the 22nd.
+- **Project lifecycle for admins**: archive, trash, restore and named project owners, and making a private project
+  public to the team. Archive and delete stay off until the server's `PS_PROJECT_LIFECYCLE` is on.
+- **Timeline screen** in the Console, and the `view_timeline` tool behind it: every milestone in a sortable, resizable
+  table beside a zoomable calendar, with its work packages and tasks underneath. No date is derived from a size or a
+  dependency; a package with no dates is listed as unscheduled.
+- **Waits and outputs on a milestone.** `waiting_on` (what, owner, due, what it blocks) and `artifacts` (title, link,
+  kind, state) are fields, written with `milestone_update`. `project-milestone-manager` now puts them there instead of
+  restating them in a progress note.
+- **The plan in the milestone drawer**: tasks filtered Ours or Client, their work packages with a derived status,
+  progress notes as a dated log, and Waiting on and Outputs sections.
+- **Milestones as Cards or a Table**, with saved views, filters and the parts behind each score.
+- **Intel map**: labels no longer overlap, and clicking a component opens its claims, players and dependencies.
+
+### Changed
+- **The admin screens are redesigned**: tables, a page per project, a New project form and a scheduler screen.
+- **One cost reader** behind every cost figure, and the plan shows the dates the nightly check uses.
+- **Catalogue clean-up**: three work packs are unlisted (kept and loadable, never offered), `ta-operating` becomes the
+  `pa` capability's `pa-default`, `tender` is parked, every capability states its maturity, and a capability's own
+  pack is refused as a project pack.
+- **Scheduler**: no digest for a project without automation, weekly digests for dormant projects, and the budget day
+  counted in the scheduler's time zone.
+- **Skill routing**: `project-intake` moved to `skills/project-intake/` so Claude Code loads it, and the trigger fixes
+  from the 2026-12-18 prompt audit.
+- Console and connector examples name no client.
+- **Retired objectives fold away.** The Goals screen lists live objectives and keeps dropped, cancelled or superseded
+  ones in a collapsed section, with the last note on where the work went; the dashboard counts live ones.
+- **PA screens** draw each day from its dated record and the per-item ledger, and the Day and Week maps go back to an
+  earlier day or week.
+- **SR&ED**: `sred-onboarding` asks for the project's time zone when the manifest has none, since the schedule cannot be
+  armed without it. A correction to the evidence log can carry `corrected_fields`, which the validator applies to the
+  entry it names; the original line stays as written.
+
+### Fixed
+- **Eight admin safety fixes**, among them: the Runs page no longer shows admins a private project's digest, and the web
+  Console checks an admin call that names the org and the project apart by its org.
+- **A claim year opened after setup gets its deadlines.** `project-sred-tracker` writes the target date (year end plus
+  15 months) and the hard deadline (plus 18), says both, and stops to ask when the window has already closed. Years
+  already written without them show the right countdown, and the validator names the dates to add.
+- **The SR&ED Trace follows the claim's fiscal year**, not the calendar, and counts only that year's advancements.
+- **An open decision whose options are records** shows their titles and notes instead of `[object Object]`.
+
+### Removed
+- The voice layer: `templates/audience-profile.yaml` and the audience profiles `project-orchestrator` read. The daily
+  briefing follows `education/profile.yaml`, as it did before.
+
 ## v5.7.8 - 2026-11-18
 
 Intel now says what changed and what needs you, keeps how the field divides as versioned themes, records where we

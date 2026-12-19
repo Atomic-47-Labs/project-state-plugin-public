@@ -272,3 +272,31 @@ def workstream(name: str, t: dict, week: str) -> dict:
                   facts=[{"k": "Meetings", "v": str(t["meetings"])}, {"k": "Hours", "v": f"{round(t['hours'], 1):g}"}, {"k": "Builds", "v": str(t["builds"])}, {"k": "Items", "v": str(t["items"])}],
                   source=f"pa/themes/{week}.json · measured.time",
                   prompt=f"Show me everything from {week} for {name}: meetings, builds, wins, work in progress and challenges, and whether the time matched what moved.")
+
+
+# ─── The chief-of-staff ledger (ledger_items.py) ──────────────────────────────
+
+ITEM_KIND = {"owed-by-me": "Asked of you", "promise": "Your promise", "assignment": "PA assignment"}
+ITEM_PILL = {"open": "Open", "asked": "Asked", "question": "Question for you", "proposed": "Proposed", "waiting-worker": "Queued", "working": "Working",
+             "needs-session": "Needs a session", "reported": "To confirm"}
+ITEM_WHY = {"open": "It is yours and nothing on file closes it.", "asked": "Your PA put it to you and no answer is on file.",
+            "question": "Your PA cannot go on without your answer.", "proposed": "Your PA proposed work on it and waits for your go.",
+            "waiting-worker": "It waits for your PA's worker to pick it up.", "working": "Your PA is working on it.",
+            "needs-session": "It needs a Claude session your PA cannot start by itself.", "reported": "Your PA reported a result; it stays until you confirm or close it."}
+
+
+def ledger_item(it: dict, age: str, days, source: str, record: Optional[dict] = None) -> dict:
+    """One item of the ledger. Only its one-line title is shown: never its question, result or any message text."""
+    st, title = it.get("status") or "", it.get("title") or it.get("id") or ""
+    sev = "clear" if st in ("waiting-worker", "working") else "watch" if days is None or days < 1 else "at-risk" if days < 3 else "critical"
+    where = str(it.get("where") or "")
+    d = detail(kind=ITEM_KIND.get(it.get("kind"), "Ledger item"), project="Your PA", title=title, when=age, sev=sev, pill=ITEM_PILL.get(st, st.capitalize() or "Open"),
+               what=title, why=ITEM_WHY.get(st, "It is on your PA's list."),
+               facts=[{"k": "With", "v": it.get("owner")}, {"k": "On the list for", "v": age if age != "–" else None}, {"k": "Since", "v": str(it.get("date") or "")[:16].replace("T", " ")},
+                      {"k": "Status", "v": st}, {"k": "Package", "v": it.get("wp")}, {"k": "Item", "v": it.get("id")},
+                      {"k": "Link" if where.startswith("https://") else "Where", "v": where}],
+               source=source, prompt=f"Show me the item {it.get('id')} on my PA's list (\"{title[:120]}\"): what it needs from me and what my options are." + NOSEND)
+    d["tags"] = [{"t": d["pill"], "tone": "bad" if sev == "critical" else None}, {"t": str(it.get("kind") or "item").replace("-", " ")}] + ([{"t": age}] if age != "–" else [])
+    if record:
+        d["record"] = record
+    return d

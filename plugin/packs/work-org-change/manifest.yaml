@@ -21,7 +21,7 @@ pack:
 # scaffolder, intake, kanban wizard) reads this block; none keeps its own table of packs.
 # ----------------------------------------------------------------------------
 picker:
-  listed: true
+  listed: false   # unlisted 2026-12-11 (decision 2026-12-11-packs-and-plugins-rulings, ruling 1): no project used it; files kept
   label: "Organisational change"
   blurb: "A reorganisation, new process or tool rollout, or hiring wave — people have to change how they work."
   signals:

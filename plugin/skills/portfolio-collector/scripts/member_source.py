@@ -33,8 +33,10 @@ from pathlib import Path
 
 import yaml
 
-READ_SET_FILES = ("manifest.yaml", "state.json", "reporting-matrix.yaml", "logs/activity.ndjson", "documents/index.yaml")
+READ_SET_FILES = ("manifest.yaml", "state.json", "reporting-matrix.yaml", "logs/activity.ndjson", "documents/index.yaml", "time/profile.yaml")
 READ_SET_DIRS = ("milestones", "risks", "decisions", "people", "harvest/cursors", "objectives", "kpis")
+# append-only logs read by the snapshot: the time capability's worklog (W-326), one file per month
+READ_SET_LOG_DIRS = ("time/worklog",)
 PROTOCOL = "2025-06-18"
 TIMEOUT_S = 60
 
@@ -61,8 +63,8 @@ class FileSource:
         except FileNotFoundError:
             return ""
 
-    def listdir(self, d: str) -> list[str]:
-        return [f"{d}/{p.name}" for p in sorted((self.root / d).glob("*.yaml"))]
+    def listdir(self, d: str, ext: str = ".yaml") -> list[str]:
+        return [f"{d}/{p.name}" for p in sorted((self.root / d).glob(f"*{ext}"))]
 
     def activity_text(self, since_iso: str) -> str:
         return self.text("logs/activity.ndjson")
@@ -84,6 +86,9 @@ class FileSource:
             h.update(self.text(rel).encode())
         for d in READ_SET_DIRS:
             for rel in self.listdir(d):
+                h.update(rel.rsplit("/", 1)[1].encode()); h.update(self.text(rel).encode())
+        for d in READ_SET_LOG_DIRS:
+            for rel in self.listdir(d, ".ndjson"):
                 h.update(rel.rsplit("/", 1)[1].encode()); h.update(self.text(rel).encode())
         sha = "sha:" + h.hexdigest()[:10]
         try:
@@ -234,10 +239,10 @@ class McpSource:
             nxt = piece.get("next_offset")
         raise RuntimeError(f"malformed: {self.ref}:{rel}: too large to read through the server")
 
-    def listdir(self, d: str) -> list[str]:
+    def listdir(self, d: str, ext: str = ".yaml") -> list[str]:
         if self._paths is None:
             self._paths = [f["path"] for f in self.client.call("view_substrate", {"project": self.ref}).get("files", [])]
-        return sorted(p for p in self._paths if p.startswith(d + "/") and "/" not in p[len(d) + 1:] and p.endswith(".yaml"))
+        return sorted(p for p in self._paths if p.startswith(d + "/") and "/" not in p[len(d) + 1:] and p.endswith(ext))
 
     def activity_text(self, since_iso: str) -> str:
         e = self._get("logs/activity.ndjson", since_iso)
@@ -253,6 +258,9 @@ class McpSource:
         for d in READ_SET_DIRS:
             for rel in self.listdir(d):
                 h.update(rel.encode()); h.update(((self._get(rel) or {}).get("sha256") or "-").encode())
+        for d in READ_SET_LOG_DIRS:
+            for rel in self.listdir(d, ".ndjson"):
+                h.update(rel.encode()); h.update(((self._get(rel, "9999-12-31") or {}).get("sha256") or "-").encode())
         return "sha:" + h.hexdigest()[:10]
 
     def as_of(self) -> str | None:

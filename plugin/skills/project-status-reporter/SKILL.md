@@ -117,7 +117,7 @@ Hand off to `project-notifier` for Slack delivery. Update the state record's `po
 
 **Inputs:** everything, but specifically shaped for the PIC Appendix A standard agenda (9 topics: Introduction; Review of Previous Minutes; Project Schedule/Overview/Milestones; Change Orders & Change Log; Project Finances; Publications/Media; IP Update; Regulatory Check-In; Key Contact Updates; Open Discussion / Lessons Learned; Action Steps Review; Next Meeting).
 
-**Output:** one `.docx` following PIC's agenda format. Use `python-docx` for rendering (shared primitives with `project-doc-suite-generator`). Embed:
+**Output:** one `.docx` following PIC's agenda format. Use `python-docx` for rendering (shared primitives with `project-doc-suite`). Embed:
 - Gantt-style view of milestones (status, % complete, planned vs. actual)
 - Finances table (budget vs. spend — if available)
 - Active risks (top 5 by score)
@@ -209,6 +209,6 @@ write external surfaces here.
 - **project-phase-gate** — current phase + gate pending items.
 - **project-change-register** — pending / recent changes for SC pack and weekly.
 - **project-funder-reporting** — does the detail work for quarterly claims and other funder reports.
-- **project-doc-suite-generator** — shares docx/xlsx rendering primitives; produces baseline report bundles.
+- **project-doc-suite** — shares docx/xlsx rendering primitives; produces baseline report bundles.
 - **project-notifier** — routes the finished report to Slack, Gmail draft, or Calendar hold.
 - **project-blog-publisher** — downstream consumer for public-friendly progress.

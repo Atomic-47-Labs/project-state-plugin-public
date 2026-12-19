@@ -2,6 +2,9 @@ plugin:
   id: "sred"
   name: "SR&ED — Scientific Research & Experimental Development capability"
   version: "1.0.0"
+  # draft | beta | stable | parked | ga (decision 2026-12-11-packs-and-plugins-rulings, ruling 9). parked: kept in the
+  # plugin, never offered (Admin capabilities, capability_pick), still works where already enabled.
+  maturity: "beta"
   # one sentence for a buyer (Admin → Capabilities; admin_capability returns it as `pitch`)
   pitch: "Capture SR&ED evidence as the work happens, so the annual claim is drafted from your records instead of rebuilt from memory."
   type: capability

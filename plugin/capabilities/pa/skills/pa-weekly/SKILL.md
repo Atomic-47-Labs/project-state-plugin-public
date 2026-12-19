@@ -85,6 +85,10 @@ Then refresh the index: `pa.py pages render`, and publish `~/pa-state/pages.html
 
 Then run `pa-themes`: it measures this log and writes the person's own themes for the week. Themes are never added to the flight log page; they go only to the person's private project.
 
+## In the cloud
+
+When the PA runs as claude.ai routines, the weekly routine (`templates/cloud-routines/pa-weekly.md`, see `pa-routines`) does steps 1 to 5 without this computer: it writes the log straight to the private project, and the Console's Weekly tab is its page. It cannot run `pa.py`, so the server measures the themes and checks the words it writes (`view_capability` `pa-themes`, `to_write`). Build sessions are not read there.
+
 ## Make it a routine
 
 On a yes from the person, create two scheduled tasks: draft Wednesday 18:00, retry Thursday 06:00. Each run ends with `pa-themes`. The retry exits at once if `state.json` shows this week already drafted. If both fail, the digest's `pa.weekly-missed` check says so on Thursday morning.

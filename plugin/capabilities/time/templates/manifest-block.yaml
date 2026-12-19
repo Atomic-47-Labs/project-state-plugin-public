@@ -1,0 +1,12 @@
+# The `capabilities: time:` block that `enable` writes into project-state/manifest.yaml.
+# lead, period and billable_default are REQUIRED — enable refuses without them and never guesses
+# (docs/TIMEKEEPING-SPEC.md §9.2).
+capabilities:
+  time:
+    enabled: true
+    version: "0.1.0"
+    pack: time-default
+    lead: REQUIRED                   # person id of the time lead (the gate); a dated role, see time/profile.yaml
+    period: REQUIRED                 # {cadence: weekly|fortnightly|monthly, first_start: YYYY-MM-DD}
+    billable_default: REQUIRED       # true | false: milestones billable unless marked otherwise
+    gate: period                     # period | none | {event_types: [...]}

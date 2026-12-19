@@ -43,6 +43,10 @@ def main() -> int:
     if weeks:
         try:
             data = json.loads(weeks[-1].read_text())
+            problems = weekly.check(data)
+            if problems:   # read by the weekly routine after it writes the log: what to fix
+                summary = {"week": data.get("week"), "problems": problems}
+                raise ValueError("flight log data has problems")
             out = weekly.render(data)
             s = weekly.summary(data)
             names = {k: v.get("name", k) for k, v in (data.get("threads") or {}).items()}
@@ -54,14 +58,13 @@ def main() -> int:
                        "meetings": s["meetings"], "builds": s["builds"], "carried": s["carried"], "countdown": s["countdown"],
                        "wins": lane(s["wins"], "win"), "wips": lane(s["wips"], "wip"), "challenges": lane(s["challenges"], "challenge"),
                        "runway": [dict(r, detail=D.runway(r, wk)) for r in data.get("runway") or []], "sources": data.get("footer")}
-        except (ValueError, KeyError) as e:
+        except (ValueError, KeyError, TypeError) as e:
             out = EMPTY.replace("No flight log yet", f"The latest flight log could not be drawn ({e.__class__.__name__})")
     # personal themes (pa-themes): the snapshot for the log's week, else the latest; private like the rest of this project
-    snaps = sorted((Path(a.dir) / "pa" / "themes").glob("20*-W*.json"))
-    if snaps:
+    if sorted((Path(a.dir) / "pa" / "themes").glob("20*-W*.json")):
         try:
-            pick = next((s for s in snaps if s.stem == summary.get("week")), snaps[-1])
-            summary["themes"] = themes.summary(json.loads(pick.read_text()), top=5)
+            snap, _ = themes.latest(Path(a.dir) / "pa", summary.get("week"))
+            summary["themes"] = themes.summary(snap, top=5) if snap else None
         except (ValueError, KeyError, TypeError):
             summary["themes"] = None
     Path(a.out).write_text(out)

@@ -178,8 +178,7 @@ authors nothing and sends nothing.
    matrix tasks); `kind: action` → the named skill action; `kind: adhoc` → the task's
    own stored prompt. Skip disabled tasks and `status: proposed` tasks (unaccepted
    ghost holds never fire). **Fallback:** only if the automation schedule does not
-   exist, read the reporting matrix entries directly (skipping `enabled: false`)
-   as in v2.0.
+   exist, read the reporting matrix entries directly (skipping `enabled: false`).
 2. For each remaining task, evaluate its `cadence` against today's date and the relevant
    the state record's `pointers` (kind `state`; e.g. `last_weekly_report`).
    **A task is due when its moment in the current period has passed and the period has no run
@@ -215,7 +214,8 @@ authors nothing and sends nothing.
      triggers (`phase-transition`, `milestone-completion`, a published document (kind `published-document`)),
      not from the tick. Skip them here.
 3. Build the **due-list**: `[ {entry-id, generator, profile?, reason} ]`.
-4. For each due entry, invoke its `generator` (passing `profile` if present). The
+4. For each due entry, invoke its `generator` (passing `profile` if present). An entry whose
+   generator is `project-doc-suite-generator` runs `project-doc-suite`: the old skill is hidden. The
    generator produces its report **and** drops an outbox card.
 5. Surface the result to the user as the standard digest (🔴/🟡/🟢) noting which
    cards were just queued: "Queued 2 drafts for review → /queue."
@@ -279,7 +279,7 @@ When the user signals end of day, end of session, or "wrapping up":
 - Circulate agenda 5+ business days prior
 
 ### `baseline` (on phase transition, milestone completion, or on demand)
-- Call `project-doc-suite-generator` to produce the baseline report bundle
+- Call `project-doc-suite` to produce the baseline report bundle
 - Output: a baseline report bundle (kind `baseline-report`, id `Baseline-Reports-YYYY-MM-DD`) with styled `.docx` + `.xlsx`
 - Copy to website `public/downloads/baseline/` for static serving
 - Log `report.generated` event to activity log
@@ -315,15 +315,14 @@ register it silently. The Schedule view's "Last tick" reflects real runs once ac
 
 ## Voice
 
-The daily read renders in the voice of the project's default audience profile
-(`manifest.default_audience` → `audiences/<id>.yaml`, read via `project-state`; falls back to
-`education/profile.yaml`; with neither, today's practitioner form — see `docs/VOICE-LAYER-SPEC.md`).
-The routing logic never changes with the voice — only the words do.
+The daily read renders in the register of the project's education profile
+(`education/profile.yaml`, read via `project-state`; with none, today's practitioner form — see
+`docs/INLINE-EDUCATION-SPEC.md`). The routing logic never changes with the register — only the words do.
 
 At `newcomer` register, the ranked list follows the plain-language contract
 (`docs/INLINE-EDUCATION-SPEC.md` §3.1): open with a 1–2 line "since last time" recap of what was
 done, then each item as *what needs you → why it matters → how to do it*, spoken register,
-humanized numbers, names before codes, lexicon applied, forbidden vocabulary honored. Example:
+humanized numbers, names before codes, the profile's vocabulary honored. Example:
 
     Good morning. Since Friday: two decisions written down, the weekly report went out.
 
@@ -345,6 +344,6 @@ ranked item — never a separate section.
 
 ## Integration
 
-Calls every other skill in the suite, including `project-doc-suite-generator` for baseline report bundles. Does not read or write state directly — goes through `project-state`. Its output is often consumed by the user verbally, but it may also write an orchestrator-run snapshot to an `adhoc-report`, id `orchestrator-YYYY-MM-DD` for audit.
+Calls every other skill in the suite, including `project-doc-suite` for baseline report bundles. Does not read or write state directly — goes through `project-state`. Its output is often consumed by the user verbally, but it may also write an orchestrator-run snapshot to an `adhoc-report`, id `orchestrator-YYYY-MM-DD` for audit.
 
 - **project-git** — suggested at end of daily routine and end-of-session; the orchestrator surfaces the checkpoint prompt but never calls `git commit` automatically.

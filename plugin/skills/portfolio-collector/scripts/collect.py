@@ -457,11 +457,78 @@ def read_member(run: Run, m: dict, src) -> dict:
     since = run.now - dt.timedelta(days=run.activity_window)
     activity = read_activity(src, since)
     caps = manifest.get("capabilities") or {}
+    time_on = isinstance(caps.get("time"), dict) and caps["time"].get("enabled") is not False
     return dict(manifest=manifest, state=state, project=proj, milestones=milestones, risks=risks,
                 decisions=decisions, people=people, cursors=cursors, docs=docs, activity=activity,
                 objectives=objectives, kpis=kpis,
+                **({"time": read_time(src)} if time_on else {}),
                 capabilities=[k for k, v in caps.items() if isinstance(v, dict) and v.get("enabled") is not False],
                 packs=proj.get("packs_loaded") or [], via=src.via)
+
+
+def read_time(src) -> dict:
+    """The time capability's worklog and profile, as the member keeps them (W-326). Read only."""
+    lines = []
+    for rel in src.listdir("time/worklog", ".ndjson"):
+        for raw in src.text(rel).splitlines():
+            raw = raw.strip()
+            if not raw:
+                continue
+            try:
+                x = json.loads(raw)
+            except json.JSONDecodeError:
+                continue
+            if isinstance(x, dict):
+                lines.append(x)
+    return dict(lines=lines, profile=parse_yaml(src.text("time/profile.yaml"), "time/profile.yaml") or {})
+
+
+UNASSIGNED = "unassigned"
+NO_CENTRE = "(none)"
+
+
+def time_block(r: dict, today: dt.date) -> dict | None:
+    """Attested hours, netted, by cost centre: totals only, never per person (W-326; spec Views and reports).
+
+    Netting is the time capability's own (timecore.live_entries): a superseded entry drops out, a superseding entry
+    of zero seconds is a discard. A line's cost centre is its milestone's `cost_centre`, else the time profile's
+    `cost_centres` map for that milestone, else the profile's `cost_centre`, else none. Unassigned hours (no milestone)
+    are counted beside every total."""
+    t = r.get("time")
+    if t is None:
+        return None
+    entries = [x for x in t["lines"] if x.get("line", "entry") == "entry"]
+    gone = set()
+    for x in entries:
+        s = x.get("supersedes")
+        gone.update([s] if isinstance(s, str) else [i for i in s or [] if i])
+    live = [x for x in entries if x.get("id") not in gone and (x.get("seconds") or 0) > 0]
+    prof = t["profile"] if isinstance(t["profile"], dict) else {}
+    by_ms = {}
+    for _, ms in r["milestones"]:
+        if ms.get("cost_centre"):
+            by_ms[str(ms["id"])] = str(ms["cost_centre"])
+    centres = prof.get("cost_centres") if isinstance(prof.get("cost_centres"), dict) else {}
+    since = (today - dt.timedelta(days=30)).isoformat()
+
+    def zero():
+        return {"seconds": 0, "unassigned": 0, "last_30d": 0}
+    tot, cc = zero(), defaultdict(zero)
+    for x in live:
+        ms = (x.get("allocation") or {}).get("milestone") or UNASSIGNED
+        centre = by_ms.get(ms) or centres.get(ms) or prof.get("cost_centre") or NO_CENTRE
+        secs, day = int(x.get("seconds") or 0), str(x.get("start") or "")[:10]
+        for row in (tot, cc[str(centre)]):
+            row["seconds"] += secs
+            row["unassigned"] += secs if ms == UNASSIGNED else 0
+            row["last_30d"] += secs if since < day <= today.isoformat() else 0
+
+    def hours(row):
+        return {"hours": round(row["seconds"] / 3600, 2), "unassigned_hours": round(row["unassigned"] / 3600, 2),
+                "unassigned_share": round(row["unassigned"] / row["seconds"], 3) if row["seconds"] else None,
+                "last_30d_hours": round(row["last_30d"] / 3600, 2)}
+    return {"entries": len(live), **hours(tot),
+            "by_cost_centre": [{"cost_centre": k, **hours(v)} for k, v in sorted(cc.items(), key=lambda kv: (kv[0] == NO_CENTRE, -kv[1]["seconds"], kv[0]))]}
 
 
 # ── snapshot ─────────────────────────────────────────────────────────────────
@@ -617,6 +684,7 @@ def build_snapshot(run: Run, m: dict, rev: str | None, r: dict) -> dict:
         **({"objectives": {"total": len(obj_rows), "by_status": dict(Counter(o["status"] or "unset" for o in obj_rows)), "rows": obj_rows}} if obj_rows else {}),
         **({"kpis": kpi_rows} if kpi_rows else {}),
         **({"budget": budget} if isinstance(budget, dict) and budget else {}),   # the member's own manifest block, verbatim
+        **({"time": tb} if (tb := time_block(r, today)) is not None else {}),     # attested hours by cost centre (W-326)
         "health": r["state"].get("health") or {},
         "gaps": [f"no owner on {x['id']}" for x in ms_rows if not x["owner"]][:5],
     }
@@ -790,6 +858,9 @@ def compile_index(run: Run, members: list[dict], latest: dict[str, dict], raw: d
                                     unit=k.get("unit"), baseline=k.get("baseline"), target=k.get("target"), current=k.get("current"),
                                     direction=k.get("direction"), as_of=str(parse_date(k.get("as_of")) or "") or None,
                                     delivers_to=k.get("delivers_to")))
+        if s and s.get("time"):
+            for c in s["time"]["by_cost_centre"]:
+                idx["time"].append(dict(member=mid, **c))
         for path, rk in r["risks"]:
             idx["risks"].append(dict(member=mid, id=rk["id"], path=path, title=rk.get("title"), status=rk.get("status"),
                                      score=risk_score(rk), owner=rk.get("owner"), last_reviewed=str(parse_date(rk.get("last_reviewed")) or "") or None,
@@ -837,12 +908,16 @@ def compile_index(run: Run, members: list[dict], latest: dict[str, dict], raw: d
     idx["tags"] = [dict(tag=k, count=len(v), entities=v) for k, v in sorted(tags.items(), key=lambda kv: (-len(kv[1]), kv[0]))]
 
     stamp = dict(compiled_at=iso(run.now), from_collect=iso(run.now))
-    for kind in ("members", "milestones", "risks", "decisions", "people", "deadlines", "documents", "tags", "objectives", "kpis"):
+    for kind in ("members", "milestones", "risks", "decisions", "people", "deadlines", "documents", "tags", "objectives", "kpis", "time"):
+        if kind == "time" and not idx["time"]:
+            continue  # no member keeps time: no file, as before
         run.write(f"portfolio/index/{kind}.yaml", f"# portfolio/index/{kind}.yaml — DERIVED by portfolio-collector. Do not edit.\n"
                   + ydump(dict(**stamp, rows=idx[kind])))
     run.write(f"portfolio/index/activity-{run.activity_window}d.ndjson",
               "".join(json.dumps(a, default=str) + "\n" for a in idx["activity"]))
     counts = {k: len(idx[k]) for k in ("members", "milestones", "risks", "decisions", "people", "deadlines", "documents", "tags", "objectives", "kpis", "activity")}
+    if idx["time"]:
+        counts["time"] = len(idx["time"])
     run.log("portfolio.index.compiled", f"index compiled: " + ", ".join(f"{v} {k}" for k, v in counts.items()), counts)
     return dict(counts=counts, idx=idx)
 

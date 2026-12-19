@@ -96,6 +96,8 @@ The most-used operation. Common field updates:
 | -------------------------------------- | ------------------------------------------------------- |
 | "M03 is 40% done, pilot batches 5-10 complete" | `percent_complete: 40`, and **append** to `technical_progress`: `"2026-09-07: Pilot batches 5-10 complete; batches 1-4 pending rework on sensor calibration."` |
 | "M05 is at risk — waiting on M04 data" | `status: at_risk`, `at_risk_reason: "Blocked on M04 labeled dataset completeness."` |
+| "Still waiting on the client's sign-off, due Friday" | `waiting_on` item: `what`, `owner`, `due`, `blocks` (via `milestone_update`); no note restating it |
+| "The design pack went out today: <link>" | `artifacts` item: `title`, `url`, `kind: document`, `state: sent`; a one-line note only if something else changed |
 | "M01 is done"                          | `status: complete`, `percent_complete: 100`, `actual_end: <today>` |
 | "M07 started today"                    | `status: in_progress`, `actual_start: <today>`          |
 | "Jane from OrgB now owns M11"          | `owner_person: <slug-of-person-record>` (create people entry if missing via project-state) |
@@ -106,6 +108,12 @@ reported. Keep every existing line and add the new progress as a dated line (`YY
 end. Restate nothing that is already there, and never condense earlier entries into a summary. To
 correct an earlier line, add a dated correction rather than editing it — the same rule as the
 activity log.
+
+**Waits and outputs are fields, not prose.** What the milestone is waiting on goes in `waiting_on`
+(what, owner, due, the plan item it blocks, a link); what it has produced goes in `artifacts` (title,
+url, kind, date, state). Write them with `milestone_update`'s `waiting_on` and `artifacts` (add one, change
+it by id, close a wait: it stays, with `closed:`). The progress note then says only what changed, and
+never restates an open wait or an output's link. This holds for notes drawn from a harvest too.
 
 All writes go through `project-state` for locking + logging. Event names:
 - `milestone.created`

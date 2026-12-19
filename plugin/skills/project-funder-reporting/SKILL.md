@@ -12,7 +12,7 @@ map:
   profile_driven: true
 ---
 
-# Project Funder Reporting (v2.0 — was project-claim-prep)
+# Project Funder Reporting
 
 > **When to use — full trigger description.** The frontmatter carries a short, trigger-first
 > description so all of the suite's skills fit Claude Code's skill-listing budget (see
@@ -27,6 +27,9 @@ The skill itself is generic. Funder/customer/recipient-specific behavior comes f
 - **PIC pack** profile (`packs/pic-pcais/profiles/funder-reporting.yaml`) — quarterly claim, Apr/Jul/Oct/Jan 20 deadlines, MS & financial xlsx field mapping, PIC PM cover-email template, percent-complete + technical-progress per-milestone fields. Reproduces v1.x behavior.
 - **Client-services pack** profile — monthly customer invoicing, milestone-based billing entries, customer change-order coordination.
 - **Board-investor pack** profile — board pack template, KPI dashboard data, monthly cadence.
+
+
+**PIC quarterly claim.** The form template is `packs/pic-pcais/templates/ms-and-financial-tracking.xlsx`, read through the PIC profile. Claim drafts live in `reports/claims/`. Loading a customer pack alongside PIC adds its own matrix entries (invoices, customer reports) without changing the PIC claim flow.
 
 ## What it owns
 
@@ -100,8 +103,3 @@ omit `deep_link`. Board-pack and invoice profiles follow the same shape with the
 - Monthly close day → all month-end reports drafted in batch
 - On `funder-reporting.<stakeholder>.requested` event in activity log → ad-hoc draft
 
-## Migration from v1.x
-
-The v1.x `project-claim-prep` skill was hard-wired to the PIC quarterly form. v2.0 reads the same form template — now living at `packs/pic-pcais/templates/ms-and-financial-tracking.xlsx` — through the profile system. Same xlsx output; new authoring path. Existing claim drafts in `reports/claims/` are unchanged and continue to be referenced.
-
-If you load only the PIC pack, behavior is identical to v1.x. Loading a customer pack alongside adds new reporting matrix entries (customer invoices, customer reports) without affecting the PIC claim flow.

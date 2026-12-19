@@ -387,9 +387,29 @@ if (manifestFlags.length) {
 }
 
 // ── deadlines ──────────────────────────────────────────────────────────────
-const fyEntries = Object.entries(stateSred?.fiscal_years || {}).map(([fy, v]) => {
+// d + n months; a month-end stays a month-end (2026-12-31 + 18 → 2028-06-30), as sred-state.mjs and check.py add_months
+const addMonthsEom = (d, n) => {
+  const x = new Date(Date.parse(d + 'T00:00:00Z'));
+  if (Number.isNaN(x.getTime())) return null;
+  const last = (y, mo) => new Date(Date.UTC(y, mo + 1, 0)).getUTCDate();
+  const y0 = x.getUTCFullYear(), m0 = x.getUTCMonth(), day = x.getUTCDate();
+  const tot = m0 + n, y = y0 + Math.floor(tot / 12), mo = ((tot % 12) + 12) % 12;
+  return new Date(Date.UTC(y, mo, day === last(y0, m0) ? last(y, mo) : Math.min(day, last(y, mo)))).toISOString().slice(0, 10);
+};
+// A year opened after setup ("open FY2025 at capturing") used to be written with its year end alone. The two dates are
+// law, not schedule: FY end + 15 months (target) and + 18 months (hard). Derive them here so no screen is without them.
+const withDeadlines = (v) => {
+  const fyEnd = s(v?.fy_end);
+  if (!fyEnd || (v.hard_deadline && v.target_date)) return v || {};
+  return { ...v, target_date: s(v.target_date) || addMonthsEom(fyEnd, 15), hard_deadline: s(v.hard_deadline) || addMonthsEom(fyEnd, 18), deadlinesDerived: true };
+};
+const fiscalYearsDated = Object.fromEntries(Object.entries(stateSred?.fiscal_years || {}).map(([fy, v]) => [fy, withDeadlines(v)]));
+const fyEntries = Object.entries(fiscalYearsDated).map(([fy, v]) => {
   const toHard = v.hard_deadline ? daysBetween(asOf, v.hard_deadline) : null;
   const toTarget = v.target_date ? daysBetween(asOf, v.target_date) : null;
+  const deadlineLine = toHard === null ? 'No fiscal year end on file, so no deadline can be computed'
+    : toHard < 0 ? `The hard deadline passed ${-toHard} day${toHard === -1 ? '' : 's'} ago`
+      : toHard === 0 ? 'The hard deadline is today' : `${toHard} day${toHard === 1 ? '' : 's'} to the hard deadline`;
   const tier = toHard === null ? 'none' : toHard < 0 ? 'forfeit' : toHard <= 90 ? 'crit' : toHard <= 180 ? 'warn' : 'ok';
   // The rail runs the whole life of the claim: first day of the fiscal year to the
   // statutory deadline, so "where are we" is legible before the year has even closed.
@@ -404,7 +424,7 @@ const fyEntries = Object.entries(stateSred?.fiscal_years || {}).map(([fy, v]) =>
   const pct = (d) => (span && d ? Math.max(0, Math.min(100, (daysBetween(railStart, d) / span) * 100)) : null);
   const gone = v.fy_end ? daysBetween(v.fy_end, asOf) : null;
   return {
-    fy, ...v, daysToHard: toHard, daysToTarget: toTarget, tier, railStart,
+    fy, ...v, daysToHard: toHard, daysToTarget: toTarget, deadlineLine, tier, railStart,
     pctToday: pct(asOf), pctFyEnd: pct(v.fy_end), pctTarget: pct(v.target_date),
     fyEnded: gone !== null && gone >= 0,
     escalation: arr(v.escalation_tiers_fired),
@@ -553,7 +573,7 @@ const RULES = {
   'trace.ladder': { label: 'The chain ladder', rule: 'Six facts about the record, in order. Identified: the uncertainty exists. Under test: an experiment links to it. Evidenced: the experiment has at least one evidence-log entry. Advanced: an advancement lists the experiment. Reviewed: a review is logged for the claim year (sred.review.completed) and no high finding is open on the chain. In the package: the claim year has reached advisor handoff. The furthest step is the last one true with every step before it true. None of this is an eligibility determination.' },
   'trace.caution': { label: 'A step with a caution', rule: 'Evidenced carries a caution when every entry is back-filled, when some are, or when no entry names a source record (a commit, build or issue with its own timestamp). A caution never stops the next step from showing.' },
   'trace.todo': { label: 'What to do next', rule: 'One row per open finding on the chain (this view\'s gap checks and the validator\'s), per evidence candidate waiting in the inbox for the experiment, per caution on the ladder, and for the first ladder step not yet true. Each carries a request to hand to Claude; nothing is changed from this view.' },
-  'trace.replay': { label: 'Replay by month', rule: 'Each month shows the record as it stood at that month\'s end. A record appears from its sred.*.created event, or from its own date when the log has none. An evidence entry appears from the day it was logged, not the day of the work, so back-filled entries arrive late, as they did.' },
+  'trace.replay': { label: 'Replay by month', rule: 'Each month shows the record as it stood at that month\'s end. A record appears from its sred.*.created event, or from its own date when the log has none. An evidence entry appears from the day it was logged, not the day of the work, so back-filled entries arrive late, as they did. The months start at the first claim year\'s first month and are read against the claim years: each claim year runs from the day after its year end a year earlier to its year end (FY2026 with a 30 June year end is 1 July 2025 to 30 June 2026), not the calendar year. Months outside the selected claim year are dimmed.' },
   'gate.claim-identity-confirmed': { label: 'Claim identity confirmed', rule: 'Shown when the manifest\'s sred block still carries ASSUMED, CONFIRM, TODO or UNCONFIRMED notes.' },
 };
 
@@ -717,7 +737,7 @@ const costs = (() => {
 // exists; nothing is written, and nothing here says whether the work is eligible.
 const trace = (() => {
   const TIER1 = /^(code_commit|commit|ci_build|build|jira_issue|issue|confluence_version|pull_request|test_output)$/;
-  const fys = stateSred?.fiscal_years || {};
+  const fys = fiscalYearsDated;
   const projectName = s(manifest?.project?.name) || path.basename(FAC);
   const isBack = (e) => e.backfilled === true || /BACK-?FILL/i.test(s(e.description)) || /back-?fill/i.test(s(e.logged_by));
   const existsAt = (e) => s(e.logged_at || e.timestamp).slice(0, 10) || s(e.date);
@@ -851,6 +871,9 @@ const trace = (() => {
   const usedBands = [...new Set(rows.map((r) => r.band))];
   const bands = usedBands.map((id) => { const a = areas.find((x) => (s(x.id) || s(x.label) || s(x.area)) === id); return a ? { id, label: s(a.label) || s(a.area) || id, evolution: s(a.evolution) || null, position: s(a.stage_position) || null } : { id, label: 'No theme', evolution: null, position: null }; });
   const fyIds = [...new Set([...Object.keys(fys), ...rows.map((r) => r.fy).filter(Boolean)])].sort();
+  // a claim year's own months: the day after (fy_end - 12 months) to fy_end. Not the calendar year unless the year end is 31 Dec.
+  const bounds = (fy) => { const end = s(fys[fy]?.fy_end); const prev = end ? addMonthsEom(end, -12) : null; if (!prev) return { from: null, to: null };
+    const d = new Date(Date.parse(prev + 'T00:00:00Z') + 864e5).toISOString().slice(0, 10); return { from: d, to: end }; };
   const claims = fyIds.map((fy) => {
     const mineRows = rows.filter((r) => r.fy === fy);
     const st = s(fys[fy]?.claim_status) || null;
@@ -866,14 +889,14 @@ const trace = (() => {
     ].filter(Boolean).sort((x, y) => sevRank2[x.severity] - sevRank2[y.severity]);
     return {
       fy, status: st, stage: Math.max(0, CLAIM_STAGES.findIndex((x) => x.id === st)), stages: CLAIM_STAGES.map((x) => ({ id: x.id, label: x.label })),
-      counts: { tu: new Set(mineRows.map((r) => r.tu?.id).filter(Boolean)).size, ex: new Set(mineRows.map((r) => r.ex?.id).filter(Boolean)).size, adv: new Set(mineRows.flatMap((r) => r.adv.map((a) => a.id))).size },
+      counts: { tu: new Set(mineRows.map((r) => r.tu?.id).filter(Boolean)).size, ex: new Set(mineRows.map((r) => r.ex?.id).filter(Boolean)).size, adv: new Set(mineRows.flatMap((r) => r.adv.filter((a) => !a.fy || a.fy === fy).map((a) => a.id))).size },
       missing: [noAdv ? `${plural(noAdv, 'experiment')} without an advancement` : null, reviewed ? null : 'No reviewer verdict', waiting ? `${plural(waiting, 'evidence candidate')} waiting in the inbox` : null].filter(Boolean), todo,
-      target: s(fys[fy]?.target_date) || null, hard: s(fys[fy]?.hard_deadline) || null, opened: !!fys[fy],
+      target: s(fys[fy]?.target_date) || null, hard: s(fys[fy]?.hard_deadline) || null, opened: !!fys[fy], ...bounds(fy),
     };
   });
 
   // replay: the record as it stood at each month's end
-  const firsts = [...Object.values(since), ...evidence.map(existsAt)].filter(Boolean).map(monthOf).sort();
+  const firsts = [...Object.values(since), ...evidence.map(existsAt), ...claims.map((c) => c.from)].filter(Boolean).map(monthOf).filter((m) => m <= monthOf(asOf)).sort();
   const months = [];
   if (firsts.length) { let [y, m] = firsts[0].split('-').map(Number); const [ey, em] = monthOf(asOf).split('-').map(Number); while ((y < ey || (y === ey && m <= em)) && months.length < 240) { months.push(`${y}-${String(m).padStart(2, '0')}`); m += 1; if (m > 12) { m = 1; y += 1; } } }
   const frames = {};

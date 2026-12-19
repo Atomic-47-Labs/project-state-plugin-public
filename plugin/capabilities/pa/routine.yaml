@@ -1,7 +1,7 @@
 # pa — capability routine: what the PA adds to its own project's morning digest.
 schema_version: 1
 capability: pa
-version: "0.4.1"
+version: "0.5.1"
 
 state:
   runtime: "state/pa.json"

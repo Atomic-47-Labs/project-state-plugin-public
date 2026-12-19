@@ -2,6 +2,7 @@
 name: project-doc-suite-generator
 description: "DEPRECATED — use project-doc-suite. Legacy governance Office-file generator kept for existing matrix entries."
 map: {deprecated: true, superseded_by: project-doc-suite}
+disable-model-invocation: true
 ---
 
 # Project Doc Suite Generator

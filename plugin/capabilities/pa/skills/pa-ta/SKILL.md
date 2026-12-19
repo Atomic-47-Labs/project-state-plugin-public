@@ -14,7 +14,7 @@ map:
 
 # PA teaching assistant
 
-Design: `docs/06-teaching-assistant.md`. Lessons: `capabilities/pa/packs/ta-operating/`.
+Design: `docs/06-teaching-assistant.md`. Lessons: `capabilities/pa/packs/pa-default/` (formerly ta-operating).
 
 The daily run already picks at most one lesson and puts it in the brief. This skill handles everything the person asks about it.
 

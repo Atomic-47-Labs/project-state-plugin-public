@@ -1,7 +1,10 @@
 plugin:
   id: "pa"
   name: "PA — a personal assistant per person, on a private Project State project"
-  version: "0.4.1"
+  version: "0.5.1"
+  # draft | beta | stable | parked | ga (decision 2026-12-11-packs-and-plugins-rulings, ruling 9). parked: kept in the
+  # plugin, never offered (Admin capabilities, capability_pick), still works where already enabled.
+  maturity: "draft"
   pitch: "A personal assistant for each person: it ranks their next ten days, prepares drafts for them to send, and never sends anything itself."
   type: capability
   description: |
@@ -11,7 +14,10 @@ plugin:
     and records what the person did with each draft. Repeated tasks the person keeps
     approving unchanged are proposed for automation, one step at a time. A tutorial
     pack teaches one operating step a day. It also builds the weekly flight log.
-    It never sends, shares, pays, commits or deletes, and it reads only its owner's
+    It keeps one ledger of what its owner owes and has asked for, takes assignments in a
+    private Slack channel, and answers each one there. It drafts by default: it never
+    sends, shares, pays or deletes, it messages only its owner, and it does more only
+    where the owner's own words in an assignment say so. It reads only its owner's
     accounts. Development work is handed to cc4ps; the PA never edits a repository. The project it runs on is private: org admins cannot read it.
   authors:
     - "David Olsson <david@atomic47.co>"
@@ -51,4 +57,4 @@ payload:
   validator: "validator/validate-pa.md"
   views: "views/"
   packs:
-    bundled: [ta-operating]
+    bundled: [pa-default]   # was ta-operating; the old name is mapped in surfaces.yaml enablement.pack_aliases

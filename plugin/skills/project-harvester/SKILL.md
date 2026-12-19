@@ -517,6 +517,16 @@ For each item flagged for ingest:
    2026-05-04T12:00:00Z  slack   #ledger-rt/1714389612.123456  → 2026-05-04-slack-ledger-rt-abc123.md
    ```
 
+### Step 6b — Time evidence (if `capabilities.time.enabled`)
+
+On a project with the time capability on, finish each person's run with the `time-capture` skill for the
+day just harvested. It stages that person's evidence rows on their own machine and writes nothing to the
+project, so it needs no deposit and no cursor. Skip it on a server-side tick: it reads the person's own
+accounts and session files.
+
+Merged PRs (GitHub lane) and merge requests (local-clone lane) in the window also go to `time-pr`'s on-merge step:
+one build event per PR from its time block, and a flag to the lead for a PR merged without one.
+
 ### Step 7 — Advance cursors
 
 For each surface that completed without error, write this identity's cursor file:

@@ -24,7 +24,7 @@ pack:
 # scaffolder, intake, kanban wizard) reads this block; none keeps its own table of packs.
 # ----------------------------------------------------------------------------
 picker:
-  listed: true
+  listed: false   # unlisted 2026-12-11 (decision 2026-12-11-packs-and-plugins-rulings, ruling 1): no project used it; files kept
   label: "Campaign or launch"
   blurb: "Marketing campaign, product launch or fundraising drive — planned back from a launch date."
   signals:

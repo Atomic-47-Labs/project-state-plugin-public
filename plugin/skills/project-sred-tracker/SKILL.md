@@ -283,6 +283,11 @@ lives on the record and in the activity log, so nothing about the revision is hi
 
 Evidence-log entries are never edited: a correction to logged evidence is a new
 `log_evidence` entry that says what it corrects (`corrects: <timestamp of the entry>`).
+When the correction fixes a field of the earlier entry (a missing `backfilled: true`, a
+missing `logged_at`, a wrong figure), put the fixed values in `corrected_fields:
+{field: value}`; the validator then reads the earlier entry with them applied. If several
+entries share that timestamp, add `corrects_line: <line number>`. The earlier line stays
+as it was written.
 
 ### `confirm_evidence(stub, decisions?)`
 
@@ -362,10 +367,29 @@ Record a claim-status transition in `state/sred.json → fiscal_years.<FY>.claim
 (under its advisory lock): `capturing → costing → drafting → in-review → advisor-handoff →
 filed | waived | forfeited`. Only the user moves a claim to `filed` or `waived`; the system
 never files. Moving to `drafting` with unresolved `rollup_costs` discrepancies is allowed
-but named. Emit `sred.claim.status-changed` with `{fy, from, to}`. A fiscal year not yet in
-`fiscal_years` (back-capturing a prior year) is added with its `fy_end`, derived from
-`capabilities.sred.fiscal_year_end`, at `capturing`; its deadlines are left for the
-automation layer to compute, as for every FY (spec §6.1).
+but named. Emit `sred.claim.status-changed` with `{fy, from, to}`.
+
+**Opening a year that is not in `fiscal_years` yet** (back-capturing a finished year, "open FY2025
+at capturing"). Write the whole entry, never the year end alone:
+
+- `fy_end`, derived from `capabilities.sred.fiscal_year_end`;
+- `target_date` = `fy_end` + 15 months and `hard_deadline` = `fy_end` + 18 months. A month-end stays a
+  month-end (2025-12-31 → 2027-03-31 and 2027-06-30; 2027-02-28 → 2028-05-31 and 2028-08-31), exactly as
+  enable computes them for the year in progress;
+- `claim_status: capturing`, `last_quarterly_review: null`, `advisor_engaged` as the manifest has it,
+  `escalation_tiers_fired: []`.
+
+The two dates are law, not schedule: they do not wait for the automation layer, and a year written
+without them shows no countdown (validator `state.deadline-missing`). Then:
+
+1. Tell the user both dates and the days left to the hard deadline, in that reply.
+2. **If the hard deadline has already passed, say so before writing anything** — the window for that
+   year is closed and opening it cannot reopen it. Open it only on an explicit yes, and say that the
+   year will show as past its deadline until a person records `forfeited`, or `filed` if it was filed
+   outside this system.
+3. If the hard deadline is within 180 days, say which escalation tier the year is already in.
+4. Emit `sred.fiscal-year.opened` with `{fy, fy_end, target_date, hard_deadline}` beside the status
+   event, then hand off to `project-automator update` so the year's deadline tasks are scheduled.
 
 ### `gap_analysis()`
 

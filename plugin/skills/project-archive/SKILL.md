@@ -12,7 +12,7 @@ map:
   profile_driven: true
 ---
 
-# Project Archive (v2.0 — generic core + pack-driven closeout)
+# Project Archive (generic core + pack-driven closeout)
 
 > **When to use — full trigger description.** The frontmatter carries a short, trigger-first
 > description so all of the suite's skills fit Claude Code's skill-listing budget (see
@@ -22,7 +22,7 @@ map:
 
 Drives the closeout phase: final reports, lessons-learned summary, IP final reporting, financial reconciliation, archive directory creation, audit-trail finalization.
 
-In v2.0 the skill splits into a **generic closeout core** and **pack-driven closeout items**:
+The skill has a **generic closeout core** and **pack-driven closeout items**:
 
 **Generic core** (always runs):
 - Final lessons-learned summary assembled from `lessons-learned/`
@@ -32,7 +32,7 @@ In v2.0 the skill splits into a **generic closeout core** and **pack-driven clos
 - Final state.json snapshot
 - Closeout README pointing future readers at the archived state
 
-**Pack-driven items** (from active pack's `archive.yaml` profile):
+**Pack-driven items** (from active pack's `archive.yaml` profile; PIC's is `packs/pic-pcais/profiles/archive.yaml`):
 - PIC pack: PIC final report per consortium member (~90-day pre-close template distribution, drafts by close date, finalized 30 days post-close), IP final reporting workflow, FTE confirmation, holdback release tracking, Annual Questionnaire close-out.
 - Client-services pack: customer final deliverable handover, customer signoff on completion, post-engagement support window setup, customer documentation freeze.
 - Open-source pack: archive notice on README, contributor recognition publication, governance handoff or sunset declaration.
@@ -53,7 +53,7 @@ In v2.0 the skill splits into a **generic closeout core** and **pack-driven clos
 - Closing an increment — that is `project-phase-gate`; this skill produces the *artefacts* of a
   closure, not the state transition
 
-## Closing a project vs. closing an increment (v2.1)
+## Closing a project vs. closing an increment
 
 Branch once, on `state.json:lifecycle`.
 
@@ -90,8 +90,3 @@ archive directory and all. Continuous means *not necessarily ending*, not *unabl
 
 Spec: `docs/CONTINUOUS-LIFECYCLE-SPEC.md` §4.5.
 
-## Migration from v1.x
-
-The skill name is unchanged. The PIC-specific closeout items (final report template, FTE confirmation, holdback release, ~90-day pre-close window, 30-day post-close finalization) move from hard-coded to `packs/pic-pcais/profiles/archive.yaml`. Existing closeout work-in-progress is unchanged.
-
-For non-grant projects the generic closeout core still runs (lessons summary, archive directory, final snapshot) — pack-driven items contribute additional steps.

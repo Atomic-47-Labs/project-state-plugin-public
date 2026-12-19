@@ -2,6 +2,9 @@ plugin:
   id: "tender"
   name: "Tender — public-sector tender discovery, qualification and pursuit"
   version: "1.0.0"
+  # draft | beta | stable | parked | ga (decision 2026-12-11-packs-and-plugins-rulings, ruling 9). parked: kept in the
+  # plugin, never offered (Admin capabilities, capability_pick), still works where already enabled.
+  maturity: "parked"
   # one sentence for a buyer (Admin → Capabilities; admin_capability returns it as `pitch`)
   pitch: "Find public tenders that fit, decide bid or no-bid on time, and never miss a close date."
   type: capability

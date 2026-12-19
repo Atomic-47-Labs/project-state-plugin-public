@@ -1,0 +1,49 @@
+# time — capability routine: what project-orchestrator raises each morning (spec §4 Tick, §7).
+# Scheduling is not here: the reporting matrix runs time-nightly-draft and time-morning-tick (time-default pack).
+# The numbers behind every check come from scripts/tick.py plan, never from prose.
+schema_version: 1
+capability: time
+version: "0.1.0"
+
+state:
+  runtime: "state/time.json"
+  manifest_block: "capabilities.time"
+
+always_surface:
+  id: "time.strip"
+  description: |
+    One line: "Time — {attested} attested this period · {unassigned} unassigned · {people_behind} people with
+    unattested days · period closes {date}". From timecore.py totals and day.
+  suppress_when: "no events and no entries"
+
+checks:
+  - id: "time.not-set-up"
+    when: "capability enabled AND time/profile.yaml missing"
+    severity: urgent
+    message: "Timekeeping is enabled but has no time profile."
+    action: "Run /time-onboarding."
+    handler: time-onboarding
+  - id: "time.unassigned"
+    when: "attested entries in the current period with allocation.milestone == unassigned"
+    severity: normal
+    message: "{hours} attested this period has no milestone and will not be billed."
+    action: "Reassign with /time move, or /time attest to review."
+    handler: time-attest
+  - id: "time.unattested"
+    when: "a person has draft rows older than their cadence (daily: 1 day, weekly: 7)"
+    severity: normal
+    message: "{person} has {days} day(s) of drafted time to attest."
+    action: "That person runs /time attest; the lead never attests for them."
+    handler: time-attest
+  - id: "time.period-closing"
+    when: "the current period ends within 2 days"
+    severity: normal
+    message: "Period {start}–{end} closes {date}: {unattested} unattested, {unassigned} unassigned."
+    action: "The lead closes it with /time close once people have attested; the tick has marked it closing."
+    handler: time-close
+  - id: "time.budget-marker"
+    when: "attested hours or fees crossed a marker in time/profile.yaml budget.markers since the last digest"
+    severity: urgent
+    message: "{hours} h attested against a {marker} h marker ({action})."
+    action: "The lead reviews burn; a marker that drafts a client notice drafts it for review, never sends."
+    handler: time-attest

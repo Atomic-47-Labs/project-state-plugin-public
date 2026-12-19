@@ -19,6 +19,8 @@ repos: []                      # development work: - { project: org/project, rep
 dev:
   autopilot: on                # after dispatch, ask cc4ps whether the workload may run unattended; cc4ps still asks you each time
   flight_minutes: 60           # how long a flight may run, written into the spec's flight block as your standing decision
+slack:
+  pa_channel: null             # the id of your private PA channel in Slack; every message you write there is an assignment (pa-ask)
 tier: A
 lanes:
   comms:    { enabled: false, nightly_cap: 6 }

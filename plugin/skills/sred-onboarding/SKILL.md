@@ -122,8 +122,28 @@ Then exit cleanly, having written nothing.
 > Most software work is `2.02.09` — computer and information sciences, software engineering.
 > Offer that as a pre-fill; take a correction if the work is materials, process, or other.
 
+> **Q1.5** Which time zone should the scheduled SR&ED work use?
+> *(asked only when `manifest.yaml → automation.timezone` is empty)*
+
+Read `automation.timezone` first. If it holds an IANA name, say which one in a line ("scheduled
+work runs on America/Regina, as the project already has it") and do not ask. If it is empty — a
+project created on a server, or one set up before the question existed — ask here, in the same
+breath as the year end, because Chapter 3 cannot arm the schedule without it: `project-automator`
+refuses to compile without a time zone and will not guess one.
+
+Ask for an IANA name (`America/Toronto`, `America/Regina`, `America/Vancouver`). Accept a city or
+a plain description ("Saskatchewan time", "Eastern") and read back the IANA name it resolves to for
+a yes. Never write the machine's time zone unseen: the zone is a property of the project, not of
+whoever runs the setup.
+
+**If the operator does not know or wants to decide later:** carry on. This one does not gate the
+session. Say once what waits on it — the Monday digest, the monthly and quarterly reviews and the
+year-end deadline chain will not be scheduled until it is set — and offer it again at the
+orientation check. Do not ask a third time.
+
 **Chapter 1 output:** `claimant_org`, `claimant_bn`, `fiscal_year_end` (`--MM-DD`),
-`field_of_science_default`. Held in the working intake record — nothing is written yet.
+`field_of_science_default`, and `automation.timezone` when it was asked. Held in the working intake
+record — nothing is written yet.
 
 ---
 
@@ -154,6 +174,12 @@ the schedule.
 
 Do not write any of that from here. If `enable` refuses for a missing required key, surface its
 message and return to the chapter that owns that field.
+
+One write does belong to this chapter, and it goes first: when Q1.5 was asked and answered, write
+`automation.timezone` to the manifest through `project-state` before calling `enable`, so the
+`project-automator update` at the end of enable finds it. If Q1.5 was deferred, `enable` still
+completes; the block below then says `Armed    not yet — no time zone set` in place of a date, and
+the session moves on to Chapter 4 without asking again.
 
 **Then show the operator what just happened, in dates, not promises:**
 
@@ -332,6 +358,11 @@ What to do next:
   • Get the criteria signed off to move them out of draft
   • Ask "what should I do today" any time — SR&ED items are in the same list as everything else
 ```
+
+If `automation.timezone` is still empty, the block says so in place of the schedule list —
+`Schedule   not armed: no time zone set` — and the first line of "What to do next" is the one
+sentence that fixes it: *"Our time zone is <IANA name>"*. This is the second and last time it is
+raised.
 
 Then one closing statement, said once and meant:
 

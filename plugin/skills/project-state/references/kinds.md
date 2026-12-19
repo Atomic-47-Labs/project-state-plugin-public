@@ -113,5 +113,11 @@ memory layer turns that into a place:
 | `tender-profile` | `tenders/profiles/<id>.yaml` | file name (or its prefix before a dash) | id, name, enabled |  |
 | `tender:events` | `tenders/events.ndjson` | — | — | append-only log |
 | `tender:tender.json` | `state/tender.json` | — | — |  |
+| `time.event` | `time/events/YYYY-MM/YYYY-MM-DD-<slug>.yaml` | file name (or its prefix before a dash) | id, title, type, start, participants, allocation, source, confidence, status |  |
+| `time.draft` | `time/drafts/<person>/YYYY-MM-DD.yaml` | — | person, date, rows |  |
+| `time.period` | `time/periods/YYYY-MM-DD.yaml` | file name (or its prefix before a dash) | id, start, end, status |  |
+| `time.profile` | `time/profile.yaml` | — | lead, period, billable_default |  |
+| `time.entry` | `time/worklog/YYYY-MM.ndjson` | — | — | append-only log |
+| `time:time.json` | `state/time.json` | — | — |  |
 
 Free-form content (documents, reports, chats, outbox drafts) has no field rules; it is kept as written.

@@ -87,6 +87,7 @@ at a different enforcement strength.
 | `state.fy-key` | warn | §4.7 | fiscal-year key not FY<year of fy_end> |
 | `state.counters` | warn | §4.7 | a counter behind the highest id on disk (the next create would reuse an id) |
 | `state.deadline-passed` | warn | §4.7 | hard deadline passed and the claim is not filed, waived or forfeited |
+| `state.deadline-missing` | warn | §4.7 | a fiscal year has its fy_end but no hard_deadline or target_date (opened after setup without them) |
 | `inbox.shape` | fail | §6.3, entities.yaml | a stub that is neither a single {date, source{surface, ref}, description_draft} nor a cluster {records, window, corroboration} |
 | `inbox.ref` | fail | §6.3 | suggested_ex / suggested_tu naming an entity that does not exist |
 | `inbox.excerpt` | warn | tracker confirm_evidence | a tier-2 stub or cluster record without an excerpt (cannot be confirmed until captured) |

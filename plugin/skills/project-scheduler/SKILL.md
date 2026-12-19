@@ -206,7 +206,7 @@ without being recorded here, and say so rather than proposing a second one:
 - a project whose home is the cloud (`project_list` says `home: server`): the cloud scheduler ticks it.
 
 `verdict: no-host` with tick runs in the log means someone has been running it by hand. Say that
-plainly — it is the situation issue #109 describes.
+plainly: the project runs only when someone remembers to run it, and nothing tells them when it was missed.
 
 ### `host setup` — "make it run on its own"
 
@@ -251,6 +251,40 @@ plainly — it is the situation issue #109 describes.
 8. **Prove it.** Fire it once (step 6's first run), then `check`: the verdict should read `ok` with a
    fresh `last tick` by the new host. If tick did not log, read the host's log file and report what it
    says. Do not call the setup done on the strength of the install alone.
+
+### `host setup --phase time` — the time capability's daily jobs, with no model
+
+On a project kept on disk with time enabled, the nightly draft and the morning tick need a host too: without one they
+run only when the orchestrator's tick reaches them or someone runs `/time draft merge` and `/time tick` by hand. The
+cloud scheduler runs them for a project whose home is the cloud, so never set this up there. This host fires a small
+runner, not a Claude session: `node <plugin>/server/time-jobs.mjs --project-dir <folder>` (in a checkout,
+`services/state-mcp/bin/time-jobs.mjs`) runs the same `time_merge` and `time_tick` code the local server serves,
+signed `time (automated)`, costs nothing and asks for nothing.
+
+Render it with the same script, adding `--phase time` (`render` and `check` both take it):
+
+```
+python3 <this skill>/scripts/tick_host.py render --phase time --kind <kind> --project-dir <folder> [--time HH:MM] [--json]
+python3 <this skill>/scripts/tick_host.py check  --phase time --project-dir <folder> [--json]
+```
+
+Follow `host setup` steps 1, 3 and 5 to 8 with these differences. The precondition is the time capability, not
+`automation/tasks.yaml`: the runner runs only the jobs whose matrix entry is on (`time-nightly-draft`,
+`time-morning-tick`), so if the lead has them off, say so and offer `/time automation on` first (time-tick, "Switching
+the daily jobs"), from the lead only. The default time is 06:00. A claude.ai routine cannot see a folder on disk, and
+the renderer refuses `--kind routine`; offer Desktop, launchd, cron or Task Scheduler. Show the rendered artifact
+verbatim and ask; **no yes, no install**. Before installing, run the runner once with `--dry-run` and show what it
+would draft. Record the rendered `record` (phase `time`, id `time-<kind>`) in `automation/hosts.json`, and prove it with
+one real run, then `check --phase time`.
+
+A missed night is not lost: launchd also runs at login, cron also at `@reboot`, Task Scheduler also at logon and when
+available, a Desktop task on the app's next launch; and the runner drafts every night since its last automated draft,
+up to seven, then ticks once for today. Two firings close together do nothing twice: a lock holds the project for one
+run, a drafted day is not drafted again, and the tick runs once per project day.
+
+The plugin's install folder carries its version, so an update can remove the runner a host was rendered with. `check
+--phase time` reports it; render the host again and reinstall it. The tick's offers and alerts are counted in the
+runner's output; delivering them to people is not this host's job.
 
 ### `host remove`
 

@@ -5,7 +5,7 @@ map:
   tier: capability
   stage: keep
   requires: [memory]
-  reads: [sred]
+  reads: [sred, time]
   produces: [t661-narrative]
 ---
 
@@ -151,6 +151,13 @@ If cost categorization is provided or requested, assess:
 | **Non-eligible** | UI polish, routine integration, production deployment, user documentation, customer customization, standard debugging unrelated to uncertainty |
 
 Flag any costs claimed as eligible that appear to be routine engineering based on the Section F narrative.
+
+**Hours from the time capability.** When the project also has `time` enabled, read the attested hours, never
+estimate them: `python3 <time capability>/scripts/sred_hours.py <project-state> --fy <year>` gives hours by person
+against each TU and EX, the evidence pointers behind them, and the inferred and reconstructed hours. Report every
+flagged row to the reviewer (inferred or reconstructed hours are weaker evidence for a CRA review), list tags that name
+no record, and say how many hours are tagged to nothing. Read only: never write a time entry or change a tag; a wrong
+tag is corrected by the person, who re-attests.
 
 ### Step 7 — Quantified results check
 

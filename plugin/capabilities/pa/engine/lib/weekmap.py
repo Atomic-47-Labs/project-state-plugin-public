@@ -11,6 +11,12 @@ check, a scheduled routine). A slot with no record is shown as such, never fille
 
 Times are the person's own (profile person.timezone). A mark's position is {"d": 0..6 from Monday, "h": hour of day}.
 Works on both layouts, like stats.py: the local PA folder and the private project the PA syncs to.
+
+When the project keeps the chief-of-staff ledger (ledger_items.py), the schedule layers are records only: the runs the
+ledger header holds, the pa.* lines of the activity log, and the packages numbered each day. The older morning-run and
+hourly-check slots are not drawn as missed, because those tasks are no longer what runs; a run they did record still
+shows. A weekday with no record at all is marked "no record", which is not a claim that nothing ran: the header keeps
+only its newest sweeps. The safety-net layer is left out, since it is worked out from the older run log.
 """
 from __future__ import annotations
 
@@ -25,6 +31,7 @@ except ImportError:  # pragma: no cover
     ZoneInfo = None
 
 import details as D
+import ledger_items as L
 import stats
 from pa_lib import parse_ts
 from weekly import iso_week, monday_of
@@ -68,7 +75,12 @@ def compute(base: Path, today: dt.date, layout: str = "local", now: Optional[dt.
     week = iso_week(today)
     log = f.json(f"weekly/{week}.json")
     snap = f.json(f"themes/{week}.json")
-    if not profile and not runs and not log:
+    if isinstance(snap, dict) and not snap.get("measured"):   # written by the cloud weekly routine: measured and checked here
+        import themes as T
+        snap = T.complete(f.p("themes").parent, snap)[0]
+    led = L.load(f)
+    has_ledger = L.exists(led)
+    if not profile and not runs and not log and not has_ledger:
         return {"week": None}
 
     tzname = (profile.get("person") or {}).get("timezone")
@@ -318,7 +330,7 @@ def compute(base: Path, today: dt.date, layout: str = "local", now: Optional[dt.
                               f"Collected and ranked {n} items for the next ten days, then built My day.", f"Scheduled for {_hm(run_at)} each weekday.",
                               facts=[{"k": "Runs that day", "v": str(len(ends))}, {"k": "Without an owner", "v": str(look[-1].get("questions", "")) if look else None}],
                               source=src("runs/summary.json" if layout == "cloud" else f"runs/{date}.ndjson"), prompt=f"Show me what my PA collected and decided on {date}.")))
-        else:
+        elif not has_ledger:
             p = {"d": i, "h": run_at}
             st = slot_state(p)
             marks.append(mark("run", p, _hm(run_at), st, det("Morning run", f"{days[i]['label']}: {STATE_PILL[st].lower()}", p, st,
@@ -331,6 +343,8 @@ def compute(base: Path, today: dt.date, layout: str = "local", now: Optional[dt.
     tick_total = jobs_total = 0
     for i in range(5):
         mine = [(p, x) for p, x in ticks if p["d"] == i]
+        if has_ledger and not mine:   # the hourly check is no longer what runs: a day it left no record is not a missed day
+            continue
         jobs = sum(int(x.get("jobs") or 0) for _, x in mine)
         tick_total += len(mine)
         jobs_total += jobs
@@ -338,7 +352,7 @@ def compute(base: Path, today: dt.date, layout: str = "local", now: Optional[dt.
             marks.append({"layer": "tick", "d": i, "h": p["h"], "state": "ran", "shape": "pip", "job": bool(x.get("jobs"))})
         for hh in TICK_HOURS:
             p = {"d": i, "h": float(hh)}
-            if not any(abs(q["h"] - hh) <= 0.5 for q, _ in mine):
+            if not has_ledger and not any(abs(q["h"] - hh) <= 0.5 for q, _ in mine):
                 marks.append({"layer": "tick", "d": i, "h": p["h"], "state": slot_state(p), "shape": "pip", "job": False})
         first, last = {"d": i, "h": 8.0}, {"d": i, "h": 18.0}
         st = "ran" if mine else slot_state(last) if slot_state(first) != "next" else "next"
@@ -390,13 +404,14 @@ def compute(base: Path, today: dt.date, layout: str = "local", now: Optional[dt.
 
     # ── the flight log and the themes: when each was written ───────────────────────────────────
     st_json = f.json("state.json", {}) or {}
-    if not weekly_routine or not weekly_routine.get("enabled"):
+    cloud_weekly = (led["header"].get("weekly") or {}) if has_ledger else {}
+    if (not weekly_routine or not weekly_routine.get("enabled")) and not cloud_weekly.get("last"):
         p = {"d": 2, "h": 18.0}
         marks.append(mark("weekly", p, "routine off", "before", det("Weekly flight log", "The weekly routine is not switched on", p, "before",
                           "With the routine on, the log is drafted on Wednesday at 18:00 and retried on Thursday at 06:00.", "Without it, the log is built when you ask.",
                           source=src("routines/"), prompt="Switch on my weekly flight log routine.", pill="Off")))
     if log:
-        p = pos(log.get("written")) or pos(((st_json.get("last_weekly") or {}) if (st_json.get("last_weekly") or {}).get("week") == week else {}).get("at"))
+        p = pos(log.get("written")) or (pos(cloud_weekly.get("last")) if cloud_weekly.get("week") == week else None) or pos(((st_json.get("last_weekly") or {}) if (st_json.get("last_weekly") or {}).get("week") == week else {}).get("at"))
         if p:
             marks.append(mark("weekly", p, f"{_hm(p['h'])} log written", "ran", det("Weekly flight log", log.get("title") or f"{week} flight log", p, "ran",
                               log.get("headline") or "", log.get("intro") or "The week's wins, work in progress and challenges.",
@@ -409,6 +424,14 @@ def compute(base: Path, today: dt.date, layout: str = "local", now: Optional[dt.
         cands = {c["key"]: c for c in m.get("candidates") or []}
         lt = st_json.get("last_themes") or {}
         measured_at = pos(lt.get("at")) if lt.get("week") == week else None
+        if measured_at is None and has_ledger:
+            # The cloud weekly routine writes no state.json: its themes are dated by their own log line, or failing
+            # that by the header's last weekly run when that run accepted themes for this week.
+            wrote = [x["at"] for x in L.activity(f) if x.get("event") == "pa.themes.written" and str(x.get("id") or "") == week]
+            if wrote:
+                measured_at = pos(wrote[-1])
+            elif cloud_weekly.get("week") == week and (cloud_weekly.get("themes") or 0) > 0:
+                measured_at = pos(cloud_weekly.get("last"))
         fallback = (measured_at or now_p)["d"]
         builds = (log or {}).get("builds") or []
 
@@ -486,7 +509,7 @@ def compute(base: Path, today: dt.date, layout: str = "local", now: Optional[dt.
     # ── the safety net: what the project's morning digest checks, worked out from the same records ──
     routine_runs = sorted((num(p), run.get("outcome"), r.get("title") or r["id"]) for r in routines if r.get("enabled")
                           for run in r.get("runs") or [] for p in [pos(run.get("at"))] if p)
-    for i in range(5):
+    for i in range(0 if has_ledger else 5):
         p = {"d": i, "h": min(run_at + 2, 20.0)}
         st = slot_state(p)
         ran_today = any(q["d"] == i and x.get("step") == "run.end" for q, x in events)
@@ -506,6 +529,126 @@ def compute(base: Path, today: dt.date, layout: str = "local", now: Optional[dt.
             marks.append(mark("net", q, "routine failed · raised", "missed", det("Safety net", f"{days[i]['label']}: a routine failed", q, "missed",
                               f"The routine \"{before[-1][2]}\" failed on its last run, so the digest raises it.", "Check it, or turn it off.",
                               source="capabilities/pa/routine.yaml · pa.routine-failed", prompt=f"Why did my routine \"{before[-1][2]}\" fail, and how do I fix it?", pill="Raised")))
+
+    # ── the chief-of-staff routines: what the ledger header and the activity log record, day by day ──
+    led_days = led_passed = led_sweeps = led_packages = led_logged = 0
+    led_runs: dict = {}
+    if has_ledger:
+        lines_all = L.activity(f)
+        recs = L.day_records(led["header"], lines_all, tz)
+        first_rec = min(recs, default=None)
+        ledger_src = src("signals/ledger.json")
+        for i in range(7):
+            day = mon + dt.timedelta(days=i)
+            rs = recs.get(day, [])
+            old_ran = any(q["d"] == i and x.get("step") in ("run.end", "tick") for q, x in events)
+            if not rs:
+                p = {"d": i, "h": 12.0}
+                if i < 5 and not old_ran and num(p) <= num(now_p):
+                    began = min([d for d in (first_rec, started.astimezone(tz).date() if started else None) if d], default=None)
+                    st = "before" if began is None or day < began else "missed"
+                    led_passed += st == "missed"   # a weekday before the first record on file is not one the PA was due on
+                    marks.append(mark("tick", p, "no record", st, det("Routines", f"{days[i]['label']}: no record", p, st,
+                                      "Nothing on file records a run that day." if st == "missed" else "Before the first record on file.",
+                                      "This is not a claim that nothing ran: the ledger header keeps only its newest sweeps, and the routines began writing to the activity log on 2026-11-21.",
+                                      source=ledger_src, prompt=f"Did my PA's routines run on {days[i]['date']}? Check the routine history.", pill="No record", sev="watch"), "summary"))
+                elif i < 5 and old_ran:
+                    led_passed += 1
+                    led_days += 1
+                continue
+            led_days += i < 5
+            led_passed += i < 5
+            for r in rs:
+                if r["kind"] == "sweep":
+                    q = pos(r["at"])
+                    led_sweeps += 1
+                    marks.append({"layer": "tick", "d": i, "h": q["h"], "state": "ran", "shape": "pip", "job": bool(r.get("assignments") or r.get("replies") or r.get("added") or r.get("closed"))})
+                elif r["kind"] == "weekly":
+                    led_runs["weekly"] = led_runs.get("weekly", 0) + 1   # drawn on the flight-log layer, from the log itself
+                elif r["kind"] in ("morning", "evening", "scout"):
+                    q, name = pos(r["at"]), L.RUN_LABEL[r["kind"]]
+                    led_runs[r["kind"]] = led_runs.get(r["kind"], 0) + 1
+                    marks.append(mark("run", q, f"{_hm(q['h'])} {name.lower()}", "ran", det("Routine run", f"{days[i]['label']}: {name.lower()} at {_hm(q['h'])}", q, "ran",
+                                      f"The {name.lower()} routine recorded a run.", "From the ledger header, which holds each routine's latest run.",
+                                      facts=[{"k": "Page", "v": r.get("link")}, {"k": "Meetings prepared", "v": str(r["meetings"]) if r.get("meetings") else None},
+                                             {"k": "Decisions waiting", "v": str(r["decisions"]) if r.get("decisions") else None}, {"k": "Found", "v": str(r["found"]) if r.get("found") else None}],
+                                      source=ledger_src, prompt=f"What did my PA's {name.lower()} do on {days[i]['date']}?")))
+                    if r["kind"] in ("morning", "evening") and r.get("link"):
+                        marks.append(mark("pages", q, "My day" if r["kind"] == "morning" else "Evening prep", "ran", det("Page", f"{name}, {days[i]['label']}", q, "ran",
+                                          f"The {name.lower()} was written at {_hm(q['h'])}.", "A private page; only you see it.", facts=[{"k": "Page", "v": r["link"]}], source=ledger_src,
+                                          prompt="Open my day." if r["kind"] == "morning" else "Open my evening prep.")))
+            preps = [r for r in rs if r["kind"] == "meeting-prep"]
+            if preps:
+                led_runs["meeting-prep"] = led_runs.get("meeting-prep", 0) + len(preps)
+                q = pos(preps[0]["at"])
+                marks.append(mark("run", q, f"{len(preps)} meeting prep{'s' if len(preps) != 1 else ''}", "ran", det("Routine run", f"{days[i]['label']}: {len(preps)} meeting prep{'s' if len(preps) != 1 else ''}", q, "ran",
+                                  f"Meeting prep recorded {len(preps)} meeting{'s' if len(preps) != 1 else ''} as prepared.", "From the ledger header (meeting_prep.done).",
+                                  facts=[{"k": "Prepared at", "v": ", ".join(_hm(pos(r['at'])['h']) for r in preps)}], source=ledger_src, prompt=f"Which meetings did my PA prepare on {days[i]['date']}?")))
+            pk = sum(r["n"] for r in rs if r["kind"] == "packages")
+            lg = [r for r in rs if r["kind"] == "log"]
+            led_packages += pk
+            led_logged += len(lg)
+            events_n: dict = {}
+            for r in lg:
+                events_n[r["event"]] = events_n.get(r["event"], 0) + 1
+            text = L.summary(rs)
+            timed_ = [r for r in rs if r["at"] is not None]
+            q = {"d": i, "h": 12.0}
+            marks.append(mark("tick", q, text, "ran", det("Routines", f"{days[i]['label']}: {text}", q, "ran", f"On file for that day: {text.replace(' · ', ', ')}.",
+                              "Each part is a record: a run the ledger header holds, packages numbered that day, or a line the routines wrote to the activity log. Sweeps the header no longer holds are not counted.",
+                              facts=[{"k": "First record", "v": _hm(pos(timed_[0]["at"])["h"]) if timed_ else None}, {"k": "Last record", "v": _hm(pos(timed_[-1]["at"])["h"]) if timed_ else None},
+                                     {"k": "Packages numbered", "v": str(pk) if pk else None}] + [{"k": e, "v": str(n_)} for e, n_ in sorted(events_n.items())][:8],
+                              source=f"{ledger_src} · {'logs/activity.ndjson'}", prompt=f"What did my PA do on {days[i]['date']}?", pill="On record"), "summary"))
+
+    # ── the day record, rolled up per day (docs/PA-DAY-RECORD-SPEC.md section 6.2): one line a day of meetings held
+    # against planned, transcripts, work in and out and documents, and the achievements as their own row. A day not
+    # closed is marked so; a day with no record line is left to the rows above, as before. ────────────────────────
+    rec_n = {"closed": 0, "recorded": 0}
+    if has_ledger:
+        for i in range(7):
+            day = mon + dt.timedelta(days=i)
+            st = L.day_state(lines_all, day, tz)
+            if st == "rebuilt":
+                continue
+            rec_n[st] += 1
+            dl = L.day_lines(lines_all, day, tz)
+            ev = lambda *names: [x for x in dl if x["event"] in names]
+            held = {x.get("id") for x in ev("pa.meeting.held")} - {None, ""}
+            closed_line = next((x for x in lines_all if x.get("event") == L.DAY_CLOSED and str(x.get("id") or "") == day.isoformat()), None)
+            brief = f.json(f"briefs/{day.isoformat()}.json")
+            plan = [m for m in brief["meetings"] if isinstance(m, dict)] if isinstance(brief, dict) and isinstance(brief.get("meetings"), list) else None
+            planned = len(plan) if plan is not None else (closed_line or {}).get("planned_meetings_n")
+            planned = planned if isinstance(planned, int) and not isinstance(planned, bool) else None
+            held_n = sum(1 for m in plan if m.get("id") in held) if plan is not None else len(held)   # of the plan; the rest are named apart
+            more = len(held) - held_n if plan is not None else 0
+            added_wps = {x.get("wp") for x in ev("pa.item.added") if x.get("wp")}
+            n_in = len(ev("pa.item.added")) + sum(1 for x in ev("pa.assignment.received") if x.get("id") not in added_wps)
+            n_out = len(L.completed(dl))
+            n_tr, n_docs, achs = len(ev("pa.transcript.ready")), len(ev("pa.doc.written")), ev("pa.achievement")
+            meet = (f"held {held_n} of {planned}" + (f" +{more}" if more else "")) if planned is not None else f"{len(held)} held"
+            parts = [meet, f"{n_tr} transcript{'s' if n_tr != 1 else ''}" if n_tr else None, f"{n_in} in, {n_out} out", f"{n_docs} doc{'s' if n_docs != 1 else ''}" if n_docs else None]
+            text = " · ".join(x for x in parts if x)
+            q = {"d": i, "h": 12.0}
+            past_day = num({"d": i, "h": 23.98}) < num(now_p)
+            state = "ran" if st == "closed" else "missed" if past_day else "next"
+            label = text if st == "closed" else f"not closed · {text}" if past_day else f"so far · {text}"
+            marks.append(mark("record", q, label, state, det("Day record", f"{days[i]['label']}: {'closed' if st == 'closed' else 'not closed'}", q, state,
+                              f"{'Closed by the evening routine' if st == 'closed' else 'No day close on file' if past_day else 'The day is still open'}: {text.replace(' · ', ', ')}" + (f", {len(achs)} achievement{'s' if len(achs) != 1 else ''}." if achs else "."),
+                              "From the day record: lines the routines wrote as things happened. Titles and counts only.",
+                              facts=[{"k": "Meetings planned", "v": str(planned) if isinstance(planned, int) else None}, {"k": "Meetings held", "v": str(len(held))},
+                                     {"k": "Transcripts", "v": str(n_tr)}, {"k": "Work in", "v": str(n_in)}, {"k": "Work out", "v": str(n_out)}, {"k": "Documents", "v": str(n_docs)},
+                                     {"k": "Achievements", "v": str(len(achs))}],
+                              source="logs/activity.ndjson", prompt=f"What did {days[i]['date']} hold?", pill="Closed" if st == "closed" else "Not closed" if past_day else "Open",
+                              sev="clear" if st == "closed" else "watch")))
+            for x in achs:
+                ap = pos(x.get("happened") or x["at"])
+                if ap is None:
+                    continue
+                t = str(x.get("title") or x.get("id") or "")
+                marks.append(mark("ach", ap, t[:40] + ("…" if len(t) > 40 else ""), "ran", det("Achievement", t, ap, "ran", f"Achieved on {days[i]['label']}.",
+                                  "Closed items you owed or promised, results you confirmed, documents shipped outside and decisions recorded (ruling R1).",
+                                  facts=[{"k": "Rests on", "v": ", ".join(L.names(x.get("from")))}, {"k": "Project", "v": x.get("project")}], source="logs/activity.ndjson",
+                                  prompt=f"Tell me about \"{t}\"." )))
 
     # ── what connects to what: a meeting, its prep note and the decision on it; a routine run and the draft it made; a
     # meeting and the theme it is evidence for; and, across layers only, items whose titles share a name: a word written
@@ -550,9 +693,14 @@ def compute(base: Path, today: dt.date, layout: str = "local", now: Optional[dt.
         {"title": "Still carrying", "sub": f"{len(loops)} into next week", "empty": "Nothing carried.",
          "rows": [row(l["title"], l.get("thread") or "", "at-risk" if l["weeks"] >= 3 else "watch", f"{l['weeks']} week{'s' if l['weeks'] != 1 else ''}", l["detail"]) for l in loops[:6]]},
         {"title": "How your PA kept its schedule", "sub": "slots so far this week", "empty": "",
-         "rows": [row("Morning runs", f"{_hm(run_at)} each weekday", "clear" if due_runs and ran_days >= due_runs else "at-risk" if due_runs else "watch", f"{ran_days} of {due_runs}"),
-                  row("Hourly checks", f"{jobs_total} found a job to do", "clear" if due_ticks and tick_total >= due_ticks else "at-risk" if due_ticks else "watch", f"{tick_total} of {due_ticks}"),
-                  row("Routine jobs", ", ".join(f"{n} {k}" for k, n in sorted(outcomes.items())) or "None ran", "at-risk" if outcomes.get("failed") else "clear", str(sum(outcomes.values()))),
+         "rows": ([row("Weekdays with a record", "a run in the header, a line in the log, or packages numbered", "clear" if led_passed and led_days >= led_passed else "watch", f"{led_days} of {led_passed}"),
+                   row("Sweeps on file", "the header keeps only its newest", "clear" if led_sweeps else "watch", str(led_sweeps)),
+                   row("Routine runs on file", ", ".join(f"{n} {L.RUN_LABEL[k].lower()}" for k, n in sorted(led_runs.items())) or "None on file", "clear" if led_runs else "watch", str(sum(led_runs.values()))),
+                   row("Packages numbered", "work packages your PA opened", "clear", str(led_packages)),
+                   row("Lines in the activity log", "pa.* events this week", "clear" if led_logged else "watch", str(led_logged))] if has_ledger else
+                  [row("Morning runs", f"{_hm(run_at)} each weekday", "clear" if due_runs and ran_days >= due_runs else "at-risk" if due_runs else "watch", f"{ran_days} of {due_runs}"),
+                   row("Hourly checks", f"{jobs_total} found a job to do", "clear" if due_ticks and tick_total >= due_ticks else "at-risk" if due_ticks else "watch", f"{tick_total} of {due_ticks}"),
+                   row("Routine jobs", ", ".join(f"{n} {k}" for k, n in sorted(outcomes.items())) or "None ran", "at-risk" if outcomes.get("failed") else "clear", str(sum(outcomes.values())))]) + [
                   row("Your decisions on drafts", "approved, edited or dropped" if verdicts else "No drafts were decided this week", "clear" if verdicts else "watch", str(verdicts)),
                   row("Lessons shown", "one a day at most", "clear" if lessons else "watch", str(lessons))]},
     ]
@@ -561,7 +709,7 @@ def compute(base: Path, today: dt.date, layout: str = "local", now: Optional[dt.
         return D.detail(kind="Layer", project="Your PA", title=title, when="", sev="clear", pill="This week", what=what, why=why, source=source, prompt=prompt)
 
     on = sum(1 for r in routines if r.get("enabled") and r is not weekly_routine)
-    weekly_on = bool(weekly_routine and weekly_routine.get("enabled"))
+    weekly_on = bool(weekly_routine and weekly_routine.get("enabled")) or bool(cloud_weekly.get("last"))
     layers = [
         {"id": "you", "label": "You", "sub": f"{len(cal)} calendar event{'s' if len(cal) != 1 else ''}" if cal else "your calendar",
          "detail": about("Your part of the week", "Your Google Calendar events for the week, as each morning's run read them, with the rest of the week still to come. Days before your PA started come from the flight log.",
@@ -595,10 +743,29 @@ def compute(base: Path, today: dt.date, layout: str = "local", now: Optional[dt.
          "detail": about("The safety net", "Your project's morning digest checks the PA from outside: no run on a working day, a routine that failed on its last run.",
                          "Worked out here from the same records the digest reads.", "capabilities/pa/routine.yaml", "What would my PA's safety net raise today?")},
     ]
+    if has_ledger:
+        swap = {"run": ("Routine runs", "morning, evening, scout, prep", about("Routine runs", "The morning brief, the evening prep, the scout and meeting prep, each where the ledger header records its latest run.",
+                                                                              "The header holds the latest run of each, so earlier runs in the week show only where another record names them.", src("signals/ledger.json"), "What did my PA's routines do this week?")),
+                "tick": ("Sweeps and the log", "one line a day", about("Sweeps and the activity log", "A dot is a sweep the ledger header still holds. Each day's line counts what is on file for it: sweeps, routine runs, packages numbered and lines in the activity log.",
+                                                                       "A weekday with nothing on file is marked \"no record\". The header keeps only its newest sweeps, so that is not a claim that nothing ran.", src("signals/ledger.json"), "What did my PA do each day this week?"))}
+        layers = [dict(l, label=swap[l["id"]][0], sub=swap[l["id"]][1], detail=swap[l["id"]][2]) if l["id"] in swap else l for l in layers if l["id"] != "net"]
+        if rec_n["closed"] or rec_n["recorded"]:   # the day record's rows, under the person's own
+            n_ach = sum(1 for m in marks if m["layer"] == "ach")
+            at = next(k for k, l in enumerate(layers) if l["id"] == "work") + 1
+            layers[at:at] = [
+                {"id": "ach", "label": "Achievements", "sub": f"{n_ach} this week",
+                 "detail": about("Achievements", "What you got done, each on the day it happened: closed items you owed or promised, results you confirmed, documents shipped outside and decisions recorded.",
+                                 "Recorded by the evening's day close. Routine runs and superseded items do not count.", "logs/activity.ndjson", "What did I achieve this week?")},
+                {"id": "record", "label": "Day record", "sub": f"{rec_n['closed']} closed" + (f" · {rec_n['recorded']} not closed" if rec_n["recorded"] else ""),
+                 "detail": about("The day record", "One line a day: meetings held against the morning's plan, transcripts, work in and out, and documents.",
+                                 "A day is closed when the evening routine wrote its day close; a day without one shows what was written and is marked not closed.", "logs/activity.ndjson", "What did each day this week hold?")},
+            ]
     top = themes_out[0]["name"] if themes_out else None
     lead = f"Your PA ran {ran_days} of {due_runs} morning{'s' if due_runs != 1 else ''}" if due_runs else "Your PA has not run this week"
     if due_runs and started_n is not None and started_n > 0:
         lead += f" since it started on {DAY[int(started_n)]}"
+    if has_ledger:
+        lead = f"Your PA left a record on {led_days} of {led_passed} weekday{'s' if led_passed != 1 else ''} so far" if led_passed else "No weekday of this week has passed yet"
     return {"week": week, "label": f"Week {int(week[-2:])}", "days": days, "now": now_p, "started": started.astimezone(tz).isoformat(timespec="minutes") if started else None,
-            "timezone": tzname or "UTC", "layers": layers, "marks": marks, "themes": themes_out, "measured_at": measured_at, "resolve": resolve,
+            "timezone": tzname or "UTC", **({"source": "ledger", "record": rec_n} if has_ledger else {}), "layers": layers, "marks": marks, "themes": themes_out, "measured_at": measured_at, "resolve": resolve,
             "verdict_parts": [f"{lead}; the week is about ", top[0].lower() + top[1:], "."] if top else [f"{lead}; ", "no themes yet", " for this week."]}

@@ -1,0 +1,36 @@
+# time/profile.yaml — the project's time profile (docs/TIMEKEEPING-SPEC.md §9.3).
+# Every client term lives HERE, in the project, never in the plugin.
+lead:                                # dated role: the newest row whose from <= today < to is the lead
+  - {person: "{{lead}}", from: "{{today}}", to: null}
+period: {cadence: fortnightly, first_start: "{{first_start}}"}
+billable_default: true
+gate: period                         # period | none | {event_types: [...]}
+people: []                           # - {person: jordan, roles: [develop], rate: null, cadence: daily, github: jordan-dev, email: …}
+milestones: {}                       # per-milestone overrides: {M08-x: {billable: false}}
+event_types_extra: []                # project additions to the thirteen event types
+reference_schemes: [jira, req, gap, sow, mr, pr]
+budget:
+  currency: null
+  rate: null                         # blended hourly rate when no per-person rate
+  hours: null                        # the contract's hours, for burn (lead.py); fees default to hours × rate
+  fees: null
+  markers: []                        # - {hours: 437, action: alert_lead}
+materials:
+  metered_keys_only: true            # model cost is a materials line only on a key metered for this project
+  metered: false                     # true when this project's sessions run on a key metered for it
+  prices: {}                         # per model, per million tokens: {claude-x: {input, output, cache_creation, cache_read}}
+  include_project_state_runs: false
+client_visibility: [invoice_pack]
+folders: {}                          # session folder → this project, e.g. {"~/code/portal": true}
+session_hook:
+  client_machines: false             # the client agreed to the session hook on machines they own or manage
+browser:
+  domains: []                        # allowlist; the lane is off per person until they turn it on
+  titles: ticket_keys                # keep | ticket_keys | drop
+vpn:
+  profiles: []                       # VPN connection profile names that reach this client (local_lanes.py); off per person
+local_lanes:
+  client_machines: false             # the client agreed to the browser and VPN lanes on machines they own or manage
+coverage: {stale_days: 3}            # a lane quiet longer than this many working days shows stale to the lead
+attended_gap_seconds: 600            # gaps up to 10 min kept inside attended time (spec §4)
+agent_idle_seconds: 600              # a run continuing > 10 min with no prompt is agent time

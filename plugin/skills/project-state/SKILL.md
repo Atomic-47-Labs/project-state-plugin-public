@@ -446,6 +446,10 @@ Walk every YAML/JSON, parse, check frontmatter completeness. Report:
 - Orphan references (e.g., a decision pointing to a nonexistent change-order)
 - Stale lockfiles (older than TTL)
 - Phase manifests against the phase-manifest schema in `SCHEMA.md`
+- **A capability's bundled pack among the project's packs** (`sred-canada`, `intel-default`, `research-default`,
+  `portfolio-default`, `tender-pursuit`, `pa-default` or its old name `ta-operating` in `project.packs_loaded` or
+  `packs`): report it and name where it belongs, `capabilities.<id>.pack`. The memory layer refuses a new write that
+  puts one there and only warns on a manifest that already has it (decision 2026-12-11-packs-and-plugins-rulings)
 - Lifecycle consistency — see below
 - The heavy-artifacts register — see below
 

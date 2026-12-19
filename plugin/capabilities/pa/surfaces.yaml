@@ -1,7 +1,7 @@
 capability: pa
 label: PA
 description: One person's assistant on their private project — look ahead, assign, review drafts, improve, and the weekly flight log.
-version: 0.4.1
+version: 0.5.1
 entities:
 - kind: pa-work-order
   label: Prepared work
@@ -97,8 +97,12 @@ entities:
 enablement:
   # PA runs on a private project, one per person (docs/PRIVATE-PROJECTS-SPEC.md). Enabling refuses anywhere else.
   requires_private_project: true
+  # an older pack name a manifest may still carry under capabilities.pa.pack, and the pack it now loads
+  # (decision 2026-12-11-packs-and-plugins-rulings, ruling 4). Readers resolve it; nobody rewrites the manifest.
+  pack_aliases:
+    ta-operating: pa-default
   defaults:
-    pack: ta-operating
+    pack: pa-default
     tier: A
     run_at: "05:30"
     weekly:

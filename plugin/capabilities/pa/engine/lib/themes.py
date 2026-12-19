@@ -326,6 +326,96 @@ def save(root: Path, doc: dict, measured: dict) -> Path:
     return f
 
 
+# ─── Measured on the server ───────────────────────────────────────────────────
+# The cloud weekly routine cannot run this engine: it writes the flight log, reads the measurement from the Themes
+# screen (`to_write`), and writes only the words. The screens measure again from the same files and check the words
+# before showing them, so a snapshot is never shown unmeasured or unchecked.
+
+KEPT = ("units_total", "units", "candidates", "delta", "fading", "loops", "time")
+
+
+def _load(f: Path) -> Optional[dict]:
+    try:
+        x = json.loads(f.read_text())
+    except (OSError, ValueError):
+        return None
+    return x if isinstance(x, dict) else None
+
+
+def measure_from(root: Path, week: str, _depth: int = 0) -> Optional[dict]:
+    """The measurement for one week from the files on file: weekly/<week>.json, the earlier logs, and the earlier
+    snapshots (themselves completed, so a run of routine-written weeks still has trajectories). None without a log."""
+    log = _load(root / "weekly" / f"{week}.json")
+    if not log or not log.get("week"):
+        return None
+    earlier = [x for x in (_load(f) for f in sorted((root / "weekly").glob("20*-W*.json")) if f.stem < week) if x]
+    snaps = []
+    if _depth < LOOKBACK:
+        for f in sorted((root / "themes").glob("20*-W*.json")):
+            if f.stem < week:
+                s = _load(f)
+                done = complete(root, s, _depth + 1)[0] if s else None
+                if done:
+                    snaps.append(done)
+    return measure(log, earlier, snaps)
+
+
+def complete(root: Path, snap: Optional[dict], _depth: int = 0) -> tuple[Optional[dict], list[str]]:
+    """A snapshot as save() writes it, and what is wrong with it. One that already holds its measurement is returned
+    as it is. One written without it (by the cloud weekly routine) is measured here and its words are checked; a
+    snapshot whose words fail the check is not returned, and the problems say why."""
+    if not isinstance(snap, dict) or not snap.get("week"):
+        return None, ["not a themes snapshot"]
+    if snap.get("measured"):
+        return snap, []
+    m = measure_from(root, snap["week"], _depth)
+    if m is None:
+        return None, [f"no flight log for {snap['week']} to measure the themes against"]
+    problems = check(snap, m)
+    if problems:
+        return None, problems
+    out = dict(snap, schema=SCHEMA, measured={k: m[k] for k in KEPT})
+    if not out.get("loops"):
+        out["loops"] = m["loops"]
+    return out, []
+
+
+def latest(root: Path, week: Optional[str] = None) -> tuple[Optional[dict], list[str]]:
+    """The snapshot to show: the one for `week` if given and good, else the newest good one. With the problems of any
+    newer snapshot that was refused."""
+    problems: list[str] = []
+    files = sorted((root / "themes").glob("20*-W*.json"))
+    if week:
+        files = sorted(files, key=lambda f: (f.stem == week, f.stem))
+    for f in reversed(files):
+        snap, errs = complete(root, _load(f))
+        if snap:
+            return snap, problems
+        problems += [f"{f.stem}: {e}" for e in errs]
+    return None, problems
+
+
+def to_write(root: Path) -> Optional[dict]:
+    """What the weekly routine needs before it writes the words: the newest flight log's week, when that week has no
+    good snapshot yet, with its measurement and why any words already written for it were refused. None when there is
+    nothing to write."""
+    logs = sorted((root / "weekly").glob("20*-W*.json"))
+    if not logs:
+        return None
+    week = logs[-1].stem
+    have = _load(root / "themes" / f"{week}.json")
+    problems: list[str] = []
+    if have:
+        snap, problems = complete(root, have)
+        if snap:
+            return None
+    m = measure_from(root, week)
+    if m is None:
+        return None
+    return {"week": week, "label": m.get("label"), "problems": problems,
+            "measured": {k: m[k] for k in ("units_total", "units", "candidates", "delta", "fading", "loops")}}
+
+
 def summary(snap: dict, top: int = 3) -> dict:
     """What a page shows: the themes in weight order, the movement, the loops. Used by My day and the Weekly tab."""
     order = {w: n for n, w in enumerate(WEIGHTS)}
