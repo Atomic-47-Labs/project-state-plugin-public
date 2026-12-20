@@ -155,6 +155,14 @@ class Run:
             if not v or str(v).strip() == "REQUIRED":
                 die(f"capabilities.portfolio.{key} is REQUIRED — enable refuses without it; nothing collected")
         self.cap = cap
+        # W-339: the CRM's people, handed in read-only (a file, or $PORTFOLIO_CRM_PEOPLE as JSON); never written back
+        crm = getattr(args, "crm_people", None)
+        try:
+            self.crm_people = json.loads(Path(crm).read_text(encoding="utf-8")) if crm else json.loads(os.environ.get("PORTFOLIO_CRM_PEOPLE") or "null")
+        except (OSError, json.JSONDecodeError) as e:
+            die(f"--crm-people: {e}")
+        if self.crm_people is not None and not isinstance(self.crm_people, list):
+            die("--crm-people must be a JSON list of {email, name, role, organisation}")
         self.portfolio_name = ((manifest.get("project") or {}).get("name")) or self.ps.parent.name
         wr = cap.get("workspace_root")
         if self.server_side or not wr or str(wr).strip() == "REQUIRED":
@@ -270,6 +278,12 @@ class Run:
         p = self.ps / rel
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(content, encoding="utf-8")
+
+    def remove(self, rel: str):
+        self.writes.append(f"-{rel}")
+        if self.args.dry_run:
+            return
+        (self.ps / rel).unlink(missing_ok=True)
 
     def log(self, event: str, detail: str, data: dict | None = None):
         line = {"ts": iso(self.now), "actor": self.args.actor, "event": event, "detail": detail}
@@ -461,7 +475,7 @@ def read_member(run: Run, m: dict, src) -> dict:
     return dict(manifest=manifest, state=state, project=proj, milestones=milestones, risks=risks,
                 decisions=decisions, people=people, cursors=cursors, docs=docs, activity=activity,
                 objectives=objectives, kpis=kpis,
-                **({"time": read_time(src)} if time_on else {}),
+                **({"time": read_time(src), "time_org": read_time_org(src, run.today)} if time_on else {}),
                 capabilities=[k for k, v in caps.items() if isinstance(v, dict) and v.get("enabled") is not False],
                 packs=proj.get("packs_loaded") or [], via=src.via)
 
@@ -481,6 +495,57 @@ def read_time(src) -> dict:
             if isinstance(x, dict):
                 lines.append(x)
     return dict(lines=lines, profile=parse_yaml(src.text("time/profile.yaml"), "time/profile.yaml") or {})
+
+
+# W-339: the time capability's roll-up engine (capabilities/time/scripts/orgroll.py), wherever this collector runs from:
+# the repo (capabilities/portfolio/skills/…), the plugin (plugin/skills/… beside plugin/capabilities/) or the cloud's
+# vendored copy (vendor/portfolio/collector/ beside vendor/time/scripts/). Without it the time lane stays totals only.
+def _orgroll():
+    here = Path(__file__).resolve()
+    cands = [Path(os.environ["PROJECT_STATE_CAPABILITIES_DIR"]) / "time" / "scripts"] if os.environ.get("PROJECT_STATE_CAPABILITIES_DIR") else []
+    # repo: capabilities/portfolio/skills/portfolio-collector/scripts; plugin: plugin/skills/portfolio-collector/scripts;
+    # cloud: vendor/portfolio/collector
+    cands += [here.parents[4] / "time" / "scripts", here.parents[3] / "capabilities" / "time" / "scripts", here.parents[2] / "time" / "scripts"]
+    for d in cands:
+        if (d / "orgroll.py").exists():
+            if str(d) not in sys.path:
+                sys.path.insert(0, str(d))
+            import orgroll  # noqa: E402
+            return orgroll
+    return None
+
+
+# The member's own time files, and nothing else: never evidence (time/drafts/ and the person's capture stores are not
+# read). Event files are copied whole into a private scratch folder only so the time engine can read them; the rows it
+# returns carry no evidence pointers, and the folder is removed before this returns.
+TIME_ORG_DIRS = (("time/events", ".yaml", True), ("time/worklog", ".ndjson", False), ("milestones", ".yaml", False),
+                 ("workloads", ".yaml", False), ("people", ".yaml", False))
+
+
+def read_time_org(src, today: dt.date) -> dict:
+    """W-339: the member's rows as its own Time screen lists them (orgroll.member_rows), its people and labels."""
+    og = _orgroll()
+    if og is None:
+        return {"error": "the time capability's roll-up engine (orgroll.py) was not found beside this collector"}
+    import shutil
+    import tempfile
+    tmp = Path(tempfile.mkdtemp(prefix="pf-time-"))
+    try:
+        os.chmod(tmp, 0o700)
+        for d, ext, deep in TIME_ORG_DIRS:
+            for rel in (src.listtree(d, ext) if deep else src.listdir(d, ext)):
+                f = tmp / rel
+                f.parent.mkdir(parents=True, exist_ok=True)
+                f.write_text(src.text(rel), encoding="utf-8")
+        prof = src.text("time/profile.yaml")
+        if prof:
+            (tmp / "time").mkdir(parents=True, exist_ok=True)
+            (tmp / "time" / "profile.yaml").write_text(prof, encoding="utf-8")
+        return og.member_rows(tmp, today.isoformat())
+    except Exception as e:  # noqa: BLE001 — one malformed member must not stop the collect
+        return {"error": f"{e.__class__.__name__}: {e}"}
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
 
 
 UNASSIGNED = "unassigned"
@@ -802,6 +867,79 @@ class Identity:
 
 
 # ── index ────────────────────────────────────────────────────────────────────
+TIME_ORG = "portfolio/index/time-org.json"          # people, labels, not matched, member status, months
+TIME_MONTHS = "portfolio/index/time-rows"           # one file of rows per month: no one document grows without end
+
+
+def _jread(p: Path):
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def org_time(run, tmembers: list, unread: list, stamp: dict, idx: dict):
+    """Write the org roll-up: portfolio/index/time-org.json and one portfolio/index/time-rows/<YYYY-MM>.json a month.
+    A member not read this run keeps the rows, people and not-matched entries of the last collect that read it, and
+    its status says so; nothing is dropped silently, and a single-member collect never empties the others."""
+    meta_p, mdir = run.ps / TIME_ORG, run.ps / TIME_MONTHS
+    prev = _jread(meta_p) or {}
+    prev_months = sorted(f.stem for f in mdir.glob("*.json")) if mdir.is_dir() else []
+    prev_projects = {x.get("project") for x in prev.get("members") or [] if x.get("time")}
+    carry = [m for m in unread if m["id"] in prev_projects]
+    if not any(x["time"] for x in tmembers) and not carry:
+        for f in prev_months:  # no member keeps time any more: nothing stale stays behind
+            run.remove(f"{TIME_MONTHS}/{f}.json")
+        if meta_p.exists():
+            run.remove(TIME_ORG)
+        return
+    og = _orgroll()
+    if og is None:
+        print("collect.py: warning: time/scripts/orgroll.py was not found; the org time roll-up was not refreshed", file=sys.stderr)
+        return
+    joined = og.join(tmembers, run.crm_people)
+    rows = joined["rows"]
+    cids = {m["id"] for m in carry}
+    if cids:
+        for f in prev_months:
+            rows += [r for r in (_jread(mdir / f"{f}.json") or {}).get("rows") or [] if r.get("project") in cids]
+        for k, v in (prev.get("labels") or {}).items():
+            if k in cids or any(str(k).startswith(pre) for c in cids for pre in (f"{c}:", f"?{c}:", f"~{c}:")):
+                joined["labels"].setdefault(k, v)
+        for e, pp in (prev.get("people") or {}).items():
+            mine = {p: v for p, v in (pp.get("projects") or {}).items() if p in cids}
+            if mine:
+                d = joined["people"].setdefault(e, {**pp, "projects": {}})
+                d["projects"].update(mine)
+                joined["labels"].setdefault(e, pp.get("name") or e)
+        joined["not_matched"] += [x for x in prev.get("not_matched") or [] if x.get("project") in cids]
+        for k, t in (prev.get("tags") or {}).items():
+            if any(str(k).startswith(f"{c}:") for c in cids):
+                joined["tags"].setdefault(k, t)
+        for c in cids:
+            if c in (prev.get("explore_types") or {}):
+                joined["explore_types"].setdefault(c, prev["explore_types"][c])
+        rows.sort(key=lambda r: (r["date"], r["project"], r["person"], r["id"]), reverse=True)
+    for m in unread:
+        if m.get("_inactive") and m["id"] not in cids:
+            continue  # closed before it kept any time here: nothing to say about it
+        joined["members"].append({"project": m["id"], "time": m["id"] in cids, "rows": sum(1 for r in rows if r.get("project") == m["id"]), "carried": m["id"] in cids,
+                                  "note": (f"{m.get('_why') or 'not read in this collect'}; its rows are from the collect of {prev.get('as_of')}" if m["id"] in cids
+                                           else f"{m.get('_why') or 'not read in this collect (unreachable or not asked for)'}; nothing collected from it yet")})
+    joined["members"].sort(key=lambda x: str(x.get("project")))
+    by = {}
+    for r in rows:
+        by.setdefault(str(r["date"])[:7], []).append(r)
+    for ym, rs in sorted(by.items()):
+        run.write(f"{TIME_MONTHS}/{ym}.json", json.dumps(dict(**stamp, month=ym, rows=rs), default=str, separators=(",", ":")) + "\n")
+    for f in prev_months:
+        if f not in by:
+            run.remove(f"{TIME_MONTHS}/{f}.json")
+    meta = {k: v for k, v in joined.items() if k != "rows"}
+    run.write(TIME_ORG, json.dumps(dict(**stamp, as_of=str(run.today), months={ym: len(rs) for ym, rs in sorted(by.items())}, **meta), default=str, separators=(",", ":")) + "\n")
+    idx["time_rows_count"] = len(rows)
+
+
 def compile_index(run: Run, members: list[dict], latest: dict[str, dict], raw: dict[str, dict]) -> dict:
     """latest: member_id -> snapshot; raw: member_id -> the read_member() bundle."""
     idx = defaultdict(list)
@@ -908,6 +1046,25 @@ def compile_index(run: Run, members: list[dict], latest: dict[str, dict], raw: d
     idx["tags"] = [dict(tag=k, count=len(v), entities=v) for k, v in sorted(tags.items(), key=lambda kv: (-len(kv[1]), kv[0]))]
 
     stamp = dict(compiled_at=iso(run.now), from_collect=iso(run.now))
+    # W-339: every member's time as one row set, people joined by email (time/scripts/orgroll.py). Only when a member
+    # keeps time; members without it are listed as contributing nothing.
+    tmembers, unread = [], []
+    for m in members:
+        if m.get("status") not in ACTIVE_STATUSES:
+            # a closed or retired member is no longer read, but its time happened: its last rows carry forward, so past
+            # months keep their hours on people's pages and beside their allocations (never listed if it had no time)
+            unread.append(dict(m, _why=f"its status is {m.get('status') or 'not set'}", _inactive=True))
+            continue
+        r = raw.get(m["id"])
+        if not r:
+            unread.append(m)  # not read this run: asked for another member, or unreachable — its last rows carry forward
+            continue
+        t = r.get("time_org")
+        if t and t.get("error"):
+            unread.append(dict(m, _why=f"its time could not be read ({t['error']})"))  # keep its last rows, never zero them
+            continue
+        tmembers.append(dict(project=m["id"], name=m.get("name") or m["id"], time=t is not None, **(t or {})))
+    org_time(run, tmembers, unread, stamp, idx)
     for kind in ("members", "milestones", "risks", "decisions", "people", "deadlines", "documents", "tags", "objectives", "kpis", "time"):
         if kind == "time" and not idx["time"]:
             continue  # no member keeps time: no file, as before
@@ -918,6 +1075,8 @@ def compile_index(run: Run, members: list[dict], latest: dict[str, dict], raw: d
     counts = {k: len(idx[k]) for k in ("members", "milestones", "risks", "decisions", "people", "deadlines", "documents", "tags", "objectives", "kpis", "activity")}
     if idx["time"]:
         counts["time"] = len(idx["time"])
+    if idx.get("time_rows_count") is not None:
+        counts["time_rows"] = idx.pop("time_rows_count")
     run.log("portfolio.index.compiled", f"index compiled: " + ", ".join(f"{v} {k}" for k, v in counts.items()), counts)
     return dict(counts=counts, idx=idx)
 
@@ -1119,6 +1278,7 @@ def main(argv=None) -> int:
     ap.add_argument("--actor", default=ACTOR_DEFAULT)
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--transport", choices=["auto", "mcp", "files"], default="auto")
+    ap.add_argument("--crm-people", help="W-339: a JSON list of {email, name, role, organisation} read from the org's CRM by the caller; read only, never written back")
     ap.add_argument("--core", action="store_true", help="Core only: member rows, snapshots, the registry (the paid outputs are skipped)")
     args = ap.parse_args(argv)
     run = Run(args)

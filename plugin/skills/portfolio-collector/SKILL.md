@@ -26,6 +26,22 @@ map:
 > milestone's `cost_centre`, else the member's time profile `cost_centres` map, else its `cost_centre`), corrections
 > netted, the unassigned share beside every total. Totals only: never a person, never an entry.
 >
+> **Time across the org (W-339, TIMEKEEPING-SPEC §8.2, T-D15..T-D17).** The same collect also writes
+> `portfolio/index/time-org.json` (people, labels, tags, members) and one `portfolio/index/time-rows/<YYYY-MM>.json`
+> a month: every time member's rows exactly as its own Time screen lists them (attested,
+> draft and agent; `capabilities/time/scripts/orgroll.py`, which reads events, worklogs, milestones, work packages,
+> people and the time profile, never `time/drafts/` and never an evidence pointer), with keys made unique per member
+> (`alpha:M01`) and people joined by lower-cased email. Anyone without an email on their project's people record is
+> listed under `not_matched` and never merged by name; agent time is never a person. Names, organisation and role
+> come from the CRM when a people list is passed read-only (`--crm-people FILE`, or `PORTFOLIO_CRM_PEOPLE`: a JSON list
+> of `{email, name, role, organisation}`); nothing is ever written to the CRM. The Time screen shows it on the
+> portfolio as *Time across the org*, to everyone with access to the portfolio. A member not read in a collect keeps
+> the rows of the last collect that read it, and is named. The growth-track tags on members' work packages and
+> milestones (objective, ip_asset, innovation_track; W-343) are read fresh each collect and joined only when a view is
+> built. Before an org switches these views on, draft its time transparency policy from
+> `capabilities/time/templates/time-transparency-policy.md` (W-344) for the executive team to review, and name it in
+> the portfolio's manifest block as `time_policy`; Claude drafts it and never publishes it.
+>
 > **1.1 (spec Addendum A).** Each collect now also reads every member's objectives, KPIs and manifest budget
 > into the snapshot and the index; joins one person across members (`portfolio/people-aliases.yaml` first, then
 > the name on each people file; every row says which); reads each member's stage; and runs seven rules

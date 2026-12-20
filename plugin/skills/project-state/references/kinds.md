@@ -89,6 +89,8 @@ memory layer turns that into a place:
 | `portfolio-member` | `portfolio/members/<member-slug>.yaml` | file name (or its prefix before a dash) | id, name, member_kind, status, priority, location, added |  |
 | `portfolio-snapshot` | `portfolio/snapshots/<member-slug>/<YYYY-MM-DD>.yaml` | — | kind, member_id, captured_at, reachable | append-only: supersede, never edit |
 | `portfolio-dependency` | `portfolio/dependencies/PF-D-NNN.yaml` | file name (or its prefix before a dash) | id, type, from, to, status, summary |  |
+| `portfolio-time-allocation` | `portfolio/time/allocations/<YYYY-MM>.yaml` | — | month, rows |  |
+| `portfolio-time-note` | `portfolio/time/notes/<person>/<YYYY-Www>.yaml` | — | person, week, text |  |
 | `portfolio-finding` | `portfolio/findings/PF-F-NNN.yaml` | file name (or its prefix before a dash) | id, type, question, severity, members, summary, basis, evidence, first_seen, last_seen, status, logged_by | append-only except `last_seen`, `last_observation`, `status`, `became`, `dismissed_reason` |
 | `portfolio:people-aliases.yaml` | `portfolio/people-aliases.yaml` | — | — |  |
 | `portfolio:registry.yaml` | `portfolio/registry.yaml` | — | — | derived: rebuilt, never written |
@@ -116,7 +118,7 @@ memory layer turns that into a place:
 | `time.event` | `time/events/YYYY-MM/YYYY-MM-DD-<slug>.yaml` | file name (or its prefix before a dash) | id, title, type, start, participants, allocation, source, confidence, status |  |
 | `time.draft` | `time/drafts/<person>/YYYY-MM-DD.yaml` | — | person, date, rows |  |
 | `time.period` | `time/periods/YYYY-MM-DD.yaml` | file name (or its prefix before a dash) | id, start, end, status |  |
-| `time.profile` | `time/profile.yaml` | — | lead, period, billable_default |  |
+| `time.profile` | `time/profile.yaml` | — | — |  |
 | `time.entry` | `time/worklog/YYYY-MM.ndjson` | — | — | append-only log |
 | `time:time.json` | `state/time.json` | — | — |  |
 

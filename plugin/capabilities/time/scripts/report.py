@@ -233,6 +233,8 @@ def main(argv=None) -> int:
     ap.add_argument("ps"); ap.add_argument("--period", required=True); ap.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
     ps = Path(a.ps)
+    if (code := tc.refuse_unset(ps)) is not None:
+        return code
     period = a.period
     if period == "latest-closed":
         closed = sorted(f.stem for f in (ps / "time" / "periods").glob("*.yaml")

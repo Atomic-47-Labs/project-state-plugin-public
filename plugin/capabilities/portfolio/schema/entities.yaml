@@ -22,6 +22,9 @@ directories:
     kind: none                   # kept query answers (spec §6.3)
   - path: "portfolio/reports"
     kind: none                   # the weekly change note — regenerable
+  - path: "portfolio/time"
+    kind: none                   # time across the org (TIMEKEEPING-SPEC §8.2): allocations and people's week notes, below.
+                                 # Written only through time_allocate and time_week_note: writer.mjs refuses any other write here
 
 files:
   - path: "portfolio/people-aliases.yaml"
@@ -72,6 +75,25 @@ kinds:
     references:
       - "from.member and to.member resolve to portfolio-member ids"
     mutable: true
+
+  # Time across the org (TIMEKEEPING-SPEC §8.2, T-D19/T-D20). A plan, never an entry: nothing here is attested or
+  # counted as time. Set only by the portfolio's time lead (capabilities.portfolio.time_lead) or an org admin, through
+  # time_allocate; one person's shares in a month never add up past 1.
+  portfolio-time-allocation:
+    id_format: "<YYYY-MM>"
+    file: "portfolio/time/allocations/<YYYY-MM>.yaml"
+    required: [month, rows]      # rows: [{person: <email>, project: <member slug>, share: 0..1, hours, week_hours, set_by, set_at}]
+    mutable: true
+    written_by: [time_allocate]
+
+  # A person's own note on one of their weeks ("migration crunch"): written and changed by that person alone, through
+  # time_week_note; shown on their page to whoever can open it.
+  portfolio-time-note:
+    id_format: "<person>/<YYYY-Www>"
+    file: "portfolio/time/notes/<person>/<YYYY-Www>.yaml"
+    required: [person, week, text]
+    mutable: true
+    written_by: [time_week_note]
 
   portfolio-finding:
     id_format: "PF-F-NNN"

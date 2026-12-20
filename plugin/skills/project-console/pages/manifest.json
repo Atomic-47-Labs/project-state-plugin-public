@@ -108,10 +108,17 @@
       "entity_patch",
       "log_append",
       "entity_put",
+      "time_attest",
       "time_automation",
+      "time_setup",
+      "time_allocate",
+      "time_my_week",
+      "time_my_week_attest",
+      "time_week_note",
+      "time_person",
       "history"
     ],
-    "bytes": 1068198
+    "bytes": 1141215
   },
   {
     "key": "today",
@@ -130,7 +137,7 @@
       "entity_put",
       "whoami"
     ],
-    "bytes": 1067704
+    "bytes": 1140721
   },
   {
     "key": "overview",
@@ -148,7 +155,7 @@
       "entity_put",
       "whoami"
     ],
-    "bytes": 1067700
+    "bytes": 1140717
   },
   {
     "key": "milestones",
@@ -167,7 +174,7 @@
       "entity_put",
       "whoami"
     ],
-    "bytes": 1067701
+    "bytes": 1140718
   },
   {
     "key": "calendar",
@@ -187,7 +194,7 @@
       "entity_put",
       "whoami"
     ],
-    "bytes": 1067718
+    "bytes": 1140735
   },
   {
     "key": "risks",
@@ -206,7 +213,7 @@
       "entity_put",
       "whoami"
     ],
-    "bytes": 1067700
+    "bytes": 1140717
   },
   {
     "key": "goals",
@@ -226,7 +233,7 @@
       "entity_put",
       "whoami"
     ],
-    "bytes": 1067680
+    "bytes": 1140697
   },
   {
     "key": "reporting",
@@ -241,7 +248,7 @@
       "view_matrix",
       "whoami"
     ],
-    "bytes": 1067721
+    "bytes": 1140738
   },
   {
     "key": "sred",
@@ -262,7 +269,7 @@
       "history",
       "entity_put"
     ],
-    "bytes": 1067747
+    "bytes": 1140764
   },
   {
     "key": "research",
@@ -281,7 +288,7 @@
       "history",
       "entity_put"
     ],
-    "bytes": 1067821
+    "bytes": 1140838
   },
   {
     "key": "pa",
@@ -297,7 +304,7 @@
       "entity_put",
       "whoami"
     ],
-    "bytes": 1067861
+    "bytes": 1140878
   },
   {
     "key": "intel",
@@ -316,7 +323,7 @@
       "history",
       "entity_put"
     ],
-    "bytes": 1067756
+    "bytes": 1140773
   },
   {
     "key": "queue",
@@ -335,7 +342,7 @@
       "entity_put",
       "whoami"
     ],
-    "bytes": 1067706
+    "bytes": 1140723
   },
   {
     "key": "gaps",
@@ -353,7 +360,7 @@
       "entity_put",
       "whoami"
     ],
-    "bytes": 1067693
+    "bytes": 1140710
   },
   {
     "key": "admin",
@@ -388,7 +395,7 @@
       "admin_token",
       "server_usage"
     ],
-    "bytes": 1067849
+    "bytes": 1140866
   },
   {
     "key": "runs",
@@ -406,7 +413,7 @@
       "server_usage",
       "whoami"
     ],
-    "bytes": 1067804
+    "bytes": 1140821
   },
   {
     "key": "harvest",
@@ -422,7 +429,7 @@
       "harvest_context",
       "whoami"
     ],
-    "bytes": 1067823
+    "bytes": 1140840
   },
   {
     "key": "inputs",
@@ -441,6 +448,6 @@
       "entity_put",
       "whoami"
     ],
-    "bytes": 1067711
+    "bytes": 1140728
   }
 ]

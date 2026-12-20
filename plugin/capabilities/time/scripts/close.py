@@ -149,6 +149,8 @@ def main(argv=None) -> int:
         prof = tc.profile(ps)
         rows = [{"start": s, "end": e, "closed": approved(ps, s)} for s, e in periods_until(prof, today)]
         print(json.dumps(rows, indent=1)); return 0
+    if (code := tc.refuse_unset(ps)) is not None:
+        return code
     print(json.dumps(plan(ps, a.period, today, a.early), indent=1, default=str))
     return 0
 

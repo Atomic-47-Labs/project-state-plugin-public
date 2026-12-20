@@ -3,7 +3,7 @@
 # The numbers behind every check come from scripts/tick.py plan, never from prose.
 schema_version: 1
 capability: time
-version: "0.1.0"
+version: "0.1.1"
 
 state:
   runtime: "state/time.json"

@@ -1373,6 +1373,162 @@ body.admin-ui .toast { width: max-content; }
 .tm-ms-opt { display: grid; grid-template-columns: 18px 1fr auto; gap: 6px; align-items: center; padding: 3px 0; font-size: 12.5px; color: var(--ink-2); cursor: pointer; }
 .tm-ms-opt .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tm-controls .linkish { background: none; border: 0; padding: 0; color: var(--accent-dark); cursor: pointer; font: inherit; font-size: 12px; text-decoration: underline; }
+/* Time, redrawn 2026-12-19: a to-do strip, then the workflow at a fixed height with a right rail (views/time.js) */
+.tm { --tc-h: 500px; }
+.tc-part { font-family: var(--ps-serif); font-size: 15px; font-weight: 600; margin: 0; color: var(--ink); }
+.tc-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 14px; }
+.tc-strip-h { font-family: var(--ps-serif); font-weight: 600; font-size: 12.5px; color: var(--ink); margin-right: 4px; }
+.tc-do { display: inline-flex; align-items: center; gap: 7px; font: inherit; font-size: 12.5px; color: var(--ink); background: var(--raised); border: 1px solid var(--rule); border-radius: 999px; padding: 4px 11px 4px 5px; cursor: pointer; max-width: 100%; }
+.tc-do:hover, .tc-do:focus-visible { border-color: var(--terra); }
+.tc-do .tc-who { font-family: var(--ps-mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--mid); background: var(--raised-2); border-radius: 999px; padding: 2px 7px; }
+.tc-do.you { border-color: var(--terra-soft); } .tc-do.you .tc-who { background: var(--terra-wash); color: var(--terra-deep); }
+.tc-do.done { background: var(--green-wash); border-color: var(--green-line); color: var(--ink-2); }
+.tc-do-t { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tc-do-tag { font-family: var(--ps-mono); font-size: 11.5px; color: var(--mid); }
+.tc-wrap { margin-bottom: 18px; }
+.tc-wf-head { align-items: center; }
+.tc-range { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.tc-date { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-2); }
+.tc-date input { font: inherit; font-size: 12.5px; padding: 3px 6px; border: 1px solid var(--rule); background: var(--raised); color: var(--ink); }
+.tc-bar-row { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; padding: 0 18px; height: 52px; border-bottom: 1px solid var(--rule-soft); overflow-x: auto; overflow-y: hidden; }
+.tc-bar-row > .tc-search { flex: 0 1 240px; }
+.tc-bar-row > .tc-grow { flex: 1 1 0; }
+.tc-grow { flex: 1; }
+.tc-search { font: inherit; font-size: 12.5px; padding: 5px 9px; border: 1px solid var(--rule); background: var(--raised); color: var(--ink); min-width: 160px; flex: 0 1 240px; }
+.tc-filter { border: 0; cursor: pointer; }
+.tc-crumbs { display: flex; flex-wrap: nowrap; align-items: center; gap: 10px; font-size: 12.5px; padding: 0 18px; height: 44px; border-bottom: 1px solid var(--rule-soft); white-space: nowrap; overflow-x: auto; overflow-y: hidden; }
+.tc-path { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+.tc-crumbs .chip, .tc-bar-row > * { flex: none; }
+.tm .phead h1, .tm .phead .lede { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tm .phead .tstats { flex-wrap: nowrap; white-space: nowrap; overflow-x: auto; overflow-y: hidden; }
+.tc-crumbs b { font-weight: 600; }
+.tc-chart { border-bottom: 1px solid var(--rule-soft); padding: 8px 18px 6px; height: 214px; box-sizing: border-box; display: grid; grid-template-rows: 30px 22px 1fr; }
+.tc-chart-bar { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.tc-chart-bar > .seg { flex: none; } .tc-chart-bar .seg button, .tc-crumbs .seg button, .tc-bar-row .seg button { white-space: nowrap; }
+.tc-bar-row .seg button { padding-left: 10px; padding-right: 10px; }
+.tc-crumbs .seg { flex: none; } .tc-crumbs .seg button { font-size: 11.5px; padding: 3px 9px; }
+.tc-chart-bar .seg button { font-size: 11.5px; padding: 3px 9px; }
+.tc-legend { display: flex; gap: 4px; flex-wrap: nowrap; overflow-x: auto; margin-left: auto; min-width: 0; }
+.tc-lg { display: inline-flex; align-items: center; gap: 5px; flex: none; font: inherit; font-size: 11.5px; color: var(--ink-2); background: none; border: 1px solid transparent; border-radius: 999px; padding: 2px 8px; cursor: pointer; white-space: nowrap; }
+.tc-lg:hover { border-color: var(--rule); } .tc-lg i, .tc-rv i { width: 12px; height: 3px; border-radius: 2px; display: inline-block; } .tc-lg.off { opacity: .4; text-decoration: line-through; }
+.tc-read { display: flex; align-items: center; gap: 12px; font-size: 12px; white-space: nowrap; overflow: hidden; }
+.tc-rv { display: inline-flex; align-items: center; gap: 5px; font-family: var(--ps-mono); font-size: 11.5px; }
+.tc-plotbox { position: relative; margin: 4px 0 16px 34px; cursor: crosshair; touch-action: none; user-select: none; min-height: 0; }
+.tc-plot { display: block; width: 100%; height: 100%; overflow: visible; }
+.tc-grid { stroke: var(--rule-soft); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.tc-line { fill: none; stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+.tc-cur { stroke: var(--mid); stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+.tc-band { fill: var(--terra); opacity: .14; }
+.tc-yax { position: absolute; left: -34px; top: -6px; bottom: -6px; width: 28px; display: flex; flex-direction: column; justify-content: space-between; text-align: right; font-family: var(--ps-mono); font-size: 10.5px; color: var(--mid); pointer-events: none; }
+.tc-xax { position: absolute; left: 0; right: 0; bottom: -16px; height: 14px; font-family: var(--ps-mono); font-size: 10.5px; color: var(--mid); pointer-events: none; }
+.tc-xax span { position: absolute; transform: translateX(-50%); white-space: nowrap; } .tc-xax span:first-child { transform: none; } .tc-xax span:last-child:not(:first-child) { transform: translateX(-100%); }
+.tc-body { display: grid; grid-template-columns: minmax(0, 1fr); height: var(--tc-h); }
+.tc-body.rail-on { grid-template-columns: minmax(0, 1fr) 330px; }
+.tc-main { min-width: 0; min-height: 0; overflow: auto; background: var(--raised-2); }
+.tc-cols { display: grid; grid-template-columns: repeat(4, minmax(140px, 1fr)); height: 100%; min-width: 560px; }
+.tc-col { display: flex; flex-direction: column; gap: 10px; padding: 12px; border-left: 1px solid var(--rule-soft); min-width: 0; min-height: 0; }
+.tc-col:first-child { border-left: 0; }
+.tc-head { display: flex; gap: 8px; align-items: flex-start; flex: none; }
+.tc-n { flex: none; width: 19px; height: 19px; border-radius: 50%; background: var(--ink); color: var(--paper); font-family: var(--ps-mono); font-size: 11px; display: inline-flex; align-items: center; justify-content: center; margin-top: 1px; }
+.tc-title { font-family: var(--ps-serif); font-weight: 600; font-size: 13.5px; }
+.tc-sub { font-size: 12px; color: var(--mid-2); }
+.tc-list { display: grid; gap: 6px; align-content: start; overflow-y: auto; overflow-x: hidden; padding: 1px; flex: 1; min-height: 0; }
+.tc-item { display: grid; gap: 5px; text-align: left; font: inherit; color: var(--ink); background: var(--raised); border: 1px solid var(--rule-soft); padding: 8px 10px; cursor: pointer; }
+.tc-item:hover, .tc-item:focus-visible { border-color: var(--terra); }
+.tc-item[aria-pressed="true"] { background: var(--terra-wash); border-color: var(--terra); }
+.tc-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.tc-name { font-weight: 600; font-size: 13px; line-height: 1.3; overflow-wrap: break-word; min-width: 0; hyphens: auto; }
+.tc-name.un, .tc-un { color: var(--rose-deep); }
+.tc-id { display: block; font-family: var(--ps-mono); font-size: 11px; font-weight: 700; color: var(--mid); }
+.tc-h { font-family: var(--ps-mono); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.tc-bar { display: flex; height: 6px; background: var(--rule-soft); overflow: hidden; min-width: 40px; }
+.tc-bar i, .tc-key i { display: block; height: 100%; }
+.tc-bar .att, .tc-key .att { background: var(--tm-att); }
+.tc-bar .dra, .tc-key .dra { background: var(--tm-dra); }
+.tc-meta { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 11.5px; color: var(--mid); }
+.tc-ev { font-size: 12.5px; line-height: 1.35; overflow-wrap: anywhere; }
+.tc-empty { margin: 0; padding: 14px 2px; font-size: 12.5px; color: var(--mid-2); line-height: 1.45; }
+.tc-tablebox { height: 100%; overflow: auto; background: var(--raised); }
+.tc-table { width: 100%; min-width: 600px; table-layout: fixed; }
+.tc-table th, .tc-table td { padding-left: 10px; padding-right: 10px; }
+.tc-table thead th { position: sticky; top: 0; z-index: 1; background: var(--raised-2); }
+.tc-table tfoot td { position: sticky; bottom: 0; background: var(--raised-2); font-size: 12px; color: var(--ink-2); border-top: 1px solid var(--rule); }
+.tc-sort { font: inherit; background: none; border: 0; padding: 0; color: inherit; cursor: pointer; letter-spacing: inherit; text-transform: inherit; }
+.tc-table td { overflow-wrap: anywhere; }
+.tc-table td.mono, .tc-table td.num { white-space: nowrap; overflow-wrap: normal; }
+.tc-row { cursor: pointer; } .tc-row:hover td { background: var(--raised-2); } .tc-row.on td { background: var(--terra-wash); } .tc-row.agent td { color: var(--mid); }
+.tc-grp td { background: color-mix(in srgb, var(--paper) 55%, var(--raised)); border-top: 1px solid var(--rule); }
+.tc-grp.d1 td { background: var(--raised-2); border-top: 1px solid var(--rule-soft); }
+.tc-grp.on td { background: var(--terra-wash); }
+.tc-grp-cell { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; font-size: 12px; }
+.tc-caret { font: inherit; background: none; border: 0; padding: 0 2px; cursor: pointer; color: var(--mid); width: 16px; }
+.tc-grp-name { font: inherit; font-family: var(--ps-serif); font-weight: 600; font-size: 13px; background: none; border: 0; padding: 0; cursor: pointer; color: var(--ink); text-align: left; }
+.tc-grp-name:hover { color: var(--terra-deep); text-decoration: underline; }
+.tc-more { padding: 10px 14px; }
+.tc-rail { border-left: 1px solid var(--rule); background: var(--raised); overflow-y: auto; min-height: 0; }
+.tc-rail-head { position: sticky; top: 0; display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; padding: 12px 14px; background: var(--raised); border-bottom: 1px solid var(--rule-soft); }
+.tc-rail-k { font-family: var(--ps-mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--mid); }
+.tc-rail-t { font-family: var(--ps-serif); font-weight: 600; font-size: 14px; line-height: 1.3; overflow-wrap: anywhere; }
+.tc-x { font: inherit; background: none; border: 1px solid var(--rule); border-radius: 6px; width: 26px; height: 26px; cursor: pointer; color: var(--ink-2); flex: none; }
+.tc-rail-body { display: grid; gap: 12px; padding: 12px 14px 16px; }
+.tc-rail-big { display: flex; align-items: baseline; gap: 8px; } .tc-rail-big b { font-family: var(--ps-serif); font-size: 24px; font-weight: 600; }
+.tc-rail-sec { display: grid; gap: 4px; }
+.tc-rail-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: 12.5px; }
+.tc-rail-list li { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; border-top: 1px solid var(--rule-soft); }
+.tc-dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; font-size: 12.5px; }
+.tc-dl dt { color: var(--mid-2); } .tc-dl dd { margin: 0; overflow-wrap: anywhere; }
+.tc-act { display: grid; gap: 8px; font-size: 12.5px; }
+.tc-key { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 9px 18px; border-top: 1px solid var(--rule-soft); font-size: 12px; color: var(--ink-2); }
+.tc-key span { display: inline-flex; align-items: center; gap: 6px; }
+.tc-key i { width: 14px; height: 8px; }
+.tc-dash, .tc-reports { display: grid; gap: 14px; padding: 14px; align-content: start; }
+.tc-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+.tc-tile { display: grid; gap: 2px; background: var(--raised); border: 1px solid var(--rule-soft); padding: 9px 11px; }
+.tc-tile b { font-family: var(--ps-serif); font-size: 20px; font-weight: 600; line-height: 1.1; }
+.tc-tile span { font-size: 11.5px; color: var(--mid); }
+.tc-tile.warn b { color: var(--amber-deep); } .tc-tile.crit b { color: var(--rose-deep); } .tc-tile.good b { color: var(--green-deep, var(--ink)); }
+.tc-dgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; align-items: start; }
+.tc-dcard { background: var(--raised); border: 1px solid var(--rule-soft); padding: 10px 12px; display: grid; gap: 8px; min-width: 0; }
+.tc-dcard h3, .tc-rep-head h3 { margin: 0; font-family: var(--ps-serif); font-size: 13.5px; font-weight: 600; }
+.tc-brk { display: grid; gap: 8px; }
+.tc-brow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 8px; align-items: baseline; padding: 3px 4px; }
+.tc-brow.on { background: var(--terra-wash); }
+.tc-brow .tc-grp-name { font-family: inherit; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tc-brow-bar { grid-column: 1 / -1; } .tc-brow-sub { grid-column: 1 / -1; font-size: 11px; color: var(--mid); }
+.tc-heat td.tc-hc { background: color-mix(in srgb, var(--terra) calc(var(--a, 0) * 100%), transparent); }
+.tc-heat td, .tc-heat th, .tc-sheet td, .tc-sheet th { white-space: nowrap; }
+.tc-heat .tc-grp-name, .tc-rep .tc-grp-name { font-family: inherit; font-size: 12.5px; }
+.tc-rep { background: var(--raised); border: 1px solid var(--rule-soft); padding: 10px 12px; display: grid; gap: 8px; }
+.tc-rep-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.tc-rep-head h3 .tc-grp-name { font-family: var(--ps-serif); font-size: 13.5px; }
+.tc-sheet tfoot td { border-top: 1px solid var(--rule); background: var(--raised-2); }
+.tc-sheet td.tc-dra { color: var(--amber-deep); } .tc-sheet tr.on td { background: var(--terra-wash); }
+.tc-rep-sign { margin: 0; font-size: 12px; color: var(--ink-2); }
+@media print { body.tc-printing * { visibility: hidden !important; } body.tc-printing .tc-reports, body.tc-printing .tc-reports * { visibility: visible !important; }
+  body.tc-printing .tc-reports { position: absolute; left: 0; top: 0; width: 100%; } body.tc-printing .tc-main, body.tc-printing .tc-body { height: auto !important; overflow: visible !important; }
+  body.tc-printing .tc-rep { break-inside: avoid; border: 0; } }
+.tc-lead { display: grid; gap: 10px; margin-bottom: 18px; }
+.tc-lead .grid-2 { align-items: start; }
+.tc-tablewrap { overflow-x: auto; }
+.tc-burn { display: grid; gap: 10px; }
+.tc-meter { position: relative; height: 14px; background: var(--rule-soft); }
+.tc-meter i, .tc-meter-key i { display: block; }
+.tc-meter .used { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ink-2); }
+.tc-meter .fc { position: absolute; top: 3px; bottom: 3px; background: repeating-linear-gradient(90deg, var(--tm-dra) 0 6px, transparent 6px 9px); }
+.tc-meter .fc.over { background: repeating-linear-gradient(90deg, var(--rose) 0 6px, transparent 6px 9px); }
+.tc-meter .budget { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--ink); }
+.tc-meter-key { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 11.5px; color: var(--ink-2); }
+.tc-meter-key span { display: inline-flex; align-items: center; gap: 6px; }
+.tc-meter-key i { width: 14px; height: 8px; }
+.tc-meter-key .used { background: var(--ink-2); } .tc-meter-key .fc { background: var(--tm-dra); } .tc-meter-key .fc.over { background: var(--rose); } .tc-meter-key .budget { width: 2px; height: 12px; background: var(--ink); }
+.tc-short { color: var(--amber-deep); font-weight: 600; }
+@media (max-width: 1180px) { .tc-body.rail-on { grid-template-columns: minmax(0, 1fr) 290px; } }
+@media (max-width: 900px) { .tc-body, .tc-body.rail-on { grid-template-columns: 1fr; height: auto; } .tc-main { height: var(--tc-h); } .tc-rail { border-left: 0; border-top: 1px solid var(--rule); max-height: 420px; } }
+@media (max-width: 760px) { .tc-cols { grid-template-columns: 1fr; min-width: 0; height: auto; } .tc-main { height: auto; max-height: none; } .tc-col { border-left: 0; border-top: 1px solid var(--rule-soft); } .tc-col:first-child { border-top: 0; } .tc-list { max-height: 300px; } .tc-tablebox { max-height: 520px; } }
+/* the time transparency policy on a person's page (M100): plain text, kept as written */
+.tc-policy { margin: 0 0 12px; font-size: 13px; }
+.tc-policy summary { cursor: pointer; color: var(--ink-2); }
+.tc-policy-text { white-space: pre-wrap; margin-top: 8px; padding: 10px 12px; border: 1px solid var(--rule); max-height: 360px; overflow: auto; }
 
 </style>
 <div id="app"><main class="page"><div class="panel state"><strong>Opening Project State</strong><span>Connecting to your Project State connector.</span></div></main></div>
@@ -1631,6 +1787,9 @@ function helpLine() {
 // Says what it does (its pitch, or its menu line), then the way forward: an admin gets the link to Admin →
 // Capabilities, a member asks for it (capability_request records the request; the org's admins see it there). When
 // the org's plan doesn't include it, a contact link for the plan (whoami.help.sales).
+// A capability screen is on when its project has the capability, or any of the others the view names in `caps` (the
+// Time screen also serves a portfolio, as time across the org: TIMEKEEPING-SPEC §8.2)
+PS.capOn = (id, p) => { const have = p?.capabilities || [], v = PS.views[id]; return have.includes(id.slice(4)) || Boolean(v?.caps?.some((c) => have.includes(c))) }
 function capabilityOff(view, id, p, viewIds) {
   const cap = id.slice(4), org = p.project.split('/')[0]
   const o = PS.me?.orgs?.find((x) => x.org === org) || null
@@ -1825,7 +1984,7 @@ PS.boot = async function boot({ viewIds, single, title }) {
     PS.pageTop()
     // a dimmed capability: say it is off and who switches it on, rather than letting its screen fail
     const p = PS.current()
-    if (!single && id.startsWith('cap-') && p && !(p.capabilities || []).includes(id.slice(4))) { el.append(capabilityOff(view, id, p, viewIds)); return }
+    if (!single && id.startsWith('cap-') && p && !PS.capOn(id, p)) { el.append(capabilityOff(view, id, p, viewIds)); return }
     view.mount(el, { project: PS.project, watch: (...a) => { const u = PS.watch(...a); unsub.push(u); return u } })
   }
   // the menus' count badges, from one view_today read: on opening, on switching project, after a change, and every five
@@ -2072,7 +2231,7 @@ function buildShell({ viewIds, single, title }) {
     else accessTxt.textContent = p?.status === 'archived' ? 'Archived · read only' : PS.snapshot ? `Snapshot of ${snapName(PS.snapshot.source) || 'a local project'} · ask Claude to refresh it` : p?.can_write ? 'Editor · changes save to the cloud' : p?.home === 'server' ? 'Viewer · read-only' : 'Read-only mirror · edit it where it lives'
     accessTxt.className = p?.can_write ? 'editing' : ''
     // every capability is listed; those not switched on for the current project are dimmed and say so
-    const on = new Set((p?.capabilities || []).map((c) => 'cap-' + c))
+    const on = new Set(Object.keys(PS.views).filter((id) => id.startsWith('cap-') && p && PS.capOn(id, p)))
     top.querySelectorAll('.mrow[data-id^="cap-"]').forEach((r) => {
       const off = !on.has(r.dataset.id); r.classList.toggle('off', off)
       const chip = r.querySelector('.off-chip'); if (chip) chip.hidden = !off
@@ -6343,99 +6502,395 @@ PS.views['cap-portfolio'] = {
 }
 
 // ── views/time.js
-// The Time screen (docs/TIMEKEEPING-SPEC.md §8; W-321). Drawn from view_capability 'time', which the capability's own
-// builder computes (capabilities/time/views/build-time-glance.py) on both servers. Hours by milestone, work package,
-// person, role and event type; attested beside draft, agent time apart, the unassigned share on every total, and model
-// cost only where a key is metered. Each work package shows who worked on it, in which roles, for how long, and what
-// it produced. My time is the viewer's own; the server sends nobody else's drafts. Hours only: no per-person activity
-// measure anywhere. Reaches the Console's tabs with W-327. The one write: the time lead (or an org admin) switches the
-// two daily jobs on or off (W-334); while one is off, everyone is told what is not happening and what to do meanwhile.
+// The Time screen (docs/TIMEKEEPING-SPEC.md §8; W-321), redrawn 2026-12-19: what needs doing, then where the time went.
+// Drawn from view_capability 'time', which the capability's own builder computes (capabilities/time/views/
+// build-time-glance.py) on both servers.
+//
+// 1. A headline for the dates picked, and a compact strip of what needs doing: the viewer's own items first (attest,
+//    hours to give, draft rows to decide), then the time lead's (time on no work package, closing the period, a
+//    forecast over budget, a capture source gone quiet). Each opens its work in the workflow below, or its draft.
+// 2. The workflow, at a fixed height so nothing below it moves: any date range (presets or from/to), then either
+//    Columns (milestone > work package > person > rows, or person first, each column adding up to the row picked on
+//    its left) or Table (every row, searchable and sortable, rolled up under person, milestone or milestone and work
+//    package with a subtotal on each group). A right rail, opened or closed, holds the full detail of the row or
+//    group picked and what to do with it. Agent time is counted apart and never in anyone's hours.
+// 3. The time lead's burn and coverage (W-322) and the daily jobs (W-334).
+//
+// My time stays the viewer's own: drafts come only from my_time, which the server sends to that person alone. Hours
+// only: no per-person activity measure. The writes: attesting the viewer's own event (time_attest, which refuses
+// anyone else's row), and the lead's switch for the two daily jobs.
+
+const UN = 'unassigned'
+const _day = (s, n) => { const x = new Date(`${s}T00:00:00Z`); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10) }
+const _span = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5) + 1
+PS.timeCols = {
+  // On a portfolio (time across the org, §8.2) every lens starts at, or passes through, the project
+  LENSES: { ms: ['milestone', 'work_package', 'person'], person: ['person', 'milestone', 'work_package'],
+    proj: ['project', 'milestone', 'work_package', 'person'], pperson: ['person', 'project', 'milestone', 'work_package'] },
+  FILTERS: { mine: 'your time to attest', unassigned: 'time on no work package', drafts: 'time not yet attested' },
+  inWindow: (rows, w) => rows.filter((r) => (!w.from || r.date >= w.from) && (!w.to || r.date <= w.to)),
+  noWp: (r) => r.work_package === UN || r.milestone === UN,
+  isOpen(r) { return r.status === 'draft' || (r.status !== 'agent' && this.noWp(r)) },
+  pass(r, filter, viewer) {
+    if (filter === 'mine') return r.person === viewer && r.status === 'draft'
+    if (filter === 'unassigned') return this.noWp(r)
+    if (filter === 'drafts') return r.status === 'draft'
+    return true
+  },
+  // Date ranges the widget offers. `all` starts at the first row. Each is a closed range of ISO days.
+  ranges(period, today, rows) {
+    const out = []
+    if (period?.from && period?.to) {
+      const n = _span(period.from, period.to)
+      out.push({ id: 'period', label: 'This period', from: period.from, to: period.to })
+      out.push({ id: 'last', label: 'Last period', from: _day(period.from, -n), to: _day(period.from, -1) })
+    }
+    out.push({ id: '7', label: 'Last 7 days', from: _day(today, -6), to: today })
+    out.push({ id: '30', label: 'Last 30 days', from: _day(today, -29), to: today })
+    out.push({ id: 'month', label: 'This month', from: `${today.slice(0, 8)}01`, to: today })
+    const first = rows.reduce((a, r) => (!a || r.date < a ? r.date : a), null)
+    out.push({ id: 'all', label: 'To date', from: first && first < today ? first : today, to: today })
+    return out
+  },
+  totals(rows) {
+    const t = { att: 0, dra: 0, agt: 0, una: 0 }
+    for (const r of rows) { if (r.status === 'agent') { t.agt += r.seconds; continue } r.status === 'attested' ? (t.att += r.seconds) : (t.dra += r.seconds); if (this.noWp(r)) t.una += r.seconds }
+    return t
+  },
+  // Group the people's rows level by level along the lens. A selection that no longer exists (another range, a
+  // filter) is dropped from that level on, so the path is always real. Agent hours ride beside the groups that also
+  // hold people's time, never inside a total.
+  columns(rows, lens, sel, filter, viewer) {
+    const L = this.LENSES[lens] || this.LENSES.ms
+    let pool = rows.filter((r) => r.status !== 'agent' && this.pass(r, filter, viewer))
+    let apool = filter ? [] : rows.filter((r) => r.status === 'agent')
+    const path = [], cols = []
+    for (let i = 0; i < L.length; i++) {
+      const k = L[i]
+      if (path.length < i) { cols.push({ field: k, waiting: true, items: [], total: 0 }); continue }
+      const g = new Map()
+      for (const r of pool) {
+        const x = g.get(r[k]) || g.set(r[k], { key: r[k], att: 0, dra: 0, agt: 0, open: 0 }).get(r[k])
+        if (r.status === 'attested') x.att += r.seconds; else x.dra += r.seconds
+        if (this.isOpen(r)) x.open++
+      }
+      for (const r of apool) if (g.has(r[k])) g.get(r[k]).agt += r.seconds
+      const items = [...g.values()].sort((a, b) => (b.att + b.dra) - (a.att + a.dra) || String(a.key).localeCompare(String(b.key)))
+      cols.push({ field: k, items, total: items.reduce((n, x) => n + x.att + x.dra, 0) })
+      if (sel[i] != null && g.has(sel[i])) { path.push(sel[i]); pool = pool.filter((r) => r[k] === sel[i]); apool = apool.filter((r) => r[k] === sel[i]) }
+    }
+    const leaf = path.length === L.length ? pool.slice().sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : String(a.id).localeCompare(String(b.id)))) : []
+    return { lens: L, path, cols, leaf, scope: pool }
+  },
+  // Where a card's work starts: the first open row under the filter, so the workflow lands on something to do.
+  landing(rows, lens, filter, viewer) {
+    const L = this.LENSES[lens] || this.LENSES.ms
+    const pool = rows.filter((r) => r.status !== 'agent' && this.pass(r, filter, viewer)).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
+    const r = pool.find((x) => this.isOpen(x)) || pool[0]
+    return r ? { sel: L.map((k) => r[k]), row: r.id } : { sel: [], row: null }
+  },
+  // The table: every word must appear somewhere in the row (ids and names alike); a leading minus excludes.
+  search(rows, q, label) {
+    const terms = String(q || '').toLowerCase().split(/\s+/).filter(Boolean)
+    if (!terms.length) return rows
+    const text = (r) => [r.date, r.event, r.status, r.type, r.source, r.role, ...['project', 'person', 'milestone', 'work_package'].flatMap((k) => [r[k], label(r[k])])].join(' ').toLowerCase()
+    return rows.filter((r) => { const t = text(r); return terms.every((w) => (w.startsWith('-') && w.length > 1 ? !t.includes(w.slice(1)) : t.includes(w))) })
+  },
+  sortRows(rows, [key, dir], label) {
+    const v = (r) => (key === 'hours' ? r.seconds : ['project', 'person', 'milestone', 'work_package'].includes(key) ? String(label(r[key])).toLowerCase() : String(r[key] ?? '').toLowerCase())
+    return rows.slice().sort((a, b) => { const x = v(a), y = v(b); return (x < y ? -1 : x > y ? 1 : 0) * dir || (a.date < b.date ? 1 : a.date > b.date ? -1 : String(a.id).localeCompare(String(b.id))) })
+  },
+  // Roll the rows up: by person, by milestone, or by milestone then work package. Groups are largest first; rows keep
+  // the sort asked for inside their group. A collapsed group keeps its subtotal and hides its rows.
+  GROUPS: { none: [], person: ['person'], milestone: ['milestone'], milestone_wp: ['milestone', 'work_package'], project: ['project'], project_person: ['project', 'person'] },
+  table(rows, by, sort, collapsed, label) {
+    const levels = this.GROUPS[by] || [], out = []
+    const sub = (rs) => { const t = this.totals(rs); return { att: t.att, dra: t.dra, agt: t.agt, n: rs.length } }
+    const walk = (rs, depth, path) => {
+      if (depth === levels.length) { for (const r of this.sortRows(rs, sort, label)) out.push({ kind: 'row', depth, r }); return }
+      const k = levels[depth], g = new Map()
+      for (const r of rs) (g.get(r[k]) || g.set(r[k], []).get(r[k])).push(r)
+      const keys = [...g.keys()].sort((a, b) => { const A = this.totals(g.get(a)), B = this.totals(g.get(b)); return (B.att + B.dra + B.agt) - (A.att + A.dra + A.agt) || String(a).localeCompare(String(b)) })
+      for (const key of keys) {
+        const id = [...path, key].join('>'), shut = collapsed.has(id)
+        out.push({ kind: 'group', depth, field: k, key, id, shut, ...sub(g.get(key)) })
+        if (!shut) walk(g.get(key), depth + 1, [...path, key])
+      }
+    }
+    walk(rows, 0, [])
+    return { entries: out, total: sub(rows) }
+  },
+  // The rail's summary of a group: hours, rows, days, open items and who (or what) is in it.
+  summary(rows, field) {
+    const ppl = rows.filter((r) => r.status !== 'agent'), t = this.totals(rows)
+    const by = (k) => { const m = new Map(); for (const r of ppl) m.set(r[k], (m.get(r[k]) || 0) + r.seconds); return [...m.entries()].sort((a, b) => b[1] - a[1]) }
+    return { ...t, rows: rows.length, days: new Set(ppl.map((r) => r.date)).size, open: ppl.filter((r) => this.isOpen(r)).length,
+      people: field === 'person' ? [] : by('person'), milestones: field === 'milestone' ? [] : by('milestone'), packages: field === 'work_package' ? [] : by('work_package') }
+  },
+  // The chart's lines: hours per day (per week past four months) from `from` to `to`, by status, or by the five
+  // largest people or milestones with the rest as Other. Colour rank follows the hours over the whole range, so hiding
+  // a line never repaints the others. `cumulative` turns each line into its running total.
+  STATUS: [['attested', 'Attested'], ['draft', 'Draft'], ['agent', 'Agent']],
+  series(rows, from, to, by, mode, label) {
+    const weekly = _span(from, to) > 120
+    const monday = (d) => { const x = new Date(`${d}T00:00:00Z`); return _day(d, -((x.getUTCDay() + 6) % 7)) }
+    const bucket = weekly ? monday : (d) => d
+    const xs = []; for (let d = bucket(from); d <= to; d = _day(d, weekly ? 7 : 1)) xs.push(d)
+    const at = new Map(xs.map((x, i) => [x, i]))
+    const keyOf = by === 'status' ? (r) => r.status : (r) => r[by]
+    const pool = by === 'status' ? rows : rows.filter((r) => r.status !== 'agent')
+    let lines
+    if (by === 'status') lines = this.STATUS.map(([k, l], i) => ({ k, l, rank: i }))
+    else {
+      const tot = new Map(); for (const r of pool) tot.set(keyOf(r), (tot.get(keyOf(r)) || 0) + r.seconds)
+      const ranked = [...tot.keys()].sort((a, b) => tot.get(b) - tot.get(a) || String(a).localeCompare(String(b)))
+      lines = ranked.slice(0, 5).map((k, i) => ({ k, l: label(k), rank: i }))
+      if (ranked.length > 5) lines.push({ k: '__other', l: `Other (${ranked.length - 5})`, rank: 5, other: new Set(ranked.slice(5)) })
+    }
+    for (const s of lines) s.v = xs.map(() => 0)
+    for (const r of pool) {
+      if (r.date < from || r.date > to) continue
+      const k = keyOf(r), s = lines.find((x) => x.k === k || x.other?.has(k)), i = at.get(bucket(r.date))
+      if (s && i != null) s.v[i] += r.seconds / 3600
+    }
+    if (mode === 'cumulative') for (const s of lines) { let a = 0; s.v = s.v.map((v) => (a += v)) }
+    for (const s of lines) s.v = s.v.map((v) => Math.round(v * 100) / 100)
+    return { xs, weekly, lines: by === 'status' ? lines.filter((s) => s.k !== 'agent' || s.v.some((v) => v)) : lines }
+  },
+  // Hours laid out on a calendar: a line per key (keyOf(row)), a column per day, or per week (Mondays) when the dates
+  // run past 31 days. Each cell keeps attested and draft apart. The dashboard's heatmap and the timesheet reports read it.
+  grid(rows, keyOf, from, to) {
+    const weekly = _span(from, to) > 31
+    const monday = (d) => { const x = new Date(`${d}T00:00:00Z`); return _day(d, -((x.getUTCDay() + 6) % 7)) }
+    const bucket = weekly ? monday : (d) => d
+    const cols = []; for (let d = bucket(from); d <= to; d = _day(d, weekly ? 7 : 1)) cols.push(d)
+    const at = new Map(cols.map((c, i) => [c, i]))
+    const lines = new Map(), colTot = cols.map(() => ({ att: 0, dra: 0 })), total = { att: 0, dra: 0 }
+    for (const r of rows) {
+      if (r.status === 'agent' || r.date < from || r.date > to) continue
+      const i = at.get(bucket(r.date)); if (i == null) continue
+      const k = keyOf(r), f = r.status === 'attested' ? 'att' : 'dra'
+      if (!lines.has(k)) lines.set(k, { key: k, cells: cols.map(() => ({ att: 0, dra: 0 })), att: 0, dra: 0 })
+      const L = lines.get(k); L.cells[i][f] += r.seconds; L[f] += r.seconds; colTot[i][f] += r.seconds; total[f] += r.seconds
+    }
+    return { cols, weekly, lines: [...lines.values()].sort((a, b) => b.att + b.dra - (a.att + a.dra) || String(a.key).localeCompare(String(b.key))), colTot, total }
+  },
+  // One line per value of `field`, people's time only, largest first: what the dashboard's bars and the summary
+  // reports list. `other` names the field counted alongside (people on a milestone, milestones for a person).
+  breakdown(rows, field, other) {
+    const m = new Map()
+    for (const r of rows) {
+      if (r.status === 'agent') continue
+      const k = r[field]
+      if (!m.has(k)) m.set(k, { key: k, att: 0, dra: 0, rows: 0, days: new Set(), open: 0, others: new Set() })
+      const b = m.get(k); b[r.status === 'attested' ? 'att' : 'dra'] += r.seconds; b.rows++; b.days.add(r.date); if (this.isOpen(r)) b.open++; if (other) b.others.add(r[other])
+    }
+    return [...m.values()].map((b) => ({ ...b, days: b.days.size, others: b.others.size })).sort((a, b) => b.att + b.dra - (a.att + a.dra) || String(a.key).localeCompare(String(b.key)))
+  },
+  // The allocation grid's months: this month, the three before it and the three after it that have a share, so planning
+  // months ahead never pushes this month (where logged hours are compared) out of the picker. Oldest first.
+  allocMonths(allocation, now) {
+    const have = (allocation || []).map((m) => m.month).filter(Boolean)
+    const past = have.filter((m) => m < now).sort().reverse().slice(0, 3), next = have.filter((m) => m > now).sort().slice(0, 3)
+    return [...past.reverse(), now, ...next]
+  },
+  // People's hours on two keys at once (person by project on a portfolio), each cell keeping attested and draft apart.
+  // Lines and columns are largest first. Agent time is never in it.
+  cross(rows, a, b) {
+    const cells = new Map(), A = new Map(), B = new Map(), total = { att: 0, dra: 0 }
+    for (const r of rows) {
+      if (r.status === 'agent') continue
+      const f = r.status === 'attested' ? 'att' : 'dra', x = r[a], y = r[b], k = `${x}\u0000${y}`
+      const c = cells.get(k) || cells.set(k, { att: 0, dra: 0 }).get(k); c[f] += r.seconds
+      for (const [m, key] of [[A, x], [B, y]]) { const t = m.get(key) || m.set(key, { key, att: 0, dra: 0 }).get(key); t[f] += r.seconds }
+      total[f] += r.seconds
+    }
+    const order = (m) => [...m.values()].sort((p, q) => q.att + q.dra - (p.att + p.dra) || String(p.key).localeCompare(String(q.key)))
+    return { lines: order(A), cols: order(B), cell: (x, y) => cells.get(`${x}\u0000${y}`) || { att: 0, dra: 0 }, total }
+  },
+  // What needs doing, the viewer's own first. `go` opens the workflow; `open` opens a file; `done` is a settled item.
+  todos(d, rows, viewer, label, hrs, fmt) {
+    const out = [], m = d.my_time, ppl = rows.filter((r) => r.status !== 'agent')
+    const names = (xs) => { const n = [...new Set(xs.map((r) => label(r.person)))]; return n.length > 3 ? `${n.slice(0, 3).join(', ')} and ${n.length - 3} more` : n.join(', ').replace(/, ([^,]*)$/, ' and $1') }
+    const sec = (xs) => xs.reduce((n, r) => n + r.seconds, 0)
+    if (m) {
+      const mine = ppl.filter((r) => r.person === viewer && r.status === 'draft'), days = new Set(mine.map((r) => r.date)).size
+      if (mine.length) out.push({ who: 'you', tag: `${hrs(sec(mine))} h`, title: `Attest ${days} day${days === 1 ? '' : 's'} of your time`, sub: `${mine.length} row${mine.length === 1 ? '' : 's'} on events from the nightly draft. Only you can attest them.`, cta: 'Review them', go: { filter: 'mine' } })
+      const needH = (m.open_events || []).filter((e) => e.needs_hours)
+      if (needH.length) out.push({ who: 'you', tag: `${needH.length} event${needH.length === 1 ? '' : 's'}`, title: `${needH.length === 1 ? 'An event needs' : `${needH.length} events need`} your hours`, sub: needH.slice(0, 3).map((e) => e.title).join('; ') + (needH.length > 3 ? '; …' : '.'), cta: 'Open it', open: { path: needH[0].path, title: needH[0].title } })
+      const dec = (m.drafted_days || []).filter((x) => x.needs_decision)
+      if (dec.length) out.push({ who: 'you', tag: `${m.needs_decision} row${m.needs_decision === 1 ? '' : 's'}`, title: `${m.needs_decision === 1 ? 'A draft row needs' : `${m.needs_decision} draft rows need`} a decision`, sub: `On ${dec.slice(0, 4).map((x) => fmt.short(x.date)).join(', ')}: no milestone yet, or hours not backed by evidence.`, cta: 'Open the first day', open: { path: dec[0].path, title: `Draft ${dec[0].date}` } })
+      if (!out.length) out.push({ who: 'you', done: true, title: 'Nothing of yours to attest', sub: 'Your time in this period is attested.', cta: 'See my time', go: { filter: null, lens: 'person', sel: [viewer] } })
+    }
+    if (d.lead) {
+      const un = ppl.filter((r) => this.noWp(r))
+      if (un.length) out.push({ who: 'lead', tag: `${hrs(sec(un))} h`, title: `${hrs(sec(un))} h is on no work package`, sub: `${un.length} row${un.length === 1 ? '' : 's'} from ${names(un)}. Get ${un.length === 1 ? 'it' : 'them'} assigned before the period closes.`, cta: 'See them', go: { filter: 'unassigned' } })
+      const open = ppl.filter((r) => r.status === 'draft' && r.person !== viewer)
+      if (open.length) out.push({ who: 'lead', tag: d.period?.to ? `ends ${fmt.short(d.period.to)}` : 'period', title: 'Close the period', sub: `Not yet attested: ${names(open)}. Closing waits for them; you never attest for anyone.`, cta: 'See what is open', go: { filter: 'drafts' } })
+      else if (ppl.length && !un.length) out.push({ who: 'lead', done: true, title: 'Ready to close the period', sub: 'Everyone has attested and every hour is on a work package.', cta: 'See the period', go: { filter: null } })
+      const t = d.lead.burn && !d.lead.burn.error ? d.lead.burn.total : null
+      if (t && t.budget_hours && t.forecast_hours > t.budget_hours) out.push({ who: 'lead', tag: 'budget', title: 'Forecast over budget', sub: `${t.forecast_hours} h forecast against ${t.budget_hours} h, at ${t.rate_per_working_day} h a working day.`, cta: 'See by milestone', go: { filter: null, lens: 'ms', sel: [] } })
+      const c = d.lead.coverage && !d.lead.coverage.error ? d.lead.coverage : null
+      const stale = c ? c.people.flatMap((p) => Object.entries(p.lanes || {}).filter(([, v]) => !v.fresh).map(([lane, v]) => ({ person: p.person, lane, age: v.age_days }))) : []
+      for (const s of stale.slice(0, 3)) out.push({ who: 'lead', tag: 'source', title: `${label(s.person)}’s ${s.lane} has gone quiet`, sub: `Nothing from it for ${s.age} days. Check the connection before closing.`, cta: `Open ${label(s.person)}`, go: { filter: null, lens: 'person', sel: [s.person] } })
+    }
+    return out
+  },
+}
 
 PS.views['cap-time'] = {
-  tab: 'Time', title: 'Time', icon: 'clock', desc: 'Hours by milestone, work package, person, role and type; attested against draft; model cost', pitch: 'See where the team\'s time went, what is attested and what is still a draft, without anyone keeping a timesheet.', tools: ['view_capability', 'get_entity', 'time_automation'],
+  tab: 'Time', title: 'Time', icon: 'clock', caps: ['time', 'portfolio'], desc: 'What needs doing about time, then hours for any dates from milestone to a single row; attested against draft', pitch: 'See what needs doing about time, then where the team\'s time went for any dates, from milestone down to a single row, without anyone keeping a timesheet.', tools: ['view_capability', 'get_entity', 'time_attest', 'time_automation', 'time_setup', 'time_allocate', 'time_my_week', 'time_my_week_attest', 'time_week_note', 'time_person'],
   mount(el, { project, watch }) {
     const { h, fmt } = PS
+    const T = PS.timeCols
     const wrap = h('div', { class: 'page tm' }); el.append(wrap)
-    const DIMS = [['milestone', 'Milestone'], ['work_package', 'Work package'], ['person', 'Person'], ['role', 'Role'], ['type', 'Event type']]
-    const st = { win: 'period', dim: 'milestone', dash: { by: 'status', mode: 'daily', hidden: new Set(), range: null, f: {}, open: null }, sheet: { q: '', sort: ['date', -1], cols: null, picking: false, all: false } }
-    let last = null
-    const hrs = (s) => (s ? (Math.round(s / 360) / 10).toFixed(1) : '—')
+    // On a portfolio without time of its own, this is time across the org (§8.2): every member's rows joined by email,
+    // read from what the portfolio collector wrote. Nobody attests here; each person attests in each project.
+    const have = PS.current()?.capabilities || [], org = !have.includes('time') && have.includes('portfolio')
+    const st = { amonth: null, range: null, view: 'cols', lens: org ? 'proj' : 'ms', sel: [], row: null, filter: null, rail: true, chart: true, report: 'sheets', cby: 'status', cmode: 'daily', hide: new Set(), q: '', sort: ['date', -1], group: org ? 'project' : 'milestone_wp', shut: new Set(), pick: null, all: false, focus: null }
+    let last = null, qTimer = null, dateTimer = null
+    const hrs = (s) => (s ? (Math.round(s / 360) / 10).toFixed(1) : '0.0')
+    const thisMonth = (d) => String(d?.period?.from || d?.as_of || new Date().toISOString()).slice(0, 7)
     const pct = (a, b) => (b ? `${Math.round((100 * a) / b)}%` : '—')
     const money = (v, cur) => (v == null ? '—' : `${cur ? `${cur} ` : '$'}${Number(v).toFixed(2)}`)
-    watch(wrap, 'view_capability', { project, capability: 'time' }, (res) => { last = res; draw() })
+    watch(wrap, 'view_capability', { project, capability: org ? 'time-org' : 'time' }, (res) => { last = res; draw() })
+    const TITLES = { project: 'Project', milestone: 'Milestone', work_package: 'Work package', person: 'Person' }
+    const PLURAL = { project: 'projects', milestone: 'milestones', work_package: 'work packages', person: 'people' }
+    // a portfolio's keys carry their project (alpha:M01); the screen shows the project's name and the member's own id
+    const local = (k) => (org && typeof k === 'string' && k !== UN && k.includes(':') ? k.slice(k.indexOf(':') + 1) : k)
+    const projOf = (k) => (org && typeof k === 'string' && k.includes(':') ? k.slice(k.startsWith('?') ? 1 : 0, k.indexOf(':')) : null)
 
     function draw() {
       const d = last?.data; if (!d) return
-      const w = d[st.win], t = w.totals, all = t.attested_s + t.draft_s, label = (k) => d.labels?.[k] || k
-      const seg = (opts, key) => h('div', { class: 'seg', role: 'group' }, opts.map(([k, l]) => h('button', { class: st[key] === k ? 'on' : '', 'aria-pressed': String(st[key] === k), onclick: () => { st[key] = k; draw() } }, l)))
+      if (d.setup) return PS.fill(wrap, setupCard(d.setup, d.as_of))
+      const label = (k) => d.labels?.[k] || k
+      const name = (field, k) => {
+        if (k === UN) return field === 'work_package' ? 'No work package' : field === 'milestone' ? 'No milestone' : field === 'project' ? 'No project' : 'Unknown'
+        if (field === 'project') return label(k)
+        if (field === 'person') return org && String(k).startsWith('?') ? `${label(k)} (${label(projOf(k))}, not matched)` : label(k)
+        const id = local(k), p = projOf(k), base = label(k) === k ? id : `${id} · ${label(k)}`
+        return p ? `${label(p)} › ${base}` : base
+      }
+      const viewer = d.my_time?.person || null
+      const all = d.timesheet?.rows || []
+      const ranges = T.ranges(d.period, d.as_of, all)
+      if (!st.range) { const p = ranges[0]; st.range = { id: p.id, from: p.from, to: p.to } }
+      const rows = T.inWindow(all, st.range), t = T.totals(rows), sum = t.att + t.dra
+      const preset = ranges.find((r) => r.id === st.range.id)
+      // Everything above the workflow keeps its shape whatever the dates hold (one title line, one lede line, the same
+      // stats), so picking dates, filters or views never moves the workflow on the page.
+      const np = d.period?.totals?.needs_hours, cost = d.to_date?.totals?.cost
       PS.fill(wrap,
-        PS.head({ section: 'Time', title: h('span', {}, `${hrs(all)} hours, `, h('em', {}, `${pct(t.attested_s, all)} attested`)),
-          lede: st.win === 'period' ? `This period, ${fmt.date(w.from)} to ${fmt.date(w.to)}. Draft time is not yet attested by the person it belongs to.` : `Everything to ${fmt.date(w.to)}.`,
-          stats: [[hrs(t.attested_s), 'attested h'], [hrs(t.draft_s), 'draft h', t.draft_s > 0], [hrs(t.unassigned_s), 'unassigned h', t.unassigned_s > 0], [hrs(t.agent_s), 'agent h'], ...(t.needs_hours ? [[t.needs_hours, 'need hours', true]] : []), ...(t.cost != null ? [[money(t.cost, d.currency), 'model cost']] : [])] }),
+        PS.head({ section: org ? 'Time across the org' : 'Time', title: h('span', {}, `${hrs(sum)} hours, `, h('em', {}, `${pct(t.att, sum)} attested`)),
+          lede: `${preset ? preset.label : 'Chosen dates'}: ${fmt.date(st.range.from)} to ${fmt.date(st.range.to)}`,
+          stats: [[hrs(t.att), 'attested h'], [hrs(t.dra), 'draft h', t.dra > 0], [hrs(t.una), 'on no work package', t.una > 0], [hrs(t.agt), 'agent h, apart'],
+            ...(np ? [[np, 'need hours this period', true]] : []), ...(cost != null ? [[money(cost, d.currency), 'model cost to date']] : [])] }),
         offNotice(d.automation, label),
-        h('div', { class: 'tm-bar' }, seg([['period', 'This period'], ['to_date', 'To date']], 'win'), seg(DIMS, 'dim')),
-        d.timesheet ? dashboard(d.timesheet, w, label, d.as_of) : null,
-        table(w, label, d.currency),
-        packages(w, label),
-        d.timesheet ? sheet(d.timesheet, w, label, project) : null,
-        d.my_time ? mine(d.my_time, label) : null,
-        d.lead ? (d.lead.burn.error ? fault('Burn', d.lead.burn.error) : burn(d.lead.burn, label, d.currency)) : null,
-        d.lead ? (d.lead.coverage.error ? fault('Coverage', d.lead.coverage.error) : coverage(d.lead.coverage, label)) : null,
+        todoStrip(d, T.inWindow(all, d.period || {}), viewer, label, ranges),
+        org ? orgNotice(d, label) : null,
+        d.timesheet ? workflow(d, rows, ranges, viewer, label, name) : null,
+        org ? orgNotes(d, label) : null,
+        d.lead ? leadViews(d, label) : null,
         d.automation?.can_switch ? automation(d.automation) : null)
-      if (st.focus) { const k = st.focus; st.focus = null; const e = [...wrap.querySelectorAll('[data-focus]')].find((x) => x.dataset.focus === k); e?.focus({ preventScroll: true }) }
+      if (st.focus) { const k = st.focus; st.focus = null; const e = wrap.querySelector(`[data-focus="${k}"]`); if (e) { e.focus({ preventScroll: true }); if (e.type === 'search') e.setSelectionRange(e.value.length, e.value.length) } }
     }
 
-    // ── the timesheet (W-335): one row per piece of time, the columns a person picks, search, sort and export ──────
-    // Search: plain words match any shown column; field:value matches one (person:ben, status:draft, wp:W-01,
-    // date:2026-12); a leading minus excludes (-status:agent). Totals and the export are exactly the rows shown.
-    const yesNo = (v) => (v === true ? 'yes' : v === false ? 'no' : '')
-    const COLS = [
-      { k: 'date', l: 'Date', core: true, v: (r) => r.date },
-      { k: 'person', l: 'Person', core: true, v: (r, L) => L(r.person) },
-      { k: 'role', l: 'Role', v: (r, L) => L(r.role) },
-      { k: 'milestone', l: 'Milestone', core: true, v: (r, L) => L(r.milestone) },
-      { k: 'work_package', l: 'Work package', core: true, a: ['wp', 'package'], v: (r, L) => (r.work_package === 'unassigned' ? L(r.work_package) : `${r.work_package} · ${L(r.work_package)}`) },
-      { k: 'event', l: 'Event', core: true, v: (r) => r.event },
-      { k: 'type', l: 'Type', v: (r, L) => L(r.type) },
-      { k: 'hours', l: 'Hours', core: true, num: true, v: (r) => (r.seconds / 3600).toFixed(2), s: (r) => r.seconds },
-      { k: 'status', l: 'Status', core: true, v: (r) => r.status },
-      { k: 'billable', l: 'Billable', v: (r) => yesNo(r.billable) },
-      { k: 'refs', l: 'References', a: ['ref'], v: (r) => (r.refs || []).join(' ') },
-      { k: 'source', l: 'Source', v: (r) => r.source || '' },
-      { k: 'confidence', l: 'Confidence', v: (r) => r.confidence || '' },
-      { k: 'period', l: 'Closed period', a: ['closed'], v: (r) => r.period || '' },
-    ]
-    const byKey = Object.fromEntries(COLS.flatMap((c) => [[c.k, c], [c.l.toLowerCase(), c], ...(c.a || []).map((x) => [x, c])]))
-    // the smart default: the core columns, and any other column whose value differs between the rows in view
-    const autoCols = (rows, L) => COLS.filter((c) => c.core || new Set(rows.map((r) => c.v(r, L)).filter(Boolean)).size > 1).map((c) => c.k)
-    function matches(r, terms, shown, L) {
-      return terms.every(({ neg, field, text }) => {
-        const cols = field ? [field] : shown
-        const hit = cols.some((c) => String(c.v(r, L)).toLowerCase().includes(text) || (['person', 'milestone', 'work_package', 'role', 'type'].includes(c.k) && String(r[c.k] || '').toLowerCase().includes(text)))
-        return neg ? !hit : hit
-      })
-    }
-    function parse(q) {
-      return q.trim().split(/\s+/).filter(Boolean).map((t) => {
-        const neg = t.startsWith('-') && t.length > 1, body = neg ? t.slice(1) : t, m = /^([a-z_ ]+):(.+)$/i.exec(body)
-        const field = m ? byKey[m[1].toLowerCase()] : null
-        return { neg, field, text: (field ? m[2] : body).toLowerCase() }
-      })
+    // why the dates are empty, and what happens next, rather than a row of dashes
+    function emptyWhy(d) {
+      const draft = (d.automation?.jobs || []).find((j) => j.id === 'time-nightly-draft')
+      if (draft && !draft.on) return ' The nightly draft is off, so nothing is joined into events to attest.'
+      if (draft?.last_run) return ` The nightly draft last ran ${fmt.short(draft.last_run.at)} (${draft.last_run.status}); drafts appear here and in each person's to-do after it runs.`
+      return ' Drafts appear after the nightly draft first runs; each person then attests their own.'
     }
 
-    // ── the dashboard (W-336): headline tiles, an interactive spline timeline and where the hours went ─────────────
-    // Drawn from the timesheet rows, so it agrees with the table to the second. Hover or arrow keys read a day; drag
-    // across the timeline to select days, which narrows the tiles, the bars and the timesheet; double-click clears.
-    // Lines are monotone cubic splines: smooth, and never dipping below zero or overshooting a day's hours.
+    // ── 1. what needs doing: one compact line each ─────────────────────────────────────────────────────────────────
+    function go(g, d, viewer, ranges) {
+      const p = ranges.find((r) => r.id === 'period') || ranges[0], lens = g.lens || st.lens
+      const pr = T.inWindow(d.timesheet?.rows || [], p)
+      Object.assign(st, { range: { id: p.id, from: p.from, to: p.to }, view: 'cols', filter: g.filter ?? null, lens, rail: true, pick: null, all: false })
+      if (g.sel) Object.assign(st, { sel: g.sel, row: null })
+      else { const l = T.landing(pr, lens, st.filter, viewer); Object.assign(st, { sel: l.sel, row: l.row }) }
+      draw()
+    }
+    function todoStrip(d, periodRows, viewer, label, ranges) {
+      const items = T.todos(d, periodRows, viewer, label, hrs, fmt)
+      if (!items.length) return null
+      const open = items.filter((c) => !c.done)
+      return h('section', { class: 'tc-strip', 'aria-label': 'What needs doing' },
+        h('span', { class: 'tc-strip-h' }, open.length ? `To do · ${open.length}` : 'All done'),
+        items.map((c) => h('button', { class: `tc-do${c.done ? ' done' : ''}${c.who === 'you' ? ' you' : ''}`, title: c.sub,
+          onclick: () => (c.open ? PS.openEntity(c.open.path, c.open.title) : go(c.go, d, viewer, ranges)) },
+          h('span', { class: 'tc-who' }, c.who === 'you' ? 'You' : 'Lead'), h('span', { class: 'tc-do-t' }, c.title), c.tag && !c.done ? h('span', { class: 'tc-do-tag' }, c.tag) : null)))
+    }
+
+    // ── 2. the workflow: dates, then columns or table, with the rail ────────────────────────────────────────────
+    function workflow(d, rows, ranges, viewer, label, name) {
+      const seg = (opts, cur, set, aria) => h('div', { class: 'seg', role: 'group', 'aria-label': aria }, opts.map(([k, l]) => h('button', { 'aria-pressed': String(cur === k), onclick: () => set(k) }, l)))
+      const lo = ranges.find((r) => r.id === 'all')?.from || st.range.from, hi = d.as_of
+      const setRange = (a, b, id) => { if (a > b) [a, b] = [b, a]; const p = ranges.find((r) => r.from === a && r.to === b); st.range = { id: id || p?.id || 'custom', from: a, to: b }; st.pick = null; st.all = false; draw() }
+      const dateIn = (lab, val, which) => h('label', { class: 'tc-date' }, lab, h('input', { type: 'date', value: val, min: lo, max: hi, 'aria-label': `${lab} date`, 'data-focus': `date:${which}`,
+        onchange: (e) => { clearTimeout(dateTimer); const el = e.target; dateTimer = setTimeout(() => apply(el, which, document.activeElement === el), 900) },
+        onkeydown: (e) => { if (e.key === 'Enter') { clearTimeout(dateTimer); apply(e.target, which, true) } },
+        onblur: (e) => { clearTimeout(dateTimer); apply(e.target, which, false) } }))
+      // typed dates pass through whole-but-wrong values, and a redraw would move the caret: apply after a pause, on Enter or on leaving
+      const apply = (el, which, keep) => { if (!el.isConnected) return; const v = el.value
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || v < '2000-01-01' || v > hi) { el.value = st.range[which]; return }
+        if (v === st.range[which]) return
+        if (keep) st.focus = `date:${which}`; which === 'from' ? setRange(v, st.range.to) : setRange(st.range.from, v) }
+
+      const C = T.columns(rows, st.lens, st.sel, st.filter, viewer)
+      st.sel = C.path
+      const passed = rows.filter((r) => T.pass(r, st.filter, viewer))
+      const scope = st.view === 'cols' ? C.scope : st.view === 'table' ? T.search(passed, st.q, label) : passed
+      const sub = (
+        st.view === 'dash' ? null
+          : st.view === 'week' || st.view === 'person' ? null
+          : st.view === 'growth' ? seg([['innovation_track', 'Innovation track'], ['objective', 'Objective'], ['ip_asset', 'IP asset']], st.gdim || 'innovation_track', (k) => { st.gdim = k; draw() }, 'Track')
+          : st.view === 'alloc' ? seg(T.allocMonths(d.allocation, thisMonth(d)).map((m) => [m, fmt.month ? fmt.month(m) : m]), st.amonth || thisMonth(d), (k) => { st.amonth = k; draw() }, 'Month')
+          : st.view === 'reports' ? seg([['sheets', 'Timesheets'], ...(org ? [['project', 'By project']] : []), ['person', 'By person'], ['milestone', 'By milestone'], ['work_package', 'By package']], st.report, (k) => { st.report = k; draw() }, 'Report')
+          : st.view === 'cols'
+          ? seg(org ? [['proj', 'Project first'], ['pperson', 'Person first']] : [['ms', 'Milestone first'], ['person', 'Person first']], st.lens, (k) => { st.lens = k; st.sel = []; st.row = null; draw() }, 'Column order')
+          : seg([...(org ? [['project', 'Project'], ['project_person', 'Project › person']] : []), ['milestone_wp', 'Milestone › package'], ['milestone', 'Milestone'], ['person', 'Person'], ['none', 'Rows only']], st.group, (k) => { st.group = k; st.shut = new Set(); st.pick = null; draw() }, 'Roll up by'))
+      const bar = h('div', { class: 'tc-bar-row' },
+        seg([['week', 'My week'], ...(st.pkey ? [['person', 'Person']] : []), ['cols', 'Columns'], ['table', 'Table'], ['dash', 'Dashboard'], ['reports', 'Reports'], ...(org ? [['alloc', 'Allocation'], ['growth', 'Growth']] : [])], st.view, (k) => { st.view = k; st.pick = null; st.row = null; draw() }, 'View'),
+        st.view === 'table' ? h('input', { type: 'search', class: 'tc-search', value: st.q, placeholder: 'Search people, milestones, packages, events…', 'aria-label': 'Search the time', 'data-focus': 'q',
+          oninput: (e) => { st.q = e.target.value; st.all = false; clearTimeout(qTimer); qTimer = setTimeout(() => { st.focus = 'q'; draw() }, 180) } }) : null,
+        h('span', { class: 'tc-grow' }),
+        st.view === 'reports' ? PS.actBtn('Print', () => printReport(), { cls: 'ghost', title: 'Print this report alone' }) : null,
+        st.view === 'reports' ? PS.actBtn('Export', () => exportReport(scope, name), { cls: 'ghost', title: 'This report as a CSV, as laid out' })
+          : ['week', 'person', 'growth'].includes(st.view) ? null : PS.actBtn('Export CSV', () => exportCsv(scope, label), { cls: 'ghost', title: 'The rows shown, with every field' }),
+        h('div', { class: 'seg tc-toggles', role: 'group', 'aria-label': 'Show' },
+          h('button', { 'aria-pressed': String(st.chart), title: st.chart ? 'Hide the chart' : 'Show the chart', onclick: () => { st.chart = !st.chart; draw() } }, 'Chart'),
+          h('button', { 'aria-pressed': String(st.rail), 'aria-controls': 'tc-rail', title: st.rail ? 'Hide the details rail' : 'Show the details rail', onclick: () => { st.rail = !st.rail; draw() } }, 'Details')))
+      const main = st.view === 'cols' ? columns(C, label, name) : st.view === 'table' ? table(scope, label, name) : st.view === 'dash' ? dashboard(scope, name) : st.view === 'alloc' ? allocation(d, label, name) : st.view === 'week' ? myWeek() : st.view === 'person' ? personView() : st.view === 'growth' ? growth(d.growth, label) : reports(scope, name)
+      return h('section', { class: 'section tc-wrap', 'aria-labelledby': 'tc-wf-h' },
+        h('div', { class: 'section-head tc-wf-head' },
+          h('h2', { id: 'tc-wf-h', class: 'tc-part' }, 'Where the time went'),
+          h('div', { class: 'tc-range' },
+            seg(ranges.map((r) => [r.id, r.label]), st.range.id, (id) => { const r = ranges.find((x) => x.id === id); setRange(r.from, r.to, r.id) }, 'Dates'),
+            dateIn('From', st.range.from, 'from'), dateIn('to', st.range.to, 'to'))),
+        bar,
+        pathRow(C, name, scope, sub),
+        st.chart && !['week', 'person', 'growth'].includes(st.view) ? chart(scope, label, name, setRange) : null,
+        h('div', { class: `tc-body${st.rail && !['week', 'person', 'growth'].includes(st.view) ? ' rail-on' : ''}` },
+          h('div', { class: 'tc-main' }, main),
+          st.rail && !['week', 'person', 'growth'].includes(st.view) ? h('aside', { id: 'tc-rail', class: 'tc-rail', 'aria-label': 'Details' }, rail(d, rows, C, viewer, label, name)) : null),
+        h('div', { class: 'tc-key' },
+          h('span', {}, h('i', { class: 'att' }), 'Attested'), h('span', {}, h('i', { class: 'dra' }), 'Draft, not yet attested'),
+          h('span', { class: 'muted' }, 'Draft time is not yet attested by the person it belongs to. Agent time is counted apart, never in a person’s hours. Every group adds up to the one it sits in.'),
+          d.timesheet.cut ? h('span', { class: 'muted' }, d.timesheet.from ? `Rows from ${fmt.date(d.timesheet.from)} on are here; ${d.timesheet.total_rows - d.timesheet.rows.length} older rows stay in the portfolio's index.` : `Only the newest ${d.timesheet.rows.length} of ${d.timesheet.total_rows} rows to date are here.`) : null))
+    }
+
+    // The chart: the rows in view (dates, filter, the column picks or the search) as lines over the chosen dates. A fixed
+    // height whatever it holds; hover reads a day into the line above the plot; drag across it to set the dates; click a
+    // key entry to hide that line. The plot stretches to the width (non-scaling strokes); labels are HTML, so text never
+    // distorts. Lines are monotone splines: smooth, never below zero, never past a day's hours.
     const SVGNS = 'http://www.w3.org/2000/svg'
-    const svgEl = (tag, a = {}, text) => { const e = document.createElementNS(SVGNS, tag); for (const [k, v] of Object.entries(a)) if (v != null) e.setAttribute(k, v); if (text != null) e.textContent = text; return e }
-    const DASH = ['', '7 4', '2 3', '10 3 2 3', '4 2', '1 2']
-    const STATUS = [['attested', 'Attested', 'var(--tm-att)'], ['draft', 'Draft', 'var(--tm-dra)'], ['agent', 'Agent', 'var(--tm-agt)']]
-    const CAT = ['var(--tm-c1)', 'var(--tm-c2)', 'var(--tm-c3)', 'var(--tm-c4)', 'var(--tm-c5)']
-    const addDays = (d, n) => { const x = new Date(`${d}T00:00:00Z`); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10) }
-    const monday = (d) => { const x = new Date(`${d}T00:00:00Z`); return addDays(d, -((x.getUTCDay() + 6) % 7)) }
-    function spline(pts) { // monotone cubic (Fritsch-Carlson) through [x, y] points, as an SVG path
-      const n = pts.length; if (!n) return ''; if (n === 1) return `M${pts[0][0]},${pts[0][1]}`
+    const svg = (tag, a = {}) => { const e = document.createElementNS(SVGNS, tag); for (const [k, v] of Object.entries(a)) if (v != null) e.setAttribute(k, v); return e }
+    const STATUS_C = { attested: 'var(--tm-att)', draft: 'var(--tm-dra)', agent: 'var(--tm-agt)' }
+    const CAT = ['var(--tm-c1)', 'var(--tm-c2)', 'var(--tm-c3)', 'var(--tm-c4)', 'var(--tm-c5)', 'var(--tm-oth)']
+    function spline(pts) {
+      const n = pts.length; if (!n) return ''; if (n === 1) return `M${pts[0][0]},${pts[0][1]}h0.01`
       const dx = [], m = [], t = []
       for (let i = 0; i < n - 1; i++) { dx[i] = pts[i + 1][0] - pts[i][0]; m[i] = (pts[i + 1][1] - pts[i][1]) / dx[i] }
       t[0] = m[0]; t[n - 1] = m[n - 2]
@@ -6444,243 +6899,496 @@ PS.views['cap-time'] = {
       for (let i = 0; i < n - 1; i++) { const h3 = dx[i] / 3; p += `C${pts[i][0] + h3},${pts[i][1] + t[i] * h3} ${pts[i + 1][0] - h3},${pts[i + 1][1] - t[i + 1] * h3} ${pts[i + 1][0]},${pts[i + 1][1]}` }
       return p
     }
-
-    // the selections: a value set per field, empty meaning all; they narrow the dashboard and the timesheet alike
-    const FIELDS = [['person', 'People'], ['milestone', 'Milestones'], ['work_package', 'Work packages'], ['type', 'Event types'], ['status', 'Status']]
-    const passes = (r) => Object.entries(st.dash.f).every(([k, set]) => !set.size || set.has(r[k]))
-    const narrowed = () => {
-      const D = st.dash, L = (k) => last?.data?.labels?.[k] || k
-      const parts = Object.entries(D.f).filter(([, s]) => s.size).map(([k, s]) => `${FIELDS.find(([f]) => f === k)[1].toLowerCase()} ${[...s].map(L).join(', ')}`)
-      if (D.range) parts.unshift(`${fmt.date(D.range[0])} to ${fmt.date(D.range[1])}`)
-      return parts.join('; ')
+    function chart(scope, label, name, setRange) {
+      const seg = (opts, cur, set, aria) => h('div', { class: 'seg', role: 'group', 'aria-label': aria }, opts.map(([k, l]) => h('button', { 'aria-pressed': String(cur === k), onclick: () => set(k) }, l)))
+      const S = T.series(scope, st.range.from, st.range.to, st.cby, st.cmode, (k) => name(st.cby, k))
+      const colour = (s) => (st.cby === 'status' ? STATUS_C[s.k] : CAT[s.rank])
+      const shown = S.lines.filter((s) => !st.hide.has(s.k))
+      const max = Math.max(1, ...shown.flatMap((s) => s.v))
+      const nice = (() => { const r = max / 4, p = 10 ** Math.floor(Math.log10(r)), f = r / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p })()
+      const top = nice * Math.ceil(max / nice), W = 1000, H = 100, n = S.xs.length
+      const X = (i) => (n === 1 ? W / 2 : (i * W) / (n - 1)), Y = (v) => H - (v / top) * H
+      const plot = svg('svg', { class: 'tc-plot', viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: 'none', 'aria-hidden': 'true' })
+      for (let g = 0; g <= top + 1e-9; g += nice) plot.append(svg('line', { x1: 0, x2: W, y1: Y(g), y2: Y(g), class: 'tc-grid' }))
+      for (const s of shown) plot.append(svg('path', { d: spline(s.v.map((v, i) => [X(i), Y(v)])), stroke: colour(s), class: 'tc-line' }))
+      const band = svg('rect', { y: 0, height: H, class: 'tc-band', width: 0 }), cursor = svg('line', { y1: 0, y2: H, class: 'tc-cur', visibility: 'hidden' })
+      plot.append(band, cursor)
+      const dayFmt = (x) => (S.weekly ? `week of ${fmt.short(x)}` : fmt.short(x))
+      const empty = !scope.length
+      const read = h('div', { class: 'tc-read' }, empty ? 'No time in these dates.' : hint())
+      function hint() { return h('span', { class: 'muted' }, `${S.weekly ? 'Hours a week' : 'Hours a day'}${st.cmode === 'cumulative' ? ', running total' : ''}. Hover to read a ${S.weekly ? 'week' : 'day'}; drag across to set the dates.`) }
+      const idx = (e) => { const r = plot.getBoundingClientRect(); const f = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)); return Math.round(f * (n - 1)) }
+      let drag = null
+      const box = h('div', { class: 'tc-plotbox',
+        onpointermove: (e) => { if (empty) return; const i = idx(e); cursor.setAttribute('x1', X(i)); cursor.setAttribute('x2', X(i)); cursor.setAttribute('visibility', 'visible')
+          if (drag != null) { const a = Math.min(drag, i), b = Math.max(drag, i); band.setAttribute('x', X(a)); band.setAttribute('width', Math.max(2, X(b) - X(a))) }
+          PS.fill(read, h('b', {}, dayFmt(S.xs[i])), ...shown.map((s) => h('span', { class: 'tc-rv' }, h('i', { style: `background:${colour(s)}` }), `${s.l} ${s.v[i].toFixed(1)}`))) },
+        onpointerleave: () => { cursor.setAttribute('visibility', 'hidden'); if (drag == null) PS.fill(read, empty ? 'No time in these dates.' : hint()) },
+        onpointerdown: (e) => { if (empty || n < 2) return; drag = idx(e); e.currentTarget.setPointerCapture(e.pointerId) },
+        onpointerup: (e) => { if (drag == null) return; const i = idx(e), a = Math.min(drag, i), b = Math.max(drag, i); drag = null; band.setAttribute('width', 0)
+          if (b > a) setRange(S.xs[a] < st.range.from ? st.range.from : S.xs[a], S.weekly ? (addDays(S.xs[b], 6) > st.range.to ? st.range.to : addDays(S.xs[b], 6)) : S.xs[b]) } },
+        plot,
+        h('div', { class: 'tc-yax' }, ...[top, top / 2, 0].map((v) => h('span', {}, Number.isInteger(v) ? v : v.toFixed(1)))),
+        h('div', { class: 'tc-xax' }, ...ticks(S.xs).map(([i, t]) => h('span', { style: `left:${(X(i) / W) * 100}%` }, t))))
+      return h('div', { class: 'tc-chart' },
+        h('div', { class: 'tc-chart-bar' },
+          seg([['status', 'By status'], ...(org ? [['project', 'By project']] : []), ['person', 'By person'], ['milestone', 'By milestone'], ['work_package', 'By package']], st.cby, (k) => { st.cby = k; st.hide = new Set(); draw() }, 'Lines'),
+          seg([['daily', S.weekly ? 'Per week' : 'Per day'], ['cumulative', 'Running total']], st.cmode, (k) => { st.cmode = k; draw() }, 'Measure'),
+          h('div', { class: 'tc-legend' }, S.lines.map((s) => h('button', { class: `tc-lg${st.hide.has(s.k) ? ' off' : ''}`, 'aria-pressed': String(!st.hide.has(s.k)), title: st.hide.has(s.k) ? 'Show this line' : 'Hide this line',
+            onclick: () => { st.hide.has(s.k) ? st.hide.delete(s.k) : st.hide.add(s.k); draw() } }, h('i', { style: `background:${colour(s)}` }), s.l)))),
+        read, box)
+    }
+    const addDays = (d, k) => { const x = new Date(`${d}T00:00:00Z`); x.setUTCDate(x.getUTCDate() + k); return x.toISOString().slice(0, 10) }
+    function ticks(xs) { // at most eight labels, first and last always
+      const n = xs.length; if (!n) return []
+      const step = Math.max(1, Math.ceil(n / 8)), out = []
+      for (let i = 0; i < n; i += step) out.push([i, fmt.short(xs[i])])
+      if (out[out.length - 1][0] !== n - 1 && n > 1) { if (n - 1 - out[out.length - 1][0] < step / 2) out.pop(); out.push([n - 1, fmt.short(xs[n - 1])]) }
+      return out
     }
 
-    let dateTimer = null
-    function dashboard(ts, w, label, asOf) {
-      const D = st.dash
-      const inWin = ts.rows.filter((r) => (!w.from || r.date >= w.from) && (!w.to || r.date <= w.to))
-      if (!inWin.length) return null
-      const wLo = w.from || inWin.reduce((a, r) => (r.date < a ? r.date : a), inWin[0].date), wHi = w.to || inWin[0].date
-      if (D.range && (D.range[1] < wLo || D.range[0] > wHi)) D.range = null // a selection from the other window
-      if (D.range) D.range = [D.range[0] < wLo ? wLo : D.range[0], D.range[1] > wHi ? wHi : D.range[1]]
-      const R = D.range, lo = R ? R[0] : wLo, hi = R ? R[1] : wHi // a selection zooms the timeline to its days
-      const picked = inWin.filter(passes), rows = picked.filter((r) => r.date >= lo && r.date <= hi)
-      // the buckets: days, or weeks past four months
-      const span = Math.round((Date.parse(hi) - Date.parse(lo)) / 864e5) + 1, weekly = span > 120
-      const bucket = weekly ? monday : (d) => d
-      const xs = []; for (let d = bucket(lo); d <= hi; d = addDays(d, weekly ? 7 : 1)) xs.push(d)
-      const at = Object.fromEntries(xs.map((x, i) => [x, i]))
-      // the series: by status, or the five largest people or milestones and the rest as Other. Colour follows the
-      // entity's rank over the whole window, so hiding a line or selecting days never repaints the others.
-      const keyOf = D.by === 'status' ? (r) => r.status : (r) => r[D.by]
-      let series
-      if (D.by === 'status') series = STATUS.map(([k, l, c], i) => ({ k, l, c, dash: DASH[i] }))
-      else {
-        const tot = {}; for (const r of picked) tot[keyOf(r)] = (tot[keyOf(r)] || 0) + r.seconds
-        const ranked = Object.keys(tot).sort((a, b) => tot[b] - tot[a])
-        series = ranked.slice(0, 5).map((k, i) => ({ k, l: label(k), c: CAT[i], dash: DASH[i] }))
-        if (ranked.length > 5) series.push({ k: '__other', l: `Other (${ranked.length - 5})`, c: 'var(--tm-oth)', dash: DASH[5], other: new Set(ranked.slice(5)) })
-      }
-      const sOf = (r) => { const k = keyOf(r); return series.find((s) => s.k === k || s.other?.has(k)) }
-      for (const s of series) s.v = xs.map(() => 0)
-      for (const r of rows) { const s = sOf(r), i = at[bucket(r.date)]; if (s && i != null) s.v[i] += r.seconds / 3600 }
-      if (D.mode === 'cumulative') for (const s of series) { let a = 0; s.v = s.v.map((v) => (a += v)) }
-      const shown = series.filter((s) => !D.hidden.has(`${D.by}:${s.k}`))
-
-      // headline tiles, for the selected days
-      const sum = (f) => rows.filter(f).reduce((n, r) => n + r.seconds, 0)
-      const all = sum(() => true), att = sum((r) => r.status === 'attested'), dra = sum((r) => r.status === 'draft'), agt = sum((r) => r.status === 'agent')
-      const days = new Set(rows.filter((r) => r.status !== 'agent').map((r) => r.date)).size, people = new Set(rows.filter((r) => r.status !== 'agent').map((r) => r.person)).size
-      const tile = (v, l) => h('div', { class: 'tm-tile' }, h('b', {}, v), h('span', {}, l))
-      const tiles = h('div', { class: 'tm-tiles' },
-        tile(hrs(all), 'hours'), tile(pct(att, att + dra), 'of people\'s time attested'), tile(hrs(dra), 'draft hours to attest'),
-        tile(String(people), people === 1 ? 'person with time' : 'people with time'), tile(days ? hrs((att + dra) / days) : '—', 'hours per day with time'), tile(hrs(agt), 'agent hours'))
-
-      // the timeline
-      const W = 960, H = 240, PL = 44, PR = shown.length && shown.length <= 4 ? 110 : 16, PT = 12, PB = 26
-      const n = xs.length, X = (i) => PL + (n === 1 ? (W - PL - PR) / 2 : (i * (W - PL - PR)) / (n - 1))
-      const top = Math.max(0.5, ...shown.flatMap((s) => s.v)), nice = (() => { const e = 10 ** Math.floor(Math.log10(top)), f = top / e; return [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find((x) => f <= x) * e })()
-      const Y = (v) => PT + (H - PT - PB) * (1 - v / nice)
-      const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `${D.mode === 'cumulative' ? 'Cumulative hours' : 'Hours'} per ${weekly ? 'week' : 'day'} from ${fmt.date(lo)} to ${fmt.date(hi)}, ${shown.map((s) => s.l).join(', ')}. The timesheet below lists the same time.` })
-      for (const f of [0, 0.5, 1]) {
-        svg.append(svgEl('line', { x1: PL, x2: W - PR, y1: Y(nice * f), y2: Y(nice * f), stroke: f ? 'var(--rule-soft)' : 'var(--rule)' }))
-        svg.append(svgEl('text', { x: PL - 6, y: Y(nice * f) + 4, 'text-anchor': 'end', 'font-size': 11, fill: 'var(--mid-2)', 'font-family': 'var(--ps-mono)' }, `${+(nice * f).toFixed(1)} h`))
-      }
-      const step = Math.max(1, Math.ceil(n / 7))
-      xs.forEach((x, i) => { if (i % step === 0 || i === n - 1) { if (i === n - 1 && i % step && (n - 1) % step < step / 2) return; svg.append(svgEl('text', { x: X(i), y: H - 8, 'text-anchor': 'middle', 'font-size': 11, fill: 'var(--mid)', 'font-family': 'var(--ps-mono)' }, fmt.short(x))) } })
-      const ends = []
-      for (const s of shown) {
-        const pts = s.v.map((v, i) => [X(i), Y(v)])
-        if (shown.length === 1 || D.by === 'status' && s.k === 'attested') svg.append(svgEl('path', { d: `${spline(pts)}L${X(n - 1)},${Y(0)}L${X(0)},${Y(0)}Z`, fill: s.c, opacity: 0.1 }))
-        svg.append(svgEl('path', { d: spline(pts), fill: 'none', stroke: s.c, 'stroke-width': 2, 'stroke-dasharray': s.dash || null, 'stroke-linecap': 'round' }))
-        if (n <= 45) for (const [x, y] of pts) svg.append(svgEl('circle', { cx: x, cy: y, r: 2.5, fill: s.c }))
-        if (PR > 16) ends.push({ s, y: pts[n - 1][1] })
-      }
-      // direct labels at the line ends, 13 px apart: pushed down from the top, then the stack lifted to stay in the plot
-      ends.sort((a, b) => a.y - b.y)
-      ends.forEach((e, i) => { e.at = Math.max(e.y, i ? ends[i - 1].at + 13 : PT) })
-      const over = ends.length ? ends[ends.length - 1].at - (H - PB) : 0
-      if (over > 0) ends.forEach((e) => { e.at -= over })
-      for (const e of ends) svg.append(svgEl('text', { x: W - PR + 8, y: e.at + 4, 'font-size': 11.5, fill: 'var(--ink-2)' }, e.s.l.length > 14 ? `${e.s.l.slice(0, 13)}…` : e.s.l))
-      const cross = svgEl('line', { y1: PT, y2: H - PB, stroke: 'var(--mid-2)', 'stroke-width': 1, visibility: 'hidden' })
-      const dots = shown.map((s) => svgEl('circle', { r: 5, fill: s.c, stroke: 'var(--raised)', 'stroke-width': 2, visibility: 'hidden' }))
-      const brush = svgEl('rect', { y: PT, height: H - PT - PB, fill: 'var(--accent)', opacity: 0.15, visibility: 'hidden' })
-      const plot = svgEl('rect', { x: PL - 6, y: PT, width: W - PL - PR + 12, height: H - PT - PB, fill: 'transparent', class: 'tm-plot', tabindex: 0, 'aria-label': 'Timeline: arrow keys read each day, Enter selects from here' })
-      svg.append(cross, ...dots, brush, plot)
-      const box = h('div', { class: 'tm-chart' }), tip = h('div', { class: 'tm-tip', hidden: true })
-      const idxAt = (ev) => { const r = svg.getBoundingClientRect(), x = ((ev.clientX - r.left) / r.width) * W; return Math.max(0, Math.min(n - 1, Math.round(n === 1 ? 0 : ((x - PL) / (W - PL - PR)) * (n - 1)))) }
-      let cur = -1, drag = null
-      const show = (i) => {
-        cur = i; cross.setAttribute('x1', X(i)); cross.setAttribute('x2', X(i)); cross.setAttribute('visibility', 'visible')
-        shown.forEach((s, j) => { dots[j].setAttribute('cx', X(i)); dots[j].setAttribute('cy', Y(s.v[i])); dots[j].setAttribute('visibility', 'visible') })
-        const list = shown.map((s) => [s, s.v[i]]).sort((a, b) => b[1] - a[1])
-        const from = xs[i], to = weekly ? addDays(xs[i], 6) : null
-        PS.fill(tip, h('b', {}, weekly ? `Week of ${fmt.date(from)}` : fmt.date(from)),
-          ...list.map(([s, v]) => h('div', {}, h('span', {}, h('i', { style: `background:${s.c}` }), s.l), h('span', { class: 'mono' }, `${v.toFixed(1)} h`))),
-          shown.length > 1 ? h('div', { style: 'border-top:1px solid var(--rule-soft);margin-top:4px;padding-top:4px' }, h('span', {}, D.mode === 'cumulative' ? 'Total to date' : 'Total'), h('span', { class: 'mono' }, `${list.reduce((a, [, v]) => a + v, 0).toFixed(1)} h`)) : null,
-          to ? h('div', { class: 'muted', style: 'margin-top:4px' }, `to ${fmt.date(to)}`) : null)
-        tip.hidden = false
-        const r = svg.getBoundingClientRect(), px = (X(i) / W) * r.width
-        tip.style.left = `${Math.min(px + 26, r.width - tip.offsetWidth + 10)}px`; tip.style.top = '28px'
-        if (px + 26 + tip.offsetWidth > r.width) tip.style.left = `${Math.max(0, px - tip.offsetWidth + 6)}px`
-      }
-      const hide = () => { cur = -1; tip.hidden = true; cross.setAttribute('visibility', 'hidden'); dots.forEach((c) => c.setAttribute('visibility', 'hidden')) }
-      const select = (a, b) => { const [i, j] = a <= b ? [a, b] : [b, a]; D.range = [xs[i], weekly ? addDays(xs[j], 6) : xs[j]]; st.sheet.all = false; draw() }
-      plot.addEventListener('pointermove', (ev) => {
-        const i = idxAt(ev); show(i)
-        if (drag != null) { const [a, b] = drag <= i ? [drag, i] : [i, drag]; brush.setAttribute('x', X(a) - 3); brush.setAttribute('width', X(b) - X(a) + 6); brush.setAttribute('visibility', 'visible') }
-      })
-      plot.addEventListener('pointerleave', () => { if (drag == null) hide() })
-      plot.addEventListener('pointerdown', (ev) => { drag = idxAt(ev); plot.setPointerCapture?.(ev.pointerId) })
-      plot.addEventListener('pointerup', (ev) => { const a = drag; drag = null; brush.setAttribute('visibility', 'hidden'); if (a == null) return; const b = idxAt(ev); if (a !== b) select(a, b) })
-      plot.addEventListener('dblclick', () => { if (D.range) { D.range = null; draw() } })
-      let anchor = null
-      plot.addEventListener('keydown', (ev) => {
-        if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') { ev.preventDefault(); show(Math.max(0, Math.min(n - 1, (cur < 0 ? (ev.key === 'ArrowRight' ? -1 : n) : cur) + (ev.key === 'ArrowRight' ? 1 : -1)))) }
-        else if (ev.key === 'Enter' && cur >= 0) { if (anchor == null) { anchor = cur; PS.toast?.('Now move to the last day and press Enter', 'ok') } else { const a = anchor; anchor = null; select(a, cur) } }
-        else if (ev.key === 'Escape') { anchor = null; if (D.range) { D.range = null; draw() } else hide() }
-      })
-      plot.addEventListener('blur', hide)
-
-      const legend = series.length > 1 ? h('div', { class: 'tm-legend', role: 'group', 'aria-label': 'Show or hide a line' }, series.map((s) => {
-        const id = `${D.by}:${s.k}`, on = !D.hidden.has(id)
-        const sw = svgEl('svg', { viewBox: '0 0 22 8', 'aria-hidden': 'true' }); sw.append(svgEl('line', { x1: 1, x2: 21, y1: 4, y2: 4, stroke: s.c, 'stroke-width': 2.5, 'stroke-dasharray': s.dash || null, 'stroke-linecap': 'round' }))
-        return h('button', { 'aria-pressed': String(on), title: on ? `Hide ${s.l}` : `Show ${s.l}`, onclick: () => { if (on && shown.length === 1) return; on ? D.hidden.add(id) : D.hidden.delete(id); draw() } }, sw, s.l)
-      })) : null
-      const pick = (opts, key) => h('div', { class: 'seg', role: 'group' }, opts.map(([k, l]) => h('button', { class: D[key] === k ? 'on' : '', 'aria-pressed': String(D[key] === k), onclick: () => { D[key] = k; draw() } }, l)))
-      const setRange = (a, b) => { if (!a || !b) return; if (a > b) [a, b] = [b, a]; D.range = a <= wLo && b >= wHi ? null : [a < wLo ? wLo : a, b > wHi ? wHi : b]; st.sheet.all = false; draw() }
-      const end = asOf && asOf < wHi ? (asOf < wLo ? wLo : asOf) : wHi
-      const PRESETS = [['All', wLo, wHi], ['Last 7 days', addDays(end, -6), end], ['Last 30 days', addDays(end, -29), end], ['This week', monday(end), end], ['This month', `${end.slice(0, 8)}01`, end]]
-        .map(([l, a, b]) => [l, a < wLo ? wLo : a, b]).filter(([l, a, b], i, all) => a <= b && (i === 0 || (a > wLo || all.findIndex(([, x, y]) => x === a && y === b) === i)))
-      const dateIn = (lab, val, on) => h('label', { style: 'display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-2)' }, lab,
-        h('input', { type: 'date', value: val, min: wLo, max: wHi, 'aria-label': `${lab} date`, 'data-focus': `date:${lab}`, style: 'font:inherit;padding:3px 6px;border:1px solid var(--rule);background:var(--raised);color:var(--ink)',
-          // typed dates pass through whole-but-wrong values (0002-…, or the old year), and a redraw would move the caret:
-          // apply a date in the window after a pause in typing, on Enter, or on leaving the box
-          onchange: (e) => { clearTimeout(dateTimer); const el = e.target; dateTimer = setTimeout(() => apply(el, document.activeElement === el), 900) },
-          onkeydown: (e) => { if (e.key === 'Enter') { clearTimeout(dateTimer); apply(e.target, true) } },
-          onblur: (e) => { clearTimeout(dateTimer); apply(e.target, false) } }))
-      const apply = (el, keep) => { const v = el.value, k = el.getAttribute('aria-label') === 'From date' ? 'From' : 'to'; if (!el.isConnected) return
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || v < wLo || v > wHi) { el.value = k === 'From' ? lo : hi; return }
-        // compare with the range as it is now: removing the old box on a redraw fires its blur with this closure's range
-        if (v === (D.range ? D.range[k === 'From' ? 0 : 1] : k === 'From' ? wLo : wHi)) return
-        if (keep) st.focus = `date:${k}`; k === 'From' ? setRange(v, hi) : setRange(lo, v) }
-      const multi = ([k, name]) => {
-        const tot = {}; for (const r of inWin) tot[r[k]] = (tot[r[k]] || 0) + r.seconds
-        const opts = Object.keys(tot).sort((a, b) => tot[b] - tot[a]), set = D.f[k] || new Set()
-        if (opts.length < 2 && !set.size) return null
-        const det = h('details', { class: 'tm-ms', open: D.open === k ? true : null, ontoggle: (e) => { if (e.target.open) D.open = k; else if (D.open === k) D.open = null } },
-          h('summary', { class: set.size ? 'on' : '' }, `${name}: ${set.size ? (set.size === 1 ? label([...set][0]) : `${set.size} chosen`) : 'all'}`),
-          h('div', { class: 'tm-ms-pop' },
-            h('div', { style: 'display:flex;justify-content:space-between;gap:8px;margin-bottom:4px' }, h('b', { style: 'font-size:12px' }, name),
-              set.size ? h('button', { class: 'linkish', onclick: () => { delete D.f[k]; draw() } }, 'Show all') : h('span', { class: 'muted', style: 'font-size:12px' }, 'Showing all')),
-            opts.map((o) => h('label', { class: 'tm-ms-opt' }, h('input', { type: 'checkbox', checked: set.has(o) ? true : null, 'data-focus': `ms:${k}:${o}`, onchange: (e) => { st.focus = `ms:${k}:${o}`; const s = D.f[k] || (D.f[k] = new Set()); e.target.checked ? s.add(o) : s.delete(o); if (!s.size) delete D.f[k]; st.sheet.all = false; draw() } }),
-              h('span', { class: 'n' }, label(o)), h('span', { class: 'mono muted' }, hrs(tot[o]))))))
-        return det
-      }
-      const chosen = Object.entries(D.f).flatMap(([k, s]) => [...s].map((v) => h('button', { class: 'chip', title: 'Remove', onclick: () => { s.delete(v); if (!s.size) delete D.f[k]; draw() } }, `${FIELDS.find(([f]) => f === k)[1]}: ${label(v)} ✕`)))
-      const controls = h('div', { class: 'tm-controls' },
-        h('div', { class: 'tm-row' },
-          dateIn('From', lo, (v) => setRange(v, hi)), dateIn('to', hi, (v) => setRange(lo, v)),
-          h('div', { class: 'seg', role: 'group', 'aria-label': 'Date range' }, PRESETS.map(([l, a, b]) => { const on = lo === a && hi === b; return h('button', { class: on ? 'on' : '', 'aria-pressed': String(on), onclick: () => setRange(a, b) }, l) }))),
-        h('div', { class: 'tm-row' }, FIELDS.map(multi),
-          chosen.length || R ? h('button', { class: 'linkish', onclick: () => { D.f = {}; D.range = null; D.open = null; draw() } }, 'Clear all') : null),
-        chosen.length ? h('div', { class: 'tm-row' }, chosen) : null)
-      box.append(h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between' },
-        h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' }, pick([['status', 'By status'], ['person', 'By person'], ['milestone', 'By milestone']], 'by'), pick([['daily', weekly ? 'Per week' : 'Per day'], ['cumulative', 'Cumulative']], 'mode')),
-        h('span', { class: 'muted', style: 'font-size:12px' }, R ? 'Drag to narrow further; double-click to show the whole window' : 'Drag across the timeline to select days')),
-        legend, svg, tip)
-
-      // where the hours went, for the selected days: click a row to list its time in the timesheet
-      const hbars = (field, title, max = 8) => {
-        const g = {}; for (const r of rows) { const k = r[field], e = (g[k] ||= { attested: 0, draft: 0, agent: 0, all: 0 }); e[r.status] += r.seconds; e.all += r.seconds }
-        const keys = Object.keys(g).sort((a, b) => g[b].all - g[a].all), top = keys.slice(0, max), biggest = Math.max(1, ...top.map((k) => g[k].all))
-        return h('div', { class: 'tm-chart' }, h('div', { style: 'font-weight:600;margin-bottom:6px' }, title),
-          h('div', { class: 'tm-hbars' }, top.map((k) => h('button', { class: 'tm-hbar', title: `List ${label(k)}'s time in the timesheet`,
-            onclick: () => { st.sheet.q = `${field === 'work_package' ? 'wp' : field}:${k}`; st.sheet.all = false; draw(); wrap.querySelector('[aria-label="Search the timesheet"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' }) } },
-            h('span', { class: 'n' }, label(k)),
-            h('span', { class: 'tr', style: `width:${(100 * g[k].all) / biggest}%` }, STATUS.filter(([s]) => g[k][s]).map(([s, l, c]) => h('i', { style: `flex:${g[k][s]};background:${c}`, title: `${l}: ${hrs(g[k][s])} h` }))),
-            h('span', { class: 'v' }, hrs(g[k].all))))),
-          keys.length > max ? h('p', { class: 'muted', style: 'font-size:12px;margin:6px 0 0' }, `and ${keys.length - max} more in the timesheet`) : null)
-      }
-      const key = h('div', { class: 'tm-legend', style: 'margin-top:8px' }, STATUS.map(([, l, c]) => h('span', { style: 'display:inline-flex;align-items:center;gap:6px;color:var(--ink-2)' }, h('i', { style: `display:inline-block;width:12px;height:10px;background:${c}` }), l)))
-
-      return h('section', { class: 'section' }, h('h2', {}, 'Dashboard'),
-        controls, tiles, box,
-        h('div', { class: 'grid-2', style: 'margin-top:12px' }, hbars('person', 'By person'), hbars('milestone', 'By milestone')),
-        h('div', { class: 'grid-2', style: 'margin-top:12px' }, hbars('work_package', 'By work package'), hbars('type', 'By event type')),
-        key)
+    // one line, always present in both views, so the workflow below it never moves
+    function pathRow(C, name, scope, sub) {
+      const chip = st.filter ? h('button', { class: 'chip accent tc-filter', title: 'Show all time again', onclick: () => { st.filter = null; draw() } }, `Only ${T.FILTERS[st.filter]} ✕`) : null
+      if (st.view === 'growth') return h('div', { class: 'tc-crumbs' }, sub, h('span', { class: 'muted' }, 'Every person\'s time in the collect, whatever the dates above.'))
+      if (st.view === 'person') return h('div', { class: 'tc-crumbs' }, h('span', { class: 'muted' }, 'One person across the org\'s projects: the same page for them, their lead and an administrator. The dates above do not apply here.'))
+      if (st.view === 'week') return h('div', { class: 'tc-crumbs' }, h('span', { class: 'muted' }, 'Your own time, across every project you are on: nobody else\'s. The dates above do not apply here.'))
+      if (st.view === 'alloc') return h('div', { class: 'tc-crumbs' }, sub, h('span', { class: 'muted' }, 'A plan, never time: shares of each person\'s week, beside the hours logged that month. Set by the time lead or an org admin.'))
+      if (st.view === 'dash' || st.view === 'reports') return h('div', { class: 'tc-crumbs' }, sub, chip, h('span', { class: 'muted' }, `${fmt.plural(scope.filter((r) => r.status !== 'agent').length, 'row')} of people’s time, ${fmt.date(st.range.from)} to ${fmt.date(st.range.to)} · click a name for its detail`))
+      if (st.view === 'table') return h('div', { class: 'tc-crumbs' }, sub, chip, h('span', { class: 'muted' }, `${fmt.plural(scope.length, 'row')}${st.q ? ` matching “${st.q}”` : ''} · click a group or row for its detail`))
+      return h('div', { class: 'tc-crumbs' }, sub, chip, crumbs(C, name))
+    }
+    function crumbs(C, name) {
+      const whole = st.filter ? T.FILTERS[st.filter] : 'all time in these dates'
+      return h('nav', { class: 'tc-path', 'aria-label': 'Path' },
+        C.path.length ? h('button', { class: 'linkish', onclick: () => { st.sel = []; st.row = null; draw() } }, whole.charAt(0).toUpperCase() + whole.slice(1)) : h('b', {}, whole.charAt(0).toUpperCase() + whole.slice(1)),
+        C.path.map((k, i) => [h('span', { 'aria-hidden': 'true', class: 'muted' }, '›'), i === C.path.length - 1 ? h('b', {}, name(C.lens[i], k)) : h('button', { class: 'linkish', onclick: () => { st.sel = C.path.slice(0, i + 1); st.row = null; draw() } }, name(C.lens[i], k))]))
     }
 
-    function sheet(ts, w, label, project) {
-      const S = st.sheet
-      const R = st.dash.range
-      const inWin = ts.rows.filter((r) => (!w.from || r.date >= w.from) && (!w.to || r.date <= w.to) && (!R || (r.date >= R[0] && r.date <= R[1])) && passes(r))
-      const keys = S.cols || autoCols(inWin, label)
-      const shown = COLS.filter((c) => keys.includes(c.k))
-      const body = h('div', {})
-      const redraw = () => {
-        const terms = parse(S.q)
-        const [sk, dir] = S.sort, sc = byKey[sk] || byKey.date
-        const rows = inWin.filter((r) => matches(r, terms, shown, label))
-          .sort((a, b) => { const x = sc.s ? sc.s(a) : sc.v(a, label), y = sc.s ? sc.s(b) : sc.v(b, label); return (x < y ? -1 : x > y ? 1 : 0) * dir || (a.id < b.id ? 1 : -1) })
-        const sum = (st_) => rows.filter((r) => !st_ || r.status === st_).reduce((n, r) => n + r.seconds, 0)
-        const limit = S.all ? rows.length : 200
-        PS.fill(body,
-          h('p', { class: 'muted', style: 'margin:6px 0' }, `${rows.length} of ${inWin.length} rows · ${hrs(sum())} h shown (${hrs(sum('attested'))} attested, ${hrs(sum('draft'))} draft, ${hrs(sum('agent'))} agent)${ts.cut ? ` · the newest ${ts.rows.length} of ${ts.total_rows} rows to date are here` : ''}`),
-          h('div', { style: 'overflow-x:auto' }, h('table', { class: 't' },
-            h('thead', {}, h('tr', {}, shown.map((c) => h('th', { class: c.num ? 'num' : '', style: 'cursor:pointer;white-space:nowrap', role: 'button', tabindex: '0', 'aria-sort': sk === c.k ? (dir > 0 ? 'ascending' : 'descending') : 'none',
-              title: `Sort by ${c.l.toLowerCase()}`, onclick: () => { S.sort = [c.k, sk === c.k ? -dir : c.num || c.k === 'date' ? -1 : 1]; redraw() },
-              onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.target.click() } } }, c.l, sk === c.k ? (dir > 0 ? ' ▲' : ' ▼') : '')))),
-            h('tbody', {}, rows.slice(0, limit).map((r) => h('tr', { class: r.status === 'attested' ? '' : 'off' }, shown.map((c) => h('td', { class: c.num ? 'num mono' : c.k === 'date' ? 'mono' : '', style: c.k === 'event' ? 'min-width:180px' : '' },
-              c.k === 'status' ? PS.chip(r.status, r.status === 'attested' ? 'good' : r.status === 'draft' ? 'warn' : '') : c.v(r, label)))))))),
-          rows.length > limit ? h('div', { style: 'margin-top:8px' }, PS.actBtn(`Show all ${rows.length} rows`, () => { S.all = true; redraw() }, { cls: 'ghost' })) : null,
-          rows.length ? null : h('p', { class: 'muted' }, inWin.length ? 'No row matches the search.' : 'No time in this window yet.'))
-        body._rows = rows
+    const bar2 = (att, dra, max) => h('span', { class: 'tc-bar', 'aria-hidden': 'true' }, h('i', { class: 'att', style: `width:${(100 * att) / max}%` }), h('i', { class: 'dra', style: `width:${(100 * dra) / max}%` }))
+    function columns(C, label, name) {
+      const head = (n, title, sub) => h('div', { class: 'tc-head' }, h('span', { class: 'tc-n', 'aria-hidden': 'true' }, String(n)), h('div', {}, h('div', { class: 'tc-title' }, title), h('div', { class: 'tc-sub' }, sub || '\u00a0')))
+      const empty = (text) => h('p', { class: 'tc-empty' }, text)
+      const cols = C.cols.map((c, i) => {
+        if (c.waiting) return h('div', { class: 'tc-col' }, head(i + 1, TITLES[c.field]), empty(`Pick a ${TITLES[C.lens[i - 1]].toLowerCase()} on the left.`))
+        const max = Math.max(1, ...c.items.map((x) => x.att + x.dra))
+        return h('div', { class: 'tc-col' }, head(i + 1, TITLES[c.field], `${fmt.plural(c.items.length, TITLES[c.field].toLowerCase(), PLURAL[c.field])} · ${hrs(c.total)} h`),
+          c.items.length ? h('div', { class: 'tc-list', role: 'list' }, c.items.map((x) => h('button', { class: 'tc-item', role: 'listitem', 'aria-pressed': String(C.path[i] === x.key),
+            onclick: () => { st.sel = [...C.path.slice(0, i), x.key]; st.row = null; draw() } },
+            h('span', { class: 'tc-top' }, h('span', { class: `tc-name${x.key === UN ? ' un' : ''}` }, c.field !== 'person' && c.field !== 'project' && x.key !== UN && label(x.key) !== x.key ? [h('span', { class: 'tc-id' }, local(x.key)), label(x.key)] : name(c.field, x.key)), h('span', { class: 'tc-h' }, `${hrs(x.att + x.dra)} h`)),
+            bar2(x.att, x.dra, max),
+            h('span', { class: 'tc-meta' }, h('span', {}, `${hrs(x.att)} attested${x.dra ? ` · ${hrs(x.dra)} draft` : ''}`), x.open ? PS.chip(`${x.open} open`, 'warn') : null)))) : empty('No time here.'))
+      })
+      const leafH = C.leaf.reduce((n, r) => n + r.seconds, 0)
+      const leaf = h('div', { class: 'tc-col' }, head(C.lens.length + 1, 'Time', C.leaf.length ? `${fmt.plural(C.leaf.length, 'row')} · ${hrs(leafH)} h` : null),
+        C.path.length < C.lens.length ? empty(`Pick a ${TITLES[C.lens[C.lens.length - 1]].toLowerCase()} to list the time.`)
+          : h('div', { class: 'tc-list', role: 'list' }, C.leaf.map((r) => h('button', { class: 'tc-item', role: 'listitem', 'aria-pressed': String(st.row === r.id), onclick: () => { st.row = r.id; st.rail = true; draw() } },
+            h('span', { class: 'tc-top' }, h('span', { class: 'mono muted' }, fmt.short(r.date)), h('span', { class: 'tc-h' }, `${hrs(r.seconds)} h`)),
+            h('span', { class: 'tc-ev' }, r.event || '—'),
+            h('span', { class: 'chips' }, PS.chip(r.status, r.status === 'attested' ? 'good' : 'warn'), T.noWp(r) ? PS.chip('no work package', 'crit') : null)))))
+      return h('div', { class: 'tc-cols', style: C.lens.length !== 3 ? `grid-template-columns:repeat(${C.lens.length + 1}, minmax(130px, 1fr))` : null }, cols, leaf)
+    }
+
+    // ── the table: every row, searchable and sortable, rolled up with a subtotal on each group ─────────────────────
+    const TCOLS = org
+      ? [['date', 'Date', '9%'], ['project', 'Project', '10%'], ['person', 'Person', '11%'], ['milestone', 'Milestone', '16%'], ['work_package', 'Work package', '16%'], ['event', 'Event', '18%'], ['hours', 'Hours', '8%'], ['status', 'Status', '12%']]
+      : [['date', 'Date', '10%'], ['person', 'Person', '11%'], ['milestone', 'Milestone', '18%'], ['work_package', 'Work package', '18%'], ['event', 'Event', '22%'], ['hours', 'Hours', '9%'], ['status', 'Status', '12%']]
+    function table(rows, label, name) {
+      const span = TCOLS.length - 2
+      const { entries, total } = T.table(rows, st.group, st.sort, st.shut, label)
+      const shown = st.all ? entries : entries.slice(0, 400)
+      const [sk, dir] = st.sort
+      const th = ([k, l, w]) => h('th', { scope: 'col', style: `width:${w}`, class: k === 'hours' ? 'num' : '', 'aria-sort': sk === k ? (dir > 0 ? 'ascending' : 'descending') : 'none' },
+        h('button', { class: 'tc-sort', onclick: () => { st.sort = [k, sk === k ? -dir : k === 'hours' || k === 'date' ? -1 : 1]; draw() } }, l, sk === k ? (dir > 0 ? ' ▲' : ' ▼') : ''))
+      const grp = (e) => h('tr', { class: `tc-grp d${e.depth}${st.pick?.id === e.id ? ' on' : ''}` },
+        h('td', { colspan: span }, h('div', { class: 'tc-grp-cell', style: `padding-left:${e.depth * 18}px` },
+          h('button', { class: 'tc-caret', 'aria-expanded': String(!e.shut), 'aria-label': `${e.shut ? 'Open' : 'Close'} ${name(e.field, e.key)}`, onclick: () => { st.shut.has(e.id) ? st.shut.delete(e.id) : st.shut.add(e.id); draw() } }, e.shut ? '▸' : '▾'),
+          h('button', { class: 'tc-grp-name', title: 'Show its detail in the rail', onclick: () => { st.pick = { id: e.id, field: e.field, key: e.key, path: e.id.split('>') }; st.row = null; st.rail = true; draw() } }, name(e.field, e.key)),
+          h('span', { class: 'muted' }, `${fmt.plural(e.n, 'row')} · ${hrs(e.att)} attested${e.dra ? ` · ${hrs(e.dra)} draft` : ''}${e.agt ? ` · ${hrs(e.agt)} agent` : ''}`))),
+        h('td', { class: 'num mono' }, h('b', {}, hrs(e.att + e.dra))), h('td', {}, bar2(e.att, e.dra, Math.max(1, e.att + e.dra))))
+      const row = (e) => { const r = e.r; return h('tr', { class: `tc-row${st.row === r.id ? ' on' : ''}${r.status === 'agent' ? ' agent' : ''}`, tabindex: 0, onclick: () => { st.row = r.id; st.pick = null; st.rail = true; draw() }, onkeydown: (ev) => { if (ev.key === 'Enter') ev.currentTarget.click() } },
+        h('td', { class: 'mono' }, fmt.short(r.date)), org ? h('td', {}, label(r.project)) : null, h('td', {}, name('person', r.person)), h('td', {}, org ? name('milestone', r.milestone).replace(/^.* › /, '') : name('milestone', r.milestone)), h('td', { class: T.noWp(r) ? 'tc-un' : '' }, org ? name('work_package', r.work_package).replace(/^.* › /, '') : name('work_package', r.work_package)),
+        h('td', {}, r.event || '—'), h('td', { class: 'num mono' }, hrs(r.seconds)), h('td', {}, PS.chip(r.status, r.status === 'attested' ? 'good' : r.status === 'draft' ? 'warn' : ''))) }
+      return h('div', { class: 'tc-tablebox' }, h('table', { class: 't tc-table' },
+        h('thead', {}, h('tr', {}, TCOLS.map(th))),
+        h('tbody', {}, shown.length ? shown.map((e) => (e.kind === 'group' ? grp(e) : row(e))) : h('tr', {}, h('td', { colspan: TCOLS.length, class: 'muted' }, st.q ? 'No row matches the search.' : 'No time in these dates.'))),
+        h('tfoot', {}, h('tr', {}, h('td', { colspan: span }, `${fmt.plural(total.n, 'row')} · ${hrs(total.att)} attested · ${hrs(total.dra)} draft${total.agt ? ` · ${hrs(total.agt)} agent, apart` : ''}`), h('td', { class: 'num mono' }, h('b', {}, hrs(total.att + total.dra))), h('td', {}, '')))),
+        entries.length > shown.length ? h('div', { class: 'tc-more' }, PS.actBtn(`Show all ${entries.length} lines`, () => { st.all = true; draw() }, { cls: 'ghost' })) : null)
+    }
+
+    // ── the rail: the row picked, else the group picked, else the dates as a whole ────────────────────────────────
+    function rail(d, rows, C, viewer, label, name) {
+      const head = (title, sub) => h('div', { class: 'tc-rail-head' }, h('div', {}, h('div', { class: 'tc-rail-k' }, sub), h('div', { class: 'tc-rail-t' }, title)),
+        h('button', { class: 'tc-x', 'aria-label': 'Hide details', onclick: () => { st.rail = false; draw() } }, '✕'))
+      const r = st.row && rows.find((x) => x.id === st.row)
+      if (r) return [head(r.event || '—', 'Row'), detail(d, r, viewer, label, name)]
+      let field = null, key = null, scope = rows.filter((x) => T.pass(x, st.filter, viewer)), title = st.filter ? T.FILTERS[st.filter] : 'These dates'
+      if (st.view === 'cols' && C.path.length) { const i = C.path.length - 1; field = C.lens[i]; key = C.path[i]; scope = C.scope.concat(rows.filter((x) => x.status === 'agent' && C.path.every((k, j) => x[C.lens[j]] === k))); title = name(field, key) }
+      if (st.view !== 'cols' && st.pick?.fields) { field = st.pick.field; key = st.pick.key; scope = scope.filter((x) => st.pick.path.every((k, j) => x[st.pick.fields[j]] === k)); title = name(field, key) }
+      else if (st.view === 'table' && st.pick) { const lv = T.GROUPS[st.group]; field = st.pick.field; key = st.pick.key; scope = T.search(scope, st.q, label).filter((x) => st.pick.path.every((k, j) => x[lv[j]] === k)); title = name(field, key) }
+      const s = T.summary(scope, field), tot = s.att + s.dra
+      const list = (t, xs, f) => (xs.length ? h('div', { class: 'tc-rail-sec' }, h('div', { class: 'tc-rail-k' }, t), h('ul', { class: 'tc-rail-list' }, xs.slice(0, 8).map(([k, v]) => h('li', {}, h('span', { class: k === UN ? 'tc-un' : '' }, name(f, k)), h('span', { class: 'mono' }, `${hrs(v)} h`))))) : null)
+      const outs = field === 'work_package' ? d.to_date?.work_packages?.[key]?.outputs || [] : []
+      return [head(title, field ? TITLES[field] : 'Summary'),
+        h('div', { class: 'tc-rail-body' },
+          h('div', { class: 'tc-rail-big' }, h('b', {}, `${hrs(tot)} h`), h('span', { class: 'muted' }, `${pct(s.att, tot)} attested`)),
+          bar2(s.att, s.dra, Math.max(1, tot)),
+          h('dl', { class: 'tc-dl' }, [['Attested', `${hrs(s.att)} h`], ['Draft', `${hrs(s.dra)} h`], ...(s.una ? [['On no work package', `${hrs(s.una)} h`]] : []), ...(s.agt ? [['Agent, apart', `${hrs(s.agt)} h`]] : []), ['Rows', `${s.rows} on ${fmt.plural(s.days, 'day')}`], ['Open', s.open ? `${s.open} to act on` : 'none']].map(([k, v]) => [h('dt', {}, k), h('dd', {}, v)])),
+          list('People', s.people, 'person'), list('Milestones', s.milestones, 'milestone'), list('Work packages', s.packages, 'work_package'),
+          outs.length ? h('div', { class: 'tc-rail-sec' }, h('div', { class: 'tc-rail-k' }, 'Produced, to date'), h('ul', { class: 'tc-rail-list' }, outs.slice(0, 12).map((o) => h('li', {}, h('span', {}, o))))) : null,
+          tot ? null : h('p', { class: 'muted' }, `No time here.${emptyWhy(d)}`))]
+    }
+
+    function detail(d, r, viewer, label, name) {
+      const ev = String(r.id || '').split('#')[0], mine = viewer && r.person === viewer
+      const dl = [['Date', fmt.date(r.date)], ['Hours', `${hrs(r.seconds)} h`], ...(org ? [['Project', label(r.project)]] : []), ['Person', name('person', r.person)], ['Role', r.role === UN ? '—' : fmt.label(label(r.role))],
+        ['Milestone', name('milestone', r.milestone)], ['Work package', name('work_package', r.work_package)], ['Type', r.type === UN ? '—' : fmt.label(label(r.type))],
+        ['Status', r.status], ['Source', r.source || '—'], ['Confidence', r.confidence || '—'], ...(r.billable != null ? [['Billable', r.billable ? 'yes' : 'no']] : []),
+        ...(r.refs?.length ? [['References', r.refs.join(', ')]] : []), ...(r.period ? [['Closed period', r.period]] : [])]
+      let act
+      if (r.status === 'agent') act = h('div', { class: 'callout' }, 'Agent time: counted apart, and nobody attests it.')
+      else if (org) act = h('div', { class: `callout${r.status === 'attested' ? ' good' : ''}` }, r.status === 'attested' ? `Attested in ${label(r.project)}.` : `Draft in ${label(r.project)}. Only ${name('person', r.person)} can attest it, there or from their own week; nobody attests from the org view.`)
+      else if (r.status === 'attested') act = h('div', { class: 'callout good' }, r.period ? `Attested, and closed in ${r.period}.` : 'Attested. Nothing left to do on this row.')
+      else if (mine && T.noWp(r)) act = h('div', { class: 'callout warn' }, 'Yours, and on no work package yet. Attest it with a split across work packages: ask Claude to "attest my time on this event, split W-… and W-…".')
+      else if (mine) act = h('div', { class: 'tc-act' }, h('p', { class: 'muted', style: 'margin:0' }, 'Yours to attest. Attesting covers your whole share of this event, every row of it.'),
+        PS.canWrite() ? PS.actBtn('Attest this event', () => PS.act('time_attest', { event: ev }, { confirm: `Attest your ${hrs(r.seconds)} h on "${r.event}"? It becomes part of the record the period closes on.`, done: 'Attested' }), { icon: 'check' })
+          : h('p', { class: 'muted', style: 'margin:0' }, 'Open this project for editing to attest here.'))
+      else act = h('div', { class: 'callout' }, `Only ${label(r.person)} can attest this. ${T.noWp(r) ? 'It is on no work package: they can split it when they attest.' : 'Nobody attests for anyone, the time lead included.'}`)
+      return h('div', { class: 'tc-rail-body' }, act, h('dl', { class: 'tc-dl' }, dl.map(([k, v]) => [h('dt', {}, k), h('dd', {}, v)])))
+    }
+
+    // ── Dashboard: the dates at a glance. Tiles, the three breakdowns, and who logged what on which day ──────────────
+    const pickBy = (field, key) => { st.pick = { id: `${field}:${key}`, field, key, path: [key], fields: [field] }; st.row = null; st.rail = true; draw() }
+    const nameBtn = (field, key, label2) => h('button', { class: `tc-grp-name${key === UN ? ' tc-un' : ''}`, title: 'Show its detail in the rail', onclick: () => pickBy(field, key) }, label2 || name0(field, key))
+    let name0 = (f, k) => k
+    function dashboard(scope, name) {
+      name0 = name
+      const t = T.totals(scope), tot = t.att + t.dra, ppl = scope.filter((r) => r.status !== 'agent')
+      const people = new Set(ppl.map((r) => r.person)).size, days = new Set(ppl.map((r) => r.date)).size, open = ppl.filter((r) => T.isOpen(r)).length
+      const pdays = new Set(ppl.map((r) => `${r.person}|${r.date}`)).size
+      const tile = (v, l, cls) => h('div', { class: `tc-tile${cls ? ` ${cls}` : ''}` }, h('b', {}, v), h('span', {}, l))
+      const brk = (field, title, other, otherWord) => {
+        const B = T.breakdown(scope, field, other), mx = Math.max(1, ...B.map((b) => b.att + b.dra))
+        return h('div', { class: 'tc-dcard' }, h('h3', {}, title),
+          B.length ? h('div', { class: 'tc-brk' }, B.slice(0, 10).map((b) => h('div', { class: `tc-brow${st.pick?.id === `${field}:${b.key}` ? ' on' : ''}` },
+            nameBtn(field, b.key), h('span', { class: 'tc-h' }, `${hrs(b.att + b.dra)} h`),
+            h('div', { class: 'tc-brow-bar' }, bar2(b.att, b.dra, mx)),
+            h('span', { class: 'tc-brow-sub' }, `${pct(b.att, b.att + b.dra)} attested · ${fmt.plural(b.others, otherWord, otherWord === 'person' ? 'people' : undefined)}${b.open ? ` · ${b.open} open` : ''}`))),
+            B.length > 10 ? h('p', { class: 'muted tc-more' }, `${B.length - 10} more in the table or the reports`) : null) : h('p', { class: 'tc-empty' }, 'No time in these dates.'))
       }
-      const exportCsv = () => {
-        const rows = body._rows || []
-        const cell = (v) => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`; return `"${s.replace(/"/g, '""')}"` }
-        const text = [shown.map((c) => c.l), ...rows.map((r) => shown.map((c) => c.v(r, label)))].map((r) => r.map(cell).join(',')).join('\r\n')
-        const url = URL.createObjectURL(new Blob([text], { type: 'text/csv' }))
-        const a = h('a', { href: url, download: `timesheet-${String(project || 'project').replace(/[^A-Za-z0-9_-]+/g, '-')}-${st.win === 'period' ? `${w.from}-to-${w.to}` : `to-${w.to}`}.csv` })
-        document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000)
-        PS.toast?.(`${rows.length} rows exported`, 'ok')
+      const G = T.grid(scope, (r) => r.person, st.range.from, st.range.to), gmx = Math.max(1, ...G.lines.flatMap((L) => L.cells.map((c) => c.att + c.dra)))
+      const heat = G.lines.length ? h('div', { class: 'tc-dcard tc-heatcard' }, h('h3', {}, `Who logged time, ${G.weekly ? 'week by week' : 'day by day'}`),
+        h('div', { class: 'tc-tablewrap' }, h('table', { class: 't tc-heat' },
+          h('thead', {}, h('tr', {}, h('th', {}, 'Person'), ...G.cols.map((c) => h('th', { class: 'num' }, fmt.short(c))), h('th', { class: 'num' }, 'Total'))),
+          h('tbody', {}, G.lines.map((L) => h('tr', {}, h('td', {}, nameBtn('person', L.key)),
+            ...L.cells.map((c) => { const v = c.att + c.dra; return h('td', { class: 'num tc-hc', style: v ? `--a:${(0.12 + 0.6 * (v / gmx)).toFixed(2)}` : '', title: v ? `${hrs(c.att)} attested, ${hrs(c.dra)} draft` : 'nothing logged' }, v ? hrs(v) : '·') }),
+            h('td', { class: 'num' }, h('b', {}, hrs(L.att + L.dra)))))),
+          h('tfoot', {}, h('tr', {}, h('td', {}, 'All'), ...G.colTot.map((c) => h('td', { class: 'num' }, hrs(c.att + c.dra))), h('td', { class: 'num' }, h('b', {}, hrs(G.total.att + G.total.dra)))))))) : null
+      return h('div', { class: 'tc-dash' },
+        h('div', { class: 'tc-tiles' },
+          tile(hrs(tot), 'hours'), tile(pct(t.att, tot), 'attested', t.att < tot ? 'warn' : 'good'), tile(hrs(t.dra), 'draft hours', t.dra ? 'warn' : ''),
+          tile(hrs(t.una), 'on no work package', t.una ? 'crit' : ''), tile(String(people), people === 1 ? 'person' : 'people'),
+          tile(pdays ? hrs(tot / pdays) : '0.0', 'h a person-day'), tile(String(days), days === 1 ? 'day with time' : 'days with time'), tile(String(open), 'open to act on', open ? 'warn' : '')),
+        h('div', { class: 'tc-dgrid' }, org ? brk('project', 'By project', 'person', 'person') : null, brk('person', 'By person', org ? 'project' : 'milestone', org ? 'project' : 'milestone'), brk('milestone', 'By milestone', 'person', 'person'), org ? null : brk('work_package', 'By work package', 'person', 'person')),
+        org ? crossCard(scope, name) : null,
+        heat)
+    }
+
+    // ── My week (§8.2, W-340): the viewer's own week across all their projects, from time_my_week, which answers with
+    // their rows alone. One action attests a day's clean rows in every project; the note on the week is theirs.
+    const weekBox = h('div', { class: 'tc-week' })
+    let weekWatch = null, wk = null
+    function myWeek() {
+      if (!weekWatch) weekWatch = watch(weekBox, 'time_my_week', {}, (res) => { wk = res; fillWeek() })
+      else if (wk) fillWeek()
+      return weekBox
+    }
+    function fillWeek() {
+      const W = wk?.result || wk
+      if (!W?.projects) return
+      const pname = (ref) => W.projects.find((x) => x.project === ref)?.name || ref
+      const days = [...new Set(W.queue.map((q) => q.date))]
+      const pfRef = org ? project : (W.portfolios?.[0] || W.allocation[0]?.portfolio || W.notes[0]?.portfolio || null)
+      const note = W.notes.find((n) => n.portfolio === pfRef)?.text || ''
+      const saveNote = async () => {
+        const v = await PS.dialog({ title: `Your note on ${W.week}`, intro: 'Yours alone: shown on your page to whoever can open it, and changed only by you. Leave it empty to remove it.', fields: [{ name: 'text', label: 'Note', value: note }], submit: 'Save note' })
+        if (v) PS.act('time_week_note', { project: pfRef, week: W.week, text: v.text || '' }, { done: 'Note saved' })
       }
-      const picker = S.picking ? h('div', { class: 'chips', style: 'margin:8px 0' },
-        COLS.map((c) => h('label', { class: 'chip', style: 'cursor:pointer' }, h('input', { type: 'checkbox', checked: keys.includes(c.k), style: 'margin-right:5px',
-          onchange: (e) => { const now = S.cols || keys; S.cols = e.target.checked ? COLS.map((x) => x.k).filter((k) => now.includes(k) || k === c.k) : now.filter((k) => k !== c.k); if (!S.cols.length) S.cols = ['date']; draw() } }), c.l)),
-        S.cols ? PS.actBtn('Back to the smart choice', () => { S.cols = null; draw() }, { cls: 'ghost' }) : null) : null
-      const search = h('input', { type: 'search', value: S.q, placeholder: 'Search: words, or person:ben status:draft wp:W-01 date:2026-12 -status:agent', 'aria-label': 'Search the timesheet', style: 'flex:1;min-width:240px',
-        oninput: (e) => { S.q = e.target.value; S.all = false; redraw() } })
-      redraw()
-      return h('section', { class: 'section' }, h('h2', {}, 'Timesheet'), h('div', { class: 'panel' },
-        h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;align-items:center' }, search,
-          PS.actBtn(S.picking ? 'Done' : `Columns (${shown.length})`, () => { S.picking = !S.picking; draw() }, { cls: 'ghost' }),
-          PS.actBtn('Export CSV', exportCsv, { cls: 'ghost' })),
-        picker,
-        narrowed() ? h('p', { style: 'font-size:12px;margin:6px 0 0;color:var(--accent-dark)' }, `Narrowed by the dashboard: ${narrowed()}.`) : null,
-        h('p', { class: 'muted', style: 'font-size:12px;margin:6px 0 0' }, `${S.cols ? 'Your columns.' : 'Columns chosen for this window: the essentials, and any other column whose value differs between rows.'} Click a heading to sort. The export holds exactly the rows and columns shown.`),
-        body))
+      PS.fill(weekBox, h('div', { class: 'tc-reports' }, h('div', { class: 'tc-rep' },
+        h('div', { class: 'tc-rep-head' }, h('h3', {}, `My week · ${W.week}`), h('span', { class: 'muted' }, `${fmt.date(W.from)} to ${fmt.date(W.to)}`),
+          pfRef ? PS.actBtn(note ? 'Edit my note' : 'Note on this week', saveNote, { cls: 'ghost' }) : null,
+          PS.actBtn('My page', () => openPerson(W.person), { cls: 'ghost' })),
+        note ? h('p', { class: 'callout' }, note) : null,
+        W.projects.length ? h('div', { class: 'tc-tablewrap' }, h('table', { class: 't tc-sheet' },
+          h('thead', {}, h('tr', {}, ...['Project', 'Today h', 'This week h', 'Attested h', 'Draft h', 'Allocated', 'Planned h a week'].map((x, i) => h('th', { class: i ? 'num' : '' }, x)))),
+          h('tbody', {}, W.projects.map((x) => { const a = W.allocation.filter((y) => y.portfolio === pfRef && `${String(y.portfolio).split('/')[0]}/${y.project}` === x.project); const sh = a.reduce((n, y) => n + y.share, 0)
+            return h('tr', {}, h('td', {}, x.name || x.project, x.error || x.setup_pending ? h('div', { class: 'muted' }, x.error || 'time is not set up there yet') : null),
+              ...[x.today_s, x.week_s, x.attested_s, x.draft_s].map((v) => h('td', { class: 'num mono' }, v == null ? '—' : hrs(v))),
+              h('td', { class: 'num' }, a.length ? `${Math.round(sh * 100)}%` : '—'), h('td', { class: 'num mono' }, a.length && a[0].week_h != null ? String(a.reduce((n, y) => n + (y.week_h || 0), 0)) : '—')) })))) : h('p', { class: 'tc-empty' }, 'You are not one of the people of any project with time on.'),
+        W.unallocated ? h('p', { class: 'muted' }, `${Math.round(W.unallocated * 100)}% of your week is not allocated this month.`) : null,
+        h('h3', {}, 'To attest'),
+        days.length ? days.map((dd) => { const qs = W.queue.filter((q) => q.date === dd), cl = qs.filter((q) => q.clean), ps = new Set(cl.map((q) => q.project))
+          return h('div', { class: 'tc-wday' }, h('div', { class: 'tc-rep-head' }, h('b', {}, fmt.date(dd)),
+            cl.length && PS.canWrite() ? PS.actBtn(`Attest ${fmt.plural(cl.length, 'clean row')} in ${fmt.plural(ps.size, 'project')}`, () => PS.act('time_my_week_attest', { day: dd, projects: [...ps] }, { confirm: `Attest your clean rows of ${fmt.date(dd)} in ${[...ps].map(pname).join(', ')}? Each becomes part of that project's record.`, done: 'Attested' }), { icon: 'check' }) : null),
+            h('ul', { class: 'tc-rail-list' }, qs.map((q) => h('li', {}, h('span', {}, `${pname(q.project)} · ${q.event || q.id} `, q.clean ? null : PS.chip('needs you', 'warn')), h('span', { class: 'mono' }, `${hrs(q.seconds)} h`)))))
+        }) : h('p', { class: 'tc-empty' }, 'Nothing of yours to attest this week.'),
+        h('p', { class: 'tc-rep-sign' }, 'Clean rows are evidenced, on a milestone and with hours: one action attests them in each project, as time_attest does. The others need you in that project: place them on a work package, or give their hours.'))))
+    }
+
+    // ── Growth tracks (§8.2, W-343): hours, people and outputs along each objective, IP asset and innovation track, from
+    // tags on work packages and milestones joined when the view is built. Untagged hours stay in, as untagged.
+    const DIM = { innovation_track: 'innovation track', objective: 'objective', ip_asset: 'IP asset' }
+    function growth(G, label, dimIn) {
+      if (!G) return h('p', { class: 'tc-empty' }, 'No growth tracks yet: the portfolio collector reads them on its next run.')
+      const dim = dimIn || st.gdim || 'innovation_track', list = G.dimensions[dim] || []
+      const pct = (a, b) => (b ? `${Math.round((a / b) * 100)}%` : '—')
+      const months = [...new Set(list.flatMap((c) => c.months.map((m) => m.month)))].sort().slice(-6)
+      return h('div', { class: 'tc-reports' }, h('div', { class: 'tc-rep' },
+        h('div', { class: 'tc-rep-head' }, h('h3', {}, `By ${DIM[dim]}`), h('span', { class: 'muted' }, `${hrs(G.total_s)} h of people's time`)),
+        h('div', { class: 'tc-tablewrap' }, h('table', { class: 't tc-sheet' },
+          h('thead', {}, h('tr', {}, h('th', {}, DIM[dim][0].toUpperCase() + DIM[dim].slice(1)), ...['Hours', 'Share', ...(dim === 'innovation_track' ? ['Exploring', 'Delivering'] : []), 'People', 'Outputs', ...months].map((x) => h('th', { class: 'num' }, x)))),
+          h('tbody', {}, list.map((c) => h('tr', {},
+            h('td', {}, c.untagged ? h('i', {}, 'Untagged') : c.tag, c.listed === false ? h('span', {}, ' ', PS.chip('not in the portfolio\'s list', 'warn')) : null),
+            h('td', { class: 'num mono' }, hrs(c.seconds)), h('td', { class: 'num' }, pct(c.seconds, G.total_s)),
+            ...(dim === 'innovation_track' ? [h('td', { class: 'num' }, pct(c.explore_s, c.seconds)), h('td', { class: 'num' }, pct(c.deliver_s, c.seconds))] : []),
+            h('td', { class: 'num', title: c.people.map((x) => `${label(x.person)} ${hrs(x.seconds)} h`).join('\n') }, String(c.people.length)),
+            h('td', { class: 'num' }, String(c.outputs)),
+            ...months.map((m) => h('td', { class: 'num mono' }, hrs(c.months.find((x) => x.month === m)?.seconds || 0)))))))),
+        h('p', { class: 'tc-rep-sign' }, 'Tags are set on work packages and milestones, never on time entries, and read each time this view is built: re-tagging a package moves its whole history. Exploring is time on event types each project counts as exploring (its time profile). Hover People for each person\'s hours.')))
+    }
+
+    // ── The person page (§8.2, W-342): from time_person, which answers the same page to the person, their lead and an
+    // administrator, and refuses anyone else. Opened from the allocation grid, or from My week for one's own.
+    const personBox = h('div', { class: 'tc-week' })
+    let personWatch = null, pg = null
+    function openPerson(key) { if (st.pkey !== key) { if (typeof personWatch === 'function') personWatch(); personWatch = null; pg = null } st.pkey = key; st.view = 'person'; draw() }
+    function personView() {
+      if (!personWatch) personWatch = watch(personBox, 'time_person', { ...(org ? { project } : {}), person: st.pkey }, (res) => { pg = res?.result || res; fillPerson() }) || true
+      else if (pg) fillPerson()
+      return personBox
+    }
+    function fillPerson() {
+      const P = pg
+      if (!P) return
+      if (!P.found) return PS.fill(personBox, h('p', { class: 'tc-empty' }, P.note || 'Nothing to show yet.'))
+      const L2 = (k) => P.labels?.[k] || k
+      const tbl = (head, body) => h('div', { class: 'tc-tablewrap' }, h('table', { class: 't tc-sheet' }, h('thead', {}, h('tr', {}, ...head.map((x, i) => h('th', { class: i ? 'num' : '' }, x)))), h('tbody', {}, body)))
+      const FL = { over: ['over', 'crit'], under: ['under', 'warn'], unplanned: ['unplanned', 'warn'], no_week: ['no week', ''] }
+      PS.fill(personBox, h('div', { class: 'tc-reports' }, h('div', { class: 'tc-rep' },
+        h('div', { class: 'tc-rep-head' }, h('h3', {}, P.person.name), h('span', { class: 'muted' }, [P.person.email, P.person.week_hours ? `${P.person.week_hours} h a week` : null, P.collected_as_of ? `as collected ${fmt.date(P.collected_as_of)}` : null].filter(Boolean).join(' · '))),
+        h('p', { class: 'callout' }, P.who_can_see.text, P.policy && !P.policy_text ? [' ', h('button', { class: 'linkish', onclick: () => PS.openEntity(P.policy, 'Time transparency policy', P.portfolio?.project) }, 'Who sees what')] : null),
+        // the policy itself, for everyone this page opens for: most of the people it is about cannot open the portfolio
+        P.policy_text ? h('details', { class: 'tc-policy' }, h('summary', {}, 'Who sees what: the time transparency policy'), h('div', { class: 'tc-policy-text' }, P.policy_text.replace(/^---\n[\s\S]*?\n---\n+/, ''))) : null,
+        h('h3', {}, 'Allocated and logged, by month'),
+        P.months.length ? tbl(['Month', 'Allocated', 'Planned h', 'Logged h', 'Attested h', 'Draft h', 'By project'], P.months.map((m) => h('tr', {}, h('td', {}, m.month),
+          h('td', { class: 'num' }, m.share ? `${Math.round(m.share * 100)}%` : '—'), h('td', { class: 'num mono' }, m.planned_h ?? '—'), h('td', { class: 'num mono' }, String(m.logged_h)),
+          h('td', { class: 'num mono' }, hrs(m.attested_s)), h('td', { class: 'num mono' }, hrs(m.draft_s)),
+          h('td', { class: 'num' }, m.projects.map((c) => h('span', { title: c.set_by ? `set by ${c.set_by}` : '' }, `${c.project} ${c.share ? Math.round(c.share * 100) + '%' : ''} ${c.logged_h} h `, FL[c.flag] ? PS.chip(...FL[c.flag]) : null, ' ')))))) : h('p', { class: 'tc-empty' }, 'No time and no allocation yet.'),
+        h('h3', {}, 'The mix of the work'),
+        tbl(['Event type', 'Attested h', 'Draft h'], P.mix.map((m) => h('tr', {}, h('td', {}, m.type), h('td', { class: 'num mono' }, hrs(m.attested_s)), h('td', { class: 'num mono' }, hrs(m.draft_s))))),
+        h('h3', {}, 'Projects'),
+        tbl(['Project', 'Role', 'Attested h', 'Draft h', 'Draft days waiting', 'Oldest draft', 'Outputs'], P.projects.map((x) => h('tr', {}, h('td', {}, x.name, h('div', { class: 'muted' }, `as ${x.id}`)), h('td', { class: 'num' }, (x.roles || []).join(', ') || '—'),
+          h('td', { class: 'num mono' }, hrs(x.attested_s)), h('td', { class: 'num mono' }, hrs(x.draft_s)), h('td', { class: 'num' }, String(x.coverage.draft_days)),
+          h('td', { class: 'num' }, x.coverage.oldest_draft ? `${fmt.date(x.coverage.oldest_draft)} (${x.coverage.oldest_draft_age_days} d)` : '—'), h('td', { class: 'num', title: x.outputs.join('\n') }, String(x.outputs.length))))),
+        P.growth ? h('h3', {}, 'Growth tracks') : null,
+        P.growth ? growth(P.growth, (k) => k, 'innovation_track') : null,
+        h('h3', {}, 'Their notes'),
+        P.notes.length ? h('ul', { class: 'tc-rail-list' }, P.notes.map((n) => h('li', {}, h('b', {}, n.week), h('span', {}, n.text)))) : h('p', { class: 'tc-empty' }, 'No notes on any week.'),
+        h('p', { class: 'tc-rep-sign' }, 'Rows of this person alone, from the portfolio\'s collect. Agent time is never in a person\'s hours. No evidence, and no conclusions about anyone: patterns in a person\'s time are theirs and their PA\'s.'))))
+    }
+
+    // ── Allocation (org only, §8.2): people × projects for a month. The share and the hours it implies beside the hours
+    // logged (attested + draft, the roll-up's own rows), flagged over or under past 10%. The lead or an admin sets it.
+    const FLAG = { over: ['over plan', 'crit'], under: ['under plan', 'warn'], unplanned: ['not planned', 'warn'], no_week: ['no working week', ''], ok: ['on plan', 'good'] }
+    function allocation(d, label, name) {
+      name0 = name
+      const M = (d.allocation || []).find((m) => m.month === (st.amonth || thisMonth(d))) || (d.allocation || [])[0]
+      if (!M) return h('p', { class: 'tc-empty' }, 'No allocation yet.')
+      const projects = [...new Set([...M.rows.map((r) => r.project), ...(d.members || []).filter((m) => m.time).map((m) => m.project)])].sort()
+      const people = [...new Set(M.rows.map((r) => r.person))].sort((a, b) => String(label(a)).localeCompare(String(label(b))))
+      const at = (p, q) => M.rows.find((r) => r.person === p && r.project === q)
+      const set = async (person, member, cur) => {
+        const v = await PS.dialog({ title: `${label(person)} on ${label(member)}, ${M.month}`, intro: 'A share of their working week for the month. A plan, never time: it is not attested and counts as no hours. Their shares across projects may not pass 100%.',
+          fields: [{ name: 'pct', label: 'Share of the week (%)', type: 'number', value: cur ? Math.round(cur.share * 100) : '', required: true, hint: '0 clears it' }], submit: 'Set share' })
+        if (!v) return
+        const pct = Number(v.pct); if (!(pct >= 0 && pct <= 100)) return PS.toast('A share is 0 to 100%.', 'warn')
+        PS.act('time_allocate', { month: M.month, person, member, share: Math.round(pct * 100) / 10000 }, { done: 'Allocation set' })
+      }
+      const add = async () => {
+        const v = await PS.dialog({ title: `Allocate someone, ${M.month}`, intro: 'People are joined across projects by email; anyone listed under Not matched needs an email on their project first.',
+          fields: [{ name: 'person', label: 'Person', type: 'select', options: [['', 'Choose'], ...(d.people || []).map((p) => [p.email, p.name])] }, { name: 'member', label: 'Project', type: 'select', options: [['', 'Choose'], ...projects.map((q) => [q, label(q)])] }, { name: 'pct', label: 'Share of the week (%)', type: 'number', required: true }], submit: 'Set share' })
+        if (!v?.person || !v?.member) return
+        const pct = Number(v.pct); if (!(pct >= 0 && pct <= 100)) return PS.toast('A share is 0 to 100%.', 'warn')
+        PS.act('time_allocate', { month: M.month, person: v.person, member: v.member, share: Math.round(Number(v.pct) * 100) / 10000 }, { done: 'Allocation set' })
+      }
+      // the buttons only for whoever the server lets set it: the portfolio's time lead, or an org admin
+      const me = String(PS.me?.email || '').toLowerCase(), org0 = String(project || '').split('/')[0]
+      const isAdmin = Boolean(PS.me?.superadmin || PS.me?.orgs?.some((o) => o.org === org0 && o.role === 'admin'))
+      const canSet = PS.canWrite() && (isAdmin || (me && me === d.time_lead))
+      const cell = (p, q) => {
+        const c = at(p, q); if (!c) return h('td', { class: 'num muted' }, canSet ? h('button', { class: 'linkish', title: 'Set a share', onclick: () => set(p, q, null) }, '·') : '·')
+        const [fl, tone] = FLAG[c.flag] || ['', '']
+        return h('td', { class: 'num tc-alloc', title: `${Math.round(c.share * 100)}% of ${c.week_hours ?? '?'} h a week over ${M.weekdays} weekdays${c.set_by ? `; set by ${label(c.set_by)} on ${fmt.short(c.set_at)}` : ''}` },
+          h('div', {}, c.share ? (canSet ? h('button', { class: 'linkish', onclick: () => set(p, q, c) }, `${Math.round(c.share * 100)}%`) : h('b', {}, `${Math.round(c.share * 100)}%`)) : (canSet ? h('button', { class: 'linkish', onclick: () => set(p, q, null) }, 'Set') : '—')),
+          h('div', { class: 'mono' }, c.share ? `${c.logged_h} of ${c.planned_h ?? '—'} h` : `${c.logged_h} h logged`), c.flag !== 'ok' ? PS.chip(fl, tone) : null)
+      }
+      return h('div', { class: 'tc-reports' }, h('div', { class: 'tc-rep' },
+        h('div', { class: 'tc-rep-head' }, h('h3', {}, `Allocation · ${M.month}`), h('span', { class: 'muted' }, `${M.weekdays} weekdays${d.time_lead ? ` · time lead ${label(d.time_lead)}` : ' · no time lead named yet'}`), canSet ? PS.actBtn('Allocate someone', add, { cls: 'ghost' }) : null),
+        people.length ? h('div', { class: 'tc-tablewrap' }, h('table', { class: 't tc-sheet' },
+          h('thead', {}, h('tr', {}, h('th', {}, 'Person'), ...projects.map((q) => h('th', { class: 'num' }, label(q))), h('th', { class: 'num' }, 'Unallocated'))),
+          h('tbody', {}, people.map((p) => { const P = M.people.find((x) => x.person === p); return h('tr', {}, h('td', {}, h('button', { class: 'linkish', title: 'Open their page', onclick: () => openPerson(p) }, label(p))), ...projects.map((q) => cell(p, q)), h('td', { class: 'num' }, P?.unallocated ? PS.chip(`${Math.round(P.unallocated * 100)}%`, 'warn') : '0%')) })))) : h('p', { class: 'tc-empty' }, 'Nobody is allocated this month, and nobody logged time on it.'),
+        h('p', { class: 'tc-rep-sign' }, 'Logged is attested and draft time, people only, from the same rows as the rest of this screen. Within 10% of the plan counts as on plan.')))
+    }
+
+    // who worked on which project, people by projects (org only)
+    function crossCard(scope, name) {
+      const X = T.cross(scope, 'person', 'project'), mx = Math.max(1, ...X.lines.flatMap((L) => X.cols.map((c) => { const v = X.cell(L.key, c.key); return v.att + v.dra })))
+      if (!X.lines.length) return null
+      return h('div', { class: 'tc-dcard tc-heatcard' }, h('h3', {}, 'Who worked where'),
+        h('div', { class: 'tc-tablewrap' }, h('table', { class: 't tc-heat' },
+          h('thead', {}, h('tr', {}, h('th', {}, 'Person'), ...X.cols.map((c) => h('th', { class: 'num' }, nameBtn('project', c.key))), h('th', { class: 'num' }, 'Total'))),
+          h('tbody', {}, X.lines.map((L) => h('tr', {}, h('td', {}, nameBtn('person', L.key)),
+            ...X.cols.map((c) => { const v = X.cell(L.key, c.key), t = v.att + v.dra; return h('td', { class: 'num tc-hc', style: t ? `--a:${(0.12 + 0.6 * (t / mx)).toFixed(2)}` : '', title: t ? `${hrs(v.att)} attested, ${hrs(v.dra)} draft` : 'no time here' }, t ? hrs(t) : '·') }),
+            h('td', { class: 'num' }, h('b', {}, hrs(L.att + L.dra)))))),
+          h('tfoot', {}, h('tr', {}, h('td', {}, 'All'), ...X.cols.map((c) => h('td', { class: 'num' }, hrs(c.att + c.dra))), h('td', { class: 'num' }, h('b', {}, hrs(X.total.att + X.total.dra))))))))
+    }
+
+    // ── time across the org: where the rows come from, and who could not be matched ─────────────────────────────
+    function orgNotice(d, label) {
+      if (!d.collected) return h('div', { class: 'callout', role: 'status', style: 'margin:0 0 14px' }, d.note)
+      const off = (d.members || []).filter((m) => !m.time || m.setup_pending || (m.note && m.time))
+      return h('p', { class: 'muted tc-orgline', style: 'margin:0 0 10px' },
+        `Every member's time, joined by email, as the portfolio collector read it${d.collected_as_of ? ` on ${fmt.date(d.collected_as_of)}` : ''}. Each person attests in each project; nobody attests here.`,
+        off.length ? ` Not counted: ${off.map((m) => `${label(m.project)} (${m.note})`).join('; ')}.` : '',
+        d.policy ? [' ', h('button', { class: 'linkish', onclick: () => PS.openEntity(d.policy, 'Time transparency policy') }, 'Who sees what')]
+          : ' No time transparency policy is named yet: draft one from the time capability\'s template for the executive team to review, and name it as time_policy on the portfolio.')
+    }
+    function orgNotes(d, label) {
+      const nm = d.not_matched || []
+      if (!nm.length) return null
+      return card('Not matched', `${fmt.plural(nm.length, 'person', 'people')} with no email on their project`,
+        h('div', { class: 'panel-pad' }, h('p', { class: 'muted', style: 'margin:0' }, 'People are joined across projects by email alone. These have none on their project\'s people record, so their time is counted under the project and never merged with anyone by name. Add their email in that project to join them.')),
+        h('div', { class: 'tc-tablewrap' }, h('table', { class: 't' }, h('thead', {}, h('tr', {}, h('th', {}, 'Name'), h('th', {}, 'Project'), h('th', {}, 'Id there'), h('th', {}, 'Why'), h('th', { class: 'num' }, 'Hours to date'))),
+          h('tbody', {}, nm.map((x) => h('tr', {}, h('td', {}, x.name), h('td', {}, label(x.project)), h('td', { class: 'mono' }, x.person), h('td', {}, x.why), h('td', { class: 'num mono' }, hrs(x.seconds))))))))
+    }
+
+    // ── Reports: ready-made timesheets and summaries for the dates and filter, to print or export as laid out ─────
+    let lastReport = null // [title, header, ...rows] tables, for the export
+    function reports(scope, name) {
+      name0 = name
+      const R = [], dash = (v) => (v ? hrs(v) : '')
+      let body
+      if (st.report === 'sheets') {
+        const people = T.breakdown(scope, 'person').map((b) => b.key)
+        body = people.length ? people.map((p) => {
+          const mine = scope.filter((r) => r.person === p)
+          const G = T.grid(mine, (r) => `${r.milestone}>${r.work_package}`, st.range.from, st.range.to)
+          const head = ['Milestone', 'Work package', ...G.cols.map((c) => (G.weekly ? `wk ${fmt.short(c)}` : fmt.short(c))), 'Total', 'Attested']
+          const lines = G.lines.map((L) => { const [ms, wp] = L.key.split('>'); return [name('milestone', ms), name('work_package', wp), ...L.cells.map((c) => dash(c.att + c.dra)), hrs(L.att + L.dra), hrs(L.att)] })
+          const foot = ['Total', '', ...G.colTot.map((c) => dash(c.att + c.dra)), hrs(G.total.att + G.total.dra), hrs(G.total.att)]
+          R.push([`Timesheet: ${name('person', p)}`, head, ...lines, foot])
+          const open = mine.filter((r) => r.status === 'draft').length
+          return h('div', { class: 'tc-rep' },
+            h('div', { class: 'tc-rep-head' }, h('h3', {}, 'Timesheet · ', nameBtn('person', p)), h('span', { class: 'muted' }, `${fmt.date(st.range.from)} to ${fmt.date(st.range.to)}`)),
+            h('div', { class: 'tc-tablewrap' }, h('table', { class: 't tc-sheet' },
+              h('thead', {}, h('tr', {}, head.map((x, i) => h('th', { class: i > 1 ? 'num' : '' }, x)))),
+              h('tbody', {}, G.lines.map((L, j) => { const [ms, wp] = L.key.split('>'); return h('tr', {}, h('td', {}, lines[j][0]), h('td', { class: wp === UN ? 'tc-un' : '' }, lines[j][1]),
+                ...L.cells.map((c) => h('td', { class: `num${c.dra ? ' tc-dra' : ''}`, title: c.dra ? `${hrs(c.dra)} h still draft` : null }, dash(c.att + c.dra))), h('td', { class: 'num' }, h('b', {}, lines[j][2 + G.cols.length])), h('td', { class: 'num' }, lines[j][3 + G.cols.length])) })),
+              h('tfoot', {}, h('tr', {}, foot.map((x, i) => h('td', { class: i > 1 ? 'num' : '' }, i >= 2 + G.cols.length ? h('b', {}, x) : x)))))),
+            h('p', { class: 'tc-rep-sign' }, open ? `${hrs(G.total.dra)} h on ${fmt.plural(open, 'row')} still draft: ${name('person', p)} has not yet attested it. Hours in amber are draft.` : `All ${hrs(G.total.att)} h attested by ${name('person', p)}.`))
+        }) : h('p', { class: 'tc-empty' }, 'No people’s time in these dates.')
+      } else {
+        const f = st.report, other = f === 'person' ? 'milestone' : 'person', otherH = f === 'person' ? 'Milestones' : 'People'
+        const B = T.breakdown(scope, f, other), all = B.reduce((n, b) => n + b.att + b.dra, 0)
+        const head = [TITLES[f], 'Attested h', 'Draft h', 'Total h', 'Attested', 'Share', 'Days', otherH, 'Open']
+        const lines = B.map((b) => [name(f, b.key), hrs(b.att), hrs(b.dra), hrs(b.att + b.dra), pct(b.att, b.att + b.dra), pct(b.att + b.dra, all), String(b.days), String(b.others), String(b.open)])
+        const tt = B.reduce((a, b) => ({ att: a.att + b.att, dra: a.dra + b.dra, open: a.open + b.open }), { att: 0, dra: 0, open: 0 })
+        const foot = ['Total', hrs(tt.att), hrs(tt.dra), hrs(all), pct(tt.att, all), all ? '100%' : '—', String(new Set(scope.filter((r) => r.status !== 'agent').map((r) => r.date)).size), '', String(tt.open)]
+        R.push([`Time by ${TITLES[f].toLowerCase()}`, head, ...lines, foot])
+        body = h('div', { class: 'tc-rep' },
+          h('div', { class: 'tc-rep-head' }, h('h3', {}, `Time by ${TITLES[f].toLowerCase()}`), h('span', { class: 'muted' }, `${fmt.date(st.range.from)} to ${fmt.date(st.range.to)}${st.filter ? ` · only ${T.FILTERS[st.filter]}` : ''}`)),
+          B.length ? h('div', { class: 'tc-tablewrap' }, h('table', { class: 't tc-sheet' },
+            h('thead', {}, h('tr', {}, head.map((x, i) => h('th', { class: i ? 'num' : '' }, x)))),
+            h('tbody', {}, B.map((b, j) => h('tr', { class: st.pick?.id === `${f}:${b.key}` ? 'on' : '' }, h('td', {}, nameBtn(f, b.key)), ...lines[j].slice(1).map((x) => h('td', { class: 'num' }, x))))),
+            h('tfoot', {}, h('tr', {}, foot.map((x, i) => h('td', { class: i ? 'num' : '' }, h('b', {}, x))))))) : h('p', { class: 'tc-empty' }, 'No people’s time in these dates.'),
+          h('p', { class: 'tc-rep-sign' }, 'People’s time only; agent time is counted apart. Share is of the total above.'))
+      }
+      lastReport = R
+      return h('div', { class: 'tc-reports' }, body)
+    }
+    function exportReport(scope, name) {
+      if (!lastReport?.length) return PS.toast?.('Nothing to export', 'warn')
+      const out = []; for (const [title, ...tbl] of lastReport) { out.push([title], ...tbl, []) }
+      download(out, `time-report-${st.report}`)
+      PS.toast?.('Report exported', 'ok')
+    }
+    function printReport() {
+      document.body.classList.add('tc-printing')
+      const done = () => { document.body.classList.remove('tc-printing'); window.removeEventListener('afterprint', done) }
+      window.addEventListener('afterprint', done); setTimeout(done, 60000)
+      window.print()
+    }
+    function download(matrix, base) {
+      const cell = (v) => { let x = String(v ?? ''); if (/^[=+\-@\t\r]/.test(x)) x = `'${x}`; return `"${x.replace(/"/g, '""')}"` }
+      const text = matrix.map((r) => r.map(cell).join(',')).join('\r\n')
+      const url = URL.createObjectURL(new Blob([text], { type: 'text/csv' }))
+      const a = h('a', { href: url, download: `${base}-${String(project || 'project').replace(/[^A-Za-z0-9_-]+/g, '-')}-${st.range.from}-to-${st.range.to}.csv` })
+      document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000)
+    }
+
+    function exportCsv(rows, label) {
+      const F = [['date', 'Date'], ...(org ? [['project', 'Project']] : []), ['person', 'Person'], ['role', 'Role'], ['milestone', 'Milestone'], ['work_package', 'Work package'], ['event', 'Event'], ['type', 'Type'], ['hours', 'Hours'], ['status', 'Status'], ['billable', 'Billable'], ['refs', 'References'], ['source', 'Source'], ['confidence', 'Confidence'], ['period', 'Closed period']]
+      const val = (r, k) => (k === 'hours' ? (r.seconds / 3600).toFixed(2) : k === 'refs' ? (r.refs || []).join(' ') : k === 'billable' ? (r.billable === true ? 'yes' : r.billable === false ? 'no' : '') : ['project', 'person', 'milestone', 'work_package', 'role', 'type'].includes(k) ? label(r[k]) : r[k] ?? '')
+      const cell = (v) => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`; return `"${s.replace(/"/g, '""')}"` }
+      const text = [F.map(([, l]) => l), ...rows.map((r) => F.map(([k]) => val(r, k)))].map((x) => x.map(cell).join(',')).join('\r\n')
+      const url = URL.createObjectURL(new Blob([text], { type: 'text/csv' }))
+      const a = h('a', { href: url, download: `time-${String(project || 'project').replace(/[^A-Za-z0-9_-]+/g, '-')}-${st.range.from}-to-${st.range.to}.csv` })
+      document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000)
+      PS.toast?.(`${rows.length} rows exported`, 'ok')
+    }
+
+    // ── 3. the time lead's views (W-322), setup and the daily jobs ───────────────────────────────────────────────
+    function leadViews(d, label) {
+      return h('div', { class: 'tc-lead' },
+        h('h2', { class: 'tc-part' }, 'Time lead'),
+        h('div', { class: 'grid-2' },
+          d.lead.burn.error ? fault('Burn', d.lead.burn.error) : burn(d.lead.burn, label, d.currency),
+          d.lead.coverage.error ? fault('Coverage', d.lead.coverage.error) : coverage(d.lead.coverage, label)))
+    }
+    const card = (title, sub, ...body) => h('section', { class: 'section' }, h('div', { class: 'section-head' }, h('h3', { class: 'tc-part' }, title), sub ? h('span', { class: 'sub' }, sub) : null), ...body)
+
+    // ── 3. setup, the daily jobs and the time lead's views ────────────────────────────────────────────────────────
+    const NAMES = { lead: 'the time lead', period: 'the period', billable_default: 'whether milestones are billable by default' }
+    function setupCard(su, today) {
+      const c = su.current || {}
+      const people = su.people || []
+      async function finish() {
+        const v = await PS.dialog({
+          title: 'Set up time',
+          intro: 'Time does nothing until these three are set: no drafts, no attestation, no periods, no reports. Each is a fact about this project; nothing is filled in for you.',
+          fields: [
+            people.length
+              ? { name: 'lead', label: 'Time lead', type: 'select', value: c.lead || '', options: [['', 'Choose a person'], ...people.map((p) => [p.id, p.name])], hint: 'Approves each period before anything leaves the team. Never sees anyone\'s evidence or attests for anyone.' }
+              : { name: 'lead', label: 'Time lead (person id)', value: c.lead || '', hint: 'This project has no people/ records yet: add the lead as a person first.' },
+            { name: 'cadence', label: 'Period', type: 'select', value: c.cadence || '', options: [['', 'Choose'], ['weekly', 'Weekly'], ['fortnightly', 'Fortnightly'], ['monthly', 'Monthly']] },
+            { name: 'first_start', label: 'First period starts', type: 'date', value: c.first_start || '', hint: 'For a client contract, the invoicing clause sets this.' },
+            { name: 'billable_default', label: 'Milestones billable unless marked otherwise', type: 'select', value: c.billable_default == null ? '' : String(c.billable_default), options: [['', 'Choose'], ['true', 'Yes, billable'], ['false', 'No, not billable']] }],
+          submit: 'Save setup',
+        })
+        if (!v) return
+        const args = {
+          ...(v.lead ? { lead: v.lead } : {}), ...(v.cadence ? { cadence: v.cadence } : {}), ...(v.first_start ? { first_start: v.first_start } : {}),
+          ...(v.billable_default ? { billable_default: v.billable_default === 'true' } : {}) }
+        if (!Object.keys(args).length) return PS.toast('Nothing chosen: setup is unchanged.')
+        PS.act('time_setup', args, { done: 'Time setup saved' })
+      }
+      return [
+        PS.head({ section: 'Time', title: 'Time is on, but not set up yet', lede: `Still to set: ${su.missing.map((k) => NAMES[k] || k).join(', ')}. Until then nothing is drafted, attested, closed or reported, and the nightly draft and morning tick do nothing.` }),
+        h('div', { class: 'callout warn', role: 'status', style: 'margin:0 0 14px' },
+          h('p', { style: 'margin:0 0 8px' }, 'An org admin, or the time lead once there is one, finishes setup here. These settings are never guessed.'),
+          PS.canWrite()
+            ? h('div', { class: 'chips' }, PS.actBtn('Finish setup', finish, { icon: 'check' }))
+            : h('p', { style: 'margin:0' }, 'Open this project for editing to finish setup here.'))]
     }
 
     // ── the two daily jobs (W-334) ──────────────────────────────────────────────────────────────────────────────────
@@ -6706,9 +7414,9 @@ PS.views['cap-time'] = {
 
     // to the lead and org admins: each job, who runs it, its last run, and the switch
     function automation(a) {
-      return h('section', { class: 'section' }, h('h2', {}, 'Daily automation'), h('div', { class: 'panel' },
-        h('p', { class: 'muted' }, `Run by ${a.host || 'the scheduler'}. Neither attests, approves or sends anything: each person still attests their own time, and only the lead closes a period.`),
-        h('table', { class: 't' }, h('thead', {}, h('tr', {}, h('th', {}, 'Job'), h('th', {}, 'When'), h('th', {}, 'State'), h('th', {}, 'Last run'), h('th', {}, ''))),
+      return card('Daily automation', `Run by ${a.host || 'the scheduler'}`,
+        h('div', { class: 'panel-pad' }, h('p', { class: 'muted', style: 'margin:0' }, 'Neither job attests, approves or sends anything: each person still attests their own time, and only the lead closes a period.')),
+        h('div', { class: 'tc-tablewrap' }, h('table', { class: 't' }, h('thead', {}, h('tr', {}, h('th', {}, 'Job'), h('th', {}, 'When'), h('th', {}, 'State'), h('th', {}, 'Last run'), h('th', {}, ''))),
           h('tbody', {}, a.jobs.map((j) => h('tr', { class: j.on ? '' : 'off' },
             h('td', { style: 'min-width:220px' }, h('div', {}, j.label), h('div', { class: 'muted', style: 'font-size:12px' }, `It ${j.does}.`)),
             h('td', { class: 'mono' }, `${j.at} daily`),
@@ -6718,56 +7426,35 @@ PS.views['cap-time'] = {
     }
 
     function fault(title, why) {
-      return h('section', { class: 'section' }, h('h2', {}, title), h('div', { class: 'panel' }, h('p', { class: 'muted' }, `Not shown: ${why}. Check time/profile.yaml.`)))
+      return card(title, null, h('div', { class: 'panel-pad' }, h('p', { class: 'muted', style: 'margin:0' }, `Not shown: ${why}. Check time/profile.yaml.`)))
     }
 
-    // the time lead's views (W-322): hours and fees against budget with a forecast, and coverage as counts and ages only
+    // hours against budget as one meter: used, the forecast beyond it, and the budget line
     function burn(b, label, cur) {
       const t = b.total, ms = Object.entries(b.milestones || {})
-      return h('section', { class: 'section' }, h('h2', {}, 'Burn'), h('div', { class: 'panel' },
-        h('p', {}, `${t.hours} h${t.budget_hours ? ` of ${t.budget_hours} h (${Math.round(t.used_share * 100)}%)` : ''}${t.fee != null ? `, ${money(t.fee, cur)}${t.budget_fees ? ` of ${money(t.budget_fees, cur)}` : ''}` : ''}. Forecast ${t.forecast_hours} h by ${t.end ? fmt.date(t.end) : 'the end'}, at ${t.rate_per_working_day} h a working day over the last ${b.trailing_working_days}.`),
-        b.markers_crossed.length || b.markers_forecast.length ? h('div', { class: 'chips' }, b.markers_crossed.map((m) => PS.chip(`${m.hours} h crossed`, 'crit')), b.markers_forecast.map((m) => PS.chip(`${m.hours} h forecast`, 'warn'))) : null,
-        ms.length ? h('table', { class: 't' }, h('thead', {}, h('tr', {}, h('th', {}, 'Milestone'), h('th', { class: 'num' }, 'Hours'), h('th', { class: 'num' }, 'Fees'), h('th', { class: 'num' }, 'Forecast h'), h('th', {}, 'Ends'))),
-          h('tbody', {}, ms.map(([k, r]) => h('tr', {}, h('td', {}, label(k)), h('td', { class: 'num' }, String(r.hours)), h('td', { class: 'num' }, money(r.fee, cur)), h('td', { class: 'num' }, String(r.forecast_hours)), h('td', {}, r.end ? fmt.short(r.end) : '—'))))) : null))
+      const top = Math.max(t.budget_hours || 0, t.forecast_hours || 0, t.hours || 0, 1), over = t.budget_hours && t.forecast_hours > t.budget_hours
+      const meter = t.budget_hours ? h('div', { class: 'tc-meter', role: 'img', 'aria-label': `${t.hours} hours used of ${t.budget_hours}; forecast ${t.forecast_hours}` },
+        h('i', { class: 'used', style: `width:${(100 * t.hours) / top}%` }),
+        h('i', { class: `fc${over ? ' over' : ''}`, style: `left:${(100 * t.hours) / top}%;width:${(100 * Math.max(0, t.forecast_hours - t.hours)) / top}%` }),
+        h('i', { class: 'budget', style: `left:calc(${(100 * t.budget_hours) / top}% - 1px)` })) : null
+      return card('Burn', t.budget_hours ? `${t.hours} of ${t.budget_hours} h used (${Math.round(t.used_share * 100)}%)` : `${t.hours} h, no budget set`,
+        h('div', { class: 'panel-pad tc-burn' },
+          meter,
+          meter ? h('div', { class: 'tc-meter-key' }, h('span', {}, h('i', { class: 'used' }), 'Used'), h('span', {}, h('i', { class: `fc${over ? ' over' : ''}` }), `Forecast to ${t.end ? fmt.short(t.end) : 'the end'}`), h('span', {}, h('i', { class: 'budget' }), 'Budget')) : null,
+          h('p', { style: 'margin:0' }, `Forecast ${t.forecast_hours} h by ${t.end ? fmt.date(t.end) : 'the end'}, at ${t.rate_per_working_day} h a working day over the last ${b.trailing_working_days}.${t.fee != null ? ` Fees ${money(t.fee, cur)}${t.budget_fees ? ` of ${money(t.budget_fees, cur)}` : ''}.` : ''}`),
+          b.markers_crossed.length || b.markers_forecast.length ? h('div', { class: 'chips' }, b.markers_crossed.map((m) => PS.chip(`${m.hours} h crossed`, 'crit')), b.markers_forecast.map((m) => PS.chip(`${m.hours} h forecast`, 'warn'))) : null),
+        ms.length ? h('div', { class: 'tc-tablewrap' }, h('table', { class: 't' }, h('thead', {}, h('tr', {}, h('th', {}, 'Milestone'), h('th', { class: 'num' }, 'Hours'), h('th', { class: 'num' }, 'Forecast h'), ms.some(([, r]) => r.fee != null) ? h('th', { class: 'num' }, 'Fees') : null, h('th', {}, 'Ends'))),
+          h('tbody', {}, ms.map(([k, r]) => h('tr', {}, h('td', {}, label(k) === k ? k : `${k} · ${label(k)}`), h('td', { class: 'num mono' }, String(r.hours)), h('td', { class: 'num mono' }, String(r.forecast_hours)), ms.some(([, x]) => x.fee != null) ? h('td', { class: 'num mono' }, money(r.fee, cur)) : null, h('td', {}, r.end ? fmt.short(r.end) : '—')))))) : null)
     }
 
     function coverage(c, label) {
-      return h('section', { class: 'section' }, h('h2', {}, 'Coverage'), h('div', { class: 'panel' },
-        h('p', { class: 'muted' }, `Days drafted and attested, unassigned items, the oldest open row and each source's age, per person and week. Counts and ages only: nobody's evidence. A source quiet more than ${c.stale_after_working_days} working days is stale.`),
-        h('table', { class: 't' }, h('thead', {}, h('tr', {}, h('th', {}, 'Person'), c.weeks.map((wk) => h('th', { class: 'num' }, wk.slice(5))), h('th', { class: 'num' }, 'Oldest open'), h('th', {}, 'Sources'))),
+      return card('Coverage', 'Counts and ages only: nobody’s evidence',
+        h('div', { class: 'panel-pad' }, h('p', { class: 'muted', style: 'margin:0' }, `Each week: days attested of days drafted, and items on no work package. Then the oldest open row, and how long since each capture source last sent anything; quiet for more than ${c.stale_after_working_days} working days is stale.`)),
+        h('div', { class: 'tc-tablewrap' }, h('table', { class: 't' }, h('thead', {}, h('tr', {}, h('th', {}, 'Person'), c.weeks.map((wk) => h('th', {}, wk.slice(5))), h('th', { class: 'num' }, 'Oldest open'), h('th', {}, 'Sources'))),
           h('tbody', {}, c.people.map((p) => h('tr', {}, h('td', {}, label(p.person)),
-            p.weeks.map((x) => h('td', { class: 'num', title: `${x.drafted_days} drafted, ${x.attested_days} attested, ${x.unassigned} unassigned` }, `${x.attested_days}/${x.drafted_days}${x.unassigned ? ` · ${x.unassigned}?` : ''}`)),
-            h('td', { class: 'num' }, p.oldest_open_days == null ? '—' : `${p.oldest_open_days} d`),
-            h('td', {}, Object.entries(p.lanes).map(([l, v]) => PS.chip(`${l} ${v.age_days}d`, v.fresh ? '' : 'warn')))))))))
-    }
-
-    function table(w, label, cur) {
-      const rows = w.by[st.dim] || [], metered = rows.some((r) => r.cost != null)
-      return h('section', { class: 'section' }, h('div', { class: 'panel' }, h('table', { class: 't' },
-        h('thead', {}, h('tr', {}, h('th', {}, DIMS.find(([k]) => k === st.dim)[1]), h('th', { class: 'num' }, 'Attested h'), h('th', { class: 'num' }, 'Draft h'), h('th', { class: 'num' }, 'Unassigned h'), h('th', { class: 'num' }, 'Agent h'), h('th', { class: 'num' }, 'Tokens'), metered ? h('th', { class: 'num' }, 'Model cost') : null)),
-        h('tbody', {}, rows.length ? rows.map((r) => h('tr', {}, h('td', {}, label(r.key)), h('td', { class: 'num' }, hrs(r.attested_s)), h('td', { class: 'num' }, hrs(r.draft_s)), h('td', { class: 'num' }, hrs(r.unassigned_s)), h('td', { class: 'num' }, hrs(r.agent_s)), h('td', { class: 'num' }, r.tokens ? fmt.num(r.tokens) : '—'), metered ? h('td', { class: 'num' }, money(r.cost, cur)) : null))
-          : h('tr', {}, h('td', { colspan: 7, class: 'muted' }, 'No time recorded in this window.'))))))
-    }
-
-    function packages(w, label) {
-      const ids = Object.keys(w.work_packages || {}).filter((k) => k !== 'unassigned').sort((a, b) => fmt.cmpId?.(a, b) ?? a.localeCompare(b, undefined, { numeric: true }))
-      if (!ids.length) return null
-      return h('section', { class: 'section' }, h('h2', {}, 'Work packages'), h('div', { class: 'tm-wps' }, ids.map((id) => {
-        const p = w.work_packages[id]
-        return h('article', { class: 'panel tm-wp' },
-          h('div', { class: 'chips' }, PS.idChip(id), PS.chip(`${hrs(p.attested_s + p.draft_s)} h`), p.draft_s ? PS.chip(`${hrs(p.draft_s)} h draft`) : null, p.agent_s ? PS.chip(`${hrs(p.agent_s)} h agent`) : null),
-          h('div', { class: 'title' }, label(id)),
-          h('ul', { class: 'rows' }, p.people.map((x) => h('li', { class: 'row', style: 'grid-template-columns:1fr auto' }, h('span', {}, label(x.person), x.roles.length ? h('span', { class: 'muted' }, ` · ${x.roles.map(fmt.label).join(', ')}`) : null), h('span', { class: 'num' }, `${hrs(x.attested_s + x.draft_s)} h`)))),
-          p.outputs.length ? h('div', { class: 'sub' }, `Produced: ${p.outputs.slice(0, 6).join(', ')}${p.outputs.length > 6 ? ` and ${p.outputs.length - 6} more` : ''}`) : null)
-      })))
-    }
-
-    function mine(m, label) {
-      return h('section', { class: 'section' }, h('h2', {}, 'My time'), h('div', { class: 'panel' },
-        h('p', { class: 'muted' }, m.drafted_days.length ? `${fmt.plural(m.drafted_days.length, 'day')} drafted, ${m.needs_decision} row${m.needs_decision === 1 ? '' : 's'} needing a decision. Only you see this.` : 'Nothing waiting for you. Only you see this.'),
-        m.drafted_days.length ? h('ul', { class: 'rows' }, m.drafted_days.map((x) => h('li', { class: 'row clickable', style: 'grid-template-columns:auto 1fr auto', onclick: () => PS.openEntity(x.path, `Draft ${x.date}`) }, h('span', { class: 'mono' }, fmt.short(x.date)), h('span', {}, `${fmt.plural(x.rows, 'row')}${x.needs_decision ? `, ${x.needs_decision} to decide` : ''}`), h('span', { class: 'num' }, `${hrs(x.seconds)} h`)))) : null,
-        m.open_events.length ? h('h3', {}, 'Open events') : null,
-        m.open_events.length ? h('ul', { class: 'rows' }, m.open_events.map((e) => h('li', { class: 'row clickable', style: 'grid-template-columns:auto 1fr auto', onclick: () => PS.openEntity(e.path, e.title) }, h('span', { class: 'mono' }, fmt.short(String(e.start).slice(0, 10))), h('span', {}, `${fmt.label(e.type || 'event')} · ${e.title}`), h('span', { class: 'num' }, e.needs_hours ? 'needs hours' : `${hrs(e.seconds)} h`)))) : null))
+            p.weeks.map((x) => h('td', { title: `${x.drafted_days} drafted, ${x.attested_days} attested, ${x.unassigned} unassigned` }, h('span', { class: x.drafted_days && x.attested_days < x.drafted_days ? 'tc-short' : '' }, `${x.attested_days} of ${x.drafted_days} days`), x.unassigned ? h('div', { class: 'tc-un', style: 'font-size:11.5px' }, `${x.unassigned} unassigned`) : null)),
+            h('td', { class: 'num mono' }, p.oldest_open_days == null ? '—' : `${p.oldest_open_days} d`),
+            h('td', {}, h('span', { class: 'chips' }, Object.entries(p.lanes).map(([l, v]) => PS.chip(`${l} ${v.age_days}d`, v.fresh ? '' : 'warn'))))))))))
     }
   },
 }
@@ -9974,6 +10661,6 @@ PS.views.server = {
   },
 }
 
-PS.BUILD = "35c253fe24f5"
+PS.BUILD = "2f69f6bc03ae"
 PS.boot({ viewIds: ["projects","today","dashboard","board","timeline","calendar","goals","milestones","inputs","harvest","decisions","risks","changes","lessons","documents","team","matrix","outputs","queue","gaps","processing","automation","costing","substrate","activity","wiki","admin","runs","server","cap-sred","cap-intel","cap-tender","cap-portfolio","cap-research","cap-pa","cap-time"], single: false, title: "Project State Console" })
 </script>

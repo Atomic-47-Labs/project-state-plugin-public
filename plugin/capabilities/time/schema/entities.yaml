@@ -57,5 +57,7 @@ kinds:
 
   time.profile:
     file: "time/profile.yaml"
-    required: [lead, period, billable_default]
+    # lead, period and billable_default may be unset while setup is pending (spec §9.2: enable never guesses them);
+    # time does no work until they are set (timecore.setup_missing), so the registry does not refuse a partial profile
+    required: []
     mutable: true

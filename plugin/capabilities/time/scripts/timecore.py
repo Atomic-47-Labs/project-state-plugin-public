@@ -43,6 +43,34 @@ def profile(ps: Path) -> dict:
     return yload(ps / "time" / "profile.yaml") or {}
 
 
+SETUP = ("lead", "period", "billable_default")
+
+
+def setup_missing(prof: dict) -> list[str]:
+    """The settings time cannot work without and never guesses (spec §9.2), still unset in this profile. Enable may
+    leave them unset; until they are given, nothing drafts, ticks, attests, closes or reports."""
+    out = []
+    lead = prof.get("lead")
+    if not lead or (isinstance(lead, list) and not any(isinstance(r, dict) and r.get("person") for r in lead)):
+        out.append("lead")
+    per = prof.get("period")
+    if not isinstance(per, dict) or not per.get("first_start") or per.get("cadence") not in ("weekly", "fortnightly", "monthly"):
+        out.append("period")
+    if not isinstance(prof.get("billable_default"), bool):
+        out.append("billable_default")
+    return out
+
+
+def refuse_unset(ps: Path) -> int | None:
+    """Exit code 4 with the reason on stderr when time's setup is not finished; None when it is."""
+    missing = setup_missing(profile(ps))
+    if not missing:
+        return None
+    print(f"time's setup is not finished: {', '.join(missing)} not set (finish it on the Time screen, or with "
+          "time-onboarding); nothing is done until then", file=sys.stderr)
+    return 4
+
+
 def event_path(event_id: str) -> str:
     m = EVENT_ID.match(event_id)
     if not m:

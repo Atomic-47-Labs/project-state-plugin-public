@@ -270,6 +270,10 @@ A write operation — take the `manifest.yaml` lock for the whole sequence.
    partial block. Return the list of missing keys so the caller can ask for them. *(For `sred`,
    `fiscal_year_end` is REQUIRED — every deadline in the capability is computed from it, so a guessed
    value produces a confidently wrong filing date. See SRED-CAPABILITY-SPEC §5.)*
+   **The one exception:** a capability whose `surfaces.yaml` sets `enablement.setup_after_enable: true`
+   (today only `time`) is switched on with the missing keys left out of the block, never filled in, and
+   enable returns them as `setup_pending`. The capability then does no work until its own setup step
+   gives them (time: `time_setup`, or `time-onboarding`).
 3. **Refuse on version incompatibility.** `plugin.yaml → compatibility.substrate` must be satisfied by
    the running substrate version.
 4. **Write the manifest block** under `capabilities.<id>`, stamping `enabled: true` and
@@ -309,7 +313,8 @@ Log `capability.disabled`.
 The full validation pass is the core validator **composed with** every enabled capability's validator
 (`payload.validator`). Additionally check, for each enabled capability:
 
-- the manifest block still carries every `REQUIRED` key
+- the manifest block still carries every `REQUIRED` key (left out is not the same as `REQUIRED`: a
+  `setup_after_enable` capability with keys left out is on with its setup pending, not broken)
 - `capabilities.<id>.version` matches the installed plugin version (report drift; do not auto-bump)
 - `state/<id>.json` exists and parses
 - every matrix entry naming a profile from the capability's bundled pack resolves

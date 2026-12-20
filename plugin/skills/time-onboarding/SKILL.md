@@ -23,8 +23,9 @@ Project State connector for a project homed on the server. Never write the files
 
 ## Method
 
-1. **Already on?** Read `manifest.yaml → capabilities.time`. Enabled with a profile → offer to change the
-   profile (step 5) instead.
+1. **Already on?** Read `manifest.yaml → capabilities.time`. Enabled with a complete profile → offer to change
+   the profile (step 5) instead. Enabled with lead, period or billable_default unset → setup is pending: ask for
+   what is missing (step 2) and finish it (step 3).
 2. **Ask for the three required settings, and never fill them in yourself.** Each is a fact only the
    project knows; a guess produces confidently wrong invoices.
    - `lead`: the person who approves each period (a person id from `people/`). The lead runs backfills,
@@ -32,9 +33,11 @@ Project State connector for a project homed on the server. Never write the files
    - `period`: `cadence` (weekly, fortnightly, monthly) and `first_start` (a date). For a client contract,
      the invoicing clause sets it; ask, do not infer.
    - `billable_default`: whether a milestone is billable unless marked otherwise.
-   Missing any → stop and list what is missing. Do not write a partial block.
+   Missing any → stop and list what is missing; never fill one in.
 3. **Enable** through the memory layer's `enable` verb with those values (skills/project-state/SKILL.md,
-   *Enable*). It writes the manifest block, scaffolds `time/`, creates `state/time.json` and logs
+   *Enable*). Time may already be on with its setup pending (an admin enabled it from the Admin screen with no
+   settings): then do not enable again; give the three with `time_setup` on a cloud project, or write them into
+   step 4's profile on disk. Until all three are set, time does no work. It writes the manifest block, scaffolds `time/`, creates `state/time.json` and logs
    `capability.enabled`. On the server an org admin enables it (`admin_capability`), and it must be
    offered by the org; say so if the caller is not an admin. The capability is **draft**: say that it is
    not yet offered generally.

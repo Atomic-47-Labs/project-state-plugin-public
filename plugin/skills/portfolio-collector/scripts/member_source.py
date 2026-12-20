@@ -66,6 +66,11 @@ class FileSource:
     def listdir(self, d: str, ext: str = ".yaml") -> list[str]:
         return [f"{d}/{p.name}" for p in sorted((self.root / d).glob(f"*{ext}"))]
 
+    def listtree(self, d: str, ext: str = ".yaml") -> list[str]:
+        """Every file under d, at any depth (time/events/YYYY-MM/<id>.yaml)."""
+        base = self.root / d
+        return [f"{d}/{p.relative_to(base).as_posix()}" for p in sorted(base.rglob(f"*{ext}")) if p.is_file()]
+
     def activity_text(self, since_iso: str) -> str:
         return self.text("logs/activity.ndjson")
 
@@ -243,6 +248,11 @@ class McpSource:
         if self._paths is None:
             self._paths = [f["path"] for f in self.client.call("view_substrate", {"project": self.ref}).get("files", [])]
         return sorted(p for p in self._paths if p.startswith(d + "/") and "/" not in p[len(d) + 1:] and p.endswith(ext))
+
+    def listtree(self, d: str, ext: str = ".yaml") -> list[str]:
+        """Every file under d, at any depth (time/events/YYYY-MM/<id>.yaml)."""
+        self.listdir(d, ext)
+        return sorted(p for p in self._paths if p.startswith(d + "/") and p.endswith(ext))
 
     def activity_text(self, since_iso: str) -> str:
         e = self._get("logs/activity.ndjson", since_iso)

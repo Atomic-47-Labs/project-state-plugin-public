@@ -1,7 +1,7 @@
 plugin:
   id: "portfolio"
   name: "Portfolio — cross-project understanding, query and synthesis"
-  version: "1.1.0"
+  version: "1.1.1"
   # draft | beta | stable | parked | ga (decision 2026-12-11-packs-and-plugins-rulings, ruling 9). parked: kept in the
   # plugin, never offered (Admin capabilities, capability_pick), still works where already enabled.
   maturity: "beta"

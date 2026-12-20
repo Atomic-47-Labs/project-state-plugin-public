@@ -1,5 +1,36 @@
 # Changelog
 
+## v5.7.10 - 2026-12-20
+
+Time across the org: each person's week across every project, the lead's allocation, one page per person that
+reads the same for them, their lead and an administrator, and hours read as investment by objective, IP asset and
+innovation track. Also the Time screen redraw, and time that switches on first and is set up after.
+
+### Added
+- **Time across the org** on a portfolio: the collector joins every member's time by email into one roll-up
+  (people with no email listed as not matched, never merged by name; agent time apart; a member not read, or
+  closed, keeps its last rows). Only the collect writes it. The Time screen shows it as *Time across the org*:
+  project-first columns, By project and Who worked where.
+- **My week**: one attest queue across every project you are on, hours today and this week by project, your
+  allocation beside them, and your own note on the week. One action attests a day's clean rows in every project.
+- **Allocation**: the portfolio's time lead or an org admin sets each person's share of their week per project and
+  month, never past 100%, beside the hours logged. A plan, never time. Only an org admin names the time lead.
+- **Person page**: allocated against logged by month, the mix of the work, projects, outputs, growth tracks,
+  coverage, notes and the org's transparency policy. The same page for the person, their lead and an admin; nobody
+  else opens it. Someone outside the org whose time a member project records opens their own.
+- **Growth tracks**: objective, IP asset and innovation track tags on work packages and milestones, joined when
+  the view is built, with exploring against delivering for each innovation track.
+- **Time transparency policy template** (`capabilities/time/templates/time-transparency-policy.md`), linked
+  from every org time screen. A draft for the executive team; not legal advice.
+- Tools: `time_allocate`, `time_my_week`, `time_my_week_attest`, `time_week_note`, `time_person`; `view_capability`
+  gains `time-org`. Capabilities: time 0.1.1, portfolio 1.1.1 (kinds `portfolio-time-allocation`,
+  `portfolio-time-note`).
+
+### Changed
+- **The Time screen is redrawn**: a to-do strip, then columns, table, chart, dashboard and timesheet reports.
+- **Time switches on first and is set up after** (`time_setup`), and enabling it with its settings writes them into
+  the profile time reads.
+
 ## v5.7.9 - 2026-12-19
 
 Timekeeping arrives as a draft capability, admins get archive, trash, owners and a redesigned admin, and milestones

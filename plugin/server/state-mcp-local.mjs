@@ -3263,8 +3263,8 @@ var require_utils = __commonJS({
       }
       return ind;
     }
-    function removeDotSegments(path41) {
-      let input2 = path41;
+    function removeDotSegments(path43) {
+      let input2 = path43;
       const output2 = [];
       let nextSlash = -1;
       let len = 0;
@@ -3338,11 +3338,11 @@ var require_utils = __commonJS({
       }
       return output2.join("");
     }
-    function removeDotSegmentsRelative(path41) {
-      if (path41 === "" || path41[0] === "/") {
-        return removeDotSegments(path41);
+    function removeDotSegmentsRelative(path43) {
+      if (path43 === "" || path43[0] === "/") {
+        return removeDotSegments(path43);
       }
-      const segments = path41.split("/");
+      const segments = path43.split("/");
       const last = segments.length - 1;
       const output2 = [];
       let trailingDirectory = false;
@@ -3705,8 +3705,8 @@ var require_schemes = __commonJS({
       }
       if (wsComponent.resourceName) {
         const queryIndex = wsComponent.resourceName.indexOf("?");
-        const path41 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
-        wsComponent.path = path41 && path41 !== "/" ? path41 : void 0;
+        const path43 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
+        wsComponent.path = path43 && path43 !== "/" ? path43 : void 0;
         wsComponent.query = queryIndex === -1 ? void 0 : wsComponent.resourceName.slice(queryIndex + 1);
         wsComponent.resourceName = void 0;
       }
@@ -7022,8 +7022,8 @@ var require_formats = __commonJS({
         return false;
       const year = +matches2[1];
       const month = +matches2[2];
-      const day4 = +matches2[3];
-      return month >= 1 && month <= 12 && day4 >= 1 && day4 <= (month === 2 && isLeapYear(year) ? 29 : DAYS[month]);
+      const day5 = +matches2[3];
+      return month >= 1 && month <= 12 && day5 >= 1 && day5 <= (month === 2 && isLeapYear(year) ? 29 : DAYS[month]);
     }
     function compareDate(d1, d2) {
       if (!(d1 && d2))
@@ -7243,12 +7243,12 @@ var require_dist = __commonJS({
         throw new Error(`Unknown format "${name}"`);
       return f;
     };
-    function addFormats(ajv, list, fs36, exportName) {
+    function addFormats(ajv, list, fs37, exportName) {
       var _a3;
       var _b;
       (_a3 = (_b = ajv.opts.code).formats) !== null && _a3 !== void 0 ? _a3 : _b.formats = (0, codegen_1._)`require("ajv-formats/dist/formats").${exportName}`;
       for (const f of list)
-        ajv.addFormat(f, fs36[f]);
+        ajv.addFormat(f, fs37[f]);
     }
     module.exports = exports = formatsPlugin;
     Object.defineProperty(exports, "__esModule", { value: true });
@@ -7257,7 +7257,7 @@ var require_dist = __commonJS({
 });
 
 // services/state-mcp/src/local.mjs
-import path40 from "node:path";
+import path41 from "node:path";
 
 // services/state-mcp/node_modules/@modelcontextprotocol/sdk/dist/esm/server/stdio.js
 import process2 from "node:process";
@@ -8079,10 +8079,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema3) {
   return mergeDefs(schema3._zod.def);
 }
-function getElementAtPath(obj, path41) {
-  if (!path41)
+function getElementAtPath(obj, path43) {
+  if (!path43)
     return obj;
-  return path41.reduce((acc, key) => acc?.[key], obj);
+  return path43.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -8422,11 +8422,11 @@ function explicitlyAborted(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path41, issues) {
+function prefixIssues(path43, issues) {
   return issues.map((iss) => {
     var _a3;
     (_a3 = iss).path ?? (_a3.path = []);
-    iss.path.unshift(path41);
+    iss.path.unshift(path43);
     return iss;
   });
 }
@@ -8888,16 +8888,16 @@ function flattenError(error62, mapper = (issue2) => issue2.message) {
 }
 function formatError(error62, mapper = (issue2) => issue2.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error63, path41 = []) => {
+  const processError = (error63, path43 = []) => {
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path41, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path43, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path41, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path43, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path41, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path43, ...issue2.path]);
       } else {
-        const fullpath = [...path41, ...issue2.path];
+        const fullpath = [...path43, ...issue2.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue2));
         } else {
@@ -8936,17 +8936,17 @@ function formatError(error62, mapper = (issue2) => issue2.message) {
 }
 function treeifyError(error62, mapper = (issue2) => issue2.message) {
   const result2 = { errors: [] };
-  const processError = (error63, path41 = []) => {
+  const processError = (error63, path43 = []) => {
     var _a3;
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path41, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path43, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path41, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path43, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path41, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path43, ...issue2.path]);
       } else {
-        const fullpath = [...path41, ...issue2.path];
+        const fullpath = [...path43, ...issue2.path];
         if (fullpath.length === 0) {
           result2.errors.push(mapper(issue2));
           continue;
@@ -8985,8 +8985,8 @@ function treeifyError(error62, mapper = (issue2) => issue2.message) {
 }
 function toDotPath(_path) {
   const segs = [];
-  const path41 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path41) {
+  const path43 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+  for (const seg of path43) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -26124,13 +26124,13 @@ function resolveRef(ref, ctx) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
-  const path41 = ref.slice(1).split("/").filter(Boolean);
-  if (path41.length === 0) {
+  const path43 = ref.slice(1).split("/").filter(Boolean);
+  if (path43.length === 0) {
     return ctx.rootSchema;
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
-  if (path41[0] === defsKey) {
-    const key = path41[1] === void 0 ? void 0 : decodeJSONPointerSegment(path41[1]);
+  if (path43[0] === defsKey) {
+    const key = path43[1] === void 0 ? void 0 : decodeJSONPointerSegment(path43[1]);
     if (!key || !ctx.defs[key]) {
       throw new Error(`Reference not found: ${ref}`);
     }
@@ -29328,9 +29328,9 @@ function requireTimestamp() {
     if (match === null) throw new Error("Date resolve error");
     const year = +match[1];
     const month = +match[2] - 1;
-    const day4 = +match[3];
+    const day5 = +match[3];
     if (!match[4]) {
-      return new Date(Date.UTC(year, month, day4));
+      return new Date(Date.UTC(year, month, day5));
     }
     const hour = +match[4];
     const minute = +match[5];
@@ -29348,7 +29348,7 @@ function requireTimestamp() {
       delta = (tzHour * 60 + tzMinute) * 6e4;
       if (match[9] === "-") delta = -delta;
     }
-    const date5 = new Date(Date.UTC(year, month, day4, hour, minute, second, fraction));
+    const date5 = new Date(Date.UTC(year, month, day5, hour, minute, second, fraction));
     if (delta) date5.setTime(date5.getTime() - delta);
     return date5;
   }
@@ -34897,6 +34897,55 @@ var registry_default = {
       format: "yaml",
       id_from: "filename"
     },
+    "portfolio-time-allocation": {
+      source: "capability:portfolio",
+      capability: "portfolio",
+      entity: false,
+      common: [],
+      required: [
+        "month",
+        "rows"
+      ],
+      enums: {},
+      strict_enums: false,
+      kind_aliases: [],
+      append_only: false,
+      append_only_log: false,
+      line_requires_one_of: null,
+      history_by_date: null,
+      derived: false,
+      doc: null,
+      patterns: [
+        "portfolio/time/allocations/<YYYY-MM>.yaml"
+      ],
+      format: "yaml",
+      id_from: "none"
+    },
+    "portfolio-time-note": {
+      source: "capability:portfolio",
+      capability: "portfolio",
+      entity: false,
+      common: [],
+      required: [
+        "person",
+        "week",
+        "text"
+      ],
+      enums: {},
+      strict_enums: false,
+      kind_aliases: [],
+      append_only: false,
+      append_only_log: false,
+      line_requires_one_of: null,
+      history_by_date: null,
+      derived: false,
+      doc: null,
+      patterns: [
+        "portfolio/time/notes/<person>/<YYYY-Www>.yaml"
+      ],
+      format: "yaml",
+      id_from: "none"
+    },
     "portfolio-finding": {
       source: "capability:portfolio",
       capability: "portfolio",
@@ -35123,6 +35172,26 @@ var registry_default = {
       doc: null,
       patterns: [
         "portfolio/reports/**"
+      ],
+      format: "any"
+    },
+    "portfolio:portfolio/time": {
+      source: "capability:portfolio",
+      capability: "portfolio",
+      entity: false,
+      common: [],
+      required: [],
+      enums: {},
+      strict_enums: false,
+      kind_aliases: [],
+      append_only: false,
+      append_only_log: false,
+      line_requires_one_of: null,
+      history_by_date: null,
+      derived: false,
+      doc: null,
+      patterns: [
+        "portfolio/time/**"
       ],
       format: "any"
     },
@@ -36297,11 +36366,7 @@ var registry_default = {
       capability: "time",
       entity: false,
       common: [],
-      required: [
-        "lead",
-        "period",
-        "billable_default"
-      ],
+      required: [],
       enums: {},
       strict_enums: false,
       kind_aliases: [],
@@ -36444,6 +36509,10 @@ var registry_default = {
       "portfolio-dependency"
     ],
     [
+      "portfolio/time/allocations/<YYYY-MM>.yaml",
+      "portfolio-time-allocation"
+    ],
+    [
       "changes/change-orders/CO-NN-<slug>.yaml",
       "change-order"
     ],
@@ -36510,6 +36579,10 @@ var registry_default = {
     [
       "changes/change-log/YYYY-MM-DD-<slug>.yaml",
       "change-log"
+    ],
+    [
+      "portfolio/time/notes/<person>/<YYYY-Www>.yaml",
+      "portfolio-time-note"
     ],
     [
       "reports/sc-meetings/YYYY-QN-NN.yaml",
@@ -36994,6 +37067,10 @@ var registry_default = {
     [
       "pa/work-orders/**",
       "pa:pa/work-orders"
+    ],
+    [
+      "portfolio/time/**",
+      "portfolio:portfolio/time"
     ],
     [
       "research/steps/**",
@@ -38136,8 +38213,8 @@ function getErrorMap2() {
 
 // services/state-mcp/node_modules/zod/v3/helpers/parseUtil.js
 var makeIssue = (params) => {
-  const { data, path: path41, errorMaps, issueData } = params;
-  const fullPath = [...path41, ...issueData.path || []];
+  const { data, path: path43, errorMaps, issueData } = params;
+  const fullPath = [...path43, ...issueData.path || []];
   const fullIssue = {
     ...issueData,
     path: fullPath
@@ -38252,11 +38329,11 @@ var errorUtil;
 
 // services/state-mcp/node_modules/zod/v3/types.js
 var ParseInputLazyPath = class {
-  constructor(parent, value, path41, key) {
+  constructor(parent, value, path43, key) {
     this._cachedPath = [];
     this.parent = parent;
     this.data = value;
-    this._path = path41;
+    this._path = path43;
     this._key = key;
   }
   get path() {
@@ -41807,11 +41884,11 @@ function normalizeObjectSchema(schema3) {
   }
   return void 0;
 }
-function getDotPath(path41) {
-  if (path41.length === 0) {
+function getDotPath(path43) {
+  if (path43.length === 0) {
     return "object root";
   }
-  return path41.reduce((acc, seg, index) => {
+  return path43.reduce((acc, seg, index) => {
     if (index === 0) {
       return String(seg);
     }
@@ -46781,15 +46858,15 @@ function resolveYamlTimestamp(data) {
   return false;
 }
 function constructYamlTimestamp(data) {
-  var match, year, month, day4, hour, minute, second, fraction = 0, delta = null, tz_hour, tz_minute, date5;
+  var match, year, month, day5, hour, minute, second, fraction = 0, delta = null, tz_hour, tz_minute, date5;
   match = YAML_DATE_REGEXP.exec(data);
   if (match === null) match = YAML_TIMESTAMP_REGEXP.exec(data);
   if (match === null) throw new Error("Date resolve error");
   year = +match[1];
   month = +match[2] - 1;
-  day4 = +match[3];
+  day5 = +match[3];
   if (!match[4]) {
-    return new Date(Date.UTC(year, month, day4));
+    return new Date(Date.UTC(year, month, day5));
   }
   hour = +match[4];
   minute = +match[5];
@@ -46807,7 +46884,7 @@ function constructYamlTimestamp(data) {
     delta = (tz_hour * 60 + tz_minute) * 6e4;
     if (match[9] === "-") delta = -delta;
   }
-  date5 = new Date(Date.UTC(year, month, day4, hour, minute, second, fraction));
+  date5 = new Date(Date.UTC(year, month, day5, hour, minute, second, fraction));
   if (delta) date5.setTime(date5.getTime() - delta);
   return date5;
 }
@@ -51933,20 +52010,20 @@ function writeRecord(stateDir, rec) {
   fs20.writeFileSync(eventPath(stateDir, rec.id), jsYaml2.dump(rec, { lineWidth: 100 }));
 }
 async function createEvent(stateDir, actor2, input2) {
-  const clean = sanitize(input2);
-  if (!clean.title || !clean.date) throw new Error("A meeting needs a title and a date.");
-  const base = `${clean.date}-${slugify22(clean.title)}`;
+  const clean2 = sanitize(input2);
+  if (!clean2.title || !clean2.date) throw new Error("A meeting needs a title and a date.");
+  const base = `${clean2.date}-${slugify22(clean2.title)}`;
   const existing = new Set(readEvents(stateDir).map((e) => e.id));
   let id = base, n = 2;
   while (existing.has(id)) id = `${base}-${n++}`;
   const now = (/* @__PURE__ */ new Date()).toISOString();
   const rec = {
     id,
-    title: clean.title,
-    date: clean.date,
-    ...clean,
-    type: clean.type || "meeting",
-    category: clean.category || "governance",
+    title: clean2.title,
+    date: clean2.date,
+    ...clean2,
+    type: clean2.type || "meeting",
+    category: clean2.category || "governance",
     source: "local",
     created: now,
     created_by: actor2,
@@ -52729,8 +52806,8 @@ function finalize2(urgency, impact, ownership2, boost, reasons) {
 var round2 = (x) => Math.round(x * 100) / 100;
 var splitList2 = (v3) => Array.isArray(v3) ? v3.map(String) : typeof v3 === "string" ? v3.split(/[\n,]+/).map((s) => s.trim()).filter(Boolean) : [];
 var WEEKDAYS2 = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
-function nextWeekday(day4) {
-  const target = WEEKDAYS2.indexOf(String(day4).toLowerCase());
+function nextWeekday(day5) {
+  const target = WEEKDAYS2.indexOf(String(day5).toLowerCase());
   if (target < 0) return void 0;
   const d = /* @__PURE__ */ new Date();
   const delta = (target - d.getDay() + 7) % 7 || 7;
@@ -53131,6 +53208,32 @@ var LOG_READ_MAX = 512 * 1024;
 function capabilitiesDir() {
   return process.env.PS_CAPABILITIES_DIR || null;
 }
+function setTopKey(text, key, value) {
+  const line = jsYaml2.dump({ [key]: value }, { flowLevel: 1, lineWidth: 1e3 }).trimEnd();
+  const lines = text.split("\n");
+  const i22 = lines.findIndex((l) => l.startsWith(key + ":"));
+  if (i22 < 0) return text.replace(/\n?$/, "\n") + line + "\n";
+  let j = i22 + 1;
+  while (j < lines.length && /^\s+\S/.test(lines[j])) j++;
+  lines.splice(i22, j - i22, line);
+  return lines.join("\n");
+}
+function writeSetupFile(stateDir, capId, surfaces, given, missing) {
+  const decl = surfaces.enablement?.setup_file;
+  const root = capabilitiesDir();
+  if (!decl || !root) return;
+  const target = path28.resolve(stateDir, decl.path);
+  if (!target.startsWith(path28.resolve(stateDir) + path28.sep) || fs24.existsSync(target)) return;
+  const capRoot = path28.resolve(root, capId);
+  const tpl = path28.resolve(capRoot, decl.template);
+  if (!tpl.startsWith(capRoot + path28.sep) || !fs24.existsSync(tpl)) return;
+  let text = fs24.readFileSync(tpl, "utf-8");
+  for (const k of surfaces.enablement?.required ?? []) text = setTopKey(text, k, missing.includes(k) ? null : given[k]);
+  if (/\{\{/.test(text.split("\n").filter((l) => !l.trimStart().startsWith("#")).join("\n"))) return;
+  jsYaml2.load(text);
+  fs24.mkdirSync(path28.dirname(target), { recursive: true });
+  fs24.writeFileSync(target, text);
+}
 function runStateScript(stateDir, capId, surfaces) {
   const rel = surfaces?.enablement?.state_script;
   const root = capabilitiesDir();
@@ -53183,8 +53286,9 @@ function enableCapability(stateDir, capId, actor2 = "operator", config2 = {}) {
   const missing = (surfaces.enablement?.required ?? []).filter(
     (k) => config2[k] === void 0 || config2[k] === null || config2[k] === "" || config2[k] === "REQUIRED"
   );
-  if (missing.length)
+  if (missing.length && !surfaces.enablement?.setup_after_enable)
     return { ok: false, missing, error: `${capId} needs ${missing.join(", ")} before it can be enabled` };
+  const given = Object.fromEntries(Object.entries(config2).filter(([k]) => !missing.includes(k)));
   const manifestPath2 = path28.join(stateDir, "manifest.yaml");
   const lock = manifestPath2 + ".lock";
   try {
@@ -53202,7 +53306,7 @@ function enableCapability(stateDir, capId, actor2 = "operator", config2 = {}) {
       enabled: true,
       ...surfaces.version ? { version: surfaces.version } : {},
       ...surfaces.enablement?.defaults ?? {},
-      ...config2
+      ...given
     };
     fs24.writeFileSync(manifestPath2, jsYaml2.dump(manifest, { lineWidth: 120, noRefs: true }));
     const paths = /* @__PURE__ */ new Set([
@@ -53217,6 +53321,7 @@ function enableCapability(stateDir, capId, actor2 = "operator", config2 = {}) {
         if (!fs24.existsSync(abs)) fs24.writeFileSync(abs, "");
       } else fs24.mkdirSync(abs, { recursive: true });
     }
+    writeSetupFile(stateDir, capId, surfaces, given, missing);
     const statePath2 = path28.join(stateDir, "state", `${capId}.json`);
     if (!fs24.existsSync(statePath2))
       fs24.writeFileSync(statePath2, JSON.stringify(surfaces.enablement?.state_init ?? {}, null, 2));
@@ -53233,12 +53338,13 @@ function enableCapability(stateDir, capId, actor2 = "operator", config2 = {}) {
           id: capId,
           ...surfaces.version ? { version: surfaces.version } : {},
           ...typeof surfaces.enablement?.defaults?.pack === "string" ? { pack: surfaces.enablement.defaults.pack } : {},
-          summary: `${capId}${surfaces.version ? " " + surfaces.version : ""} enabled: manifest block written, dirs scaffolded, state file initialized`
+          ...missing.length ? { setup_pending: missing } : {},
+          summary: `${capId}${surfaces.version ? " " + surfaces.version : ""} enabled: manifest block written, dirs scaffolded, state file initialized${missing.length ? `; setup not finished (${missing.join(", ")} not set yet)` : ""}`
         }) + "\n"
       );
     } catch {
     }
-    return { ok: true };
+    return missing.length ? { ok: true, setup_pending: missing } : { ok: true };
   } catch (e) {
     return { ok: false, error: String(e) };
   } finally {
@@ -53738,7 +53844,7 @@ async function viewDashboard(store2, ref, today = todayUTC()) {
     decisions: { open: openDecisions.length, total: decisions.length, recent: recentDecisions },
     activity,
     objectives: { total: objectives.length, by_status: objByStatus, retired: allObjectives.length - objectives.length },
-    gantt: { start: dates[0] ?? null, end: dates.at(-1) ?? null, rows: gantt.map(({ id, title, status, planned_start, planned_end, actual_end, done: done2, overdue: overdue2, path: path41, owner, percent_complete }) => ({ id, title, status, planned_start, planned_end, actual_end, done: done2, overdue: overdue2, path: path41, owner, percent_complete, at_risk: !done2 && AT_RISK.has(lc(status)) })) }
+    gantt: { start: dates[0] ?? null, end: dates.at(-1) ?? null, rows: gantt.map(({ id, title, status, planned_start, planned_end, actual_end, done: done2, overdue: overdue2, path: path43, owner, percent_complete }) => ({ id, title, status, planned_start, planned_end, actual_end, done: done2, overdue: overdue2, path: path43, owner, percent_complete, at_risk: !done2 && AT_RISK.has(lc(status)) })) }
   };
 }
 async function viewRisks(store2, ref, today = todayUTC()) {
@@ -53864,9 +53970,9 @@ var CADENCE_TEXT = (c) => {
   if (k === "event-driven" || k === "ad-hoc" || k === "on-publish") return `On event: ${c.trigger || c.on_event || k}`;
   return k || null;
 };
-function anchorDate(manifest, path41) {
+function anchorDate(manifest, path43) {
   let v3 = manifest;
-  for (const p of String(path41 || "").split(".")) v3 = v3?.[p];
+  for (const p of String(path43 || "").split(".")) v3 = v3?.[p];
   return day2(v3) || monthDayOf(v3);
 }
 function nextDeadline(c, manifest, today) {
@@ -54935,6 +55041,270 @@ function stageOf(m, snap) {
   return { stage: "build", basis: phase ? "phase-name" : "default" };
 }
 
+// services/state-mcp/src/time-org.mjs
+var UN = "unassigned";
+var day4 = (v3) => {
+  if (v3 instanceof Date) return Number.isNaN(+v3) ? null : v3.toISOString().slice(0, 10);
+  const m = /^\d{4}-\d{2}-\d{2}/.exec(String(v3 ?? ""));
+  return m ? m[0] : null;
+};
+var monthEnd = (ym) => {
+  const [y, m] = ym.split("-").map(Number);
+  return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
+};
+function readJson3(e) {
+  if (!e) return null;
+  if (e.data && typeof e.data === "object" && !Array.isArray(e.data)) return e.data;
+  try {
+    return JSON.parse(e.raw || "");
+  } catch {
+    return null;
+  }
+}
+var TIME_ORG = "portfolio/index/time-org.json";
+var WINDOW_MONTHS = 13;
+var monthsBack = (ym, n) => {
+  const [y, m] = ym.split("-").map(Number);
+  const d = new Date(Date.UTC(y, m - 1 - n, 1));
+  return d.toISOString().slice(0, 7);
+};
+async function readOrgIndex(store2, db, project2, today) {
+  const meta3 = readJson3(await store2.entity(db, project2, TIME_ORG));
+  if (!meta3) return null;
+  const from = monthsBack(today.slice(0, 7), WINDOW_MONTHS - 1), months = Object.keys(meta3.months || {}).sort();
+  const rows = [];
+  for (const ym of months) if (ym >= from && ym <= today.slice(0, 7)) rows.push(...readJson3(await store2.entity(db, project2, `portfolio/index/time-rows/${ym}.json`))?.rows || []);
+  const older = months.filter((ym) => ym < from);
+  return { ...meta3, rows, window_from: `${from}-01`, older_rows: older.reduce((n, ym) => n + (Number(meta3.months[ym]) || 0), 0) };
+}
+function sumBy(rows, keyOf2, { from, to } = {}) {
+  const out = /* @__PURE__ */ new Map();
+  for (const r of rows) {
+    if (r.status === "agent" || from && r.date < from || to && r.date > to) continue;
+    const k = keyOf2(r), x = out.get(k) || { att: 0, dra: 0 };
+    x[r.status === "attested" ? "att" : "dra"] += Number(r.seconds) || 0;
+    out.set(k, x);
+  }
+  return out;
+}
+function weekdays(ym) {
+  const [y, m] = ym.split("-").map(Number), n = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  let k = 0;
+  for (let d = 1; d <= n; d++) {
+    const w = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+    if (w && w !== 6) k++;
+  }
+  return k;
+}
+var SLACK = 0.1;
+var round1 = (x) => Math.round(x * 10) / 10;
+function allocationMonth(ym, alloc, rows, people = {}) {
+  const wd = weekdays(ym), from = `${ym}-01`, to = monthEnd(ym);
+  const logged = sumBy(rows, (r) => `${r.person}\0${r.project}`, { from, to });
+  const cells = /* @__PURE__ */ new Map();
+  for (const a of alloc?.rows || []) {
+    const wk = Number(a.week_hours ?? people[a.person]?.week_hours) || null;
+    cells.set(`${a.person}\0${a.project}`, {
+      person: a.person,
+      project: a.project,
+      share: Number(a.share) || 0,
+      week_hours: wk,
+      planned_h: wk == null ? null : round1((Number(a.share) || 0) * wk * wd / 5),
+      set_by: a.set_by || null,
+      set_at: a.set_at || null
+    });
+  }
+  for (const k of logged.keys()) if (!cells.has(k) && !k.startsWith("?")) {
+    const [person, project2] = k.split("\0");
+    cells.set(k, { person, project: project2, share: 0, week_hours: people[person]?.week_hours ?? null, planned_h: 0, set_by: null, set_at: null });
+  }
+  const out = [];
+  for (const [k, c] of cells) {
+    const l = logged.get(k) || { att: 0, dra: 0 }, h = (l.att + l.dra) / 3600;
+    const flag = c.planned_h == null ? "no_week" : c.planned_h === 0 ? h > 0 ? "unplanned" : "ok" : h > c.planned_h * (1 + SLACK) ? "over" : h < c.planned_h * (1 - SLACK) ? "under" : "ok";
+    out.push({ ...c, logged_s: l.att + l.dra, attested_s: l.att, draft_s: l.dra, logged_h: round1(h), flag });
+  }
+  out.sort((a, b) => String(a.person).localeCompare(String(b.person)) || String(a.project).localeCompare(String(b.project)));
+  const byPerson = {};
+  for (const c of out) {
+    const p = byPerson[c.person] || (byPerson[c.person] = { person: c.person, share: 0, logged_s: 0 });
+    p.share = Math.round((p.share + c.share) * 1e6) / 1e6;
+    p.logged_s += c.logged_s;
+  }
+  for (const p of Object.values(byPerson)) p.unallocated = Math.max(0, Math.round((1 - p.share) * 1e6) / 1e6);
+  return { month: ym, weekdays: wd, rows: out, people: Object.values(byPerson) };
+}
+function orgTimeView({ name, index, today, cfg = {}, allocations = [] }) {
+  const ym = today.slice(0, 7);
+  const period = { from: `${ym}-01`, to: monthEnd(ym) };
+  const policy = typeof cfg.time_policy === "string" && cfg.time_policy.trim() ? cfg.time_policy.trim() : null;
+  if (!index) {
+    return {
+      org: true,
+      name,
+      as_of: today,
+      collected: false,
+      period,
+      labels: { [UN]: "Unassigned" },
+      timesheet: { rows: [], total_rows: 0, cut: false },
+      people: [],
+      not_matched: [],
+      members: [],
+      policy,
+      time_lead: typeof cfg.time_lead === "string" ? cfg.time_lead.trim().toLowerCase() || null : null,
+      allocation: allocationsView(allocations, [], {}, ym),
+      note: "No member time collected yet: the portfolio collector writes it on its next run (portfolio_collect, or the weekly collect)."
+    };
+  }
+  const rows = (index.rows || []).filter((r) => r && day4(r.date) && day4(r.date) <= today);
+  const people = Object.values(index.people || {}).map((p) => ({
+    key: p.email,
+    email: p.email,
+    name: p.name || p.email,
+    source: p.source || null,
+    organisation: p.organisation || null,
+    role: p.role || null,
+    week_hours: p.week_hours ?? null,
+    projects: Object.entries(p.projects || {}).map(([project2, v3]) => ({ project: project2, id: v3.id, roles: v3.roles || [] }))
+  })).sort((a, b) => String(a.name).localeCompare(String(b.name)));
+  return {
+    org: true,
+    name,
+    as_of: today,
+    collected: true,
+    collected_at: index.compiled_at || null,
+    collected_as_of: index.as_of || null,
+    crm: Boolean(index.crm),
+    period,
+    labels: { [UN]: "Unassigned", ...index.labels || {} },
+    timesheet: { rows, total_rows: rows.length + (index.older_rows || 0), cut: Boolean(index.older_rows), from: index.window_from || null },
+    people,
+    not_matched: index.not_matched || [],
+    members: index.members || [],
+    policy,
+    time_lead: typeof cfg.time_lead === "string" ? cfg.time_lead.trim().toLowerCase() || null : null,
+    growth: growthView(rows, index, cfg),
+    // a month before the rows the screen holds would show nothing logged: those months are left out, not flagged under
+    allocation: allocationsView(allocations.filter((x) => !index.window_from || String(x?.month || "") >= index.window_from.slice(0, 7)), rows, index.people || {}, ym)
+  };
+}
+function allocationsView(allocations, rows, people, ym) {
+  const by = new Map(allocations.filter((a) => /^\d{4}-\d{2}$/.test(String(a?.month || ""))).map((a) => [String(a.month), a]));
+  if (!by.has(ym)) by.set(ym, null);
+  return [...by.keys()].sort().reverse().map((m) => allocationMonth(m, by.get(m), rows, people));
+}
+function personPage({ name, project: project2, index, allocations = [], notes = [], key, cfg = {} }) {
+  const p = index?.people?.[key];
+  if (!p) return null;
+  const rows = (index.rows || []).filter((r) => r && r.person === key && r.status !== "agent");
+  const months = [.../* @__PURE__ */ new Set([...rows.map((r) => String(r.date).slice(0, 7)), ...allocations.map((a) => String(a?.month || ""))])].filter((m) => /^\d{4}-\d{2}$/.test(m) && (!index.window_from || m >= index.window_from.slice(0, 7))).sort().reverse();
+  const byMonth = months.map((ym) => {
+    const a = allocationMonth(ym, allocations.find((x) => x?.month === ym), rows, index.people || {});
+    const cells = a.rows.filter((c) => c.person === key);
+    const sum = (f) => cells.reduce((n, c) => n + (Number(c[f]) || 0), 0);
+    const planned = cells.every((c) => c.planned_h == null) ? null : round1(sum("planned_h"));
+    return {
+      month: ym,
+      share: Math.round(sum("share") * 1e6) / 1e6,
+      planned_h: planned,
+      attested_s: sum("attested_s"),
+      draft_s: sum("draft_s"),
+      logged_h: round1(sum("logged_s") / 3600),
+      projects: cells.map(({ project: pr, share, planned_h, logged_h, attested_s, draft_s, flag, set_by, set_at }) => ({ project: pr, share, planned_h, logged_h, attested_s, draft_s, flag, set_by, set_at }))
+    };
+  });
+  const mix = {};
+  for (const r of rows) {
+    const t = r.type || "unassigned", m = mix[t] || (mix[t] = { type: t, attested_s: 0, draft_s: 0 });
+    m[r.status === "attested" ? "attested_s" : "draft_s"] += Number(r.seconds) || 0;
+  }
+  const projects = Object.entries(p.projects || {}).map(([pr, v3]) => {
+    const mine = rows.filter((r) => r.project === pr);
+    const drafts = [...new Set(mine.filter((r) => r.status === "draft").map((r) => r.date))].sort();
+    const att = mine.filter((r) => r.status === "attested").map((r) => r.date).sort();
+    const outputs = [...new Set(mine.flatMap((r) => r.outputs || []))].sort();
+    return {
+      project: pr,
+      name: (index.members || []).find((m) => m.project === pr)?.name || pr,
+      id: v3.id,
+      roles: v3.roles || [],
+      attested_s: mine.filter((r) => r.status === "attested").reduce((n, r) => n + (Number(r.seconds) || 0), 0),
+      draft_s: mine.filter((r) => r.status === "draft").reduce((n, r) => n + (Number(r.seconds) || 0), 0),
+      outputs,
+      coverage: {
+        draft_days: drafts.length,
+        oldest_draft: drafts[0] || null,
+        last_attested: att[att.length - 1] || null,
+        oldest_draft_age_days: drafts[0] && index.as_of ? Math.round((Date.parse(index.as_of.slice(0, 10)) - Date.parse(drafts[0])) / 864e5) : null
+      }
+    };
+  }).sort((a, b) => String(a.name).localeCompare(String(b.name)));
+  const lead = typeof cfg.time_lead === "string" ? cfg.time_lead.trim().toLowerCase() || null : null;
+  const labels = { [UN]: "Unassigned" };
+  for (const r of rows) for (const k of [r.milestone, r.work_package]) if (k && index.labels?.[k]) labels[k] = index.labels[k];
+  return {
+    person: { key, email: p.email, name: p.name || p.email, organisation: p.organisation || null, role: p.role || null, week_hours: p.week_hours ?? null },
+    portfolio: { project: project2, name },
+    collected_as_of: index.as_of || null,
+    window_from: index.window_from || null,
+    months: byMonth,
+    mix: Object.values(mix).sort((a, b) => b.attested_s + b.draft_s - (a.attested_s + a.draft_s) || a.type.localeCompare(b.type)),
+    projects,
+    labels,
+    growth: growthView(rows, index, cfg),
+    notes: [...notes].filter((n) => n && n.week).sort((a, b) => String(b.week).localeCompare(String(a.week))).map((n) => ({ week: n.week, text: n.text, at: n.last_modified || null })),
+    policy: typeof cfg.time_policy === "string" && cfg.time_policy.trim() ? cfg.time_policy.trim() : null,
+    who_can_see: {
+      person: p.email,
+      time_lead: lead,
+      portfolio: project2,
+      text: `This page is the same for everyone who can open it: ${p.name || p.email} themself, ${lead ? `the time lead (${lead}), ` : ""}the org's administrators and everyone with access to ${name}. Nobody else. It holds no evidence, and no conclusions about anyone.`
+    }
+  };
+}
+var DIMENSIONS = ["objective", "ip_asset", "innovation_track"];
+function tagOf(row, tags, dim) {
+  const wp = tags?.[row.work_package];
+  return wp?.[dim] ?? (wp?.milestone ? tags?.[wp.milestone]?.[dim] : void 0) ?? tags?.[row.milestone]?.[dim] ?? null;
+}
+function growthView(rows, index, cfg = {}) {
+  const tags = index?.tags || {}, explore = index?.explore_types || {};
+  const listed = Array.isArray(cfg.innovation_tracks) ? cfg.innovation_tracks.map(String) : [];
+  const mine = (rows || []).filter((r) => r && r.status !== "agent" && !String(r.person).startsWith("~"));
+  const total = mine.reduce((n, r) => n + (Number(r.seconds) || 0), 0);
+  const out = {};
+  for (const dim of DIMENSIONS) {
+    const by = /* @__PURE__ */ new Map();
+    const cell = (k) => by.get(k) || (by.set(k, { tag: k, seconds: 0, attested_s: 0, draft_s: 0, explore_s: 0, deliver_s: 0, people: {}, outputs: /* @__PURE__ */ new Set(), months: {} }), by.get(k));
+    if (dim === "innovation_track") for (const t of listed) cell(t);
+    for (const r of mine) {
+      const s = Number(r.seconds) || 0, c = cell(tagOf(r, tags, dim));
+      c.seconds += s;
+      c[r.status === "attested" ? "attested_s" : "draft_s"] += s;
+      c[(explore[r.project] || ["research", "spike", "experiment"]).includes(r.type) ? "explore_s" : "deliver_s"] += s;
+      c.people[r.person] = (c.people[r.person] || 0) + s;
+      for (const o of r.outputs || []) c.outputs.add(o);
+      const ym = String(r.date).slice(0, 7);
+      c.months[ym] = (c.months[ym] || 0) + s;
+    }
+    const list = [...by.values()].map((c) => ({
+      tag: c.tag,
+      untagged: c.tag == null,
+      ...dim === "innovation_track" && c.tag != null ? { listed: listed.includes(c.tag) } : {},
+      seconds: c.seconds,
+      attested_s: c.attested_s,
+      draft_s: c.draft_s,
+      explore_s: c.explore_s,
+      deliver_s: c.deliver_s,
+      people: Object.entries(c.people).map(([person, seconds]) => ({ person, seconds })).sort((a, b) => b.seconds - a.seconds || a.person.localeCompare(b.person)),
+      outputs: c.outputs.size,
+      months: Object.entries(c.months).sort(([a], [b]) => a.localeCompare(b)).map(([month, seconds]) => ({ month, seconds }))
+    })).sort((a, b) => a.untagged - b.untagged || b.seconds - a.seconds || String(a.tag).localeCompare(String(b.tag)));
+    out[dim] = list;
+  }
+  return { total_s: total, dimensions: out, tracks_listed: listed };
+}
+
 // services/state-mcp/src/capabilities.mjs
 var HERE3 = path30.dirname(fileURLToPath2(import.meta.url));
 function builder(rel) {
@@ -54997,8 +55367,8 @@ async function viewerDrafts(db, project2, dir, email3, today = (/* @__PURE__ */ 
   return materialize(db, project2, [`time/drafts/${id}/`], dir);
 }
 async function viewerPerson(db, project2, email3) {
-  const want = String(email3 || "").toLowerCase();
-  const hit = (r) => [r?.email, r?.github, ...Array.isArray(r?.emails) ? r.emails : []].some((k) => k && String(k).toLowerCase() === want);
+  const want = String(email3 || "").trim().toLowerCase();
+  const hit = (r) => [r?.email, r?.github, ...Array.isArray(r?.emails) ? r.emails : []].some((k) => k && String(k).trim().toLowerCase() === want);
   const prof = (await db.collection("entities").findOne({ project: project2, path: "time/profile.yaml" }, { projection: { data: 1 } }))?.data || {};
   const rows = Array.isArray(prof.people) ? prof.people : [];
   let id = rows.find(hit)?.person;
@@ -55049,13 +55419,14 @@ async function capabilityGlance(store2, ref, cap, today, viewer = null) {
   const { project: project2, db } = store2.resolve(ref);
   const as_of = await store2.lastRun(db, project2);
   const manifest = (await store2.entity(db, project2, "manifest.yaml"))?.data || {};
-  const base = cap.startsWith("intel-") ? "intel" : cap.startsWith("pa-") ? "pa" : cap;
+  const base = cap.startsWith("intel-") ? "intel" : cap.startsWith("pa-") ? "pa" : cap === "time-org" ? "portfolio" : cap;
   if (!enabledCapabilities(manifest).some((c) => c.id === base)) throw new Error(`the ${base} capability is not enabled on ${ref}`);
   const key = `${ref}|${cap}|${as_of}|${today}|${asked}${RUNNERS[cap]?.perViewer ? `|${viewer?.email || ""}` : ""}`;
   const hit = CACHE.get(key);
   if (hit && Date.now() - hit.at < TTL_MS) return hit.value;
   let data;
   if (cap === "portfolio") data = await portfolio(store2, db, project2, manifest, today);
+  else if (cap === "time-org") data = await timeOrg(store2, db, project2, manifest, today);
   else {
     const r = RUNNERS[cap];
     if (!r) throw new Error(`no glance for capability "${cap}"`);
@@ -55097,6 +55468,16 @@ async function portfolio(store2, db, project2, manifest, today) {
     state: (await store2.entity(db, project2, "state/portfolio.json"))?.data || {}
   });
 }
+async function timeOrg(store2, db, project2, manifest, today) {
+  const allocations = (await db.collection("entities").find({ project: project2, path: { $regex: "^portfolio/time/allocations/\\d{4}-\\d{2}\\.yaml$" } }).toArray()).map((e) => e.data || {});
+  return orgTimeView({
+    name: manifest.project?.name || project2,
+    cfg: manifest.capabilities?.portfolio || {},
+    today,
+    allocations,
+    index: await readOrgIndex(store2, db, project2, today)
+  });
+}
 var KIND_DIRS = { sred: { "uncertainties": "sred/uncertainties/", "experiments": "sred/experiments/", "advancements": "sred/advancements/" }, intel: { entities: "intel/entities/", signals: "intel/signals/", claims: "intel/claims/", mandates: "intel/mandates/" }, tender: { tenders: "tenders/t-", profiles: "tenders/profiles/" }, portfolio: { members: "portfolio/members/", snapshots: "portfolio/snapshots/", findings: "portfolio/findings/" }, pa: { prepared: "pa/work-orders/", tasks: "pa/patterns/", routines: "pa/routines/" }, research: { mandates: "research/mandates/", findings: "research/findings/", challenges: "research/challenges/", changes: "research/changes/" } };
 var LABEL2 = { sred: "SR&ED", intel: "Competitive intelligence", tender: "Tenders", portfolio: "Portfolio", research: "Research", pa: "PA" };
 var ABOUT = {
@@ -55115,7 +55496,7 @@ async function viewCapabilities(store2, ref) {
   for (const c of enabled) {
     const counts = {};
     for (const [k, prefix] of Object.entries(KIND_DIRS[c.id] || {})) counts[k] = await db.collection("entities").countDocuments({ project: project2, path: { $regex: "^" + prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ".*\\.ya?ml$" } });
-    out.push({ ...c, label: LABEL2[c.id] || c.id, about: ABOUT[c.id] || null, counts, glances: c.id === "intel" ? ["intel-now", "intel-market", "intel-players", "intel-evidence", "intel", "intel-competitive", "intel-battlecards", "intel-map", "intel-landscape"] : c.id === "pa" ? ["pa", "pa-day", "pa-weekly", "pa-themes", "pa-week", "pa-stats"] : [c.id] });
+    out.push({ ...c, label: LABEL2[c.id] || c.id, about: ABOUT[c.id] || null, counts, glances: c.id === "intel" ? ["intel-now", "intel-market", "intel-players", "intel-evidence", "intel", "intel-competitive", "intel-battlecards", "intel-map", "intel-landscape"] : c.id === "pa" ? ["pa", "pa-day", "pa-weekly", "pa-themes", "pa-week", "pa-stats"] : c.id === "portfolio" ? ["portfolio", "time-org"] : [c.id] });
   }
   return { project: ref, as_of: await store2.lastRun(db, project2), capabilities: out, available: Object.keys(LABEL2).filter((k) => !enabled.some((c) => c.id === k)).map((k) => ({ id: k, label: LABEL2[k], about: ABOUT[k] })) };
 }
@@ -55400,7 +55781,30 @@ async function refuseIfClosed(control, org, project2, o) {
   const status = control?.statusRow ? (await control.statusRow(org, project2, o)).status : "active";
   if (status !== "active") throw new WriteRefused(status === "trash" ? `${org}/${project2} is in the trash; restore it first` : `${org}/${project2} is archived. Unarchive it to make changes.`);
 }
-async function write(store2, ref, { email: email3, control, label, L, drop, outsideLock }, fn) {
+var ORG_TIME = /^portfolio\/time\//;
+var ORG_TIME_INDEX = /^portfolio\/index\/time-(org\.json$|rows\/)/;
+function orgTimeRefusal(changes, orgTime, collect = false) {
+  const idx = !collect && changes.find((c) => c.op !== "touch" && ORG_TIME_INDEX.test(c.rel));
+  if (idx) return `refused: ${idx.rel} is the org time roll-up; only the portfolio collector writes it (portfolio_collect)`;
+  const touched = changes.filter((c) => c.op !== "touch" && ORG_TIME.test(c.rel));
+  if (!touched.length) return null;
+  if (!orgTime) return `refused: ${touched[0].rel} is time across the org: allocations change only through time_allocate (the time lead or an org admin), a week note only through time_week_note (its own person)`;
+  const off = touched.find((c) => !orgTime.allow.test(c.rel));
+  return off ? `refused: this ${orgTime.what || "change"} may not ${off.op} ${off.rel}` : null;
+}
+function timeLeadRefusal(changes, before, after) {
+  if (!changes.some((c) => c.rel === "manifest.yaml" && c.op !== "touch")) return null;
+  const lead = (m) => {
+    try {
+      const d = yaml.load(fs28.readFileSync(m.get("manifest.yaml").abs, "utf8")) || {};
+      return String(d.capabilities?.portfolio?.time_lead ?? "").trim().toLowerCase();
+    } catch {
+      return "";
+    }
+  };
+  return lead(before) === lead(after) ? null : "refused: only an org admin names the portfolio's time lead (capabilities.portfolio.time_lead); it decides who sets allocations";
+}
+async function write(store2, ref, { email: email3, control, label, L, drop, outsideLock, orgTime, collect }, fn) {
   const { org, project: project2, db, access, root } = store2.resolve(ref);
   const fence = await store2.fence(db, project2);
   const local = store2.driver === "fs";
@@ -55413,7 +55817,9 @@ async function write(store2, ref, { email: email3, control, label, L, drop, outs
   if (!local) await refuseIfClosed(control || store2.control, org, project2);
   if (access !== "editor" && !(drop && access === "viewer")) throw new WriteRefused(`you have ${access} access to ${ref}; changing it needs editor access`);
   if (!email3) throw new WriteRefused("writes need a signed-in person to attribute them to");
-  const ctx = { store: store2, ref, org, project: project2, db, local, root, email: email3, control, label, drop };
+  const p = store2.principal;
+  const admin = local || !p || !p.service && (p.superadmin || p.orgs?.[org] === "admin");
+  const ctx = { store: store2, ref, org, project: project2, db, local, root, email: email3, control, label, drop, orgTime, admin, collect: collect === true };
   if (outsideLock && !local) return writeOutsideLock(ctx, { L }, fn);
   return serialize(async () => {
     const folder = local ? await lockFiles(root, [FOLDER_LOCK], email3, { ttl: FOLDER_LOCK_TTL_S, wait: FOLDER_LOCK_WAIT_MS }) : [];
@@ -55506,10 +55912,15 @@ async function writeOutsideLock(ctx, { L }, fn) {
     return commit(ctx, { baseDir, workDir, before: walk2(baseDir), result: result2 });
   });
 }
-async function commit({ store: store2, ref, org, project: project2, db, local, root, email: email3, control, label, drop }, { baseDir, workDir, before, result: result2 }) {
+async function commit({ store: store2, ref, org, project: project2, db, local, root, email: email3, control, label, drop, orgTime, admin, collect }, { baseDir, workDir, before, result: result2 }) {
   {
     const after = walk2(workDir);
     const changes = diff(before, after);
+    const why = orgTimeRefusal(changes, orgTime, collect) || (admin ? null : timeLeadRefusal(changes, before, after));
+    if (why) {
+      fs28.rmSync(path33.dirname(workDir), { recursive: true, force: true });
+      throw new WriteRefused(why);
+    }
     if (drop) {
       const real3 = changes.filter((c) => c.op !== "touch");
       if (real3.length !== 1 || real3[0].rel !== drop.path || real3[0].op !== drop.op) {
@@ -56208,10 +56619,10 @@ function registerWriteTools(server2, { store: store2, control, principal: princi
     const d = date5 || (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
     return withLock(file2, email3, () => {
       const doc = yaml.load(fs30.readFileSync(file2, "utf8")) || {};
-      const day4 = (v3) => v3 instanceof Date ? v3.toISOString().slice(0, 10) : String(v3).slice(0, 10);
-      const history = (Array.isArray(doc.history) ? doc.history : []).filter((r) => day4(r.date) !== d);
+      const day5 = (v3) => v3 instanceof Date ? v3.toISOString().slice(0, 10) : String(v3).slice(0, 10);
+      const history = (Array.isArray(doc.history) ? doc.history : []).filter((r) => day5(r.date) !== d);
       history.push({ date: d, value, ...note ? { note } : {} });
-      history.sort((a, b) => day4(a.date).localeCompare(day4(b.date)));
+      history.sort((a, b) => day5(a.date).localeCompare(day5(b.date)));
       Object.assign(doc, { history, current: value, as_of: d, last_modified: (/* @__PURE__ */ new Date()).toISOString(), last_modified_by: email3 });
       fs30.writeFileSync(file2, emitFor(path35.relative(dir, file2), doc));
       appendActivity(dir, { actor: email3, event: "kpi.reading.added", id: kpi, value, date: d });
@@ -56258,19 +56669,19 @@ function registerWriteTools(server2, { store: store2, control, principal: princi
     },
     annotations: DESTRUCTIVE
   }, wrap2("meeting_save", async ({ project: project2, id, delete: del, ...fields }) => w(project2, `meeting ${id || fields.title}`, async (dir) => {
-    const clean = Object.fromEntries(Object.entries(fields).filter(([, v3]) => v3 !== void 0));
+    const clean2 = Object.fromEntries(Object.entries(fields).filter(([, v3]) => v3 !== void 0));
     if (id && del) {
       const ok = await deleteEvent(dir, email3, id);
       if (ok) appendActivity(dir, { actor: email3, event: "event.deleted", id });
       return { id, deleted: ok };
     }
     if (id) {
-      const r2 = await updateEvent(dir, email3, id, clean);
+      const r2 = await updateEvent(dir, email3, id, clean2);
       if (!r2) throw new Error(`no meeting ${id}`);
-      appendActivity(dir, { actor: email3, event: clean.date ? "event.moved" : "event.updated", id });
+      appendActivity(dir, { actor: email3, event: clean2.date ? "event.moved" : "event.updated", id });
       return r2;
     }
-    const r = await createEvent(dir, email3, clean);
+    const r = await createEvent(dir, email3, clean2);
     appendActivity(dir, { actor: email3, event: "event.created", id: r.id, detail: r.title });
     return r;
   })));
@@ -56448,8 +56859,8 @@ var owner_ = (email3) => {
   if (!e || !e.includes("@")) throw new Error("time evidence belongs to a person, named by their email");
   return e;
 };
-var check2 = (day4, lane) => {
-  if (day4 != null && !DAY5.test(day4)) throw new Error(`not a day: ${day4}`);
+var check2 = (day5, lane) => {
+  if (day5 != null && !DAY5.test(day5)) throw new Error(`not a day: ${day5}`);
   if (lane != null && !LANES.includes(lane)) throw new Error(`not a capture lane: ${lane}`);
 };
 function evidenceStore(store2, ref) {
@@ -56461,24 +56872,24 @@ function evidenceStore(store2, ref) {
   });
   return {
     where: "server",
-    async put(email3, day4, lane, rows) {
+    async put(email3, day5, lane, rows) {
       const owner = owner_(email3);
-      check2(day4, lane);
+      check2(day5, lane);
       await ready();
-      await col.replaceOne({ _id: `${project2}|${owner}|${day4}|${lane}` }, { project: project2, owner, day: day4, lane, rows, updated_at: /* @__PURE__ */ new Date() }, { upsert: true });
+      await col.replaceOne({ _id: `${project2}|${owner}|${day5}|${lane}` }, { project: project2, owner, day: day5, lane, rows, updated_at: /* @__PURE__ */ new Date() }, { upsert: true });
     },
-    async day(email3, day4) {
+    async day(email3, day5) {
       const owner = owner_(email3);
-      check2(day4);
+      check2(day5);
       const out = {};
-      for (const d of await col.find({ project: project2, owner, day: day4 }).toArray()) out[d.lane] = d.rows || [];
+      for (const d of await col.find({ project: project2, owner, day: day5 }).toArray()) out[d.lane] = d.rows || [];
       return out;
     },
     async list(email3) {
       const owner = owner_(email3);
       const days3 = {};
       for (const d of await col.find({ project: project2, owner }, { projection: { day: 1, lane: 1, rows: 1 } }).toArray()) (days3[d.day] ||= {})[d.lane] = (d.rows || []).length;
-      return { days: Object.keys(days3).sort().map((day4) => ({ day: day4, lanes: days3[day4] })) };
+      return { days: Object.keys(days3).sort().map((day5) => ({ day: day5, lanes: days3[day5] })) };
     },
     async prune(email3, through) {
       const owner = owner_(email3);
@@ -56524,6 +56935,21 @@ function engine(name) {
   }
   throw new Error(`the time capability's ${name}.py was not found (capabilities/time/scripts/${name}.py)`);
 }
+function profileTemplate() {
+  const f = path36.join(path36.dirname(path36.dirname(engine("timecore"))), "templates", "profile.yaml");
+  if (!fs31.existsSync(f)) throw new Error("the time capability's profile template was not found (capabilities/time/templates/profile.yaml)");
+  return f;
+}
+function setupMissing(prof = {}) {
+  const out = [];
+  const lead = prof.lead;
+  if (!lead || Array.isArray(lead) && !lead.some((r) => r && typeof r === "object" && r.person)) out.push("lead");
+  const per = prof.period;
+  if (!per || typeof per !== "object" || !per.first_start || !["weekly", "fortnightly", "monthly"].includes(per.cadence)) out.push("period");
+  if (typeof prof.billable_default !== "boolean") out.push("billable_default");
+  return out;
+}
+var unsetMsg = (ref, missing) => `time's setup on ${ref} is not finished (${missing.join(", ")} not set): finish it on the Time screen, or with time_setup; nothing is drafted, ticked, attested, closed or reported until then`;
 function personIn(dir, email3) {
   const want = String(email3 || "").toLowerCase();
   if (!want) return null;
@@ -56807,12 +57233,18 @@ function registerTimeTools(server2, { store: store2, principal: principal2, cont
     const t = manifest.capabilities?.time;
     if (!t || typeof t !== "object" || t.enabled === false) throw new Error(`${ref} does not have the time capability enabled`);
     if (access !== "editor") throw new Error(`the time tools need editor access to ${ref}; you have ${access}`);
-    return { db, project: project2, manifest };
+    const prof = (await store2.entity(db, project2, "time/profile.yaml"))?.data || {};
+    return { db, project: project2, manifest, prof, missing: setupMissing(prof) };
+  }
+  async function ready(ref) {
+    const g = await gate(ref);
+    if (g.missing.length) throw new Error(unsetMsg(ref, g.missing));
+    return g;
   }
   const w = (ref, label, fn) => write(store2, ref, { email: email3, control, label, L: kanban_lib_exports }, fn);
   const log = (dir, event, fields) => appendActivity(dir, { ...fields, actor: email3, via: "time", event });
-  async function mergeDay(dir, day4, on) {
-    const plan = await run2("draft", ["merge", dir, "--day", day4, "--today", on]);
+  async function mergeDay(dir, day5, on) {
+    const plan = await run2("draft", ["merge", dir, "--day", day5, "--today", on]);
     const written = (plan.write || []).map((x) => putFile(dir, x.path, x.data, email3));
     const withdrawn = [];
     for (const rel of plan.withdraw || []) {
@@ -56824,7 +57256,7 @@ function registerTimeTools(server2, { store: store2, principal: principal2, cont
         withdrawn.push(p);
       }
     }
-    log(dir, "time.event.drafted", { day: day4, written: written.length, withdrawn: withdrawn.length, kept: (plan.kept || []).length, summary: `drafted ${day4}: ${written.length} written, ${withdrawn.length} withdrawn, ${(plan.kept || []).length} kept` });
+    log(dir, "time.event.drafted", { day: day5, written: written.length, withdrawn: withdrawn.length, kept: (plan.kept || []).length, summary: `drafted ${day5}: ${written.length} written, ${withdrawn.length} withdrawn, ${(plan.kept || []).length} kept` });
     return { written, withdrawn, kept: plan.kept || [], refused: plan.refused || [], unjoined: plan.unjoined ?? 0 };
   }
   server2.registerTool("time_merge", {
@@ -56832,19 +57264,20 @@ function registerTimeTools(server2, { store: store2, principal: principal2, cont
     description: "Run the time capability's drafter over one day: join every person's draft rows for that day into events (one meeting with every attendee, one build event per work package), write those events, withdraw the drafter's own events no row supports any more, and leave every attested row and every event it did not draft untouched. Logs time.event.drafted. Returns what it wrote, withdrew and kept, and any draft file it refused. Nothing is attested.",
     inputSchema: { project: PROJECT2, day: DAY6.optional().describe("the day to draft, YYYY-MM-DD (defaults to yesterday in the project's time zone)"), today: DAY6.optional().describe("the date to treat as today (defaults to today in the project's time zone)"), window: external_exports.number().int().min(1).max(14).optional().describe("also redraft the days before `day`, this many days in all (default 1; the nightly draft uses 7)") },
     annotations: ACT2
-  }, wrap2("time_merge", async ({ project: project2, day: day4, today, window }) => {
-    const { manifest } = await gate(project2);
+  }, wrap2("time_merge", async ({ project: project2, day: day5, today, window }) => {
+    const { manifest, missing } = await gate(project2);
     const on = today || projectToday(manifest);
-    day4 = day4 || dayBefore(on);
+    day5 = day5 || dayBefore(on);
+    if (missing.length) return { project: project2, day: day5, setup_pending: missing, written: [], withdrawn: [], kept: [], refused: [], note: unsetMsg(project2, missing) };
     const n = Math.max(1, Math.min(14, window || 1));
     const days3 = [];
-    for (let d = day4, i3 = 0; i3 < n; i3++, d = dayBefore(d)) days3.unshift(d);
-    return w(project2, `time merge ${n > 1 ? `${days3[0]}..${day4}` : day4}`, async (dir) => {
+    for (let d = day5, i3 = 0; i3 < n; i3++, d = dayBefore(d)) days3.unshift(d);
+    return w(project2, `time merge ${n > 1 ? `${days3[0]}..${day5}` : day5}`, async (dir) => {
       const runs = [];
       for (const d of days3) runs.push(await mergeDay(dir, d, on));
       const last = runs.at(-1);
       const all = (k) => runs.flatMap((r) => r[k]);
-      return { project: project2, day: day4, ...n > 1 ? { days: days3 } : {}, written: all("written"), withdrawn: all("withdrawn"), kept: all("kept"), refused: all("refused"), unjoined: last.unjoined };
+      return { project: project2, day: day5, ...n > 1 ? { days: days3 } : {}, written: all("written"), withdrawn: all("withdrawn"), kept: all("kept"), refused: all("refused"), unjoined: last.unjoined };
     });
   }));
   server2.registerTool("time_tick", {
@@ -56853,8 +57286,9 @@ function registerTimeTools(server2, { store: store2, principal: principal2, cont
     inputSchema: { project: PROJECT2, today: DAY6.optional().describe("the date to treat as today (defaults to today in the project's time zone)") },
     annotations: ACT2
   }, wrap2("time_tick", async ({ project: project2, today }) => {
-    const { manifest } = await gate(project2);
+    const { manifest, missing } = await gate(project2);
     const on = today || projectToday(manifest);
+    if (missing.length) return { project: project2, today: on, setup_pending: missing, expired: [], closing: null, offers: [], alerts: [], drafted: [], note: unsetMsg(project2, missing) };
     return w(project2, `time tick ${on}`, async (dir) => {
       const plan = await run2("tick", ["plan", dir, "--today", on]);
       const ex = plan.expire || {};
@@ -56888,15 +57322,15 @@ function registerTimeTools(server2, { store: store2, principal: principal2, cont
       return { project: project2, today: on, expired, closing, briefing: plan.briefing || [], offers: plan.offers || [], alerts: plan.alerts || [], people: plan.people || {}, drafted: dl.written, withdrawn_cards: dl.removed.filter((r) => r.endsWith(".meta.yaml")) };
     });
   }));
-  async function maySwitch(ref) {
-    if (principal2?.service) return { ok: false, why: "a service token cannot switch the time capability's daily jobs; the time lead does" };
+  async function maySwitch(ref, what = "switch the daily jobs") {
+    if (principal2?.service) return { ok: false, why: `a service token cannot ${what}; the time lead or an org admin does` };
     const { org, db, project: project2 } = store2.resolve(ref);
     if (store2.driver === "fs") return { ok: true, as: "owner" };
     if (principal2?.superadmin || principal2?.orgs?.[org] === "admin") return { ok: true, as: "admin" };
     const { id, prof } = await viewerPerson(db, project2, email3);
     const lead = leadOn(prof.lead, (/* @__PURE__ */ new Date()).toISOString().slice(0, 10));
     if (id && lead && id === lead) return { ok: true, as: "lead" };
-    return { ok: false, why: `only the time lead${lead ? ` (${lead})` : ""} or an org admin can switch the daily jobs` };
+    return { ok: false, why: `only the time lead${lead ? ` (${lead})` : ""} or an org admin can ${what}` };
   }
   server2.registerTool("time_automation", {
     title: "Time: switch the daily jobs",
@@ -56920,6 +57354,62 @@ function registerTimeTools(server2, { store: store2, principal: principal2, cont
       return { project: project2, job, on, switched: ids };
     });
   }));
+  server2.registerTool("time_setup", {
+    title: "Time: finish or change setup",
+    description: "Give the time capability the settings it never guesses: the time lead (a person id from people/), the period (cadence and the first period's start date) and whether milestones are billable unless marked otherwise. Until all three are set, time is on but does no work: nothing is drafted, ticked, attested, closed or reported. Writes time/profile.yaml (a first one from the time-default template); a new lead is added as a dated row and the previous lead's row ends today. Org admins, or the time lead named for today. Logs time.setup.changed.",
+    inputSchema: {
+      project: PROJECT2,
+      lead: external_exports.string().regex(/^[A-Za-z0-9._-]+$/).optional().describe("the time lead: a person id from people/ (people/<id>.yaml)"),
+      cadence: external_exports.enum(["weekly", "fortnightly", "monthly"]).optional().describe("how often a period closes"),
+      first_start: DAY6.optional().describe("the first period's start date; for a client contract, the invoicing clause sets it"),
+      billable_default: external_exports.boolean().optional().describe("whether a milestone is billable unless marked otherwise")
+    },
+    annotations: { ...ACT2, idempotentHint: true }
+  }, wrap2("time_setup", async ({ project: project2, lead, cadence, first_start, billable_default }) => {
+    const { manifest, prof: was } = await gate(project2);
+    const may = await maySwitch(project2, "set up time");
+    if (!may.ok) throw new Error(may.why);
+    if (lead === void 0 && cadence === void 0 && first_start === void 0 && billable_default === void 0) throw new Error("give at least one of lead, cadence, first_start, billable_default");
+    const today = projectToday(manifest);
+    return w(project2, "time setup", async (dir) => {
+      const rel = "time/profile.yaml", abs = path36.join(dir, rel);
+      const fresh = !fs31.existsSync(abs);
+      if (lead !== void 0 && !fs31.existsSync(path36.join(dir, "people", `${lead}.yaml`)) && !(Array.isArray(was.people) && was.people.some((r) => r?.person === lead)))
+        throw new Error(`${lead} is not one of this project's people (people/${lead}.yaml); add them first`);
+      let text = fs31.existsSync(abs) ? fs31.readFileSync(abs, "utf8") : fs31.readFileSync(profileTemplate(), "utf8");
+      const prof = fresh ? {} : yaml.load(text) || {};
+      const set4 = {}, changed = [];
+      if (lead !== void 0) {
+        const d = (v3) => v3 instanceof Date ? v3.toISOString().slice(0, 10) : v3 ? String(v3).slice(0, 10) : null;
+        const rows = (Array.isArray(prof.lead) ? prof.lead.filter((r) => r && r.person) : typeof prof.lead === "string" && prof.lead ? [{ person: prof.lead, from: "0000-01-01", to: null }] : []).map((r) => ({ ...r, from: d(r.from) || "0000-01-01", to: d(r.to) }));
+        if (leadOn(rows, today) !== lead) {
+          set4.lead = [...rows.filter((r) => r.from < today).map((r) => !r.to || r.to > today ? { ...r, to: today } : r), { person: lead, from: today, to: null }];
+          changed.push("lead");
+        }
+      }
+      if (cadence !== void 0 || first_start !== void 0) {
+        const per = prof.period && typeof prof.period === "object" ? prof.period : {};
+        set4.period = { ...per, ...cadence ? { cadence } : {}, ...first_start ? { first_start } : {} };
+        if (!set4.period.cadence) set4.period.cadence = "fortnightly";
+        changed.push("period");
+      }
+      if (billable_default !== void 0) {
+        set4.billable_default = billable_default;
+        changed.push("billable_default");
+      }
+      if (fresh) {
+        text = text.replace(/^lead:[^\n]*\n(?:[ \t]+-[^\n]*\n)*/m, "lead: []\n").replace(/^period:[^\n]*\n/m, "period: null\n").replace(/^billable_default:[^\n]*\n/m, "billable_default: null\n");
+      }
+      const next = patchYamlText(text, set4);
+      const missing = setupMissing(yaml.load(next) || {});
+      if (next === text) return { project: project2, changed: [], setup_pending: missing };
+      checkParses(rel, next);
+      fs31.mkdirSync(path36.dirname(abs), { recursive: true });
+      fs31.writeFileSync(abs, stamp(rel, next, email3, fresh));
+      log(dir, "time.setup.changed", { changed, as: may.as, ...missing.length ? { setup_pending: missing } : {}, summary: `time setup: ${changed.join(", ") || "profile written"} set${missing.length ? `; still to set: ${missing.join(", ")}` : "; time is ready"}` });
+      return { project: project2, changed, ...missing.length ? { setup_pending: missing } : { ready: true } };
+    });
+  }));
   server2.registerTool("time_attest", {
     title: "Time: attest my own time",
     description: "Attest the caller's own time on this project, and only theirs: one event (`event`, optionally with `seconds`, `split` across work packages, or `correct` to supersede their live entry), or every clean row of one day (`day`: evidenced, on a milestone, with hours) in one action, as the reply to the morning offer. Writes the worklog entries, marks their row attested on each event and their draft rows attested. Refuses anyone who is not one of the project's people, a row that is not theirs, a row with no hours, and any automated caller: nobody attests for anyone.",
@@ -56932,12 +57422,46 @@ function registerTimeTools(server2, { store: store2, principal: principal2, cont
       correct: external_exports.boolean().optional().describe("with event: supersede the caller's live entry on it (a correction lands in the next open period)")
     },
     annotations: { ...ACT2, idempotentHint: false }
-  }, wrap2("time_attest", async ({ project: project2, event, day: day4, seconds, split, correct }) => {
-    if (!event === !day4) throw new Error("give one of event or day");
-    if (day4 && (seconds || split || correct)) throw new Error("seconds, split and correct go with one event, not a day");
+  }, wrap2("time_attest", async ({ project: project2, ...args }) => attestIn(project2, args)));
+  server2.registerTool("time_my_week_attest", {
+    title: "Time: attest my day across projects",
+    description: "Attest the caller's own clean rows of one day (evidenced, on a milestone, with hours) in every project they are one of the people of, in one action: My week's attest. Runs time_attest's day attest in each project, so each project's worklog gains the caller's lines once and nobody else's. Answers per project: attested, nothing clean to attest, read-only here (attest it where the project lives), or why it was refused. Never an automated caller.",
+    inputSchema: { day: DAY6.describe("the day to attest"), projects: external_exports.array(external_exports.string().regex(REF_RE, REF_HINT)).max(50).optional().describe("only these projects; default every one with time on") },
+    annotations: { ...ACT2, idempotentHint: true }
+  }, wrap2("time_my_week_attest", async ({ day: day5, projects: only }) => {
     if (principal2?.service || !email3 || email3 === "time (automated)") throw new Error("only the person whose time it is attests it; an automated caller never does");
-    await gate(project2);
-    return w(project2, `time attest ${event || day4}`, async (dir) => {
+    const out = [];
+    for (const row of await store2.projects()) {
+      if (!(row.capabilities || []).includes("time") || only && !only.includes(row.project)) continue;
+      let db, project2, access;
+      try {
+        ({ db, project: project2, access } = store2.resolve(row.project));
+      } catch {
+        continue;
+      }
+      const { id } = await viewerPerson(db, project2, email3).catch(() => ({ id: null }));
+      if (!id) continue;
+      const fence = await store2.fence(db, project2);
+      if (access !== "editor" || !(fence.writable ?? fence.home === "server")) {
+        out.push({ project: row.project, read_only: true, why: fence.reason || `you have ${access} access here; attest it where you can edit the project` });
+        continue;
+      }
+      try {
+        const r = await attestIn(row.project, { day: day5 });
+        out.push({ project: row.project, attested: true, events: r.events, entries: r.entries, seconds: r.seconds });
+      } catch (e) {
+        const m = String(e.message || e);
+        out.push(/no clean unattested row/.test(m) ? { project: row.project, nothing: true } : { project: row.project, refused: m });
+      }
+    }
+    return { day: day5, person: email3, projects: out, attested: out.filter((x) => x.attested).length, seconds: out.reduce((n, x) => n + (x.seconds || 0), 0) };
+  }));
+  async function attestIn(project2, { event, day: day5, seconds, split, correct }) {
+    if (!event === !day5) throw new Error("give one of event or day");
+    if (day5 && (seconds || split || correct)) throw new Error("seconds, split and correct go with one event, not a day");
+    if (principal2?.service || !email3 || email3 === "time (automated)") throw new Error("only the person whose time it is attests it; an automated caller never does");
+    await ready(project2);
+    return w(project2, `time attest ${event || day5}`, async (dir) => {
       const me = personIn(dir, email3);
       if (!me) throw new Error(`${email3} is not one of this project's people (time/profile.yaml); only the person whose time it is attests it`);
       const evs = {};
@@ -56961,11 +57485,11 @@ function registerTimeTools(server2, { store: store2, principal: principal2, cont
         if (p.expired) throw new Error(`${me}'s row on ${event} expired unattested; log the time again with /time log`);
         todo = [ev];
       } else {
-        todo = Object.values(evs).filter((ev) => String(ev.data.start || "").slice(0, 10) === day4).filter((ev) => {
+        todo = Object.values(evs).filter((ev) => String(ev.data.start || "").slice(0, 10) === day5).filter((ev) => {
           const p = mine(ev);
           return p && p.mode !== "agent" && !p.attested && !p.expired && !p.needs_hours && Number(p.seconds) > 0 && ev.data.confidence === "evidenced" && (ev.data.allocation || []).length && (ev.data.allocation || []).every((a) => a?.milestone && a.milestone !== "unassigned");
         });
-        if (!todo.length) throw new Error(`${me} has no clean unattested row on ${day4}; review the day with /time attest ${day4}`);
+        if (!todo.length) throw new Error(`${me} has no clean unattested row on ${day5}; review the day with /time attest ${day5}`);
       }
       const at = (/* @__PURE__ */ new Date()).toISOString().replace(/\.\d+Z$/, "Z"), lines = [];
       for (const ev of todo) {
@@ -57004,10 +57528,10 @@ function registerTimeTools(server2, { store: store2, principal: principal2, cont
         }
       }
       const secs = lines.reduce((s, l) => s + (Number(l.seconds) || 0), 0);
-      log(dir, "time.entry.attested", { person: me, window: event || day4, events: todo.length, entries: lines.length, seconds: secs, summary: `${me} attested ${todo.length} event(s), ${lines.length} entr(ies), ${Math.round(secs / 60)} min` });
+      log(dir, "time.entry.attested", { person: me, window: event || day5, events: todo.length, entries: lines.length, seconds: secs, summary: `${me} attested ${todo.length} event(s), ${lines.length} entr(ies), ${Math.round(secs / 60)} min` });
       return { project: project2, person: me, events: todo.map((e) => e.data.id), entries: lines.length, seconds: secs, unassigned_seconds: lines.filter((l) => l.allocation?.milestone === "unassigned").reduce((s, l) => s + l.seconds, 0), worklog: wl };
     });
-  }));
+  }
   async function evidenceCaller(ref, { anyone = false } = {}) {
     if (principal2?.service || !email3 || email3 === "time (automated)") throw new Error("time evidence is read and written only by the person it belongs to; an automated caller never touches it");
     const { manifest } = await gate(ref);
@@ -57027,47 +57551,47 @@ function registerTimeTools(server2, { store: store2, principal: principal2, cont
       items: external_exports.array(external_exports.record(external_exports.string(), external_exports.any())).max(500).describe("[{start, end, pointer, ...lane attributes}]: calendar {title, attendees, event_id}; meetings {title, attendees, meeting_id}; slack {channel, thread, count}; gmail {thread, participants, count}; drive {doc, title}; jira {key, action}; manual {what}")
     },
     annotations: ACT2
-  }, wrap2("time_capture", async ({ project: project2, day: day4, lane, items }) => {
+  }, wrap2("time_capture", async ({ project: project2, day: day5, lane, items }) => {
     const { me, ev } = await evidenceCaller(project2);
     const rows = await scratch(async (d) => {
-      await runIn("capture", ["ingest", "--project", "p/p", "--day", day4, "--lane", lane], JSON.stringify(items), { PS_TIME_STORE: d });
-      const f = path36.join(d, "p__p", "evidence", day4, `${lane}.ndjson`);
+      await runIn("capture", ["ingest", "--project", "p/p", "--day", day5, "--lane", lane], JSON.stringify(items), { PS_TIME_STORE: d });
+      const f = path36.join(d, "p__p", "evidence", day5, `${lane}.ndjson`);
       return fs31.existsSync(f) ? fs31.readFileSync(f, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)) : [];
     });
-    await ev.put(email3, day4, lane, rows);
-    return { project: project2, person: me, day: day4, lane, kept: rows.length, dropped: items.length - rows.length, kept_in: "your private store on the server" };
+    await ev.put(email3, day5, lane, rows);
+    return { project: project2, person: me, day: day5, lane, kept: rows.length, dropped: items.length - rows.length, kept_in: "your private store on the server" };
   }));
   server2.registerTool("time_draft_rows", {
     title: "Time: draft my rows for a day",
     description: "Turn the caller's own kept evidence for one day into their draft rows, time/drafts/<person>/<day>.yaml: one row per thing they did, with a title, span, seconds, a proposed allocation and evidence pointers, never raw rows. Rows they already attested or discarded keep their state, and rows drafted on their own machine (sessions, commits, browser) stay as they are. The day is then merged at once, joining everyone's rows into shared events. The caller's own rows only.",
     inputSchema: { project: PROJECT2, day: DAY6 },
     annotations: ACT2
-  }, wrap2("time_draft_rows", async ({ project: project2, day: day4 }) => {
+  }, wrap2("time_draft_rows", async ({ project: project2, day: day5 }) => {
     const { me, ev, manifest } = await evidenceCaller(project2);
-    const lanes = await ev.day(email3, day4);
+    const lanes = await ev.day(email3, day5);
     const { org, project: name } = store2.resolve(project2);
     const key = `${org}/${name}`;
-    return w(project2, `time draft rows ${me} ${day4}`, async (dir) => {
+    return w(project2, `time draft rows ${me} ${day5}`, async (dir) => {
       if (personIn(dir, email3) !== me) throw new Error("the project's people changed during this call; try again");
       const doc = await scratch(async (d) => {
-        const at = path36.join(d, key.replace("/", "__"), "evidence", day4);
+        const at = path36.join(d, key.replace("/", "__"), "evidence", day5);
         fs31.mkdirSync(at, { recursive: true });
         for (const [lane, rows] of Object.entries(lanes)) fs31.writeFileSync(path36.join(at, `${lane}.ndjson`), rows.map((r) => JSON.stringify(r)).join("\n") + (rows.length ? "\n" : ""));
-        return JSON.parse(await runIn("draft", ["rows", dir, "--project", key, "--person", me, "--day", day4], "", { PS_TIME_STORE: d }));
+        return JSON.parse(await runIn("draft", ["rows", dir, "--project", key, "--person", me, "--day", day5], "", { PS_TIME_STORE: d }));
       });
-      if (doc.person !== me || doc.date !== day4) throw new Error(`the drafter answered for ${doc.person} on ${doc.date}, not ${me} on ${day4}`);
+      if (doc.person !== me || doc.date !== day5) throw new Error(`the drafter answered for ${doc.person} on ${doc.date}, not ${me} on ${day5}`);
       let prev = {};
       try {
-        prev = yaml.load(fs31.readFileSync(path36.join(dir, "time", "drafts", me, `${day4}.yaml`), "utf8")) || {};
+        prev = yaml.load(fs31.readFileSync(path36.join(dir, "time", "drafts", me, `${day5}.yaml`), "utf8")) || {};
       } catch {
       }
       const mine = new Set((doc.rows || []).map((r) => r.key));
       const kept = (Array.isArray(prev.rows) ? prev.rows : []).filter((r) => r && r.key && !LANES.includes(r.lane) && !mine.has(r.key));
       if (kept.length) doc.rows = [...doc.rows || [], ...kept].sort((a, b) => String(a.start).localeCompare(String(b.start)) || String(a.key).localeCompare(String(b.key)));
-      const rel = putFile(dir, `time/drafts/${me}/${day4}.yaml`, doc, email3);
-      log(dir, "time.draft.rows", { person: me, day: day4, rows: (doc.rows || []).length, summary: `${me} drafted ${(doc.rows || []).length} row(s) for ${day4}` });
-      const merged = await mergeDay(dir, day4, projectToday(manifest));
-      return { project: project2, person: me, day: day4, path: rel, rows: (doc.rows || []).length, lanes: Object.fromEntries(Object.entries(lanes).map(([k, v3]) => [k, v3.length])), merged: { written: merged.written.length, withdrawn: merged.withdrawn.length } };
+      const rel = putFile(dir, `time/drafts/${me}/${day5}.yaml`, doc, email3);
+      log(dir, "time.draft.rows", { person: me, day: day5, rows: (doc.rows || []).length, summary: `${me} drafted ${(doc.rows || []).length} row(s) for ${day5}` });
+      const merged = await mergeDay(dir, day5, projectToday(manifest));
+      return { project: project2, person: me, day: day5, path: rel, rows: (doc.rows || []).length, lanes: Object.fromEntries(Object.entries(lanes).map(([k, v3]) => [k, v3.length])), merged: { written: merged.written.length, withdrawn: merged.withdrawn.length } };
     });
   }));
   server2.registerTool("time_evidence", {
@@ -57075,12 +57599,12 @@ function registerTimeTools(server2, { store: store2, principal: principal2, cont
     description: "The caller's own kept time evidence, and only theirs: `list` (days and row counts per lane), `show` (their rows for one `day`), `prune` (delete every day up to `through`, e.g. once those days are attested), `delete` (all of it, for this project). Nobody else, admins included, can read or delete it.",
     inputSchema: { project: PROJECT2, action: external_exports.enum(["list", "show", "prune", "delete"]), day: DAY6.optional(), through: DAY6.optional() },
     annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false }
-  }, wrap2("time_evidence", async ({ project: project2, action, day: day4, through }) => {
+  }, wrap2("time_evidence", async ({ project: project2, action, day: day5, through }) => {
     const { me, ev } = await evidenceCaller(project2, { anyone: action === "list" || action === "delete" });
     if (action === "list") return { project: project2, person: me, kept: "for the life of the project, until it is archived or erased", ...await ev.list(email3) };
     if (action === "show") {
-      if (!day4) throw new Error("show needs a day");
-      return { project: project2, person: me, day: day4, lanes: await ev.day(email3, day4) };
+      if (!day5) throw new Error("show needs a day");
+      return { project: project2, person: me, day: day5, lanes: await ev.day(email3, day5) };
     }
     if (action === "prune") {
       if (!through) throw new Error("prune needs through");
@@ -57094,7 +57618,7 @@ function registerTimeTools(server2, { store: store2, principal: principal2, cont
     inputSchema: { project: PROJECT2, period: DAY6.describe("the period's start date"), today: DAY6.optional(), early: external_exports.boolean().optional().describe("plan a close before the period has ended") },
     annotations: READ
   }, wrap2("time_close_plan", async ({ project: project2, period, today, early }) => {
-    await gate(project2);
+    await ready(project2);
     const dir = await substrateDir(store2, project2);
     return { project: project2, ...await run2("close", ["plan", dir, "--period", period, ...today ? ["--today", today] : [], ...early ? ["--early"] : []]) };
   }));
@@ -57104,7 +57628,7 @@ function registerTimeTools(server2, { store: store2, principal: principal2, cont
     inputSchema: { project: PROJECT2, period: DAY6.describe("the period's start date"), kind: external_exports.enum(["time-report", "invoice-pack"]).optional().describe("default time-report") },
     annotations: READ
   }, wrap2("time_report_numbers", async ({ project: project2, period, kind }) => {
-    await gate(project2);
+    await ready(project2);
     const dir = await substrateDir(store2, project2);
     return { project: project2, kind: kind || "time-report", ...await run2("report", [kind || "time-report", dir, "--period", period, "--json"]) };
   }));
@@ -57135,7 +57659,7 @@ function summary(e) {
 }
 var CONTROL_PLANE_TOOLS = /* @__PURE__ */ new Set(["admin_member", "admin_access", "admin_org", "admin_token", "admin_chat", "admin_web", "admin_plan", "admin_claude", "scheduler_admin", "capability_request"]);
 function buildServer(store2, { audit, control, principal: principal2, transfer, registrars = [], readOnly: readOnly2 = false, exportOnly = false, onlyTools = null, surfaces = null, memo: memo2 = null, info = null } = {}) {
-  const server2 = new McpServer({ name: "project-state", version: "5.7.9" ? "5.7.9" : "0.1.0" }, {
+  const server2 = new McpServer({ name: "project-state", version: "5.7.10" ? "5.7.10" : "0.1.0" }, {
     // The local server (the plugin's, over folders on this machine) and the cloud one share every tool but not their
     // rules: until 2026-09-28 the local one sent the cloud's text, telling Claude that only projects whose home is
     // "server" take writes, which is every project the local server does not serve.
@@ -57284,22 +57808,22 @@ function buildServer(store2, { audit, control, principal: principal2, transfer, 
     annotations: READ2
   }, wrap2("get_entity", unlessChanged("get_entity", async ({ project: ref, path: p, kind, id, since: since2, offset = 0 }) => {
     const { project: project2, db } = store2.resolve(ref);
-    let path41 = p;
-    if (!path41) {
+    let path43 = p;
+    if (!path43) {
       if (!kind) throw new Error("give a path, or a kind and an id");
       const hit = await db.collection("entities").findOne({ project: project2, kind, ...id ? { "data.id": String(id) } : {} }, { projection: { path: 1 } });
-      path41 = hit?.path || pathForKind(kind, id);
+      path43 = hit?.path || pathForKind(kind, id);
     }
-    if (costFile(path41)) refuseGuest(principal2, store2.resolve(ref).org);
-    if (!await draftReadable(db, project2, path41)) refuseDraft(path41);
-    const e = await store2.entity(db, project2, path41);
-    if (!e) throw new Error(`no entity at ${path41}`);
+    if (costFile(path43)) refuseGuest(principal2, store2.resolve(ref).org);
+    if (!await draftReadable(db, project2, path43)) refuseDraft(path43);
+    const e = await store2.entity(db, project2, path43);
+    if (!e) throw new Error(`no entity at ${path43}`);
     if (e.kind === "log-stream") return logStream(ref, db, project2, e, since2);
     const raw = e.raw ?? null, len = (raw || "").length;
     let end = Math.min(len, offset + MAX_RAW);
     if (end < len && end > offset && /[\uD800-\uDBFF]/.test(raw[end - 1])) end--;
     const truncated = end < len;
-    return { project: ref, path: path41, kind: e.kind, as_of: await store2.lastRun(db, project2), sha256: e.sha256 ?? null, raw: raw == null ? null : raw.slice(offset, end), truncated, ...truncated ? { next_offset: end, length: len } : {}, ...offset ? {} : { data: e.data ?? null }, parse_error: e.parse_error ?? null };
+    return { project: ref, path: path43, kind: e.kind, as_of: await store2.lastRun(db, project2), sha256: e.sha256 ?? null, raw: raw == null ? null : raw.slice(offset, end), truncated, ...truncated ? { next_offset: end, length: len } : {}, ...offset ? {} : { data: e.data ?? null }, parse_error: e.parse_error ?? null };
   })));
   async function logStream(ref, db, project2, e, since2) {
     const segs = await db.collection("log_events").find({ project: project2, stream: e.path }).sort({ seq: 1 }).toArray();
@@ -57451,7 +57975,7 @@ function buildServer(store2, { audit, control, principal: principal2, transfer, 
       }
       return { project: ref, path: p, as_of: await store2.lastRun(db, project2), exists: !!e, last_modified: e?.data?.last_modified ?? null, last_modified_by: e?.data?.last_modified_by ?? null, revisions, events };
     }],
-    ["view_capability", "Capability glance", "A capability's at-a-glance data, computed by the capability's own builder: sred, intel, intel-competitive, intel-battlecards, intel-map, intel-landscape (themes, who plays where, our stance, forecasts), intel-now | intel-market | intel-players | intel-evidence (the four Intel screens: what changed and needs a person, the map with our stance, a card per player, what to fix in our filing), tender, portfolio, research, pa (My day), pa-day (today as layers over time: meetings, open time and what could go in it, due and late, drafts waiting), pa-weekly (the weekly flight log), pa-themes (personal themes), pa-week (the week as layers over time: schedule, what ran, themes) or pa-stats (how the PA itself is doing), or time (hours by milestone, work package, person, role and event type, attested against draft, agent time and model cost; each work package's people, roles and outputs; and My time, the caller's own drafts only).", { project: PROJECT3, capability: external_exports.enum(["sred", "intel", "intel-competitive", "intel-battlecards", "intel-map", "intel-landscape", "intel-now", "intel-market", "intel-players", "intel-evidence", "tender", "portfolio", "research", "pa", "pa-day", "pa-weekly", "pa-themes", "pa-week", "pa-stats", "time"]), today: TODAY }, async ({ project: project2, capability, today }) => {
+    ["view_capability", "Capability glance", "A capability's at-a-glance data, computed by the capability's own builder: sred, intel, intel-competitive, intel-battlecards, intel-map, intel-landscape (themes, who plays where, our stance, forecasts), intel-now | intel-market | intel-players | intel-evidence (the four Intel screens: what changed and needs a person, the map with our stance, a card per player, what to fix in our filing), tender, portfolio, research, pa (My day), pa-day (today as layers over time: meetings, open time and what could go in it, due and late, drafts waiting), pa-weekly (the weekly flight log), pa-themes (personal themes), pa-week (the week as layers over time: schedule, what ran, themes) or pa-stats (how the PA itself is doing), or time (hours by milestone, work package, person, role and event type, attested against draft, agent time and model cost; each work package's people, roles and outputs; and My time, the caller's own drafts only), or time-org on a portfolio (every member's time joined by email, for the whole org: by project, person, milestone and work package; people the members could not match by email listed apart, never merged by name).", { project: PROJECT3, capability: external_exports.enum(["sred", "intel", "intel-competitive", "intel-battlecards", "intel-map", "intel-landscape", "intel-now", "intel-market", "intel-players", "intel-evidence", "tender", "portfolio", "research", "pa", "pa-day", "pa-weekly", "pa-themes", "pa-week", "pa-stats", "time", "time-org"]), today: TODAY }, async ({ project: project2, capability, today }) => {
       const v3 = await capabilityGlance(store2, project2, capability, today, principal2?.email ? { email: principal2.email } : null);
       return capability === "time" ? timeAutomationView(v3, { store: store2, control, principal: principal2 }) : v3;
     }]
@@ -57663,7 +58187,7 @@ function registerPortfolioTools(server2, { store: store2, control, principal: pr
     fs33.writeFileSync(reg, JSON.stringify({ projects: [], cloud: { ok: true, projects: rows } }));
     const core3 = !!await paid(org);
     try {
-      const run3 = () => write(store2, ref, { email: email3, control, label: "portfolio collect", outsideLock: true }, async (dir) => {
+      const run3 = () => write(store2, ref, { email: email3, control, label: "portfolio collect", outsideLock: true, collect: true }, async (dir) => {
         const out = await python(
           [collector(), "--portfolio", dir, "all", "--json", "--transport", "files", ...core3 ? ["--core"] : [], ...week ? ["--week"] : [], ...force ? ["--force"] : [], ...as_of ? ["--as-of", as_of] : []],
           { PORTFOLIO_CLOUD_FOLDERS: JSON.stringify(folders), PROJECT_STATE_REGISTRY: reg, PS_MCP_URL: "", PS_MCP_TOKEN: "" }
@@ -57686,19 +58210,331 @@ function registerPortfolioTools(server2, { store: store2, control, principal: pr
   }));
 }
 
-// services/state-mcp/src/capability-maturity.mjs
+// services/state-mcp/src/tools-time-org.mjs
 import fs34 from "node:fs";
 import path38 from "node:path";
+var ACT3 = { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false };
+var PORTFOLIO = external_exports.string().regex(REF_RE, REF_HINT).describe('"org/project": a portfolio project (the portfolio capability enabled)');
+var MONTH = external_exports.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/);
+var EMAIL = external_exports.string().regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, "an email address");
+var normEmail = (e) => String(e || "").trim().toLowerCase();
+function mayGovern({ principal: principal2, org, timeLead }) {
+  if (!principal2?.email) return { ok: false, why: "setting an allocation needs a signed-in person" };
+  if (principal2.service) return { ok: false, why: "a service token cannot set an allocation; the time lead or an org admin does" };
+  if (principal2.superadmin || principal2.orgs?.[org] === "admin") return { ok: true, as: "admin" };
+  if (timeLead && normEmail(principal2.email) === normEmail(timeLead)) return { ok: true, as: "lead" };
+  return { ok: false, why: `only the portfolio's time lead${timeLead ? ` (${timeLead})` : ", once one is named (capabilities.portfolio.time_lead),"} or an org admin can set an allocation` };
+}
+function setShare(doc, { month, person, project: project2, share, week_hours, by, at }) {
+  if (!(share >= 0 && share <= 1)) throw new Error(`a share is between 0 and 1 (0% to 100% of the week); got ${share}`);
+  const rows = (Array.isArray(doc?.rows) ? doc.rows : []).filter((r) => !(normEmail(r.person) === person && r.project === project2));
+  const others2 = rows.filter((r) => normEmail(r.person) === person).reduce((n, r) => n + (Number(r.share) || 0), 0);
+  if (others2 + share > 1 + 1e-9) throw new Error(`refused: ${person}'s shares in ${month} would add up to ${Math.round((others2 + share) * 100)}%; the most is 100% (${Math.round(others2 * 100)}% is already set on other projects)`);
+  if (share > 0) rows.push({ person, project: project2, share, week_hours: week_hours ?? null, hours: week_hours == null ? null : round1(share * week_hours * weekdays(month) / 5), set_by: by, set_at: at });
+  rows.sort((a, b) => String(a.person).localeCompare(String(b.person)) || String(a.project).localeCompare(String(b.project)));
+  return { month, rows };
+}
+function registerTimeOrgTools(server2, ctx) {
+  registerMyWeekTools(server2, ctx);
+  const { store: store2, principal: principal2, control, wrap: wrap2 } = ctx;
+  const email3 = principal2?.email || null;
+  async function portfolioOf(ref) {
+    const { org, db, project: project2 } = store2.resolve(ref);
+    const manifest = (await store2.entity(db, project2, "manifest.yaml"))?.data || {};
+    const pf = manifest.capabilities?.portfolio;
+    if (!pf || typeof pf !== "object" || pf.enabled === false) throw new Error(`${ref} is not a portfolio (the portfolio capability is not enabled)`);
+    return { org, db, project: project2, cfg: pf };
+  }
+  server2.registerTool("time_allocate", {
+    title: "Time: set an allocation",
+    description: "On a portfolio: set one person's share of their working week on one member project for a month (TIMEKEEPING-SPEC \xA78.2). A plan, never time: it is not attested and never counts as hours. Carries the hours it implies (share \xD7 the person's week \xD7 the month's weekdays \xF7 5) and who set it and when; the person sees it on My week and their page at once. One person's shares in a month may not pass 100%; under 100% shows as unallocated. share 0 clears the row. Only the portfolio's time lead (capabilities.portfolio.time_lead) or an org admin. Writes portfolio/time/allocations/<YYYY-MM>.yaml; logs time.allocation.set.",
+    inputSchema: {
+      project: PORTFOLIO,
+      month: MONTH.describe("the month the share is for, YYYY-MM"),
+      person: EMAIL.describe("the person, by email (as the org roll-up joins them)"),
+      member: external_exports.string().regex(/^[a-z0-9][a-z0-9._-]*$/).describe("the member project's slug, as in portfolio/members/<slug>.yaml"),
+      share: external_exports.number().min(0).max(1).describe("their share of the week on that project, 0 to 1 (0.5 = half their week)")
+    },
+    annotations: { ...ACT3 }
+  }, wrap2("time_allocate", async ({ project: project2, month, person, member, share }) => {
+    const { org, db, project: p, cfg } = await portfolioOf(project2);
+    const may = mayGovern({ principal: principal2, org, timeLead: cfg.time_lead });
+    if (!may.ok) throw new Error(may.why);
+    if (!await store2.entity(db, p, `portfolio/members/${member}.yaml`)) throw new Error(`${member} is not a member of ${project2} (no portfolio/members/${member}.yaml)`);
+    person = normEmail(person);
+    const people = readJson3(await store2.entity(db, p, TIME_ORG))?.people || {};
+    if (share > 0 && !people[person]) throw new Error(`${person} is not one of the people this portfolio's members name (by email); allocate only someone whose time it collects`);
+    const week = Number(people[person]?.week_hours) || null;
+    const rel = `portfolio/time/allocations/${month}.yaml`;
+    const at = (/* @__PURE__ */ new Date()).toISOString();
+    return write(store2, project2, { email: email3, control, label: `time allocation ${month} ${person} ${member}`, L: kanban_lib_exports, orgTime: { allow: /^portfolio\/time\/allocations\/\d{4}-\d{2}\.yaml$/, what: "allocation" } }, async (dir) => {
+      const abs = path38.join(dir, rel);
+      const was = fs34.existsSync(abs) ? fs34.readFileSync(abs, "utf8") : "";
+      const doc = setShare(was ? yaml.load(was) || {} : {}, { month, person, project: member, share, week_hours: week, by: normEmail(email3), at });
+      const text = yaml.dump(doc, { lineWidth: 140, noRefs: true });
+      checkParses(rel, text);
+      fs34.mkdirSync(path38.dirname(abs), { recursive: true });
+      fs34.writeFileSync(abs, stamp(rel, text, email3, !was));
+      const total = doc.rows.filter((r) => r.person === person).reduce((n, r) => n + r.share, 0);
+      appendActivity(dir, { event: "time.allocation.set", actor: email3, via: "time", as: may.as, month, person, member, share, summary: `${person} on ${member} in ${month}: ${Math.round(share * 100)}% of the week` });
+      return {
+        project: project2,
+        month,
+        person,
+        member,
+        share,
+        hours: week == null ? null : round1(share * week * weekdays(month) / 5),
+        week_hours: week,
+        person_total: Math.round(total * 1e6) / 1e6,
+        unallocated: Math.max(0, Math.round((1 - total) * 1e6) / 1e6),
+        as: may.as,
+        ...week == null ? { note: `no working week is known for ${person}: set working_hours_per_week on their people record in a member, then collect` } : {}
+      };
+    });
+  }));
+}
+var DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+var addDays5 = (d, n) => {
+  const x = /* @__PURE__ */ new Date(`${d}T00:00:00Z`);
+  x.setUTCDate(x.getUTCDate() + n);
+  return x.toISOString().slice(0, 10);
+};
+var mondayOf = (d) => {
+  const x = /* @__PURE__ */ new Date(`${d}T00:00:00Z`);
+  return addDays5(d, -((x.getUTCDay() + 6) % 7));
+};
+function isoWeek(d) {
+  const x = /* @__PURE__ */ new Date(`${d}T00:00:00Z`), wd = (x.getUTCDay() + 6) % 7;
+  x.setUTCDate(x.getUTCDate() - wd + 3);
+  const y = x.getUTCFullYear(), first = new Date(Date.UTC(y, 0, 4));
+  return `${y}-W${String(1 + Math.round(((x - first) / 864e5 - 3 + (first.getUTCDay() + 6) % 7) / 7)).padStart(2, "0")}`;
+}
+var emailSlug = (e) => [...normEmail(e)].map((c) => c === "@" ? "_" : /[a-z0-9.]/.test(c) ? c : [...new TextEncoder().encode(c)].map((b) => `-${b.toString(16).padStart(2, "0")}`).join("")).join("");
+var clean = (r) => r.status === "draft" && r.confidence === "evidenced" && r.milestone && r.milestone !== "unassigned" && Number(r.seconds) > 0;
+var unbound = (store2) => store2.base || (Object.hasOwn(store2, "principal") ? Object.getPrototypeOf(store2) : store2);
+async function portfoliosFor(store2, principal2) {
+  const base = unbound(store2);
+  if (base === store2) return (await store2.projects()).filter((r) => (r.capabilities || []).includes("portfolio"));
+  const control = store2.control || base.control;
+  const only = Object.create(base);
+  only.principal = { ...principal2, orgs: Object.fromEntries(Object.keys(principal2?.orgs || {}).map((o) => [o, "admin"])) };
+  only.control = { access: (pp, org, project2) => control.access(pp, org, project2) };
+  return (await only.projects()).filter((r) => (r.capabilities || []).includes("portfolio"));
+}
+function onBehalf(store2, principal2, alsoOrg = null) {
+  const base = unbound(store2);
+  if (base === store2) return store2;
+  const orgs = Object.fromEntries([...Object.keys(principal2?.orgs || {}), ...alsoOrg ? [alsoOrg] : []].map((o) => [o, "admin"]));
+  return base.scope({ ...principal2, orgs }, store2.control || base.control);
+}
+async function namedOutsider(store2, principal2, project2, key) {
+  if (normEmail(principal2?.email) !== key) return false;
+  const org = String(project2).split("/")[0];
+  try {
+    const s = onBehalf(store2, principal2, org), { db, project: p } = s.resolve(project2);
+    return Boolean(readJson3(await s.entity(db, p, TIME_ORG))?.people?.[key]);
+  } catch {
+    return false;
+  }
+}
+var POLICY_PATH = /^documents\/(?:(?!\.)[A-Za-z0-9._-]+\/)*(?!\.)[A-Za-z0-9._-]+\.md$/;
+var reEsc = (x) => String(x).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+async function portfolioRefs(store2, principal2) {
+  return new Set((await portfoliosFor(store2, principal2)).map((r) => r.project));
+}
+async function myWeek({ store: store2, principal: principal2, today, glance }) {
+  const me = normEmail(principal2?.email);
+  const from = mondayOf(today), to = addDays5(from, 6), week = isoWeek(from);
+  const projects = [], queue = [];
+  for (const row of await store2.projects()) {
+    if (!(row.capabilities || []).includes("time")) continue;
+    let db, project2, access;
+    try {
+      ({ db, project: project2, access } = store2.resolve(row.project));
+    } catch {
+      continue;
+    }
+    const { id } = await viewerPerson(db, project2, me);
+    if (!id) continue;
+    const g = await glance(row.project, today).catch((e) => ({ error: String(e.message || e) }));
+    if (g.error) {
+      projects.push({ project: row.project, name: row.name, person: id, error: g.error });
+      continue;
+    }
+    const d = g.data || {};
+    if (d.setup) {
+      projects.push({ project: row.project, name: row.name, person: id, setup_pending: d.setup.missing || true });
+      continue;
+    }
+    const mine = (d.timesheet?.rows || []).filter((r) => r.person === id && r.status !== "agent" && r.date >= from && r.date <= to);
+    const sum = (rs) => rs.reduce((n, r) => n + (Number(r.seconds) || 0), 0);
+    const fence = await store2.fence(db, project2);
+    projects.push({
+      project: row.project,
+      name: row.name,
+      person: id,
+      can_attest: access === "editor" && (fence.writable ?? fence.home === "server"),
+      week_s: sum(mine),
+      today_s: sum(mine.filter((r) => r.date === today)),
+      attested_s: sum(mine.filter((r) => r.status === "attested")),
+      draft_s: sum(mine.filter((r) => r.status === "draft")),
+      needs_decision: d.my_time?.needs_decision || 0,
+      labels: Object.fromEntries([...new Set(mine.flatMap((r) => [r.milestone, r.work_package]))].map((k) => [k, d.labels?.[k] || k]))
+    });
+    for (const r of mine) if (r.status === "draft") queue.push({ date: r.date, project: row.project, event: r.event, id: String(r.id).split("#")[0], seconds: r.seconds, milestone: r.milestone, work_package: r.work_package, clean: clean(r) });
+  }
+  const held = new Set(queue.filter((q) => !q.clean).map((q) => `${q.project} ${q.id}`));
+  for (const q of queue) if (held.has(`${q.project} ${q.id}`)) q.clean = false;
+  queue.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : String(a.project).localeCompare(String(b.project)));
+  const allocation = [], notes = [], portfolios = [], months = [.../* @__PURE__ */ new Set([from.slice(0, 7), to.slice(0, 7)])];
+  const base = onBehalf(store2, principal2);
+  for (const pf of await portfoliosFor(store2, principal2)) {
+    let db, project2;
+    try {
+      ({ db, project: project2 } = base.resolve(pf.project));
+    } catch {
+      continue;
+    }
+    if (readJson3(await base.entity(db, project2, TIME_ORG))?.people?.[me]) portfolios.push(pf.project);
+    for (const ym of months) {
+      const a = (await base.entity(db, project2, `portfolio/time/allocations/${ym}.yaml`))?.data;
+      for (const r of a?.rows || []) if (normEmail(r.person) === me) allocation.push({ portfolio: pf.project, month: ym, project: r.project, share: r.share, hours: r.hours ?? null, week_hours: r.week_hours ?? null, set_by: r.set_by || null, set_at: r.set_at || null });
+    }
+    const n = (await base.entity(db, project2, `portfolio/time/notes/${emailSlug(me)}/${week}.yaml`))?.data;
+    if (n && normEmail(n.person) === me) notes.push({ portfolio: pf.project, week, text: n.text, at: n.last_modified || null });
+  }
+  const plan = allocation.filter((a) => a.month === today.slice(0, 7)).map((a) => ({ ...a, week_h: a.week_hours == null ? null : round1(a.share * a.week_hours) }));
+  const share = Math.round(plan.reduce((n, a) => n + (Number(a.share) || 0), 0) * 1e6) / 1e6;
+  return { person: me, week, from, to, today, projects, queue, allocation: plan, unallocated: plan.length ? Math.max(0, Math.round((1 - share) * 1e6) / 1e6) : null, notes, portfolios };
+}
+function registerMyWeekTools(server2, { store: store2, principal: principal2, control, wrap: wrap2 }) {
+  const email3 = principal2?.email || null;
+  registerPersonTool(server2, { store: store2, principal: principal2, wrap: wrap2 });
+  server2.registerTool("time_my_week", {
+    title: "Time: my week",
+    description: "The caller's own week across every project they are on (TIMEKEEPING-SPEC \xA78.2, My week): one attest queue of their draft rows by day and project (clean ones can be attested in one action with time_my_week_attest), hours today and this week by project, attested against draft, their allocation beside it (from their org's portfolios: only the lines that name them), and their own note on the week. Nobody else's rows, allocation or notes.",
+    inputSchema: { today: external_exports.string().regex(DAY_RE).optional().describe("a day in the week to show; default today") },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }
+  }, wrap2("time_my_week", async ({ today }) => {
+    if (!email3 || principal2?.service) throw new Error("My week is a person's own; sign in as that person");
+    const day5 = today || (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+    return myWeek({ store: store2, principal: principal2, today: day5, glance: (ref, t) => capabilityGlance(store2, ref, "time", t, { email: email3 }) });
+  }));
+  server2.registerTool("time_week_note", {
+    title: "Time: my note on a week",
+    description: `Keep the caller's own note on one of their weeks ("migration crunch"), on a portfolio of their org: shown on their page to whoever can open it, and changed only by them. Empty text removes it. Needs no access to the portfolio beyond being one of the people its members join by email. Writes portfolio/time/notes/<their email>/<YYYY-Www>.yaml; logs time.note.set.`,
+    inputSchema: { project: PORTFOLIO, week: external_exports.string().regex(/^\d{4}-W(0[1-9]|[1-4]\d|5[0-3])$/).describe("the ISO week, e.g. 2027-W03"), text: external_exports.string().max(500).describe("the note; empty removes it") },
+    annotations: { ...ACT3 }
+  }, wrap2("time_week_note", async ({ project: project2, week, text }) => {
+    if (!email3 || principal2?.service) throw new Error("a week note is its person's own; an automated caller never writes one");
+    const me = normEmail(email3);
+    if (principal2.orgs?.[String(project2).split("/")[0]] === "guest") throw new Error("a guest of the org reads, and writes no note");
+    const base = onBehalf(store2, principal2);
+    if (!(await portfolioRefs(store2, principal2)).has(project2)) throw new Error(`unknown portfolio "${project2}"`);
+    const { db, project: p } = base.resolve(project2);
+    const meta3 = readJson3(await base.entity(db, p, TIME_ORG));
+    if (!meta3?.people?.[me]) throw new Error(`${me} is not one of the people this portfolio's members name; a note goes with the person's own time`);
+    const own2 = base === store2 ? store2 : unbound(store2).scope({ ...principal2, projects: { ...principal2.projects || {}, [project2]: "editor" } }, control);
+    const rel = `portfolio/time/notes/${emailSlug(me)}/${week}.yaml`;
+    const allow = new RegExp(`^portfolio/time/notes/${reEsc(emailSlug(me))}/${week}\\.yaml$`);
+    return write(own2, project2, { email: email3, control, label: `time note ${week}`, L: kanban_lib_exports, orgTime: { allow, what: "week note" } }, async (dir) => {
+      const abs = path38.join(dir, rel), was = fs34.existsSync(abs);
+      if (was && normEmail((yaml.load(fs34.readFileSync(abs, "utf8")) || {}).person) !== me) throw new Error(`${rel} belongs to someone else; nothing changed`);
+      if (!text.trim()) {
+        if (was) fs34.rmSync(abs);
+        appendActivity(dir, { event: "time.note.set", actor: email3, via: "time", week, removed: true, summary: `${me} removed their note on ${week}` });
+        return { project: project2, week, removed: was };
+      }
+      const body = yaml.dump({ person: me, week, text: text.trim() }, { lineWidth: 140 });
+      checkParses(rel, body);
+      fs34.mkdirSync(path38.dirname(abs), { recursive: true });
+      fs34.writeFileSync(abs, stamp(rel, body, email3, !was));
+      appendActivity(dir, { event: "time.note.set", actor: email3, via: "time", week, summary: `${me} noted ${week}` });
+      return { project: project2, week, text: text.trim() };
+    });
+  }));
+}
+async function mayOpenPerson({ store: store2, principal: principal2, project: project2, key }) {
+  const me = normEmail(principal2?.email);
+  if (!me || principal2?.service) return { ok: false };
+  if (!(await portfolioRefs(store2, principal2)).has(project2)) return await namedOutsider(store2, principal2, project2, key) ? { ok: true, as: "self", outsider: true } : { ok: false };
+  if (me === key) return { ok: true, as: "self" };
+  try {
+    store2.resolve(project2);
+    return { ok: true, as: "portfolio" };
+  } catch {
+  }
+  const base = onBehalf(store2, principal2);
+  try {
+    const { db, project: p, org } = base.resolve(project2);
+    const lead = (await base.entity(db, p, "manifest.yaml"))?.data?.capabilities?.portfolio?.time_lead;
+    const g = mayGovern({ principal: principal2, org, timeLead: lead });
+    if (g.ok) return { ok: true, as: g.as };
+  } catch {
+  }
+  return { ok: false };
+}
+function registerPersonTool(server2, { store: store2, principal: principal2, wrap: wrap2 }) {
+  server2.registerTool("time_person", {
+    title: "Time: a person's page",
+    description: "One person's page across the org's projects (TIMEKEEPING-SPEC \xA78.2): allocated against logged by month, the mix of their work by event type, their projects with role, hours and outputs, the coverage their lead sees about them, their own week notes, and who can see the page. Opened by the person themself (always, even without the portfolio), the time lead, org admins and anyone with access to the portfolio; the same page for all of them. Never evidence, never conclusions about anyone. project defaults, for the person's own page, to the first portfolio that names them.",
+    inputSchema: { project: PORTFOLIO.optional(), person: external_exports.string().email().max(200).optional().describe("their email; default the caller") },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }
+  }, wrap2("time_person", async ({ project: project2, person }) => {
+    const me = normEmail(principal2?.email), key = normEmail(person || me);
+    const refuse = () => new Error(`only ${key} themself, the portfolio's time lead, the org's administrators and people with access to the portfolio open this page`);
+    if (!me || principal2?.service) throw new Error("a person's page opens for a signed-in person; an automated caller never reads one");
+    const base = onBehalf(store2, principal2), today = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+    let ref = project2;
+    if (!ref) {
+      if (key !== me) throw new Error('name the portfolio: project "org/portfolio"');
+      for (const r of await portfoliosFor(store2, principal2)) {
+        let db2, p2;
+        try {
+          ({ db: db2, project: p2 } = base.resolve(r.project));
+        } catch {
+          continue;
+        }
+        if (readJson3(await base.entity(db2, p2, TIME_ORG))?.people?.[key]) {
+          ref = r.project;
+          break;
+        }
+      }
+      if (!ref) return { person: { key }, found: false, note: "No portfolio of your org names you yet: your page appears once its collector has read a project you are on." };
+    }
+    const may = await mayOpenPerson({ store: store2, principal: principal2, project: ref, key });
+    if (!may.ok) throw refuse();
+    const rd = may.outsider ? onBehalf(store2, principal2, String(ref).split("/")[0]) : base;
+    const { db, project: p } = rd.resolve(ref);
+    const manifest = (await rd.entity(db, p, "manifest.yaml"))?.data || {};
+    if (!manifest.capabilities?.portfolio || manifest.capabilities.portfolio.enabled === false) throw refuse();
+    const asOf = String(readJson3(await rd.entity(db, p, TIME_ORG))?.as_of || today).slice(0, 10);
+    const index = await readOrgIndex(rd, db, p, asOf);
+    const allocations = (await db.collection("entities").find({ project: p, path: { $regex: "^portfolio/time/allocations/\\d{4}-\\d{2}\\.yaml$" } }).toArray()).map((e) => e.data || {});
+    const notes = (await db.collection("entities").find({ project: p, path: { $regex: `^portfolio/time/notes/${reEsc(emailSlug(key))}/\\d{4}-W\\d{2}\\.yaml$` } }).toArray()).map((e) => e.data || {}).filter((n) => normEmail(n.person) === key);
+    const page = personPage({ name: manifest.project?.name || ref, project: ref, index, allocations, notes, key, cfg: manifest.capabilities.portfolio });
+    if (!page) {
+      if (key !== me) throw refuse();
+      return { person: { key }, found: false, note: "This portfolio does not name you yet." };
+    }
+    const policy_text = POLICY_PATH.test(page.policy || "") ? await rd.entity(db, p, page.policy).then((e) => typeof e?.raw === "string" ? e.raw : null, () => null) : null;
+    return { ...page, policy_text, found: true };
+  }));
+}
+
+// services/state-mcp/src/capability-maturity.mjs
+import fs35 from "node:fs";
+import path39 from "node:path";
 import { fileURLToPath as fileURLToPath6 } from "node:url";
-var HERE7 = path38.dirname(fileURLToPath6(import.meta.url));
-var dirs = () => [process.env.PS_CAPABILITIES_DIR, process.env.PROJECT_STATE_CAPABILITIES_DIR, path38.join(HERE7, "..", "capabilities"), path38.join(HERE7, "..", "vendor"), path38.join(HERE7, "..", "..", "..", "capabilities")].filter(Boolean);
+var HERE7 = path39.dirname(fileURLToPath6(import.meta.url));
+var dirs = () => [process.env.PS_CAPABILITIES_DIR, process.env.PROJECT_STATE_CAPABILITIES_DIR, path39.join(HERE7, "..", "capabilities"), path39.join(HERE7, "..", "vendor"), path39.join(HERE7, "..", "..", "..", "capabilities")].filter(Boolean);
 function maturityOf(id) {
   if (!/^[a-z0-9][a-z0-9-]*$/.test(String(id))) return null;
   for (const d of dirs()) {
-    const f = path38.join(d, id, "plugin.yaml");
+    const f = path39.join(d, id, "plugin.yaml");
     try {
-      if (fs34.existsSync(f)) {
-        const v3 = (yaml.load(fs34.readFileSync(f, "utf8")) || {}).plugin?.maturity;
+      if (fs35.existsSync(f)) {
+        const v3 = (yaml.load(fs35.readFileSync(f, "utf8")) || {}).plugin?.maturity;
         if (v3) return String(v3);
       }
     } catch {
@@ -57710,7 +58546,7 @@ var isParked = (id) => maturityOf(id) === "parked";
 
 // services/state-mcp/src/tools-entitlements.mjs
 var READ3 = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
-var ACT3 = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false };
+var ACT4 = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false };
 var CAP = external_exports.enum(CAPABILITIES);
 var ORG = external_exports.string().describe('The org slug, e.g. "atomic47" (the part before "/" in a project id)');
 var entitlementTools = ({ key } = {}) => (server2, { store: store2, control, principal: principal2, wrap: wrap2 }) => {
@@ -57725,7 +58561,7 @@ var entitlementTools = ({ key } = {}) => (server2, { store: store2, control, pri
       title: "Keep an activated entitlement on this install",
       description: "Save the signed entitlement file that capability_activate (Project State connector) returned, so this install unlocks that plan's paid verbs offline until it expires. Pass the file exactly as returned. The signature is checked; a file this install cannot verify is refused.",
       inputSchema: { entitlement: external_exports.object({ payload: external_exports.record(external_exports.string(), external_exports.any()), signature: external_exports.string() }).passthrough() },
-      annotations: ACT3
+      annotations: ACT4
     }, wrap2("entitlement_save", async ({ entitlement }) => {
       const file2 = saveLocal(entitlement);
       return { saved: file2, org: entitlement.payload.org, capabilities: entitlement.payload.capabilities, expires: entitlement.payload.expires };
@@ -57740,7 +58576,7 @@ var entitlementTools = ({ key } = {}) => (server2, { store: store2, control, pri
     title: "Activate a paid capability for yourself",
     description: "Count your seat for a paid capability in one of your orgs and get a signed entitlement file, so a local install of the plugin unlocks that capability's paid verbs offline (hand the file to entitlement_save on the local project-state server). Needs an active, non-guest seat in the org and a plan that unlocks the capability: Practitioner unlocks the one capability its org picked (an org admin activating first makes the pick), Firm and Enterprise unlock all four. The file lasts through the paid period plus 30 days, and is renewed by activating again.",
     inputSchema: { org: ORG, capability: CAP },
-    annotations: ACT3
+    annotations: ACT4
   }, wrap2("capability_activate", async ({ org, capability }) => {
     const ent = await control.activate(me(), { org, capability, key });
     return { entitlement: ent, expires: ent.payload.expires, capabilities: ent.payload.capabilities, next: "entitlement_save on the local project-state server keeps it on this machine" };
@@ -57749,7 +58585,7 @@ var entitlementTools = ({ key } = {}) => (server2, { store: store2, control, pri
     title: "Pick a Practitioner org's capability",
     description: "Org admins: choose the one capability a Practitioner plan unlocks (sred, intel or portfolio). It can change at most once a calendar month. A parked capability (tender) is not offered. Confirm with the user before calling.",
     inputSchema: { org: ORG, capability: CAP },
-    annotations: ACT3
+    annotations: ACT4
   }, wrap2("capability_pick", async ({ org, capability }) => {
     if (isParked(capability)) throw refusal("not_offered", `${capability} is parked: it is not offered while no customer asks for it`);
     return control.pick(me(), { org, capability });
@@ -57767,22 +58603,22 @@ var entitlementTools = ({ key } = {}) => (server2, { store: store2, control, pri
 };
 
 // services/state-mcp/src/surfaces.mjs
-import fs35 from "node:fs";
+import fs36 from "node:fs";
 import os7 from "node:os";
-import path39 from "node:path";
-var SNAPSHOT_DIR = path39.join(os7.homedir(), ".project-state", "snapshots");
-var SNAPSHOT_INDEX = path39.join(SNAPSHOT_DIR, "index.json");
+import path40 from "node:path";
+var SNAPSHOT_DIR = path40.join(os7.homedir(), ".project-state", "snapshots");
+var SNAPSHOT_INDEX = path40.join(SNAPSHOT_DIR, "index.json");
 var KANBAN_URL = "http://localhost:3355";
 var readIndex = (file2) => {
   try {
-    return JSON.parse(fs35.readFileSync(file2, "utf8"));
+    return JSON.parse(fs36.readFileSync(file2, "utf8"));
   } catch {
     return {};
   }
 };
 var real2 = (p) => {
   try {
-    return fs35.realpathSync(p);
+    return fs36.realpathSync(p);
   } catch {
     return p;
   }
@@ -57803,7 +58639,7 @@ function localSurfaces(rows, { index = SNAPSHOT_INDEX } = {}) {
 }
 
 // services/state-mcp/src/local.mjs
-if (!process.env.PROJECT_STATE_CAPABILITIES_DIR && process.env.CLAUDE_PLUGIN_ROOT) process.env.PROJECT_STATE_CAPABILITIES_DIR = path40.join(process.env.CLAUDE_PLUGIN_ROOT, "capabilities");
+if (!process.env.PROJECT_STATE_CAPABILITIES_DIR && process.env.CLAUDE_PLUGIN_ROOT) process.env.PROJECT_STATE_CAPABILITIES_DIR = path41.join(process.env.CLAUDE_PLUGIN_ROOT, "capabilities");
 var argv = process.argv.slice(2);
 var i2 = argv.indexOf("--root");
 var store = await new FsStore(i2 >= 0 ? { root: argv[i2 + 1] } : {}).connect();
@@ -57812,7 +58648,7 @@ store.actor = actor;
 var readOnly = /^(1|true|yes)$/i.test(process.env.PROJECT_STATE_READ_ONLY || "");
 if (readOnly) store.readOnly = "this session is read-only (PROJECT_STATE_READ_ONLY): another session is this project's single writer, so propose the change there instead of making it";
 var principal = actor ? { email: actor.email, superadmin: false, orgs: { local: "admin" }, projects: {} } : null;
-var server = buildServer(store, { principal, readOnly, surfaces: async (rows) => localSurfaces(rows), registrars: [registerPortfolioTools, registerTimeTools, entitlementTools()] });
+var server = buildServer(store, { principal, readOnly, surfaces: async (rows) => localSurfaces(rows), registrars: [registerPortfolioTools, registerTimeTools, registerTimeOrgTools, entitlementTools()] });
 await server.connect(new StdioServerTransport());
 var others = store.others().length;
 console.error(`project-state MCP (local): ${store.root ? `serving ${store.ref()} from ${store.root}` : "no project-state/ folder yet; looking again on each call"}${others ? `, plus ${others} registry project(s) read-only` : ""}${readOnly ? ", read-only (PROJECT_STATE_READ_ONLY): no write tools" : actor ? `, writes signed as ${actor.email} (${actor.source})` : ", read-only (no actor)"}`);

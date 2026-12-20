@@ -1,7 +1,7 @@
 plugin:
   id: "time"
   name: "Timekeeping — shared timeline events and attested time per person"
-  version: "0.1.0"
+  version: "0.1.1"
   # draft | beta | stable | parked | ga (decision 2026-12-11-packs-and-plugins-rulings, ruling 9).
   # draft until a first project closes one live period on it (docs/TIMEKEEPING-SPEC.md §10).
   maturity: "draft"
@@ -13,7 +13,7 @@ plugin:
     milestone, then work package (a PR or a standing activity), then any number of client
     references. Claude drafts; each person attests their own time; a dated time lead approves
     each period before any report leaves. Agent run time is recorded and costed, never counted
-    as hours. Raw evidence stays with the person; the organisation sees hours, never activity.
+    as hours. Raw evidence stays with the person; the organisation sees hours and activities, by person or by project.
   authors:
     - "David Olsson <david@atomic47.co>"
   spec: "docs/TIMEKEEPING-SPEC.md"

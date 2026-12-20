@@ -31,6 +31,7 @@ from costjoin import costs as cost_lines  # noqa: E402
 from prblock import _person  # noqa: E402
 from backfill import lead_on  # noqa: E402
 import lead as ld  # noqa: E402
+from sheet import SHEET_MAX, _split, labels, timesheet  # noqa: E402,F401  (shared with the portfolio roll-up, orgroll.py)
 
 DIMS = ("milestone", "work_package", "person", "role", "type")
 UN = tc.UNASSIGNED
@@ -44,16 +45,6 @@ def _zero() -> dict:
 def _keys(alloc: dict, person: str | None, role: str | None, typ: str | None) -> dict:
     return {"milestone": alloc.get("milestone") or UN, "work_package": alloc.get("work_package") or UN,
             "person": person or UN, "role": role or UN, "type": typ or UN}
-
-
-def _split(total: int, alloc: list[dict]):
-    """Seconds divided by allocation share, the last line taking the remainder (as timecore.entries_for does)."""
-    alloc = alloc or [{"milestone": UN, "share": 1}]
-    given = 0
-    for i, a in enumerate(alloc):
-        s = total - given if i == len(alloc) - 1 else int(round(total * float(a.get("share", 1))))
-        given += s
-        yield a, s
 
 
 def window(ps: Path, lo: str | None, hi: str | None, evs: dict, live: list[dict], costs: list[dict]) -> dict:
@@ -163,24 +154,6 @@ def my_time(ps: Path, viewer: str, evs: dict, live: list[dict], today: str) -> d
             "open_events": open_events}
 
 
-def labels(ps: Path, prof: dict) -> dict:
-    out = {UN: "Unassigned"}
-    for f in (ps / "milestones").glob("*.yaml"):
-        d = tc.yload(f) or {}
-        out[f.stem] = d.get("title") or f.stem
-        if d.get("id"):
-            out.setdefault(str(d["id"]), d.get("title") or f.stem)
-    for f in (ps / "workloads").glob("W-*.yaml"):
-        out[f.stem] = (tc.yload(f) or {}).get("title") or f.stem
-    for f in (ps / "people").glob("*.yaml"):
-        d = tc.yload(f) or {}
-        out.setdefault(d.get("id") or f.stem, d.get("name") or f.stem)
-    for p in prof.get("people") or []:
-        if p.get("person") and p.get("name"):
-            out[p["person"]] = p["name"]
-    return out
-
-
 def lead_views(ps: Path, today: str) -> dict:
     """Coverage and burn for the lead. A fault in either is reported in its place, never the whole screen's failure."""
     out = {}
@@ -190,46 +163,6 @@ def lead_views(ps: Path, today: str) -> dict:
         except Exception as e:  # noqa: BLE001 — a malformed profile must not take My time and the totals down with it
             out[k] = {"error": f"{e.__class__.__name__}: {e}"}
     return out
-
-
-SHEET_MAX = 5000  # rows sent to the screen; the newest are kept, and the screen says when it was cut
-
-
-def timesheet(ps: Path, today: str, evs: dict, live: list[dict], lines: list[dict]) -> dict:
-    """One row per piece of time to date (W-335), the same time the totals count: each live attested entry, and each
-    draft or agent participation on an event not yet attested. Totals of the rows equal the screen's totals. No evidence,
-    no text beyond event titles; attested entries are what the invoice pack's appendix already lists."""
-    stamped = tc.stamped_periods(lines)
-    rows = []
-    for x in live:
-        d = str(x.get("start") or "")[:10]
-        if not d or d > today:
-            continue
-        a = x.get("allocation") or {}
-        ev = evs.get(x.get("event")) or {}
-        rows.append({"id": x.get("id"), "date": d, "person": x.get("person") or UN, "role": x.get("role") or UN,
-                     "milestone": a.get("milestone") or UN, "work_package": a.get("work_package") or UN,
-                     "event": ev.get("title") or x.get("event") or "", "type": x.get("type") or ev.get("type") or UN,
-                     "seconds": int(x.get("seconds") or 0), "status": "attested",
-                     "billable": x.get("billable"), "refs": [str(r) for r in a.get("refs") or []],
-                     "source": x.get("source") or ev.get("source"), "confidence": x.get("confidence") or ev.get("confidence"),
-                     "period": stamped.get(x.get("id"))})
-    for eid, ev in evs.items():
-        d = str(ev.get("start", ""))[:10]
-        if not d or d > today:
-            continue
-        for i, p in enumerate(ev.get("participants") or []):
-            if p.get("expired") or (p.get("attested") and p.get("mode") != "agent") or p.get("needs_hours"):
-                continue
-            for j, (a, s) in enumerate(_split(int(p.get("seconds") or 0), ev.get("allocation"))):
-                rows.append({"id": f"{eid}#{i}.{j}", "date": d, "person": p.get("person") or UN, "role": p.get("role") or UN,
-                             "milestone": a.get("milestone") or UN, "work_package": a.get("work_package") or UN,
-                             "event": ev.get("title") or eid, "type": ev.get("type") or UN, "seconds": s,
-                             "status": "agent" if p.get("mode") == "agent" else "draft", "billable": None,
-                             "refs": [str(r) for r in a.get("refs") or []], "source": ev.get("source"),
-                             "confidence": ev.get("confidence"), "period": None})
-    rows.sort(key=lambda r: (r["date"], r["person"], r["id"] or ""), reverse=True)
-    return {"rows": rows[:SHEET_MAX], "total_rows": len(rows), "cut": len(rows) > SHEET_MAX}
 
 
 # The two daily jobs (W-329) and what a person is told while one is off (W-334). The server adds who runs them on its
@@ -259,8 +192,25 @@ def automation(ps: Path, prof: dict, today: str, viewer: str | None) -> dict:
     return {"jobs": jobs, "lead": lead, "can_switch": bool(viewer and lead and viewer == lead)}
 
 
+def setup_card(ps: Path, prof: dict, today: str, missing: list[str]) -> dict:
+    """Time is on but its setup is not finished: what is missing and who could lead, for the setup card. Nothing else
+    is computed: without a period there are no periods, and nothing is drafted."""
+    people = []
+    for f in sorted((ps / "people").glob("*.yaml")):
+        d = tc.yload(f) or {}
+        people.append({"id": str(d.get("id") or f.stem), "name": d.get("name") or f.stem})
+    per = prof.get("period") if isinstance(prof.get("period"), dict) else {}
+    lead = lead_on(prof, today) if "lead" not in missing else None
+    return {"missing": missing, "people": people,
+            "current": {"lead": lead, "cadence": per.get("cadence"), "first_start": per.get("first_start"),
+                        "billable_default": prof.get("billable_default") if isinstance(prof.get("billable_default"), bool) else None}}
+
+
 def build(ps: Path, today: str, viewer_email: str | None = None) -> dict:
     prof = tc.profile(ps)
+    missing = tc.setup_missing(prof)
+    if missing:
+        return {"as_of": today, "setup": setup_card(ps, prof, today, missing), "labels": labels(ps, prof)}
     evs = {k: v for k, v in tc.events(ps).items()}
     live = tc.live_entries(tc.worklog(ps))
     costs = cost_lines(ps)
@@ -285,6 +235,9 @@ def build(ps: Path, today: str, viewer_email: str | None = None) -> dict:
 def page(d: dict) -> str:
     h = lambda s: html.escape(str(s))  # noqa: E731
     hrs = lambda s: f"{s / 3600:.1f}"  # noqa: E731
+    if d.get("setup"):
+        return ("<!doctype html><meta charset=utf-8><title>Time</title><h1>Time: setup not finished</h1>"
+                f"<p>Still to set: {h(', '.join(d['setup']['missing']))}. Nothing is drafted, attested or reported until then.</p>")
     p = d["period"]
     rows = "".join(f"<tr><td>{h(d['labels'].get(r['key'], r['key']))}</td><td>{hrs(r['attested_s'])}</td><td>{hrs(r['draft_s'])}</td>"
                    f"<td>{hrs(r['agent_s'])}</td><td>{'' if r['cost'] is None else r['cost']}</td></tr>" for r in p["by"]["milestone"])

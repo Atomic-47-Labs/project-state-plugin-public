@@ -4,7 +4,7 @@
 capabilities:
   time:
     enabled: true
-    version: "0.1.0"
+    version: "0.1.1"
     pack: time-default
     lead: REQUIRED                   # person id of the time lead (the gate); a dated role, see time/profile.yaml
     period: REQUIRED                 # {cadence: weekly|fortnightly|monthly, first_start: YYYY-MM-DD}

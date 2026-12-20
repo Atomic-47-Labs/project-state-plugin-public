@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -187,9 +188,35 @@ def check(ps: Path, history: bool = True) -> Report:
         if x.get("id"):
             seen[x["id"]] = x
 
+    growth_tags(ps, r)
     if history:
         append_only(ps, r)
     return r
+
+
+def growth_tags(ps: Path, r: Report):
+    """Growth-track tags on milestones and work packages (§8.2, T-D21) resolve: an objective to the goal tracker's
+    objectives/, an IP asset to the IP tracker's records (ip/IP-NN-<slug>.yaml, or ip/disclosures/). Innovation tracks are the portfolio's list, checked
+    where the portfolio reads them. Warnings, not errors: a tag that does not resolve still counts its hours."""
+    def ids(*dirs: Path, prefix: str):
+        out = set()
+        for d in dirs:
+            for f in d.glob("*.yaml"):
+                out.add(f.stem)
+                out.add(str((tc.yload(f) or {}).get("id") or f.stem))
+                m = re.match(prefix, f.stem)
+                if m:
+                    out.add(m.group(0))
+        return out
+    objectives = ids(ps / "objectives", prefix=r"O\d+")
+    ips = ids(ps / "ip", ps / "ip" / "disclosures", prefix=r"IP-\d+")
+    for f in sorted([*(ps / "milestones").glob("*.yaml"), *(ps / "workloads").glob("W-*.yaml")]):
+        d = tc.yload(f) or {}
+        where = str(f.relative_to(ps))
+        if d.get("objective") and str(d["objective"]) not in objectives:
+            r.warn(where, f"objective {d['objective']} is not one of objectives/: its hours show under a tag nothing names")
+        if d.get("ip_asset") and str(d["ip_asset"]) not in ips:
+            r.warn(where, f"ip_asset {d['ip_asset']} is not one of ip/: its hours show under a tag nothing names")
 
 
 def append_only(ps: Path, r: Report):
