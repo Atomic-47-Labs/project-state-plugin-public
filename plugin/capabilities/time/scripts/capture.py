@@ -16,6 +16,10 @@ and every lane keeps an allowlist of attributes: message text, page content, mai
 The project record is not a lane here: it is shared, and the drafter reads it from the project. The browser and VPN
 lanes are local_lanes.py (W-323, W-324): off until the person turns them on.
 
+A day is the person's own calendar day, in their time zone: $PS_TIME_TZ, else the `tz` the hook map records for this
+machine (hook.py map sets it from the machine's zone), else UTC. An evening session in Vancouver is that day's work,
+not the next day's.
+
 Session transcripts are read for metadata only: timestamps, session id, folder, branch, model and token counts.
 A human prompt opens a turn; the turn's run up to 10 minutes is attended, the rest is agent time (spec §4).
 """
@@ -31,7 +35,7 @@ import sys
 from pathlib import Path
 
 LANES = {
-    "cc": ["session", "folder", "branch", "mode", "model", "tokens"],
+    "cc": ["session", "folder", "branch", "mode", "model", "tokens", "task", "task_from"],
     "git": ["commit", "repo", "branch", "subject"],
     "calendar": ["title", "attendees", "event_id"],
     "meetings": ["title", "attendees", "meeting_id"],
@@ -56,6 +60,33 @@ def store(project: str) -> Path:
 
 def _iso(t: dt.datetime) -> str:
     return t.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def zone() -> dt.tzinfo:
+    """The person's time zone (see the module notes). An unknown name falls back to UTC, never fails a capture."""
+    name = os.environ.get("PS_TIME_TZ")
+    if not name:
+        try:
+            base = Path(os.environ.get("PS_TIME_STORE") or Path.home() / ".project-state" / "time")
+            name = json.loads((base / "hook-map.json").read_text(encoding="utf-8")).get("tz")
+        except (OSError, ValueError, AttributeError):
+            name = None
+    if name:
+        try:
+            from zoneinfo import ZoneInfo
+            return ZoneInfo(name)
+        except Exception:  # noqa: BLE001  (no tz database on this machine, or a bad name)
+            pass
+    return dt.timezone.utc
+
+
+def day_of(t: dt.datetime, tz: dt.tzinfo | None = None) -> str:
+    return t.astimezone(tz or zone()).date().isoformat()
+
+
+def day_start(day: str, tz: dt.tzinfo | None = None) -> dt.datetime:
+    """Midnight starting `day` in the person's zone, as a UTC instant."""
+    return dt.datetime.combine(dt.date.fromisoformat(day), dt.time(), tz or zone()).astimezone(dt.timezone.utc)
 
 
 def _t(s: str) -> dt.datetime:
@@ -99,9 +130,11 @@ def _in(folder: str, roots: list[str]) -> bool:
 
 def sessions(day: str, folders: list[str], transcripts: Path) -> list[dict]:
     roots = [os.path.realpath(os.path.expanduser(f)) for f in folders]
+    tz = zone()
+    since = day_start(day, tz).timestamp()
     rows = []
     for f in sorted(transcripts.glob("*/*.jsonl")):
-        if dt.datetime.fromtimestamp(f.stat().st_mtime, dt.timezone.utc).date().isoformat() < day:
+        if f.stat().st_mtime < since:
             continue  # untouched since before the day
         turns, cur, seen, meta = [], None, set(), {}
         for raw in f.open(encoding="utf-8", errors="replace"):
@@ -128,7 +161,7 @@ def sessions(day: str, folders: list[str], transcripts: Path) -> list[dict]:
                                                                        "cache_creation_input_tokens", "cache_read_input_tokens"))
                     cur["model"] = m.get("model") or cur["model"]
         for t in turns:
-            if _iso(t["start"])[:10] != day:
+            if day_of(t["start"], tz) != day:
                 continue
             split = t["start"] + dt.timedelta(seconds=AGENT_AFTER)
             base = {"pointer": f"cc:{t['session']}", "session": t["session"], "folder": t["folder"],
@@ -142,7 +175,8 @@ def sessions(day: str, folders: list[str], transcripts: Path) -> list[dict]:
 
 # ── local clones ────────────────────────────────────────────────────────────────────────────────────
 def commits(day: str, clone: Path, authors: list[str]) -> list[dict]:
-    args = ["git", "-C", str(clone), "log", "--all", f"--since={day}T00:00:00Z",  # committer date: a rebase only moves it later; the day is the author's
+    tz = zone()
+    args = ["git", "-C", str(clone), "log", "--all", f"--since={_iso(day_start(day, tz))}",  # committer date: a rebase only moves it later; the day is the author's
             "--format=%H%x1f%ae%x1f%aI%x1f%s%x1f%D"]
     try:
         out = subprocess.run(args, capture_output=True, text=True, check=True).stdout
@@ -155,7 +189,7 @@ def commits(day: str, clone: Path, authors: list[str]) -> list[dict]:
         if email.lower() not in who:
             continue
         t = _iso(_t(when))
-        if t[:10] != day:
+        if day_of(_t(when), tz) != day:
             continue
         branch = next((r.strip().replace("HEAD -> ", "") for r in refs.split(",") if r.strip() and "tag:" not in r), None)
         # the subject is kept only for its work-package id and ticket keys
@@ -174,7 +208,7 @@ def ingest(lane: str, day: str, items: list[dict]) -> list[dict]:
         start = it.get("start")
         if not start or "T" not in str(start) or not it.get("pointer"):
             continue  # an all-day item (a date with no time) says nothing about how long anyone worked
-        if _iso(_t(start))[:10] != day:
+        if day_of(_t(start)) != day:
             continue
         row = {"start": _iso(_t(start)), "end": _iso(_t(it["end"])) if it.get("end") else None, "pointer": it["pointer"]}
         if lane == "gmail" and it.get("participants"):

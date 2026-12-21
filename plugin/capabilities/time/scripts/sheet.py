@@ -82,3 +82,31 @@ def timesheet(ps: Path, today: str, evs: dict, live: list[dict], lines: list[dic
     rows.sort(key=lambda r: (r["date"], r["person"], r["id"] or ""), reverse=True)
     lim = len(rows) if limit is None else limit
     return {"rows": rows[:lim], "total_rows": len(rows), "cut": len(rows) > lim}
+
+
+def windows(evs: dict, today: str, gap: int = tc.WINDOW_GAP, person: str | None = None) -> list[dict]:
+    """Each person's working window per day (the stretches they were on this project's work, on and off; drafted by
+    draft.py from sessions, agent runs and commits) beside the attended time of the same events. A measure, never
+    attested and never billed. The day is the drafted day, which is the person's own calendar day. With `person`, only
+    theirs, with the blocks (when they worked); without, every person's totals and no blocks, since hours are shared on
+    this screen but the hours of someone's day are theirs."""
+    by: dict[tuple[str, str], dict] = {}
+    for ev in evs.values():
+        d = str((ev.get("drafted") or {}).get("day") or ev.get("start") or "")[:10]
+        if not d or d > today:
+            continue
+        for p in ev.get("participants") or []:
+            if p.get("mode") == "agent" or p.get("expired") or (person and p.get("person") != person):
+                continue
+            c = by.setdefault((d, p.get("person") or UN), {"spans": [], "attended_s": 0, "events": 0})
+            c["spans"] += (p.get("window") or {}).get("blocks") or []
+            c["attended_s"] += int(p.get("seconds") or 0)
+            c["events"] += 1
+    out = []
+    for (d, who), c in sorted(by.items(), reverse=True):
+        w = tc.window(c["spans"], gap)
+        row = {"date": d, "person": who, "window_s": w["seconds"], "attended_s": c["attended_s"], "events": c["events"]}
+        if person:
+            row["blocks"] = w["blocks"]
+        out.append(row)
+    return out

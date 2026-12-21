@@ -120,7 +120,10 @@ def rows(ps: Path, project: str, person: str, day: str, today: str | None = None
         secs = (_t(r["end"]) - _t(r["start"])).total_seconds()
         return (secs, None) if 0 < secs <= LONGEST_MEETING else (UNKNOWN_MEETING, "inferred")
 
-    def add(key, lane, title, rs, seconds, a_texts, fields, session=None, agent=0, outputs=None, basis_floor=None):
+    gap = int(prof.get("window_gap_seconds") or tc.WINDOW_GAP)
+
+    def add(key, lane, title, rs, seconds, a_texts, fields, session=None, agent=0, outputs=None, basis_floor=None,
+            spans=None):
         a, basis = alloc(a_texts, fields, session)
         if basis_floor and RANK[basis] < RANK[basis_floor]:
             basis = basis_floor
@@ -130,7 +133,10 @@ def rows(ps: Path, project: str, person: str, day: str, today: str | None = None
         first = a[0]
         assigned = first["milestone"] != tc.UNASSIGNED
         out.append({"key": key, "lane": lane, "type": TYPE[lane], "title": title, "start": s, "end": e,
-                    "seconds": int(seconds), "agent_seconds": int(agent), "allocation": a, "basis": basis,
+                    "seconds": int(seconds), "agent_seconds": int(agent),
+                    # the stretches this work ran, on and off (attended, agent, commits); a measure, never attested
+                    "window": tc.window(spans or [(r["start"], r.get("end") or r["start"]) for r in rs], gap),
+                    "allocation": a, "basis": basis,
                     # read by timecore.day() and time-attest: a clean row is evidenced and has a milestone
                     "confidence": "evidenced" if basis == "evidenced" else "inferred",
                     "milestone": first["milestone"] if assigned else None,
@@ -160,10 +166,13 @@ def rows(ps: Path, project: str, person: str, day: str, today: str | None = None
 
     # build work: sessions and commits by work package (or session tag), one row per allocation
     groups = defaultdict(lambda: {"cc": [], "git": []})
+    source: dict[str, set] = defaultdict(set)
+    wp_commits = [(r["start"], w) for r in ev.get("git", [])
+                  for w in WP.findall((r.get("branch") or "") + " " + (r.get("subject") or ""))[:1]]
     for r in ev.get("cc", []):
-        tag = alloc.tags.get(r.get("session") or "")
-        tag = tag.get("work_package") if isinstance(tag, dict) else tag
-        wp = tag or next(iter(WP.findall(r.get("branch") or "")), None)
+        wp, how = task_of_turn(r, alloc.tags, wp_commits)
+        if wp:
+            source[wp].add(how)
         groups[wp or f"folder:{r.get('folder')}"]["cc"].append(r)
     for r in ev.get("git", []):
         wp = next(iter(WP.findall((r.get("branch") or "") + " " + (r.get("subject") or ""))), None)
@@ -171,19 +180,23 @@ def rows(ps: Path, project: str, person: str, day: str, today: str | None = None
     for g, lanes in sorted(groups.items()):
         cc_, git_ = lanes["cc"], lanes["git"]
         att = [(r["start"], r["end"]) for r in cc_ if r.get("mode") == "attended"]
+        spans = None
         if not att:  # commits alone: the half hour before each, inferred
             att = [(_iso(_t(r["start"]) - dt.timedelta(seconds=GIT_BEFORE)), r["start"]) for r in git_]
+            spans = att
         agent = sum(int((_t(r["end"]) - _t(r["start"])).total_seconds()) for r in cc_ if r.get("mode") == "agent")
         texts = [r.get("branch") for r in cc_ + git_] + [r.get("subject") for r in git_]
         first = (cc_ or git_)[0]
         is_wp = bool(WP.fullmatch(g))
         title = f"Build {g}" if is_wp else f"Build in {Path(str(first.get('folder') or first.get('repo'))).name}"
-        add(f"wp:{g}:{day}" if is_wp else f"build:{person}:{slug(g)}:{day}", "cc" if cc_ else "git", title,
+        add(f"wp:{g}:{day}" if is_wp else f"build:{person}:{_place(g)}:{day}", "cc" if cc_ else "git", title,
             cc_ + git_, tc.attended_seconds(att, tc.profile(ps).get("attended_gap_seconds", 600)),
             texts if not is_wp else [g] + texts,
             {"folder": first.get("folder"), "repo": first.get("repo"), "title": title},
             session=(cc_[0].get("session") if cc_ else None), agent=agent,
-            basis_floor=None if cc_ else "inferred")
+            basis_floor=None if cc_ else "inferred", spans=spans)
+        if is_wp and source.get(g):  # where the turns' task came from (T-D28): marker, tag, branch, commits
+            out[-1]["task_from"] = sorted(source[g])
 
     # discussion, mail, documents, tickets: by channel, thread, document, ticket
     for lane, key_of, title_of in [
@@ -226,7 +239,36 @@ def rows(ps: Path, project: str, person: str, day: str, today: str | None = None
             [title, *keys, *(r.get("title") or "" for r in rs)], {"title": title, "domain": dom}, basis_floor="inferred")
         if vpn_spans and not any(_overlap(r, v) > 0 for r in rs for v in vpn_spans):
             out[-1]["outside_vpn"] = True
-    return {"person": person, "date": day, "rows": sorted(out, key=lambda r: (r["start"], r["key"]))}
+    # the person's working window for the day, across every row: the stretches they were on this project
+    day_window = tc.window([b for r in out for b in r["window"]["blocks"]], gap)
+    return {"person": person, "date": day, "window": day_window,
+            "rows": sorted(out, key=lambda r: (r["start"], r["key"]))}
+
+
+def task_of_turn(r: dict, tags: dict, wp_commits: list) -> tuple[str | None, str | None]:
+    """A turn's work package, first match (T-D28): the person's marker, their /time start tag, the branch (as the hook
+    or the transcript saw it), a commit with a W-NN made during the turn. None when nothing names one."""
+    if r.get("task") and r.get("task_from") == "marker":
+        return r["task"], "marker"
+    tag = tags.get(r.get("session") or "")
+    tag = tag.get("work_package") if isinstance(tag, dict) else tag
+    if tag:
+        return tag, "tag"
+    if r.get("task"):
+        return r["task"], r.get("task_from") or "branch"
+    hit = next(iter(WP.findall((r.get("branch") or "").upper())), None)
+    if hit:
+        return hit, "branch"
+    lo, hi = r["start"], r.get("end") or r["start"]
+    hit = next((w for t, w in wp_commits if lo <= t <= hi), None)
+    return (hit, "commits") if hit else (None, None)
+
+
+def _place(g: str) -> str:
+    """A folder or repo group's key part: its last name and a hash of the whole path, so two folders whose paths
+    share a long prefix (…/Documents/WORKSONA/x and …/Documents/WORKSONA/y) never draft under one key."""
+    kind, _, where = g.partition(":")
+    return f"{kind}-{slug(Path(where).name or where, 30)}-{hashlib.sha256(g.encode()).hexdigest()[:6]}"
 
 
 def _overlap(a: dict, b: dict) -> float:
@@ -284,6 +326,7 @@ def merge(ps: Path, day: str, today: str | None = None) -> dict:
         groups[a] += groups.pop(b)
 
     roles = _roles(ps)
+    gap = int(tc.profile(ps).get("window_gap_seconds") or tc.WINDOW_GAP)
     existing = tc.events(ps)
     wanted, plan = {}, {"write": [], "withdraw": [], "kept": [], "unjoined": 0, "refused": refused}
     id_of_key = {}
@@ -318,6 +361,9 @@ def merge(ps: Path, day: str, today: str | None = None) -> dict:
             parts[person] = {"person": person, "role": roles.get(person), "seconds": _own(mine, "seconds"),
                              "mode": "attended", "attested": False, "basis": basis,
                              "drafted_on": since.get((person, "attended"), today)}
+            win = _window(mine, gap)
+            if win["seconds"]:  # rows drafted before the window existed carry none: their span stands in
+                parts[person]["window"] = win
             if all(r.get("needs_hours") for r in mine):  # a manual row with no end: the person enters the hours
                 parts[person]["needs_hours"] = True
             agent = _own(mine, "agent_seconds")
@@ -370,6 +416,13 @@ def merge(ps: Path, day: str, today: str | None = None) -> dict:
         else:
             plan["kept"].append({"path": ev["_path"], "why": "no longer supported, but attested"})
     return plan
+
+
+def _window(rows_: list[dict], gap: int) -> dict:
+    """One person's working window across their rows in one event: the union of each row's blocks."""
+    spans = [b for r in rows_ for b in ((r.get("window") or {}).get("blocks")
+                                         or [[r["start"], r.get("end") or r["start"]]])]
+    return tc.window(spans, gap)
 
 
 def _own(rows_: list[dict], field: str) -> int:

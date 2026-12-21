@@ -30,9 +30,10 @@ scratch folder keeping each path, and run the engine there.
    store has nothing for the day, run time-capture first.
 2. `draft.py rows <ps> --project <org/name> --person <me> --day <day>` → the `time.draft` document: one row per
    meeting, per work package's build work (sessions and commits together), per channel, mail thread, document or
-   ticket. Each row has a join key, title, span, the person's own seconds, agent seconds, a proposed allocation and
-   its basis (`evidenced`, `inferred`, `unassigned`), and evidence pointers. Nothing else of the evidence.
-3. Show the person the rows (title, time, allocation, basis), then `entity_put` `time/drafts/<me>/<day>.yaml`.
+   ticket. Each row has a join key, title, span, the person's own seconds, agent seconds, its working window (the
+   blocks it ran, on and off, breaks over 30 minutes cut out), a proposed allocation and its basis (`evidenced`,
+   `inferred`, `unassigned`), and evidence pointers; the document also has the day's window. Nothing else of the evidence.
+3. Show the person the rows (title, time, window, allocation, basis), then `entity_put` `time/drafts/<me>/<day>.yaml`.
    Their rows are theirs: write only the caller's own file. A re-run keeps each row's `state` (attested, discarded),
    so a discarded row is never offered again.
 

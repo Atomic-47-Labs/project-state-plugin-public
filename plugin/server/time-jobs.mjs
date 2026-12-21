@@ -53292,7 +53292,10 @@ async function deleteKpi(stateDir, id, actor) {
   return ok;
 }
 function readDir4(stateDir, dir) {
-  return loadYamlDir(path27.join(stateDir, dir)).map((e) => e.data);
+  return loadYamlDir(path27.join(stateDir, dir)).map((e) => {
+    if (e.data && typeof e.data === "object") FILE.set(e.data, `${dir}/${e.name}`);
+    return e.data;
+  });
 }
 function readManifest3(stateDir) {
   return loadYamlFile(path27.join(stateDir, "manifest.yaml")) ?? {};
@@ -53408,6 +53411,7 @@ function readToday(stateDir, opts) {
         context: `${m.percent_complete || 0}% complete \xB7 ${status.replace("_", " ")}${end ? ` \xB7 due ${String(end).slice(0, 10)}` : ""}`,
         meta: `${m.percent_complete || 0}%`,
         href: `/milestone/${m.id}`,
+        path: pathOf(m),
         action: {
           kind: "intent",
           actionId: "update-milestone",
@@ -53437,6 +53441,7 @@ function readToday(stateDir, opts) {
         context: `${r2.likelihood || "?"} \xD7 ${r2.impact || "?"} \xB7 ${r2.mitigation ? String(r2.mitigation).slice(0, 90) : "no mitigation"}`,
         meta: `score ${r2.score || "?"}`,
         href: "/risks",
+        path: pathOf(r2),
         action: { kind: "link", href: "/risks", label: "Review" },
         score: finalize2(u, impact, own2, 1, reasons)
       });
@@ -53495,6 +53500,7 @@ function readToday(stateDir, opts) {
         context: `milestone lands ${String(end).slice(0, 10)} \xB7 ${m.percent_complete || 0}% complete`,
         meta: `${m.percent_complete || 0}%`,
         href: `/milestone/${m.id}`,
+        path: pathOf(m),
         action: { kind: "link", href: `/milestone/${m.id}`, label: "Open" },
         score: finalize2(u, 0.6, 1, 1, reasons)
       });
@@ -53530,6 +53536,7 @@ function readToday(stateDir, opts) {
         context: `${i2.kind} \xB7 ${waiting ? `${waiting} item(s) waiting in inbox` : "update pending"}`,
         meta: v3,
         href: "/inputs",
+        path: i2.kind === "inbox" && i2.id.startsWith("inbox:") ? `documents/inbox/${i2.name}` : void 0,
         action: act,
         score: finalize2(u, impact, 1, 1, reasons)
       });
@@ -53566,6 +53573,7 @@ function readToday(stateDir, opts) {
         context: `${d.question ? String(d.question).slice(0, 110) : "decision owed"}${d.needed_by ? ` \xB7 needed by ${String(d.needed_by).slice(0, 10)}` : ""}${blocks.length ? ` \xB7 blocks ${blocks.join(", ")}` : ""}`,
         meta: "open",
         href: "/decisions",
+        path: pathOf(d),
         action: {
           kind: "intent",
           actionId: "record-decision",
@@ -53603,6 +53611,7 @@ function readToday(stateDir, opts) {
         context: `${s.target ? `stop: ${String(s.target).slice(0, 90)}` : ""}${s.why ? ` \u2014 ${String(s.why).slice(0, 90)}` : ""}`,
         meta: "proposed",
         href: "/decisions",
+        path: pathOf(s),
         action: { kind: "link", href: "/decisions", label: "Review" },
         score: finalize2(u, 0.6, own2, 1, reasons)
       });
@@ -53624,6 +53633,7 @@ function readToday(stateDir, opts) {
           context: `overdue ${Math.round(-d)}d at ${pct}% \u2014 is this still worth finishing?`,
           meta: "suggested",
           href: `/milestone/${m.id}`,
+          path: pathOf(m),
           action: {
             kind: "intent",
             actionId: "propose-stop",
@@ -53888,7 +53898,7 @@ function enableCapability(stateDir, capId, actor = "operator", config2 = {}) {
     }
   }
 }
-var require2, __getOwnPropNames2, __esm2, APP_CONFIG, DEFAULT_WORKSPACE, init_registry2, substrateStorage, DEFAULT_TTL_S, POLL_MS, MAX_WAIT_MS, LockTimeoutError, activityPath, DEFAULT_TAIL_BYTES, isNothing_1, isObject_1, toArray_1, repeat_1, isNegativeZero_1, extend_1, common2, exception2, snippet2, TYPE_CONSTRUCTOR_OPTIONS, YAML_NODE_KINDS, type2, schema2, str2, seq2, map3, failsafe2, _null5, bool2, int3, YAML_FLOAT_PATTERN, SCIENTIFIC_WITHOUT_DOT, float2, json3, core2, YAML_DATE_REGEXP, YAML_TIMESTAMP_REGEXP, timestamp2, merge3, BASE64_MAP, binary2, _hasOwnProperty$3, _toString$2, omap2, _toString$1, pairs2, _hasOwnProperty$2, set3, _default4, _hasOwnProperty$1, CONTEXT_FLOW_IN, CONTEXT_FLOW_OUT, CONTEXT_BLOCK_IN, CONTEXT_BLOCK_OUT, CHOMPING_CLIP, CHOMPING_STRIP, CHOMPING_KEEP, PATTERN_NON_PRINTABLE, PATTERN_NON_ASCII_LINE_BREAKS, PATTERN_FLOW_INDICATORS, PATTERN_TAG_HANDLE, PATTERN_TAG_URI, simpleEscapeCheck, simpleEscapeMap, i, directiveHandlers, loadAll_1, load_1, loader2, _toString, _hasOwnProperty, CHAR_BOM, CHAR_TAB, CHAR_LINE_FEED, CHAR_CARRIAGE_RETURN, CHAR_SPACE, CHAR_EXCLAMATION, CHAR_DOUBLE_QUOTE, CHAR_SHARP, CHAR_PERCENT, CHAR_AMPERSAND, CHAR_SINGLE_QUOTE, CHAR_ASTERISK, CHAR_COMMA, CHAR_MINUS, CHAR_COLON, CHAR_EQUALS, CHAR_GREATER_THAN, CHAR_QUESTION, CHAR_COMMERCIAL_AT, CHAR_LEFT_SQUARE_BRACKET, CHAR_RIGHT_SQUARE_BRACKET, CHAR_GRAVE_ACCENT, CHAR_LEFT_CURLY_BRACKET, CHAR_VERTICAL_LINE, CHAR_RIGHT_CURLY_BRACKET, ESCAPE_SEQUENCES, DEPRECATED_BOOLEANS_SYNTAX, DEPRECATED_BASE60_SYNTAX, QUOTING_TYPE_SINGLE, QUOTING_TYPE_DOUBLE, STYLE_PLAIN, STYLE_SINGLE, STYLE_LITERAL, STYLE_FOLDED, STYLE_DOUBLE, dump_1, dumper2, Type2, Schema2, FAILSAFE_SCHEMA2, JSON_SCHEMA2, CORE_SCHEMA2, DEFAULT_SCHEMA2, load2, loadAll2, dump2, YAMLException2, types2, safeLoad2, safeLoadAll2, safeDump2, jsYaml2, ALLOWED_GENERATOR_SKILLS, MATRIX_ACTION_PREFIX, DAY, SEV_ORDER, clampExp, DAY2, SEV_ORDER2, clampExp2, clipTo, quoteList, days2, sentences, splitList, optionList, STATUS_DIR, v, safeId, WIKI_DIR, INDEX_DIR, wikiDirAbs, pagePath, v2, arr, RELATIONS, inverseOf, DOC_RELS, ENTITY_SPECS, INDEXED_KINDS, KIND_NS, COVERAGE_KINDS, idxAbs, inMemory, LOCK_TTL_MS, TECH_REPORT_CATALOG, TECH_REPORT_IDS, CATALOG_BY_ID, rootDir, safeId2, CODE_MARKERS, manifestPath, statePath, num, DAILY_USD_CAP, CONFIG_DIR, CONFIG_FILE, DRAFT_ONLY, SKILL_ACTIONS, TIMEOUT_BY_PROFILE, MAX_TIMEOUT_MS, STALE_MS, PRUNE_EVERY_MS, JOB_RETENTION_MS, HARVEST_SIGNAL_RX, CADENCE_MS, DEFAULT_REFRESH_MS, STALE_FACTOR, AGE_BUCKET_MS, HARVESTABLE, SURFACE_MANIFEST_KEY, CHECK_COST, TIME_RE, DATE_RE, slugify22, LAYER_COPY, VIEWABLE, OUTBOX_STATUS, SURFACE_FROM_KIND, EMPTY_STATUS, EMPTY_SURFACE, CONNECTORS, VALID_CONNECTORS, OBJ_DIR, KPI_DIR, num2, str22, arr2, clamp01, GOALS_YAML, loadGoalFile, isReading, rawReadings, slugify3, GOALS_BLOCK_GUIDE, DAY3, WEIGHTS, clamp012, daysUntil3, ageDays3, round2, splitList2, WEEKDAYS2, CANNED_REPORT_ACTION, DOW, DAY_MS, LOG_READ_MAX;
+var require2, __getOwnPropNames2, __esm2, APP_CONFIG, DEFAULT_WORKSPACE, init_registry2, substrateStorage, DEFAULT_TTL_S, POLL_MS, MAX_WAIT_MS, LockTimeoutError, activityPath, DEFAULT_TAIL_BYTES, isNothing_1, isObject_1, toArray_1, repeat_1, isNegativeZero_1, extend_1, common2, exception2, snippet2, TYPE_CONSTRUCTOR_OPTIONS, YAML_NODE_KINDS, type2, schema2, str2, seq2, map3, failsafe2, _null5, bool2, int3, YAML_FLOAT_PATTERN, SCIENTIFIC_WITHOUT_DOT, float2, json3, core2, YAML_DATE_REGEXP, YAML_TIMESTAMP_REGEXP, timestamp2, merge3, BASE64_MAP, binary2, _hasOwnProperty$3, _toString$2, omap2, _toString$1, pairs2, _hasOwnProperty$2, set3, _default4, _hasOwnProperty$1, CONTEXT_FLOW_IN, CONTEXT_FLOW_OUT, CONTEXT_BLOCK_IN, CONTEXT_BLOCK_OUT, CHOMPING_CLIP, CHOMPING_STRIP, CHOMPING_KEEP, PATTERN_NON_PRINTABLE, PATTERN_NON_ASCII_LINE_BREAKS, PATTERN_FLOW_INDICATORS, PATTERN_TAG_HANDLE, PATTERN_TAG_URI, simpleEscapeCheck, simpleEscapeMap, i, directiveHandlers, loadAll_1, load_1, loader2, _toString, _hasOwnProperty, CHAR_BOM, CHAR_TAB, CHAR_LINE_FEED, CHAR_CARRIAGE_RETURN, CHAR_SPACE, CHAR_EXCLAMATION, CHAR_DOUBLE_QUOTE, CHAR_SHARP, CHAR_PERCENT, CHAR_AMPERSAND, CHAR_SINGLE_QUOTE, CHAR_ASTERISK, CHAR_COMMA, CHAR_MINUS, CHAR_COLON, CHAR_EQUALS, CHAR_GREATER_THAN, CHAR_QUESTION, CHAR_COMMERCIAL_AT, CHAR_LEFT_SQUARE_BRACKET, CHAR_RIGHT_SQUARE_BRACKET, CHAR_GRAVE_ACCENT, CHAR_LEFT_CURLY_BRACKET, CHAR_VERTICAL_LINE, CHAR_RIGHT_CURLY_BRACKET, ESCAPE_SEQUENCES, DEPRECATED_BOOLEANS_SYNTAX, DEPRECATED_BASE60_SYNTAX, QUOTING_TYPE_SINGLE, QUOTING_TYPE_DOUBLE, STYLE_PLAIN, STYLE_SINGLE, STYLE_LITERAL, STYLE_FOLDED, STYLE_DOUBLE, dump_1, dumper2, Type2, Schema2, FAILSAFE_SCHEMA2, JSON_SCHEMA2, CORE_SCHEMA2, DEFAULT_SCHEMA2, load2, loadAll2, dump2, YAMLException2, types2, safeLoad2, safeLoadAll2, safeDump2, jsYaml2, ALLOWED_GENERATOR_SKILLS, MATRIX_ACTION_PREFIX, DAY, SEV_ORDER, clampExp, DAY2, SEV_ORDER2, clampExp2, clipTo, quoteList, days2, sentences, splitList, optionList, STATUS_DIR, v, safeId, WIKI_DIR, INDEX_DIR, wikiDirAbs, pagePath, v2, arr, RELATIONS, inverseOf, DOC_RELS, ENTITY_SPECS, INDEXED_KINDS, KIND_NS, COVERAGE_KINDS, idxAbs, inMemory, LOCK_TTL_MS, TECH_REPORT_CATALOG, TECH_REPORT_IDS, CATALOG_BY_ID, rootDir, safeId2, CODE_MARKERS, manifestPath, statePath, num, DAILY_USD_CAP, CONFIG_DIR, CONFIG_FILE, DRAFT_ONLY, SKILL_ACTIONS, TIMEOUT_BY_PROFILE, MAX_TIMEOUT_MS, STALE_MS, PRUNE_EVERY_MS, JOB_RETENTION_MS, HARVEST_SIGNAL_RX, CADENCE_MS, DEFAULT_REFRESH_MS, STALE_FACTOR, AGE_BUCKET_MS, HARVESTABLE, SURFACE_MANIFEST_KEY, CHECK_COST, TIME_RE, DATE_RE, slugify22, LAYER_COPY, VIEWABLE, OUTBOX_STATUS, SURFACE_FROM_KIND, EMPTY_STATUS, EMPTY_SURFACE, CONNECTORS, VALID_CONNECTORS, OBJ_DIR, KPI_DIR, num2, str22, arr2, clamp01, GOALS_YAML, loadGoalFile, isReading, rawReadings, slugify3, GOALS_BLOCK_GUIDE, DAY3, WEIGHTS, FILE, pathOf, clamp012, daysUntil3, ageDays3, round2, splitList2, WEEKDAYS2, CANNED_REPORT_ACTION, DOW, DAY_MS, LOG_READ_MAX;
 var init_kanban_lib = __esm({
   "services/state-mcp/vendor/kanban-lib.mjs"() {
     require2 = __cr(import.meta.url);
@@ -55201,6 +55211,8 @@ AFTER: update state.json harvest_cursors.calendar to the current ISO timestamp; 
     ].join("\n");
     DAY3 = 864e5;
     WEIGHTS = { urgency: 0.4, impact: 0.4, ownership: 0.2 };
+    FILE = /* @__PURE__ */ new WeakMap();
+    pathOf = (r2) => FILE.get(r2);
     clamp012 = (x) => Math.max(0, Math.min(1, x));
     daysUntil3 = (iso3) => iso3 && Number.isFinite(Date.parse(iso3)) ? (Date.parse(iso3) - Date.now()) / DAY3 : NaN;
     ageDays3 = (iso3) => iso3 && Number.isFinite(Date.parse(iso3)) ? (Date.now() - Date.parse(iso3)) / DAY3 : NaN;
@@ -55636,16 +55648,56 @@ async function viewDashboard(store, ref, today = todayUTC()) {
   });
   scored.sort((a, b) => (b.score ?? -1) - (a.score ?? -1) || a.i - b.i);
   const recentDecisions = decisions.map((d) => ({ id: d.id ?? null, title: d.title ?? null, status: d.status || "decided", date: day2(d.date ?? d.decided), summary: clip(d.decision ?? d.summary ?? d.question ?? "", 200) || null, path: decisionPaths.get(d) ?? null })).sort((a, b) => String(b.date || "").localeCompare(String(a.date || ""))).slice(0, 4);
-  const activity = [];
-  for await (const sg of db.collection("log_events").find({ project: project2, stream: "logs/activity.ndjson" }, { projection: { raw: 1, _id: 0 } }).sort({ seq: -1 }).limit(8)) {
+  const activity = [], lastSeen = {};
+  const UPKEEP_EVENTS = { harvest: /^harvest/, inbox: /^inbox\.(triage|ingested|uploaded)/, report: /^(report\.generated|digest\.generated|outbox\.(queued|card\.queued))/, milestones: /^milestone\.(updated|completed)/, risks: /^risk\.(updated|reviewed)/, kpis: /^kpi\.(reading|updated)/ };
+  let scanned = 0;
+  for await (const sg of db.collection("log_events").find({ project: project2, stream: "logs/activity.ndjson" }, { projection: { raw: 1, _id: 0 } }).sort({ seq: -1 }).limit(600)) {
     let e;
     try {
       e = JSON.parse(sg.raw);
     } catch {
       continue;
     }
-    activity.push({ ts: e.ts || e.timestamp || null, actor: e.actor ?? e.skill ?? null, event: e.event ?? e.action ?? null, summary: clip(e.summary ?? e.detail ?? e.note ?? e.title ?? "", 160) || null });
+    const ts = e.ts || e.timestamp || null, ev = String(e.event ?? e.action ?? "");
+    if (activity.length < 8) activity.push({ ts, actor: e.actor ?? e.skill ?? null, event: e.event ?? e.action ?? null, summary: clip(e.summary ?? e.detail ?? e.note ?? e.title ?? "", 160) || null });
+    for (const [k, re] of Object.entries(UPKEEP_EVENTS)) if (!lastSeen[k] && ts && re.test(ev)) lastSeen[k] = day2(ts);
+    if (++scanned >= 8 && Object.keys(lastSeen).length === Object.keys(UPKEEP_EVENTS).length) break;
   }
+  const lvl = (v3) => LEVEL[lc(v3)] || null;
+  const riskGrid = [3, 2, 1].map((l) => [1, 2, 3].map((i2) => ({ likelihood: l, impact: i2, ids: risks.filter((r2) => lvl(r2.likelihood || r2.probability) === l && lvl(r2.impact || r2.severity) === i2).map((r2) => r2.id ?? null) })));
+  const STATE_OF = { queue: "draft", approved: "approved", sent: "sent", dismissed: "dismissed" };
+  const cards = (await db.collection("entities").find({ project: project2, path: { $regex: "^outbox/(queue|approved|sent|dismissed)/[^/]+\\.meta\\.yaml$" } }, { projection: { path: 1, data: 1, mtime: 1 } }).toArray()).map((c) => {
+    const dir = c.path.split("/")[1], d = c.data || {};
+    return { id: d.id ?? c.path.split("/").pop().replace(/\.meta\.yaml$/, ""), title: d.title ?? null, kind: d.kind ?? null, state: STATE_OF[dir], date: day2(d.produced_at) || (String(d.id || "").match(/^\d{4}-\d{2}-\d{2}/) || [])[0] || (c.mtime ? day2(new Date(c.mtime).toISOString()) : null), surface: d.surface ?? null, path: d.artifact ? `outbox/${dir}/${d.artifact}` : c.path };
+  });
+  const reports = cards.filter((c) => c.state !== "dismissed").sort((a, b) => String(b.date || "").localeCompare(String(a.date || ""))).slice(0, 6);
+  const drafts = cards.filter((c) => c.state === "draft").length;
+  const inbox = await db.collection("entities").countDocuments({ project: project2, path: { $regex: "^documents/inbox/[^/]+\\.md$" } });
+  const ageOf = (d) => d ? Math.round((Date.parse(today) - Date.parse(d)) / 864e5) : null;
+  const stale = risks.filter((r2) => {
+    const a = ageOf(day2(r2.last_reviewed));
+    return a === null || a > 30;
+  }).length;
+  const hasKpis = (await store.byKind(db, project2, "kpi")).length > 0;
+  const routine = (id, label, every, extra = {}) => {
+    const last = lastSeen[id] ?? null, age = ageOf(last);
+    return { id, label, every, last, age, due: age === null || age >= every, ...extra };
+  };
+  const upkeep = [
+    routine("harvest", "Harvest mail, Slack and calendars", 1, { do: { verb: "Harvest now", kind: "prompt", prompt: "harvest my email, Slack and calendar for this project now and put what concerns it in the inbox." } }),
+    { ...routine("inbox", "Triage the inbox", 2), waiting: inbox, due: inbox > 0, do: { verb: "Open Inputs", kind: "view", view: "inputs" } },
+    { ...routine("report", "Weekly status report", 7), drafts, do: drafts ? { verb: "Review the drafts", kind: "view", view: "queue" } : { verb: "Draft it", kind: "prompt", prompt: "draft this week's status report and put it in the outbox for my review." } },
+    routine("milestones", "Update milestone progress", 7, { do: { verb: "Open milestones", kind: "view", view: "milestones" } }),
+    risks.length ? { ...routine("risks", "Review the risks", 30), stale, due: stale > 0, do: { verb: "Review them", kind: "prompt", prompt: `review the ${stale || ""} open risks not reviewed in the last 30 days: is each mitigation working, and should any score change? Record each review.`.replace("  ", " ") } } : null,
+    hasKpis ? routine("kpis", "Record KPI readings", 14, { do: { verb: "Record readings", kind: "prompt", prompt: "record this period's KPI readings, with the source of each number." } }) : null
+  ].filter(Boolean);
+  let summary2 = null;
+  for (const e of await db.collection("entities").find({ project: project2, path: { $regex: "^reports/summaries/[^/]+\\.json$" } }, { projection: { path: 1, data: 1 } }).toArray()) {
+    const d = e.data || {};
+    if (d.status !== "done" || !d.text) continue;
+    if (!summary2 || String(d.generated_at) > String(summary2.generated_at)) summary2 = { generated_at: d.generated_at ?? null, text: clip(d.text, 4e3), path: e.path };
+  }
+  if (summary2) summary2.age_days = ageOf(day2(summary2.generated_at));
   return {
     project: ref,
     as_of,
@@ -55668,9 +55720,12 @@ async function viewDashboard(store, ref, today = todayUTC()) {
       next_due: upcoming.slice(0, 6)
     },
     health: { level, reasons },
-    risks: { open: risks.length, by_level: riskCounts, top: scored.slice(0, 5).map(({ r: r2, score, level: lv }) => ({ id: r2.id ?? null, title: r2.title ?? null, owner: typeof r2.owner === "string" ? r2.owner : null, score, level: lv, path: riskPaths.get(r2) ?? null })) },
+    risks: { open: risks.length, by_level: riskCounts, grid: riskGrid, top: scored.slice(0, 5).map(({ r: r2, score, level: lv }) => ({ id: r2.id ?? null, title: r2.title ?? null, owner: typeof r2.owner === "string" ? r2.owner : null, score, level: lv, path: riskPaths.get(r2) ?? null })) },
     decisions: { open: openDecisions.length, total: decisions.length, recent: recentDecisions },
     activity,
+    upkeep,
+    reports,
+    summary: summary2,
     objectives: { total: objectives.length, by_status: objByStatus, retired: allObjectives.length - objectives.length },
     gantt: { start: dates[0] ?? null, end: dates.at(-1) ?? null, rows: gantt.map(({ id, title, status, planned_start, planned_end, actual_end, done: done2, overdue: overdue2, path: path38, owner, percent_complete }) => ({ id, title, status, planned_start, planned_end, actual_end, done: done2, overdue: overdue2, path: path38, owner, percent_complete, at_risk: !done2 && AT_RISK.has(lc(status)) })) }
   };
@@ -56155,7 +56210,7 @@ function composeBriefing(snap, today, { inbox = null, drafts = 0 } = {}) {
   const lead = crucial[0] || ranked[0] || null;
   const wins = crucial.filter((i2) => msId(i2.href) && lateOf(i2) > 0 && pctOf(i2) > 0).sort((a, b) => pctOf(b) - pctOf(a));
   const win = wins[0] && wins[0] !== lead ? wins[0] : wins[1] || null;
-  const card = (i2) => i2 && { key: keyOf(i2), short: shortId(msId(i2.href) || ""), title: i2.title, context: i2.context, owner: i2.owner || null, score: i2.score, reasons: i2.reasons.slice(0, 4), late: lateOf(i2), pct: msId(i2.href) ? pctOf(i2) : null, type: i2.type, open: openOf(i2) };
+  const card = (i2) => i2 && { key: keyOf(i2), short: shortId(msId(i2.href) || ""), title: i2.title, context: i2.context, owner: i2.owner || null, score: i2.score, reasons: i2.reasons.slice(0, 4), late: lateOf(i2), pct: msId(i2.href) ? pctOf(i2) : null, type: i2.type, open: openOf(i2), do: doOf(i2, drafts) };
   const stopItems = snap.sections.find((s) => s.question === "stop")?.items || [];
   const stops = stopItems.slice(0, 8).map((i2) => ({ key: keyOf(i2), short: shortId(msId(i2.href) || ""), title: String(i2.title).replace(/^Descope or cut:\s*/, ""), late: Number((String(i2.context).match(/overdue (\d+)d/) || [])[1]) || 0, pct: Number((String(i2.context).match(/at (\d+)%/) || [])[1]) || 0, open: openOf(i2) }));
   const top = crucial.slice(0, 6);
@@ -56186,7 +56241,33 @@ function composeBriefing(snap, today, { inbox = null, drafts = 0 } = {}) {
   if (decisionsOwed) questions.push({ q: decisionsOwed === 1 ? "What do we need to settle the decision that is owed, and who makes it?" : `Which of the ${decisionsOwed} owed decisions is holding up the most work?`, about: "decisions" });
   if (drafts) questions.push({ q: `Summarise the ${plural2(drafts, "draft", "drafts")} waiting for review: what does each say, and is any wrong?`, about: "drafts" });
   if (!questions.length) questions.push({ q: "What changed in this project in the last seven days?", about: "week" });
+  const laneItem = (i2) => ({
+    key: keyOf(i2),
+    short: shortId(msId(i2.href) || (/^[A-Z]+-?\d+/.test(String(i2.id)) ? i2.id : "")),
+    title: String(i2.title).replace(/^Descope or cut:\s*/, ""),
+    context: i2.context,
+    owner: i2.owner || null,
+    score: i2.score.score,
+    reasons: i2.score.reasons.slice(0, 5),
+    crucial: i2.score.score >= CRUCIAL,
+    type: i2.type,
+    open: openOf(i2),
+    do: doOf({ ...i2, reasons: i2.score.reasons }, drafts)
+  });
+  const lanes = snap.sections.map((s) => ({ question: s.question, tier: s.tier, title: QUESTION[s.question] || s.title, prompt: s.prompt, items: s.items.map(laneItem), crucial: s.items.filter((i2) => i2.score.score >= CRUCIAL).length }));
+  const ownerCount = /* @__PURE__ */ new Map();
+  for (const i2 of crucial) ownerCount.set(i2.owner || null, (ownerCount.get(i2.owner || null) || 0) + 1);
+  const owners = [...ownerCount].map(([id, n2]) => ({ id, name: id ? snap.people.find((p) => p.id === id)?.name || id : null, n: n2 })).sort((a, b) => (a.id === null) - (b.id === null) || b.n - a.n);
+  const seen = /* @__PURE__ */ new Set();
+  const upcoming = ranked.map((i2) => ({ i: i2, date: (String(i2.context).match(DUE_RE) || [])[1] })).filter(({ i: i2, date: date5 }) => date5 && date5 >= today && !seen.has(keyOf(i2)) && seen.add(keyOf(i2))).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 5).map(({ i: i2, date: date5 }) => ({ key: keyOf(i2), short: shortId(msId(i2.href) || ""), title: String(i2.title), date: date5, days: Math.round((Date.parse(date5) - Date.parse(today)) / 864e5), open: openOf(i2) }));
+  const crucialByLane = Object.fromEntries(snap.sections.map((s) => [s.question, crucial.filter((i2) => i2.question === s.question).length]));
   return {
+    lanes,
+    owners,
+    upcoming,
+    crucial_by_lane: crucialByLane,
+    weights: snap.weights || null,
+    horizon: snap.horizon || 7,
     as: snap.as,
     as_name: person ? person.name : "Everyone",
     people: snap.people,
@@ -56208,7 +56289,7 @@ function pressureOf(overdue, today) {
   const DAY7 = 864e5;
   return overdue.filter((i2) => i2.kind !== "report" && i2.date && i2.id).map((i2) => ({ id: shortId(i2.id), title: i2.title, days: Math.round((Date.parse(today) - Date.parse(i2.date)) / DAY7), path: i2.path || null })).filter((p) => p.days > 0).sort((a, b) => b.days - a.days).slice(0, 7);
 }
-var CRUCIAL, WORK, QUESTION, VIEW_OF, msId, shortId, openOf, keyOf, pctOf, lateOf, plural2;
+var CRUCIAL, WORK, QUESTION, VIEW_OF, msId, shortId, openOf, doOf, DUE_RE, keyOf, pctOf, lateOf, plural2;
 var init_briefing = __esm({
   "services/state-mcp/src/briefing.mjs"() {
     CRUCIAL = 60;
@@ -56218,11 +56299,33 @@ var init_briefing = __esm({
     msId = (href) => (String(href || "").match(/^\/milestone\/(.+)$/) || [])[1] || null;
     shortId = (id) => (String(id || "").match(/^([A-Z]+-?\d+)/) || [])[1] || id;
     openOf = (item) => {
+      const view = VIEW_OF[item.href] || (msId(item.href) ? "milestones" : null);
+      if (item.path && item.path !== "reporting-matrix.yaml") return { path: item.path, id: msId(item.href) || item.id, view };
       const id = msId(item.href);
-      if (id) return { path: `milestones/${id}.yaml`, id };
-      const view = VIEW_OF[item.href];
+      if (id) return { path: `milestones/${id}.yaml`, id, view: "milestones" };
       return view ? { view } : null;
     };
+    doOf = (item, drafts) => {
+      const id = shortId(msId(item.href) || item.id), title = String(item.title || "").replace(/^Descope or cut:\s*/, "");
+      const late2 = lateOf(item) || Number((String(item.context).match(/overdue (\d+)d/) || [])[1]) || 0, pct = pctOf(item) || Number((String(item.context).match(/at (\d+)%/) || [])[1]) || 0;
+      switch (item.type) {
+        case "milestone":
+          return { verb: "Update progress", kind: "form", path: openOf(item)?.path || null };
+        case "risk":
+          return { verb: "Review the risk", kind: "prompt", prompt: `review risk ${id} (${title}). Is the mitigation working, and should its likelihood or impact change? Record the review.` };
+        case "decision":
+          return { verb: "Record the decision", kind: "prompt", prompt: `record the decision on ${id}, "${title}": the options, the choice and why.` };
+        case "report":
+          return drafts ? { verb: "Review the draft", kind: "view", view: "queue" } : { verb: "Draft it", kind: "prompt", prompt: `draft "${title}" now and put it in the outbox for my review.` };
+        case "evidence":
+          return { verb: "Settle it", kind: "view", view: "inputs" };
+        case "stop":
+          return msId(item.href) ? { verb: "Commit or cut", kind: "prompt", prompt: `${id} (${title}) is ${late2 || "several"} days late at ${pct}%. Lay out commit, defer and cut, with what each costs, then record the choice.` } : { verb: "Decide the stop", kind: "prompt", prompt: `decide the proposed stop "${title}": accept or reject it, and record why.` };
+        default:
+          return null;
+      }
+    };
+    DUE_RE = /(?:due|needed by|lands) (\d{4}-\d{2}-\d{2})/;
     keyOf = (item) => msId(item.href) || item.id;
     pctOf = (item) => Number(String(item.meta || "").replace("%", "")) || 0;
     lateOf = (item) => {
@@ -56296,9 +56399,9 @@ async function pathsOf(store, db, project2, kind) {
   }
   return m;
 }
-async function todaySnapshot(store, ref, as = "all") {
+async function todaySnapshot(store, ref, as = "all", horizon = 7) {
   const dir = await substrateDir(store, ref);
-  return substrateStorage.run(dir, () => readToday(dir, { as, horizon: 7 }));
+  return substrateStorage.run(dir, () => readToday(dir, { as, horizon: horizon === 30 ? 30 : 7 }));
 }
 async function outboxCards(store, ref) {
   const dir = await substrateDir(store, ref);
@@ -59517,7 +59620,7 @@ function summary(e) {
   return out;
 }
 function buildServer(store, { audit, control, principal, transfer, registrars = [], readOnly = false, exportOnly = false, onlyTools = null, surfaces = null, memo: memo2 = null, info = null } = {}) {
-  const server = new McpServer({ name: "project-state", version: "5.7.10" ? "5.7.10" : "0.1.0" }, {
+  const server = new McpServer({ name: "project-state", version: "5.7.11" ? "5.7.11" : "0.1.0" }, {
     // The local server (the plugin's, over folders on this machine) and the cloud one share every tool but not their
     // rules: until 2026-09-28 the local one sent the cloud's text, telling Claude that only projects whose home is
     // "server" take writes, which is every project the local server does not serve.
@@ -59745,10 +59848,11 @@ function buildServer(store, { audit, control, principal, transfer, registrars = 
   {
     const [name, title, description] = views.find(([n2]) => n2 === "view_today");
     const AS = external_exports.string().max(120).optional().describe(`Whose day: a person id from the project's people/, or "all" for the whole team (the default)`);
+    const HORIZON = external_exports.union([external_exports.literal(7), external_exports.literal(30)]).optional().describe("How far ahead the briefing ranks: 7 days (this week, the default) or 30 (this month)");
     server.registerTool(
       name,
-      { title, description: `${description} Plus a briefing: a one-line verdict, the item to start with, the crucial few ranked by the app's score, stop-doing candidates and next moves.`, inputSchema: { project: PROJECT3, today: TODAY, as: AS, rev: REV, unless_as_of: UNLESS }, annotations: READ2 },
-      wrap2(name, unlessChanged(name, async ({ project: project2, today, as }) => {
+      { title, description: `${description} Plus a briefing: a one-line verdict, the item to start with, the five lanes (accountable, this week, evidence, decisions, stop) each item with its file and its one action, the crucial few ranked by the app's score, who holds them, what comes due next, stop-doing candidates and next moves.`, inputSchema: { project: PROJECT3, today: TODAY, as: AS, horizon: HORIZON, rev: REV, unless_as_of: UNLESS }, annotations: READ2 },
+      wrap2(name, unlessChanged(name, async ({ project: project2, today, as, horizon }) => {
         const v3 = await viewToday(store, project2, today);
         try {
           const cards = await outboxCards(store, project2);
@@ -59765,7 +59869,7 @@ function buildServer(store, { audit, control, principal, transfer, registrars = 
         } catch {
         }
         try {
-          const snap = await todaySnapshot(store, project2, as || "all");
+          const snap = await todaySnapshot(store, project2, as || "all", horizon || 7);
           return { ...v3, briefing: { ...composeBriefing(snap, v3.today, { inbox: v3.inbox_documents, drafts: v3.outbox?.queue || 0 }), pressure: pressureOf(v3.overdue, v3.today) } };
         } catch (err) {
           return { ...v3, briefing: null, briefing_error: String(err?.message || err).slice(0, 200) };

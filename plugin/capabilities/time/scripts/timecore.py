@@ -158,6 +158,28 @@ def attended_seconds(intervals, gap: int = 600) -> int:
     return int(round(total))
 
 
+WINDOW_GAP = 1800
+
+
+def window(intervals, gap: int = WINDOW_GAP) -> dict:
+    """The working window: the stretches someone was on the work, on and off, with breaks longer than `gap` cut out.
+    Unlike attended time it keeps the machine's own running time and the short pauses between turns: a day of
+    sessions, builds and commits that ran from 09:00 to 12:30 with ten-minute pauses is one 3.5-hour block.
+    A commit (start == end) is a point that can bridge two blocks. Returns {"blocks": [[start, end], ...], "seconds"}.
+    It is a measure beside attended time, never a replacement for it: nobody attests a window."""
+    spans = sorted((_ts(a), _ts(b if b else a)) for a, b in intervals if a)
+    blocks: list[list[float]] = []
+    for a, b in spans:
+        b = max(a, b)
+        if blocks and a <= blocks[-1][1] + gap:
+            blocks[-1][1] = max(blocks[-1][1], b)
+        else:
+            blocks.append([a, b])
+    iso = lambda x: dt.datetime.fromtimestamp(x, dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")  # noqa: E731
+    return {"blocks": [[iso(a), iso(b)] for a, b in blocks],
+            "seconds": int(round(sum(b - a for a, b in blocks)))}
+
+
 # ── writing (what to write; the memory layer writes it) ─────────────────────────────────────────────
 def entry_id(event_id: str, person: str, alloc: dict, attested_at: str) -> str:
     h = hashlib.sha256(json.dumps([event_id, person, alloc, attested_at], sort_keys=True).encode()).hexdigest()[:8]

@@ -70,7 +70,9 @@ def rows(project: str, person: str, ev: dict, metered: bool, prices: dict, have:
                 continue
             if not lo <= cp._t(x["ts"]) <= hi:
                 continue
-            s = per.setdefault(x["session"], {"usage": {}, "model": None, "ts": x["ts"], "cost": 0.0, "priced": True})
+            # one line per session and work package: a session that moved between tasks is split where it moved
+            s = per.setdefault((x["session"], x.get("task")), {"usage": {}, "model": None, "ts": x["ts"], "cost": 0.0,
+                                                                "priced": True})
             for k, v in (x.get("usage") or {}).items():
                 s["usage"][k] = s["usage"].get(k, 0) + int(v or 0)
             s["model"] = x.get("model") or s["model"]
@@ -82,14 +84,15 @@ def rows(project: str, person: str, ev: dict, metered: bool, prices: dict, have:
                 s["cost"] += c
         d += dt.timedelta(days=1)
     out = []
-    for sid, s in sorted(per.items()):
+    for (sid, task), s in sorted(per.items(), key=lambda kv: (str(kv[0][0]), kv[0][1] or "")):
         if not any(s["usage"].values()):
             continue  # a session that used no tokens has nothing to record
-        rid = f"time:{ev['id']}:{person}:{hashlib.sha256(str(sid).encode()).hexdigest()[:10]}"
+        rid = f"time:{ev['id']}:{person}:{hashlib.sha256(str(sid).encode()).hexdigest()[:10]}" + (f":{task}" if task else "")
         if rid in have:
             continue
         line = {"id": rid, "ts": s["ts"], "source": "session", "generator": "time", "label": ev.get("title") or ev["id"],
                 "model": s["model"] or "default", "status": "done", "event": ev["id"], "person": person,
+                **({"work_package": task} if task else {}),
                 **{FIELDS[k]: v for k, v in s["usage"].items() if k in FIELDS}}
         line["total_tokens"] = sum(s["usage"].get(k, 0) for k in FIELDS)
         if metered and s["priced"]:

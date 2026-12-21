@@ -1,6 +1,6 @@
 ---
 name: time-log
-description: "Log or tag time — 'log two hours on W-14', '/time log', '/time start W-14', '/time stop', '/time today', 'move that to W-12'. Your own time only."
+description: "Log or tag time — 'log two hours on W-14', '/time log', '/time start W-14', '/time task W-14', '/time today', 'move that to W-12'. Your own time only."
 map:
   tier: capability
   stage: keep
@@ -60,6 +60,20 @@ This copy is served by the Project State server, with no scripts: the engine run
 and logs `time.session.tagged`. `stop` closes it: the elapsed time becomes a `/time log` with
 `source: live`, `confidence: evidenced`, evidence `cc:<session-id>` when known. Live hook capture is W-318;
 until then start/stop is the live mode.
+
+## `/time task <W-NN>` (and `/time task` to show, `/time task --clear`)
+
+The work package you are on, on this machine, for the project this folder maps to (T-D28). It writes the person's own
+marker, which the session hook stamps on every turn until it is cleared:
+<!-- plugin -->
+`python3 <capability>/scripts/hook.py task W-NN` (`--clear` to stop, no argument to show; `--project ORG/P` from
+outside a mapped folder).
+<!-- /plugin -->
+<!-- served
+It needs the session hook on the person's machine: say so, and that `/time start` is the way without one.
+-->
+Without a marker the hook takes a W-NN from the branch name, and the drafter one from a commit made during the turn.
+Reply with one line: the task, or none, and where it came from.
 
 ## `/time today` and `/time week`
 

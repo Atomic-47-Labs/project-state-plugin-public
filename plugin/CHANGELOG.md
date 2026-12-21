@@ -1,5 +1,36 @@
 # Changelog
 
+## v5.7.11 - 2026-12-21
+
+The Console's Today, Dashboard and Projects pages redrawn; time measured as a working window in the person's own
+day; tokens beside the hours, and the work package on every agent turn; and the account menu with the server's own
+help and Report a problem.
+
+### Added
+- **Today and Dashboard** (#179): five lanes on Today, built from project data with no model call, with a prompt
+  for each item that has no screen of its own. The Dashboard's Gantt widget is unchanged.
+- **Projects page** (#180): the portfolio at a glance, with late milestones, what is due split into commitments and
+  reports, and project types by name.
+- **Working window** (#182): beside attended hours, each day shows how long the person was on the work, on and off
+  (their sessions, the agent runs they started and their commits, with breaks over half an hour cut out). Days are
+  cut in the person's own time zone (`hook.py map --tz`). Only attended hours are attested.
+- **Tokens beside the hours** (#183, T-D24, T-D25, T-D27): output tokens first, all tokens beside, on every time
+  row. Time gains a Tokens view (Mine and Everyone; shared screens show totals only), My week shows sessions and
+  tokens per project, an event shows the viewer's own agent runs, and the Dashboard an output-tokens tile. No cost
+  is shown on an unmetered key.
+- **The task on each turn** (#183, T-D26, T-D28): a task is a work package. The session hook stamps each turn with
+  the person's marker (`/time task W-NN`, `hook.py task`), else the branch; the drafter adds a W-NN commit made in
+  the turn, splits rows by work package and says where each came from. The token join writes one line per session
+  and work package. Re-run `hook.py install` after updating so the hook's own copy has the task code.
+- **Account menu, /help and Report a problem** (#184): one menu for Account, Chat, Help, Theme and Sign out; the
+  server serves the knowledge base at /help/ and a short report form that files feedback in the support project
+  and tells Slack.
+- Monitoring kits (W-105, W-106) and the quality capability spec (#181).
+
+### Changed
+- time 0.1.2. time-log lists `/time task` in place of `/time stop` in its triggers, to stay within the skill
+  listing budget; `/time stop` still works.
+
 ## v5.7.10 - 2026-12-20
 
 Time across the org: each person's week across every project, the lead's allocation, one page per person that

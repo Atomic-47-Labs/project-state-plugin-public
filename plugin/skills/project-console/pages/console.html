@@ -503,6 +503,32 @@ details summary { cursor: pointer; color: var(--mid); font-family: var(--ps-seri
 .burger { display: grid; gap: 3px; width: 16px; }
 .burger i { display: block; height: 2px; background: currentColor; border-radius: 1px; }
 .who-email { overflow: hidden; text-overflow: ellipsis; max-width: 220px; }
+/* the account menu (2026-12-21): Account, Chat, Help, Theme, Sign out behind one button; Help, Theme and Sign out open a
+   submenu beside the menu, or below their row where menus span the screen */
+.acctbtn { display: inline-flex; align-items: center; gap: 6px; background: var(--raised); border: 1px solid var(--rule); padding: 3px 8px 3px 3px; cursor: pointer; color: var(--mid); }
+.acctbtn.iconbtn { padding: 0; }
+.acctbtn:hover, .acctbtn[aria-expanded="true"] { border-color: var(--terra); color: var(--ink); }
+.acctbtn svg { width: 12px; height: 12px; transition: transform 0.12s; }
+.acctbtn[aria-expanded="true"] svg { transform: rotate(180deg); }
+.av { width: 24px; height: 24px; border-radius: 50%; background: var(--terra); color: #fff; display: inline-grid; place-items: center; font: 700 10.5px var(--ps-serif); letter-spacing: 0.02em; flex: none; }
+.av.big { width: 32px; height: 32px; font-size: 12px; }
+.menu.acct { width: 300px; overflow: visible; }
+.acct-head { display: grid; grid-template-columns: 32px 1fr; gap: 10px; align-items: center; padding: 6px 8px 4px; }
+.acct-head .l { font-size: 12px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+.mrow.has-sub { grid-template-columns: 30px 1fr auto; }
+.mrow.has-sub[aria-expanded="true"] { background: var(--terra-wash); }
+.mrow .aside { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--mid-2); }
+.mrow .aside svg { width: 12px; height: 12px; transform: rotate(-90deg); }
+.mrow .tsw { width: 10px; height: 10px; display: inline-block; border: 1px solid var(--rule); }
+.acct form.inline-form { display: block; margin: 0; }
+.acct a.mrow, .acct a.mrow:hover { text-decoration: none; color: inherit; }
+.acct .mrow .l { text-decoration: none; }
+.submenu { position: absolute; right: calc(100% + 6px); width: 300px; background: var(--raised); border: 1px solid var(--rule); box-shadow: var(--pop-shadow); padding: 6px; z-index: 61; }
+@media (max-width: 760px) {
+  .submenu { position: static; width: auto; box-shadow: none; border: 0; border-left: 2px solid var(--terra-wash); margin: 2px 0 6px 14px; padding: 2px 0 2px 6px; }
+  .submenu .swatches { grid-template-columns: repeat(2, 1fr); }
+  .menu.acct { max-height: calc(100vh - var(--topnav-h) - 24px); overflow-y: auto; }
+}
 @media (max-width: 599px) {
   .topnav { flex-wrap: nowrap; gap: 6px; padding-block: 6px; min-height: 0; }
   .topnav > .vdiv { display: none; }
@@ -1373,6 +1399,122 @@ body.admin-ui .toast { width: max-content; }
 .tm-ms-opt { display: grid; grid-template-columns: 18px 1fr auto; gap: 6px; align-items: center; padding: 3px 0; font-size: 12.5px; color: var(--ink-2); cursor: pointer; }
 .tm-ms-opt .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tm-controls .linkish { background: none; border: 0; padding: 0; color: var(--accent-dark); cursor: pointer; font: inherit; font-size: 12px; text-decoration: underline; }
+
+/* ── Today, upgraded (docs/TODAY-DASHBOARD-UPGRADE-PROPOSAL.md): charts, five lanes, an action per item ── */
+.td-controls { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 18px; }
+.td-controls .tb-whose { margin-top: 0; }
+.td-glance { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin: 14px 0 0; }
+.td-card { background: var(--raised); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; min-width: 0; }
+.td-muted { color: var(--mid-2); }
+.td-ring { display: flex; align-items: center; gap: 14px; margin-top: 8px; }
+.td-ring svg { flex: none; }
+.td-ring-n { font-family: var(--ps-serif); font-size: 26px; font-weight: 700; fill: var(--ink); }
+.td-ring-l { font-size: 11px; fill: var(--mid-2); }
+.td-legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 13px; }
+.td-legend a { color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; gap: 7px; }
+.td-legend a:hover { color: var(--terra-deep); }
+.td-legend i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+.td-bars { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 12px; }
+.td-bar { position: static; width: 100%; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 42%) minmax(0, 1fr) 40px; min-width: 0; cursor: pointer; color: inherit; font: inherit; background: none; border: 0; padding: 0; text-align: left; width: 100%; }
+.td-note { font-size: 11.5px; color: var(--mid-2); margin-top: 10px; }
+.td-stack { display: flex; height: 20px; border-radius: 5px; overflow: hidden; margin-top: 14px; background: var(--raised-2); }
+.td-stack span { display: block; height: 100%; }
+.td-none { background: repeating-linear-gradient(45deg, var(--amber-wash) 0 4px, var(--amber) 4px 6px); }
+.td-owners { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 4px; font-size: 13px; }
+.td-owners li { display: flex; justify-content: space-between; gap: 8px; }
+.td-owners i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 7px; vertical-align: -1px; }
+.td-warn { color: var(--amber-deep); }
+.td-acts { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.td-tension { margin: 14px 0 0; }
+.td-lanes { display: grid; gap: 12px; margin-top: 16px; }
+.td-lane { display: flex; flex-wrap: wrap; background: var(--raised); border: 1px solid var(--rule); border-radius: 10px; scroll-margin-top: calc(var(--topnav-h) + 16px); }
+.td-spine { flex: 0 0 210px; padding: 14px 16px; border-right: 1px solid var(--rule-soft); box-sizing: border-box; }
+.td-name { display: flex; align-items: center; gap: 7px; font-family: var(--ps-serif); font-weight: 700; font-size: 15px; color: var(--ink); }
+.td-name i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.td-tier { font-size: 11px; color: var(--mid-2); }
+.td-n { font-weight: 500; color: var(--mid-2); font-size: 13px; }
+.td-q { font-size: 13px; color: var(--ink-2); margin-top: 4px; }
+.td-crux { font-size: 12px; color: var(--terra-deep); margin-top: 6px; font-weight: 700; }
+.td-main { flex: 999 1 520px; min-width: 0; padding: 10px 12px; display: grid; gap: 8px; }
+.td-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.td-item { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 14px; align-items: start; padding: 10px 12px; border: 1px solid var(--rule-soft); border-radius: 8px; background: var(--raised-2); }
+.td-item.hot { border-color: var(--terra-soft); background: color-mix(in srgb, var(--terra-wash) 45%, var(--raised)); }
+.td-score { text-align: center; }
+.td-score b { font-family: var(--ps-serif); font-size: 19px; color: var(--amber-deep); font-variant-numeric: tabular-nums; }
+.td-item.hot .td-score b { color: var(--terra-deep); }
+.td-sbar { display: block; height: 4px; background: var(--rule-soft); border-radius: 2px; margin-top: 3px; overflow: hidden; }
+.td-sbar i { display: block; height: 100%; background: var(--amber); }
+.td-item.hot .td-sbar i { background: var(--terra); }
+.td-head { display: flex; gap: 7px; align-items: baseline; flex-wrap: wrap; }
+.td-title { font-family: var(--ps-serif); font-weight: 600; font-size: 14px; color: var(--ink); text-decoration: none; line-height: 1.3; }
+a.td-title:hover { color: var(--terra-deep); text-decoration: underline; }
+.td-ctx { font-size: 12.5px; color: var(--ink-2); margin-top: 2px; }
+.td-side { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.td-open { font-size: 12px; }
+.td-owner { font-size: 11.5px; color: var(--mid-2); white-space: nowrap; }
+.td-owner.td-warn { color: var(--amber-deep); }
+.btn.td-pbtn { background: var(--raised); color: var(--ink); border: 1px dashed var(--amber); }
+.btn.td-pbtn[aria-expanded="true"] { background: var(--amber-wash); }
+.td-prompt { margin-top: 10px; background: var(--amber-wash); border: 1px dashed var(--amber); border-radius: 6px; padding: 10px 12px; display: grid; gap: 6px; }
+.td-prompt .tb-eyebrow { color: var(--amber-deep); }
+.td-prompt-q { font-family: var(--ps-mono); font-size: 12.5px; color: var(--ink); white-space: pre-wrap; }
+.td-prompt-acts { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.td-prompt-how { font-size: 11.5px; color: var(--mid); }
+.td-foot { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.td-foot .td-prompt { flex-basis: 100%; margin-top: 0; }
+.td-create { font: inherit; font-size: 13px; color: var(--terra-deep); background: none; border: 1px dashed var(--rule); border-radius: 6px; min-height: 30px; padding: 0 12px; cursor: pointer; }
+.td-create:hover { border-color: var(--terra-soft); background: var(--terra-wash); }
+.td-all { font-size: 12.5px; margin-left: auto; }
+.td-empty { font-size: 13px; color: var(--mid); font-style: italic; padding: 6px 2px; }
+.td-rubric { margin-top: 14px; font-size: 12px; color: var(--ink-2); background: var(--raised-2); border: 1px solid var(--rule-soft); border-radius: 8px; padding: 9px 14px; }
+.td-rubric .mono { font-size: 12px; }
+.td-week-tabs { padding: 0 10px; border-bottom: 1px solid var(--rule-soft); flex-wrap: wrap; }
+.td-week-tabs button.on { color: var(--terra-deep); border-bottom-color: var(--terra); }
+@media (max-width: 640px) {
+  .td-spine { flex-basis: 100%; border-right: 0; border-bottom: 1px solid var(--rule-soft); }
+  .td-item { grid-template-columns: 44px minmax(0, 1fr); }
+  .td-side { grid-column: 2; flex-direction: row; align-items: center; justify-content: flex-start; flex-wrap: wrap; }
+}
+.tabs.td-week-tabs { margin: 0; }
+
+/* ── Dashboard, upgraded: smaller tiles that open their screen; Upkeep, Latest reports, summary, risk grid ── */
+.db-verdict .db-vbody { flex: 1 1 auto; }
+.db-verdict > .btn { align-self: center; }
+.db-small { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+.db-small .stat { padding: 7px 10px 8px; gap: 2px; border-radius: 8px; }
+.db-small .stat .v { font-size: 18px; }
+.db-small .stat .s { font-size: 11px; }
+.db-small .stat .bar { margin-top: 3px; }
+.db-small .stat.clickable { transition: border-color .12s, box-shadow .12s; }
+.db-small .stat.clickable:hover, .db-small .stat.clickable:focus-visible { border-color: var(--terra-soft); box-shadow: var(--hot-shadow); outline: none; }
+.db-go { font-size: 10.5px; color: var(--terra-deep); margin-top: 3px; opacity: .75; }
+.db-small .stat.clickable:hover .db-go, .db-small .stat.clickable:focus-visible .db-go { opacity: 1; text-decoration: underline; }
+.db-due { color: var(--amber-deep); }
+.db-upkeep .row { grid-template-columns: 18px 1fr auto; align-items: start; }
+.db-ring { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--green); background: var(--green); margin-top: 3px; box-sizing: border-box; }
+.db-ring.due { border-color: var(--amber); background: var(--amber-wash); }
+.db-slot:empty { display: none; }
+.db-slot .td-prompt { margin-top: 8px; }
+.db-summary p { margin: 0 0 8px; line-height: 1.5; color: var(--ink); }
+.db-summary p:last-child { margin-bottom: 0; }
+.db-sumact { margin-top: 10px; }
+.db-risks { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+.db-risks > .rows { flex: 1 1 220px; min-width: 0; }
+.db-heat { display: grid; grid-template-columns: 16px repeat(3, 40px); grid-template-rows: repeat(3, 40px) 16px; gap: 4px; font-size: 10.5px; color: var(--mid-2); flex: none; }
+.db-heat-y { grid-row: 1 / 4; writing-mode: vertical-rl; transform: rotate(180deg); text-align: center; }
+.db-heat-x { grid-column: 2 / 5; text-align: center; }
+.db-cell { font-family: var(--ps-serif); font-weight: 700; font-size: 14px; border: 0; border-radius: 5px; cursor: pointer; color: var(--ink); }
+.db-cell.none { background: var(--raised-2); cursor: default; }
+.db-cell.low { background: var(--green-wash); color: var(--green-deep); }
+.db-cell.medium { background: var(--amber-wash); color: var(--amber-deep); box-shadow: inset 0 0 0 1px var(--amber); }
+.db-cell.high { background: var(--rose); color: #fff; }
+.db-cell:not(:disabled):hover { outline: 2px solid var(--terra-soft); }
+.db-summary { padding: 12px 14px 0; }
+.db-sumact { padding: 0 14px 12px; }
+.db-sumact + div:not(:empty) { padding: 0 14px 12px; }
+.db-risks { padding: 10px 0 0 14px; }
+.db-risks > .rows { margin-top: -10px; }
+
 /* Time, redrawn 2026-12-19: a to-do strip, then the workflow at a fixed height with a right rail (views/time.js) */
 .tm { --tc-h: 500px; }
 .tc-part { font-family: var(--ps-serif); font-size: 15px; font-weight: 600; margin: 0; color: var(--ink); }
@@ -1529,6 +1671,106 @@ body.admin-ui .toast { width: max-content; }
 .tc-policy { margin: 0 0 12px; font-size: 13px; }
 .tc-policy summary { cursor: pointer; color: var(--ink-2); }
 .tc-policy-text { white-space: pre-wrap; margin-top: 8px; padding: 10px 12px; border: 1px solid var(--rule); max-height: 360px; overflow: auto; }
+
+/* ── Projects: the portfolio at a glance (docs/PROJECTS-PORTFOLIO.md) ───────────────────────── */
+.pp-head .lede { max-width: 72ch; }
+.pp-link { all: unset; cursor: pointer; color: var(--terra-deep); font-weight: 600; border-bottom: 1px solid var(--terra-soft); }
+.pp-link:hover, .pp-link:focus-visible { color: var(--terra); }
+.pp-acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.pp-tiles { margin: 0 0 12px; }
+.pp-tile { cursor: pointer; }
+.pp-tile[aria-pressed="true"] { outline: 2px solid var(--terra); outline-offset: -1px; background: var(--terra-wash, var(--raised)); }
+.pp-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 12px; margin-bottom: 14px; }
+.pp-panel { padding: 12px 14px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.pp-ph { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.pp-ph h2 { font-family: var(--ps-serif); font-size: 15px; margin: 0; }
+.pp-ph .muted { font-size: 11.5px; }
+.pp-say { font-size: 12.5px; color: var(--ink-2, var(--ink)); margin: 0; line-height: 1.45; }
+.pp-legend { display: flex; gap: 6px; flex-wrap: wrap; }
+.pp-lg { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; padding: 2px 7px; border: 1px solid var(--rule); border-radius: 10px; }
+.pp-lg[aria-pressed="true"] { border-color: var(--terra); background: var(--raised); }
+.pp-lg i, .pp-att-n i, .pp-sec-h i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; flex: none; }
+.pp-hm { display: grid; gap: 10px; }
+.pp-hm-g { display: grid; gap: 4px; }
+.pp-hm-cells { display: flex; flex-wrap: wrap; gap: 4px; }
+.pp-cell { all: unset; cursor: pointer; font-size: 11px; line-height: 1.2; padding: 5px 7px; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #fff; text-shadow: 0 1px 0 rgba(0,0,0,.18); background: var(--hc); border-radius: 3px; }
+.pp-cell.unknown { background: var(--paper-2, var(--raised)); color: var(--mid); border: 1px dashed var(--mid-2); }
+.pp-cell:hover, .pp-cell:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+.pp-svg { display: block; max-width: 100%; height: auto; }
+.pp-svg .pp-plot { fill: none; stroke: var(--rule); }
+.pp-svg .pp-mid { stroke: var(--rule); stroke-dasharray: 3 3; }
+.pp-svg .pp-q { font: 700 9px var(--ps-serif); letter-spacing: .1em; fill: var(--mid-2); }
+.pp-svg .pp-ax { font: 10px var(--ps-mono); fill: var(--mid); }
+.pp-svg .pp-axl { font: 10.5px var(--ps-sans, sans-serif); fill: var(--mid); }
+.pp-svg .pp-dot { cursor: pointer; }
+.pp-svg .pp-dot circle { stroke: var(--raised); stroke-width: 1.5; opacity: .9; }
+.pp-svg .pp-dot:hover circle, .pp-svg .pp-dot:focus circle { stroke: var(--ink); opacity: 1; }
+.pp-svg .pp-dl { font: 10.5px var(--ps-sans, sans-serif); fill: var(--ink); paint-order: stroke; stroke: var(--raised); stroke-width: 3px; }
+.pp-att { display: grid; gap: 1px; }
+.pp-att-row { all: unset; display: grid; grid-template-columns: minmax(120px, 1.3fr) minmax(90px, 1fr) 2fr 44px; gap: 10px; align-items: center; padding: 4px 4px; font-size: 12px; cursor: pointer; border-radius: 3px; }
+button.pp-att-row:hover, button.pp-att-row:focus-visible { background: var(--paper-2, rgba(0,0,0,.04)); }
+.pp-att-h { cursor: default; font-family: var(--ps-serif); font-size: 9.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--mid-2); }
+.pp-att-n { display: flex; align-items: center; gap: 6px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.pp-sq { display: flex; gap: 2px; align-items: center; }
+.pp-sq i { width: 7px; height: 7px; background: var(--rose-deep); display: inline-block; }
+.pp-sq b { font-size: 10.5px; color: var(--sev-critical); margin-left: 3px; }
+.pp-bk { display: flex; height: 8px; background: var(--paper-2, rgba(0,0,0,.05)); border-radius: 2px; overflow: hidden; }
+.pp-bk .ib { background: var(--pf1); } .pp-bk .dr { background: var(--pf3); }
+.pp-att .num, .pp-life .num { text-align: right; font-variant-numeric: tabular-nums; }
+.pp-life { display: grid; gap: 6px; }
+.pp-life-row { display: grid; grid-template-columns: minmax(120px, 1fr) 2.4fr 30px; gap: 10px; align-items: center; font-size: 12px; }
+.pp-life-bar { display: flex; gap: 2px; height: 16px; min-width: 18px; }
+.pp-life-bar button { all: unset; cursor: pointer; flex: 1; min-width: 6px; border-radius: 2px; }
+.pp-life-bar button:hover, .pp-life-bar button:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+.pp-lab { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--mid); }
+.pp-focus { cursor: pointer; border-color: var(--terra); }
+.pp-secs { display: grid; gap: 16px; }
+.pp-sec-h { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.pp-sec-h h2 { font-family: var(--ps-serif); font-size: 14px; margin: 0; }
+.pp-sec-h .muted { font-size: 11.5px; }
+.pp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.pb-card.pp-card { border-top: 3px solid var(--hc); }
+.pp-why { font-size: 11.5px; color: var(--mid); line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pp-prog { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--ink); flex-wrap: wrap; }
+.pp-prog-bar { width: 60px; height: 5px; background: var(--paper-2, rgba(0,0,0,.07)); border-radius: 3px; overflow: hidden; display: inline-block; }
+.pp-prog-bar i { display: block; height: 100%; background: var(--sev-clear); }
+.pp-inds { display: grid; gap: 2px; }
+.pp-ind { all: unset; cursor: pointer; display: grid; grid-template-columns: 42px 1fr 34px; align-items: center; gap: 6px; font-size: 11px; padding: 1px 2px; border-radius: 2px; }
+.pp-ind:hover, .pp-ind:focus-visible { background: var(--paper-2, rgba(0,0,0,.04)); }
+.pp-ind .k { color: var(--mid); }
+.pp-ind .b { height: 6px; background: var(--paper-2, rgba(0,0,0,.05)); border-radius: 2px; overflow: hidden; }
+.pp-ind .b i { display: block; height: 100%; }
+.pp-ind .n { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+.pp-ind.crit .b i { background: var(--rose-deep); } .pp-ind.crit .n { color: var(--rose-deep); }
+.pp-ind.warn .b i { background: var(--amber); }
+.pp-ind.ink .b i { background: var(--mid); }
+.pp-ind.zero .n { color: var(--mid-2); font-weight: 400; }
+.pp-hpill { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; }
+.pp-hpill::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--hc); }
+@media (max-width: 720px) { .pp-charts { grid-template-columns: 1fr; } .pp-att-row { grid-template-columns: 1fr 70px 1fr 36px; } }
+.pp-next { display: flex; gap: 6px; align-items: baseline; font-size: 11.5px; min-width: 0; }
+.pp-next .k { font-family: var(--ps-serif); font-size: 9.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--mid-2); flex: none; }
+.pp-next.late .k { color: var(--rose-deep); }
+.pp-next .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp-next .d { color: var(--mid); flex: none; }
+
+/* Time · working window strip (My week) */
+.tc-wtable td { vertical-align: top; }
+.tc-wstrip { position: relative; height: 12px; min-width: 220px; background: var(--rule-soft); }
+.tc-wstrip .tc-wtick { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--rule); }
+.tc-wstrip .tc-wblk { position: absolute; top: 0; bottom: 0; background: var(--accent); }
+.tc-wtimes { font-size: 11.5px; margin-top: 3px; }
+/* Time › Tokens (T-D24): a pair of bars a day, output and all tokens, each on its own scale */
+.tc-tbars { display: flex; gap: 10px; align-items: flex-end; height: 190px; padding: 6px 2px 0; overflow-x: auto; border-bottom: 1px solid var(--rule); }
+.tc-tbar { flex: 1 0 44px; max-width: 90px; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; }
+.tc-tpair { flex: 1; width: 100%; display: flex; gap: 3px; align-items: flex-end; justify-content: center; }
+.tc-tpair i { display: block; width: 14px; }
+.tc-tpair i.all, .tc-key i.tok-all { background: var(--terra-soft); }
+.tc-tpair i.out, .tc-key i.tok-out { background: var(--terra-deep); }
+.tc-tv { font-size: 11px; color: var(--mid); }
+.tc-tl { font-size: 11px; color: var(--mid); white-space: nowrap; }
+.tc-runs-h { font-family: var(--ps-serif); font-size: 13px; margin: 12px 0 6px; }
+.tc-runs td, .tc-runs th { padding: 4px 6px; font-size: 12px; }
 
 </style>
 <div id="app"><main class="page"><div class="panel state"><strong>Opening Project State</strong><span>Connecting to your Project State connector.</span></div></main></div>
@@ -1766,11 +2008,14 @@ PS.setSubHash = (sub) => { const { view } = hashParts(); if (!view) return; cons
 // whoami.help = { url, support, sales } on servers that set them; each is a URL or an email address. Absent (claude.ai
 // on an older server, a snapshot), the links are simply not drawn.
 PS.help = () => PS.me?.help || {}
-const hrefOf = (x) => (!x ? null : /^(https?:|mailto:)/.test(x) ? x : /@/.test(x) ? `mailto:${x}` : null)
+const hrefOf = (x) => (!x ? null : /^(https?:|mailto:)/.test(x) || /^\/(?!\/)/.test(x) ? x : /@/.test(x) ? `mailto:${x}` : null)
 function listWords(xs) { const a = xs.map((x) => String(x)); return a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} or ${a[a.length - 1]}` }
 PS.listWords = listWords
-// "Report a problem": a prefilled email (or the support page) carrying what support needs to find the fault
+// "Report a problem": the server's report page, else a prefilled email (or the support page) carrying what support needs
 PS.reportHref = () => {
+  // the server's own report page (whoami.help.report), carrying the screen, project and build it was opened from
+  const page = hrefOf(PS.help().report)
+  if (page) return `${page}?${new URLSearchParams({ screen: hashParts().view || '', project: PS.project || '', build: PS.BUILD || '' })}`
   const sup = PS.help().support
   if (!sup) return null
   if (!/@/.test(sup) || /^https?:/.test(sup)) return hrefOf(sup)
@@ -2178,43 +2423,73 @@ function buildShell({ viewIds, single, title }) {
     }
   }
 
-  // theme picker
+  // The account menu (2026-12-21): one button at the right of the bar holds Account, Chat, Help, Theme and Sign out, in
+  // that order. Help, Theme and Sign out open a submenu beside the menu (below the row on a phone). A row is drawn only
+  // where it applies: Account, Chat and Sign out on pages this server serves itself (window.PS_WEB), Help when the
+  // server names a help page or a way to report a problem; in claude.ai the menu holds Help and Theme.
   let onTheme = () => {}
-  const themeBtn = h('button', { class: 'iconbtn', 'aria-label': 'Theme', 'aria-expanded': 'false', 'aria-controls': 'menu-theme', title: 'Theme' }, PS.icon('palette', 15))
-  const themeMenu = h('div', { class: 'menu right', id: 'menu-theme', role: 'dialog', 'aria-label': 'Theme', hidden: true })
-  const drawThemes = () => {
+  const web = window.PS_WEB
+  const email = web?.email || PS.me?.email || ''
+  const initials = (() => { const n = email.split('@')[0].split(/[._-]+/).filter(Boolean); return ((n[0]?.[0] || '') + (n[1]?.[0] || n[0]?.[1] || '')).toUpperCase() })()
+  const hp = PS.help(), helpHref = hrefOf(hp.url), reportHref = PS.reportHref()
+  const acctBtn = h('button', { class: `acctbtn${initials ? '' : ' iconbtn'}`, 'aria-label': email ? `Account menu for ${email}` : 'Menu', 'aria-expanded': 'false', 'aria-controls': 'menu-acct', 'aria-haspopup': 'true', title: email || 'Menu' },
+    initials ? h('span', { class: 'av', 'aria-hidden': 'true' }, initials) : PS.icon('dots', 15), initials ? PS.icon('chev', 12) : null)
+  const acctMenu = h('div', { class: 'menu right acct', id: 'menu-acct', hidden: true })
+  const icRow = (icon, label, desc) => [h('span', { class: 'ic' }, PS.icon(icon, 15)), h('span', {}, h('span', { class: 'l' }, label), desc ? h('span', { class: 'd' }, desc) : null)]
+  // a row that opens a submenu: the panel sits beside the menu at the row's height, one open at a time
+  const subRow = (id, icon, label, aside, draw) => {
+    const panel = h('div', { class: 'submenu', id: `sub-${id}`, role: 'group', 'aria-label': label, hidden: true })
+    const btn = h('button', { class: 'mrow has-sub', 'aria-expanded': 'false', 'aria-controls': `sub-${id}` }, ...icRow(icon, label), h('span', { class: 'aside' }, aside || null, PS.icon('chev', 12)))
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation()
+      const open = panel.hidden
+      acctMenu.querySelectorAll('.submenu').forEach((s) => { s.hidden = true })
+      acctMenu.querySelectorAll('.has-sub').forEach((b) => b.setAttribute('aria-expanded', 'false'))
+      if (!open) return
+      draw(panel); panel.hidden = false; btn.setAttribute('aria-expanded', 'true')
+      panel.style.top = `${btn.offsetTop}px`
+      panel.querySelector('button, a')?.focus()
+    })
+    return [btn, panel]
+  }
+  const themeName = () => { const choice = store.get('ps.theme') || 'project'; const id = choice === 'project' ? (cur()?.branding?.theme || 'default') : choice; return PS.THEMES.find((t) => t[0] === id) || PS.THEMES[0] }
+  const drawThemes = (panel) => {
     const choice = store.get('ps.theme') || 'project'
     const proj = cur()?.branding?.theme || 'default'
-    themeMenu.replaceChildren(h('div', { class: 'menu-head' }, h('div', { class: 'k' }, 'Theme'), h('div', { class: 't' }, 'Only you see this choice. The project default follows its branding.')),
-      h('button', { class: 'mrow', 'aria-current': choice === 'project' ? 'page' : null, onclick: () => { store.set('ps.theme', 'project'); onTheme(); drawThemes() } }, h('span', { class: 'ic' }, PS.icon('home', 15)), h('span', {}, h('span', { class: 'l' }, 'Project default'), h('span', { class: 'd' }, `${PS.THEMES.find((t) => t[0] === proj)?.[1] || 'Terracotta'}, or Midnight when your system is dark`))),
-      h('div', { class: 'swatches' }, PS.THEMES.map(([id, name, sw]) => h('button', { class: 'swatch', 'aria-pressed': String(choice === id), onclick: () => { store.set('ps.theme', id); onTheme(); drawThemes() } }, h('i', {}, sw.map((c) => h('b', { style: `background:${c}` }))), name))))
+    // picking a theme keeps the menu open, so themes can be compared
+    const pick = (id) => { store.set('ps.theme', id); onTheme(); drawThemes(panel); drawAcct(true) }
+    panel.replaceChildren(h('div', { class: 'menu-head' }, h('div', { class: 'k' }, 'Theme'), h('div', { class: 't' }, 'Only you see this choice. The project default follows its branding.')),
+      h('button', { class: 'mrow', 'aria-current': choice === 'project' ? 'page' : null, onclick: (e) => { e.stopPropagation(); pick('project') } }, ...icRow('home', 'Project default', `${PS.THEMES.find((t) => t[0] === proj)?.[1] || 'Terracotta'}, or Midnight when your system is dark`)),
+      h('div', { class: 'swatches' }, PS.THEMES.map(([id, name, sw]) => h('button', { class: 'swatch', 'aria-pressed': String(choice === id), onclick: (e) => { e.stopPropagation(); pick(id) } }, h('i', {}, sw.map((c) => h('b', { style: `background:${c}` }))), name))))
   }
-  themeBtn.addEventListener('click', (e) => { e.stopPropagation(); openOne(themeBtn, themeMenu, drawThemes) })
-  menus.push({ btn: themeBtn, menu: themeMenu, ids: [] })
-
-  // Help: the server's help page (whoami.help.url) and "Report a problem" (whoami.help.support); drawn only when set
-  const hp = PS.help(), helpHref = hrefOf(hp.url) || hrefOf(hp.support), reportHref = PS.reportHref()
-  let helpGroup = null
-  if (helpHref || reportHref) {
-    const helpMenu = h('div', { class: 'menu right', id: 'menu-help', hidden: true },
-      h('div', { class: 'menu-head' }, h('div', { class: 'k' }, 'Help'), h('div', { class: 't' }, 'Guides, and a way to tell us what went wrong.')),
-      helpHref ? h('a', { class: 'mrow', href: helpHref, target: '_blank', rel: 'noopener' }, h('span', { class: 'ic' }, PS.icon('book', 15)), h('span', {}, h('span', { class: 'l' }, 'Help and guides'), h('span', { class: 'd' }, 'How Project State works, step by step'))) : null,
-      reportHref ? h('a', { class: 'mrow', href: PS.reportHref(), target: '_blank', rel: 'noopener', onclick: (e) => { e.currentTarget.href = PS.reportHref() } }, h('span', { class: 'ic' }, PS.icon('message', 15)), h('span', {}, h('span', { class: 'l' }, 'Report a problem'), h('span', { class: 'd' }, 'Opens a message to support with this screen filled in'))) : null)
-    const helpBtn = h('button', { class: 'iconbtn', 'aria-label': 'Help', 'aria-expanded': 'false', 'aria-controls': 'menu-help', title: 'Help' }, PS.icon('info', 15))
-    helpBtn.addEventListener('click', (e) => { e.stopPropagation(); openOne(helpBtn, helpMenu) })
-    menus.push({ btn: helpBtn, menu: helpMenu, ids: [] })
-    helpGroup = h('span', { class: 'group' }, helpBtn, helpMenu)
+  const drawHelp = (panel) => PS.fill(panel, h('div', { class: 'menu-head' }, h('div', { class: 'k' }, 'Help'), h('div', { class: 't' }, 'Guides, and a quick way to tell us what went wrong.')),
+    helpHref ? h('a', { class: 'mrow', href: helpHref, target: '_blank', rel: 'noopener' }, ...icRow('book', 'Help and guides', 'How Project State works, step by step')) : null,
+    reportHref ? h('a', { class: 'mrow', href: reportHref, target: '_blank', rel: 'noopener', onclick: (e) => { e.currentTarget.href = PS.reportHref() } }, ...icRow('message', 'Report a problem', 'A line or two and a screenshot, sent with this screen filled in')) : null)
+  const drawSignout = (panel) => panel.replaceChildren(
+    h('form', { method: 'post', action: web.signout, class: 'inline-form' }, h('button', { type: 'submit', class: 'mrow' }, ...icRow('arrow', 'Sign out', 'This browser only'))),
+    h('form', { method: 'post', action: web.signout, class: 'inline-form' }, h('input', { type: 'hidden', name: 'everywhere', value: '1' }), h('button', { type: 'submit', class: 'mrow' }, ...icRow('lock', 'Sign out everywhere', 'Every browser signed in to this site'))))
+  // keep: redraw without closing an open submenu (after a theme pick)
+  const drawAcct = (keep) => {
+    const openSub = keep ? acctMenu.querySelector('.submenu:not([hidden])')?.id : null
+    const t = themeName()
+    const head = email ? h('div', { class: 'acct-head' }, h('span', { class: 'av big', 'aria-hidden': 'true' }, initials), h('span', {}, h('span', { class: 'l mono' }, email),
+      PS.adminMode && PS.me?.superadmin ? h('span', { class: 'd' }, PS.chip('superadmin', 'accent')) : null)) : null
+    const rows = [
+      web?.account ? h('a', { class: 'mrow', href: web.account }, ...icRow('users', 'Account', 'Your sign-in and remembered devices')) : null,
+      web?.chat ? h('a', { class: 'mrow', href: web.chat }, ...icRow('message', 'Chat', 'Ask about a project in plain words')) : null,
+      helpHref || reportHref ? subRow('help', 'info', 'Help', null, drawHelp) : null,
+      subRow('theme', 'palette', 'Theme', [h('i', { class: 'tsw', style: `background:${t[2][1]}` }), t[1]], drawThemes),
+      web?.signout ? [h('div', { class: 'menu-sep' }), subRow('signout', 'arrow', 'Sign out', null, drawSignout)] : null,
+    ]
+    acctMenu.replaceChildren(...[head, head ? h('div', { class: 'menu-sep' }) : null, ...rows].flat(Infinity).filter(Boolean))
+    if (openSub) acctMenu.querySelector(`[aria-controls="${openSub}"]`)?.click()
   }
-  // who is signed in (the admin), and, on pages the Project State server serves itself (not in claude.ai), Account and Sign out
-  const web = window.PS_WEB
-  const who = (PS.adminMode && PS.me?.email) || web ? h('span', { class: 'who' },
-    PS.adminMode && PS.me?.email ? h('span', { class: 'mono who-email' }, PS.me.email) : null, PS.adminMode && PS.me?.superadmin ? PS.chip('superadmin', 'accent') : null,
-    web?.account ? h('a', { class: 'btn small ghost', href: web.account }, 'Account') : null,
-    web?.signout ? h('form', { method: 'post', action: web.signout, class: 'inline-form' }, h('button', { type: 'submit', class: 'btn small ghost' }, 'Sign out')) : null) : null
-  // under 600px the screens, Help, Account and the theme fold behind one Menu button
+  acctBtn.addEventListener('click', (e) => { e.stopPropagation(); openOne(acctBtn, acctMenu, () => drawAcct(false)) })
+  menus.push({ btn: acctBtn, menu: acctMenu, ids: [] })
+  // under 600px the screens and this menu fold behind one Menu button
   const navToggle = single ? null : h('button', { class: 'iconbtn navtoggle', 'aria-label': 'Menu', 'aria-expanded': 'false', 'aria-controls': 'ps-nav' }, h('span', { class: 'burger', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')))
   navToggle?.addEventListener('click', (e) => { e.stopPropagation(); const on = !document.body.classList.contains('nav-open'); document.body.classList.toggle('nav-open', on); navToggle.setAttribute('aria-expanded', String(on)) })
-  const right = h('span', { class: 'topright', id: 'ps-nav-right' }, helpGroup, who, h('span', { class: 'group' }, themeBtn, themeMenu))
+  const right = h('span', { class: 'topright', id: 'ps-nav-right' }, h('span', { class: 'group' }, acctBtn, acctMenu))
   navItems.id = 'ps-nav'
   const top = PS.adminMode
     ? h('header', { class: 'topnav' }, word, h('span', { class: 'vdiv' }), navToggle, navItems, right)
@@ -2908,8 +3183,11 @@ PS.md = (src, { onWiki } = {}) => {
 // above a project: the Console opens here when there is more than one project, and a card opens that project's Today.
 // Groups belong to the person, not the project (services/state-mcp/src/tools-projects.mjs): moving a card changes
 // nobody else's board and nothing in the project, so a viewer arranges theirs as freely as an editor.
+// Since docs/PROJECTS-PORTFOLIO.md it is also the portfolio at a glance: a verdict, tiles that filter, four charts
+// (health map, exposure, where attention is owed, lifecycle) and cards with indicators that open the project's screens,
+// grouped by health, type, phase, capability or the person's own groups. All of it from view_projects, no model call.
 PS.views.projects = {
-  tab: 'Projects', title: 'Projects', icon: 'grid', desc: 'Every project you can open, in groups of your own', tools: ['view_projects', 'project_group', 'private_project'],
+  tab: 'Projects', title: 'Projects', icon: 'grid', desc: 'Every project you can open at a glance: health, late work, what waits to be read, and your own groups', tools: ['view_projects', 'project_group', 'private_project'],
   mount(el) {
     const { h, fmt } = PS
     const wrap = h('div', { class: 'page pb', style: 'padding:0' })
@@ -2918,7 +3196,15 @@ PS.views.projects = {
     const gcolor = (g) => (g && g.id !== 'ungrouped' ? `var(--pf${(((g.color ?? 0) % COLORS) + COLORS) % COLORS + 1})` : 'var(--mid-2)')
     const LEVEL = { on_track: ['clear', 'On track'], watch: ['watch', 'Watch'], at_risk: ['atrisk', 'At risk'], off_track: ['critical', 'Off track'], unknown: ['none', 'No milestones yet'] }
     const pref = (k, d) => PS.store.get(`pb.${k}`) || d
-    const U = { view: pref('view', 'board'), sort: pref('sort', 'mine'), q: '', attn: false, home: 'all', showHidden: false, menu: null, colMenu: null, renaming: null, confirm: null, collapsed: new Set(JSON.parse(pref('collapsed', '[]'))) }
+    const view0 = pref('view', 'cards')
+    const U = { view: view0 === 'list' ? 'table' : view0 === 'board' ? 'cards' : view0, lens: pref('lens', 'health'), sort: pref('sort', 'mine'), q: '', focus: null, home: 'all', showHidden: false, menu: null, colMenu: null, renaming: null, confirm: null, prompt: null, collapsed: new Set(JSON.parse(pref('collapsed', '[]'))) }
+    const NS = 'http://www.w3.org/2000/svg'
+    const sv = (tag, attrs, text) => { const n = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) if (v != null) n.setAttribute(k, v); if (text != null) n.textContent = text; return n }
+    // off track and at risk must read apart at a glance across a whole map, so this page pulls them further apart than the
+    // severity tokens do (rose and terra sit side by side): off track the deep rose, at risk amber, watch a pale amber
+    const HC = { off_track: 'var(--rose-deep)', at_risk: 'var(--amber)', watch: 'color-mix(in srgb, var(--amber) 45%, var(--raised))', on_track: 'var(--sev-clear)', unknown: 'var(--mid-2)' }
+    const HL = { off_track: 'Off track', at_risk: 'At risk', watch: 'Watch', on_track: 'On track', unknown: 'No reading' }
+    const HORDER = ['off_track', 'at_risk', 'watch', 'unknown', 'on_track']
     let B = null // the board: { groups, ungrouped, hidden, pinned, rev, projects, today, week, fallback }
     let dragRef = null
     // a menu box: clicks inside it stay inside (h() would make a box with onclick a button)
@@ -2939,6 +3225,7 @@ PS.views.projects = {
         const err = PS.toolError(r)
         if (err) throw err
         B = r.payload
+        scale = null
         if (B?.as_of) PS.setFresh?.(B.as_of)
       } catch (err) {
         // a server from before the board: every project, ungrouped, from the list the page already has
@@ -3014,18 +3301,31 @@ PS.views.projects = {
     // ── what to show ────────────────────────────────────────────────────────────
     const card = (ref) => B.projects[ref] || { project: ref, name: ref, org: ref.split('/')[0] }
     // where two projects share a name (a sandbox copy, a mirror) the card says which one by its id, as the switcher does
-    const where = (c) => { const same = Object.values(B.projects).filter((x) => x.name === c.name).length > 1; return [same ? c.project : c.org, c.kind ? fmt.label(c.kind) : null].filter(Boolean).join(' · ') }
+    const where = (c) => { const same = Object.values(B.projects).filter((x) => x.name === c.name).length > 1; return [same ? c.project : c.org, c.kind ? B.kind_labels?.[c.kind] || fmt.label(c.kind) : null].filter(Boolean).join(' · ') }
     const level = (c) => LEVEL[c.health] || (c.health ? ['none', fmt.label(c.health)] : null)
-    const needs = (c) => (c.overdue || 0) > 0 || c.health === 'at_risk' || c.health === 'off_track'
+    const late = (c) => c.late ?? c.overdue ?? 0
+    const backlog = (c) => (c.inbox || 0) + (c.drafts || 0)
+    const hl = (c) => (HL[c.health] ? c.health : 'unknown')
+    const needs = (c) => late(c) > 0 || c.health === 'at_risk' || c.health === 'off_track'
+    // the tiles and charts filter the cards: one focus at a time, cleared by clicking it again
+    const FOCUS = {
+      off_track: { label: 'off track', test: (c) => c.health === 'off_track' },
+      at_risk: { label: 'at risk', test: (c) => c.health === 'at_risk' },
+      unknown: { label: 'with no reading', test: (c) => hl(c) === 'unknown' },
+      late: { label: 'with late milestones', test: (c) => late(c) > 0 },
+      inbox: { label: 'with documents waiting', test: (c) => (c.inbox || 0) > 0 },
+      drafts: { label: 'with drafts to review', test: (c) => (c.drafts || 0) > 0 },
+      attn: { label: 'needing attention', test: needs },
+    }
     const quietDays = (c) => (c.as_of ? Math.floor((Date.now() - Date.parse(c.as_of)) / 864e5) : null)
     const shown = (ref) => {
       const c = card(ref), q = U.q
-      return (!q || `${c.name} ${c.project} ${c.kind || ''} ${c.phase || ''}`.toLowerCase().includes(q)) && (!U.attn || needs(c)) && (U.home === 'all' || (U.home === 'cloud' ? c.home === 'server' : c.home !== 'server'))
+      return (!q || `${c.name} ${c.project} ${c.kind || ''} ${c.phase || ''}`.toLowerCase().includes(q)) && (!U.focus || FOCUS[U.focus].test(c)) && (U.home === 'all' || (U.home === 'cloud' ? c.home === 'server' : c.home !== 'server'))
     }
     const ordered = (refs) => {
       const v = refs.filter(shown).map((r, i) => [r, i])
       const pinRank = (r) => (B.pinned.includes(r) ? 0 : 1)
-      const key = U.sort === 'due' ? ([r]) => -((card(r).overdue || 0) * 1000 + (card(r).due_week || 0)) : U.sort === 'recent' ? ([r]) => -(Date.parse(card(r).as_of || 0) || 0) : () => 0
+      const key = U.sort === 'due' ? ([r]) => -(late(card(r)) * 1000 + (card(r).due_commitments ?? card(r).due_week ?? 0)) : U.sort === 'backlog' ? ([r]) => -backlog(card(r)) : U.sort === 'recent' ? ([r]) => -(Date.parse(card(r).as_of || 0) || 0) : () => 0
       return v.sort((a, b) => pinRank(a[0]) - pinRank(b[0]) || key(a) - key(b) || a[1] - b[1]).map(([r]) => r)
     }
     const onBoard = () => [...B.groups.flatMap((g) => g.projects), ...B.ungrouped]
@@ -3034,45 +3334,214 @@ PS.views.projects = {
     // ── the page ──────────────────────────────────────────────────────────────
     function draw() {
       if (!B) return
-      const all = onBoard(), cs = all.map(card), groups = B.groups.length
-      const orgs = new Set(cs.map((c) => c.org)).size
-      const filtered = U.q || U.attn || U.home !== 'all'
-      const head = h('div', { class: 'phead' },
-        h('div', { class: 'kicker' }, h('b', {}, 'Your projects'), h('span', { class: 'sl' }, '/'), 'Board'),
-        h('h1', {}, `${fmt.plural ? fmt.plural(all.length, 'project') : `${all.length} projects`} in `, h('em', {}, groups ? `${groups} ${groups === 1 ? 'group' : 'groups'}` : 'no groups yet')),
-        h('p', { class: 'lede' }, 'Every project you can open, arranged your way. Groups are yours alone: moving a card changes your board and nobody else\'s, and nothing in the project.'))
-      const tile = (n, label, cls = '') => h('div', { class: `pb-stat ${cls}` }, h('span', { class: 'n' }, String(n)), h('span', { class: 'l' }, label))
-      const stats = B.fallback ? null : h('div', { class: 'pb-sum panel' },
-        tile(all.length, `projects across ${orgs} ${orgs === 1 ? 'org' : 'orgs'}`),
-        tile(sum(all, 'overdue'), 'overdue', sum(all, 'overdue') ? 'crit' : ''),
-        tile(sum(all, 'due_week'), 'due this week', sum(all, 'due_week') ? 'warn' : ''),
-        tile(sum(all, 'drafts'), 'drafts to review'),
-        tile(cs.filter(needs).length, 'need attention'),
-        tile(B.ungrouped.length, 'not placed yet'))
+      const all = onBoard(), cs = all.map(card)
+      const live = !B.fallback
+      const head = live ? verdict(cs) : h('div', { class: 'phead' },
+        h('div', { class: 'kicker' }, h('b', {}, 'Your projects')),
+        h('h1', {}, fmt.plural ? fmt.plural(all.length, 'project') : `${all.length} projects`),
+        h('p', { class: 'lede' }, 'Every project you can open. This server does not send their figures yet, so the charts are off.'))
       const segBtn = (on, label, onclick) => h('button', { 'aria-pressed': String(on), onclick }, label)
+      const homes = new Set(cs.map((c) => c.home === 'server'))
       const tools = h('div', { class: 'pb-tools' },
         h('label', { class: 'pb-find' }, PS.icon('search', 14), h('input', { id: 'pb-q', type: 'search', placeholder: 'Find a project', 'aria-label': 'Find a project', value: U.q, oninput: (e) => { U.q = e.target.value.trim().toLowerCase(); drawStage() } })),
-        h('div', { class: 'seg', role: 'group', 'aria-label': 'Show' }, segBtn(!U.attn, 'All', () => { U.attn = false; draw() }), segBtn(U.attn, 'Needs attention', () => { U.attn = true; draw() })),
-        h('select', { class: 'pb-sel', id: 'pb-home', 'aria-label': 'Where it lives', onchange: (e) => { U.home = e.target.value; drawStage() } },
-          [['all', 'Cloud and local'], ['cloud', 'Lives in the cloud'], ['local', 'Local mirrors']].map(([v, l]) => h('option', { value: v, selected: U.home === v }, l))),
+        h('label', { class: 'pp-lab' }, 'Group by',
+          h('select', { class: 'pb-sel', id: 'pb-lens', onchange: (e) => { U.lens = e.target.value; PS.store.set('pb.lens', U.lens); draw() } },
+            [['health', 'Health'], ['type', 'Type'], ['phase', 'Phase'], ['capability', 'Capability'], ['mine', 'My groups']].map(([v, l]) => h('option', { value: v, selected: U.lens === v }, l)))),
+        homes.size > 1 ? h('select', { class: 'pb-sel', id: 'pb-home', 'aria-label': 'Where it lives', onchange: (e) => { U.home = e.target.value; drawStage() } },
+          [['all', 'Cloud and local'], ['cloud', 'Lives in the cloud'], ['local', 'Local mirrors']].map(([v, l]) => h('option', { value: v, selected: U.home === v }, l))) : null,
         h('select', { class: 'pb-sel', id: 'pb-sort', 'aria-label': 'Order', onchange: (e) => { U.sort = e.target.value; PS.store.set('pb.sort', U.sort); drawStage() } },
-          [['mine', 'My order'], ['due', 'Most due first'], ['recent', 'Latest change first']].map(([v, l]) => h('option', { value: v, selected: U.sort === v }, l))),
+          [['mine', 'My order'], ['due', 'Most late first'], ['backlog', 'Most to read first'], ['recent', 'Latest change first']].map(([v, l]) => h('option', { value: v, selected: U.sort === v }, l))),
+        U.focus ? h('button', { class: 'chip pp-focus', onclick: () => setFocus(null) }, `Showing projects ${FOCUS[U.focus].label}`, h('span', { 'aria-hidden': 'true' }, ' ×')) : null,
         h('span', { class: 'pb-spacer' }),
-        h('div', { class: 'seg', role: 'group', 'aria-label': 'View' }, segBtn(U.view === 'board', 'Board', () => { U.view = 'board'; PS.store.set('pb.view', 'board'); draw() }), segBtn(U.view === 'list', 'List', () => { U.view = 'list'; PS.store.set('pb.view', 'list'); draw() })),
-        U.view === 'board' && !B.fallback ? h('button', { class: 'btn ghost', 'aria-pressed': String(U.showHidden), onclick: () => { U.showHidden = !U.showHidden; draw() } }, `Hidden (${B.hidden.length})`) : null,
-        B.fallback ? null : h('button', { class: 'btn', onclick: addGroup }, PS.icon('plus', 13), 'New group'))
-      const note = B.fallback ? h('div', { class: 'callout warn' }, h('b', {}, 'Groups need a newer server. '), 'This Project State server does not keep a projects board yet, so every project shows ungrouped. Ask an org admin to update it.') : null
+        h('div', { class: 'seg', role: 'group', 'aria-label': 'View' }, segBtn(U.view === 'cards', 'Cards', () => { U.view = 'cards'; PS.store.set('pb.view', 'cards'); draw() }), segBtn(U.view === 'table', 'Table', () => { U.view = 'table'; PS.store.set('pb.view', 'table'); draw() })),
+        U.lens === 'mine' && U.view === 'cards' && live ? h('button', { class: 'btn ghost', 'aria-pressed': String(U.showHidden), onclick: () => { U.showHidden = !U.showHidden; draw() } }, `Hidden (${B.hidden.length})`) : null,
+        live ? h('button', { class: 'btn', onclick: addGroup }, PS.icon('plus', 13), 'New group') : null)
+      const note = B.fallback ? h('div', { class: 'callout warn' }, h('b', {}, 'Groups and charts need a newer server. '), 'This Project State server does not keep a projects board yet, so every project shows ungrouped. Ask an org admin to update it.') : null
       const stage = h('div', { id: 'pb-stage' })
-      PS.fill(wrap, head, stats, tools, note, stage)
+      PS.fill(wrap, head, live ? tiles(cs) : null, live && cs.length > 1 ? charts(cs) : null, tools, note, stage)
       drawStage()
     }
+    function setFocus(f) { U.focus = U.focus === f ? null : f; draw(); wrap.querySelector('#pb-stage')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }
     function drawStage() {
       const stage = wrap.querySelector('#pb-stage')
       if (!stage) return
-      stage.replaceChildren(U.view === 'list' ? list() : board())
+      stage.replaceChildren(U.view === 'table' ? list() : U.lens === 'mine' ? board() : lensCards())
     }
 
-    // ── board ─────────────────────────────────────────────────────────────────
+    // ── the verdict: how the portfolio stands, and where to start ───────────────────────────────
+    function promptBox(words) {
+      const ta = h('textarea', { class: 'tb-ask-ta', readonly: true, tabindex: '-1', 'aria-hidden': 'true' })
+      return h('div', { class: 'td-prompt' },
+        h('div', { class: 'tb-eyebrow' }, 'Ask Claude'),
+        h('div', { class: 'td-prompt-q' }, words),
+        h('div', { class: 'td-prompt-acts' },
+          PS.chatUrl ? h('button', { class: 'btn small', onclick: () => window.open(`${PS.chatUrl}#ask=${encodeURIComponent(words)}`, '_blank', 'noopener') }, 'Open in chat') : null,
+          h('button', { class: `btn small${PS.chatUrl ? ' ghost' : ''}`, onclick: () => { ta.value = words; PS.copy(words, ta) } }, 'Copy the prompt'), ta),
+        h('div', { class: 'td-prompt-how' }, PS.chatUrl ? 'The chat opens with these words filled in; you send them.' : 'Paste it into Claude with the Project State connector.'))
+    }
+    const promptBtn = (id, label, words) => h('button', { class: 'btn small td-pbtn', 'aria-expanded': String(U.prompt === id), onclick: () => { U.prompt = U.prompt === id ? null : id; draw() } }, label, ' ', h('span', { 'aria-hidden': 'true' }, '✎'))
+    function verdict(cs) {
+      const n = cs.length, need = cs.filter(needs), off = cs.filter((c) => c.health === 'off_track')
+      const worst = [...off].sort((a, b) => late(b) - late(a) || backlog(b) - backlog(a))[0]
+      const ib = cs.reduce((t, c) => t + (c.inbox || 0), 0), dr = cs.reduce((t, c) => t + (c.drafts || 0), 0), lt = cs.reduce((t, c) => t + late(c), 0)
+      const inboxTop = [...cs].sort((a, b) => (b.inbox || 0) - (a.inbox || 0))[0]
+      const quiet = cs.filter((c) => hl(c) === 'unknown').length
+      const title = !n ? 'No projects yet' : need.length ? `${need.length} of ${n} projects need attention` : quiet === n ? `${n} projects, none with dated milestones yet` : `All ${n} projects are in good order`
+      const parts = []
+      if (off.length) parts.push(h('span', {}, `${off.length} ${off.length === 1 ? 'is' : 'are'} off track, led by `, h('button', { class: 'pp-link', onclick: () => detail(worst.project) }, worst.name), worst.health_reasons?.[0] ? ` (${worst.health_reasons[0].replace(/ are past their end date$/, ' late')})` : '', '. '))
+      if (ib + dr) parts.push(h('span', {}, h('b', {}, `${(ib + dr).toLocaleString()} ${ib + dr === 1 ? 'item waits' : 'items wait'} for a person`), `: ${ib.toLocaleString()} inbox ${ib === 1 ? 'document' : 'documents'} and ${dr.toLocaleString()} ${dr === 1 ? 'draft' : 'drafts'}. `))
+      if (inboxTop?.inbox) parts.push(h('span', {}, 'Start with ', h('button', { class: 'pp-link', onclick: () => PS.openProject(inboxTop.project, PS.has('inputs') ? 'inputs' : undefined) }, `${inboxTop.name}'s inbox`), ` (${inboxTop.inbox}).`))
+      const pauseWords = `Across my projects: which could we pause or close without hurting what we have committed to? Consider each one's health, late milestones and what waits to be read, and say why.`
+      return h('div', { class: 'phead pp-head' },
+        h('div', { class: 'kicker' }, h('b', {}, 'Your projects'), h('span', { class: 'sl' }, '/'), `${n} across ${new Set(cs.map((c) => c.org)).size} ${new Set(cs.map((c) => c.org)).size === 1 ? 'org' : 'orgs'}`, B.as_of ? ` · ${fmt.ago(B.as_of)}` : ''),
+        h('h1', {}, title),
+        parts.length ? h('p', { class: 'lede' }, parts) : null,
+        h('div', { class: 'pp-acts' },
+          inboxTop?.inbox ? h('button', { class: 'btn', onclick: () => PS.openProject(inboxTop.project, PS.has('inputs') ? 'inputs' : undefined) }, `Open ${inboxTop.name}'s inbox`) : null,
+          lt ? h('button', { class: 'btn ghost', onclick: () => setFocus('late') }, `See the ${lt} late ${lt === 1 ? 'milestone' : 'milestones'}`) : null,
+          n > 2 ? promptBtn('pause', 'Ask: which projects can we pause?') : null),
+        U.prompt === 'pause' ? promptBox(pauseWords) : null)
+    }
+
+    // ── tiles: each one filters the cards ────────────────────────────────────────────────
+    function tiles(cs) {
+      const count = (f) => cs.filter(FOCUS[f].test).length
+      const lt = cs.reduce((t, c) => t + late(c), 0), ib = cs.reduce((t, c) => t + (c.inbox || 0), 0), dr = cs.reduce((t, c) => t + (c.drafts || 0), 0)
+      const inProj = (k) => cs.filter((c) => (c[k] || 0) > 0).length
+      const top = (k) => [...cs].sort((a, b) => (b[k] || 0) - (a[k] || 0))[0]
+      const off = cs.filter((c) => c.health === 'off_track').sort((a, b) => late(b) - late(a))[0]
+      const t = (f, v, label, sub, tone) => {
+        const el = PS.tile(v, label, tone, sub)
+        el.classList.add('clickable', 'pp-tile')
+        el.setAttribute('role', 'button'); el.tabIndex = 0
+        el.setAttribute('aria-pressed', String(U.focus === f))
+        el.setAttribute('aria-label', `${v} ${label}: show only these projects`)
+        el.addEventListener('click', () => setFocus(f))
+        el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setFocus(f) } })
+        return el
+      }
+      return h('div', { class: 'stats db-small pp-tiles', role: 'group', 'aria-label': 'Filter the projects' },
+        t('off_track', count('off_track'), 'Off track', off ? `worst: ${off.name}` : 'none', count('off_track') ? 'crit' : 'good'),
+        t('at_risk', count('at_risk'), 'At risk', 'high risks or late items', count('at_risk') ? 'warn' : ''),
+        t('unknown', count('unknown'), 'No reading', 'no dated milestones to score', ''),
+        t('late', lt, 'Late milestones', `in ${inProj('late')} ${inProj('late') === 1 ? 'project' : 'projects'}`, lt ? 'crit' : 'good'),
+        t('inbox', ib.toLocaleString(), 'Inbox to triage', ib ? `in ${inProj('inbox')} projects · most in ${top('inbox').name}` : 'nothing waiting', ''),
+        t('drafts', dr.toLocaleString(), 'Drafts to review', dr ? `${top('drafts').drafts} in ${top('drafts').name}` : 'nothing waiting', ''))
+    }
+
+    // ── charts ───────────────────────────────────────────────────────────────────────
+    function charts(cs) {
+      return h('div', { class: 'pp-charts' }, healthMap(cs), exposure(cs), attention(cs), lifecycle(cs))
+    }
+    const panel = (title, sub, ...body) => h('section', { class: 'panel pp-panel', 'aria-label': title }, h('div', { class: 'pp-ph' }, h('h2', {}, title), sub ? h('span', { class: 'muted' }, sub) : null), ...body)
+    const typeOf = (c) => (c.kind ? B.kind_labels?.[c.kind] || fmt.label(c.kind) : 'Type not set')
+    const stageOf = (c) => { const m = /^(\d{2})/.exec(c.phase || ''); return m ? m[1] : '—' }
+
+    function healthMap(cs) {
+      const groups = new Map()
+      for (const c of cs) { const k = typeOf(c); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(c) }
+      const sorted = [...groups].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]))
+      const legend = h('div', { class: 'pp-legend' }, HORDER.filter((k) => cs.some((c) => hl(c) === k)).map((k) => h('button', { class: 'pp-lg', 'aria-pressed': String(U.focus === k), onclick: () => (FOCUS[k] ? setFocus(k) : null) }, h('i', { style: `background:${HC[k]}` }), `${HL[k]} ${cs.filter((c) => hl(c) === k).length}`)))
+      return panel('Health map', 'clustered by project type · a tile opens the project', legend,
+        h('div', { class: 'pp-hm' }, sorted.map(([k, list]) => h('div', { class: 'pp-hm-g' },
+          h('div', { class: 'tb-eyebrow' }, `${k} · ${list.length}`),
+          h('div', { class: 'pp-hm-cells' }, list.sort((a, b) => HORDER.indexOf(hl(a)) - HORDER.indexOf(hl(b))).map((c) =>
+            h('button', { class: `pp-cell ${hl(c)}`, style: `--hc:${HC[hl(c)]}`, title: `${c.name} · ${HL[hl(c)]}${c.health_reasons?.[0] ? ` · ${c.health_reasons[0]}` : ''}`, onclick: () => detail(c.project) }, c.name)))))))
+    }
+
+    function exposure(cs) {
+      const W = 520, H = 300, L = 46, B_ = 36, T = 14, R = 16
+      const maxL = Math.max(4, ...cs.map(late)), maxB = Math.max(50, ...cs.map(backlog))
+      const X = (v) => L + (v / maxL) * (W - L - R), Y = (v) => H - B_ - (Math.sqrt(v) / Math.sqrt(maxB)) * (H - B_ - T)
+      const mx = X(Math.max(1.5, maxL / 3)), my = Y(Math.max(20, maxB / 6))
+      const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, width: '100%', role: 'img', class: 'pp-svg', 'aria-label': `Exposure: late milestones against inbox and drafts, ${cs.length} projects` })
+      svg.append(sv('rect', { x: L, y: T, width: W - L - R, height: H - B_ - T, class: 'pp-plot' }))
+      svg.append(sv('line', { x1: mx, y1: T, x2: mx, y2: H - B_, class: 'pp-mid' }), sv('line', { x1: L, y1: my, x2: W - R, y2: my, class: 'pp-mid' }))
+      for (const [x, y, t, a] of [[L + 8, T + 16, 'DROWNING IN INPUT', 'start'], [W - R - 6, T + 16, 'ON FIRE', 'end'], [L + 8, H - B_ - 8, 'QUIET', 'start'], [W - R - 6, H - B_ - 8, 'LATE ON DELIVERY', 'end']]) svg.append(sv('text', { x, y, 'text-anchor': a, class: 'pp-q' }, t))
+      const step = maxL <= 8 ? 2 : Math.ceil(maxL / 4)
+      for (let v = 0; v <= maxL; v += step) svg.append(sv('text', { x: X(v), y: H - B_ + 14, 'text-anchor': 'middle', class: 'pp-ax' }, String(v)))
+      for (const v of [0, 25, 100, 250, 1000].filter((v) => v <= maxB)) svg.append(sv('text', { x: L - 6, y: Y(v) + 3, 'text-anchor': 'end', class: 'pp-ax' }, String(v)))
+      svg.append(sv('text', { x: (L + W) / 2, y: H - 4, 'text-anchor': 'middle', class: 'pp-axl' }, 'late milestones →'))
+      svg.append(sv('text', { x: 12, y: (H - B_) / 2, 'text-anchor': 'middle', class: 'pp-axl', transform: `rotate(-90 12 ${(H - B_) / 2})` }, 'inbox + drafts →'))
+      const rank = [...cs].sort((a, b) => late(b) * 30 + backlog(b) - (late(a) * 30 + backlog(a)))
+      const labelled = new Set(rank.slice(0, 8).map((c) => c.project))
+      const seen = new Map(), placed = []
+      for (const c of rank.slice().reverse()) {
+        const k = `${late(c)}:${Math.round(backlog(c) / 15)}`, j = seen.get(k) || 0; seen.set(k, j + 1)
+        const x = X(late(c)) + j * 7, y = Y(backlog(c)), r = 5 + Math.min(6, (c.due_commitments ?? 0) + (c.due_reports ?? c.due_week ?? 0) / 3)
+        const g = sv('g', { class: 'pp-dot', tabindex: '0', role: 'button', 'aria-label': `${c.name}: ${late(c)} late, ${c.inbox || 0} in the inbox, ${c.drafts || 0} drafts` })
+        g.append(sv('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: r.toFixed(1), fill: HC[hl(c)] }), sv('title', {}, `${c.name}: ${late(c)} late · ${c.inbox || 0} inbox · ${c.drafts || 0} drafts`))
+        if (labelled.has(c.project)) { const end = x > W - 130; let ly = y; while (placed.some(([px, py]) => Math.abs(py - ly) < 11 && Math.abs(px - x) < 150)) ly += 11; placed.push([x, ly]); g.append(sv('text', { x: (x + (end ? -9 : 9)).toFixed(1), y: (ly + 4).toFixed(1), 'text-anchor': end ? 'end' : 'start', class: 'pp-dl' }, c.name.length > 22 ? `${c.name.slice(0, 21)}…` : c.name)) }
+        g.addEventListener('click', () => detail(c.project))
+        g.addEventListener('keydown', (e) => { if (e.key === 'Enter') detail(c.project) })
+        svg.append(g)
+      }
+      const fire = cs.filter((c) => X(late(c)) >= mx && Y(backlog(c)) <= my)
+      const lateOnly = cs.filter((c) => X(late(c)) >= mx && Y(backlog(c)) > my)
+      const names = (xs) => xs.slice(0, 5).map((c) => c.name).join(', ') + (xs.length > 5 ? ` and ${xs.length - 5} more` : '')
+      const said = [fire.length ? `${fire.length} ${fire.length === 1 ? 'is' : 'are'} late and buried in unread input: ${names(fire)}.` : null, lateOnly.length ? `${names(lateOnly)} ${lateOnly.length === 1 ? 'is' : 'are'} late with little to read, so the delay is delivery.` : null].filter(Boolean).join(' ')
+      return panel('Exposure', 'late work against what waits to be read · dot size: due this week', svg, said ? h('p', { class: 'pp-say' }, said) : null)
+    }
+
+    function attention(cs) {
+      const rows = [...cs].filter((c) => late(c) || backlog(c)).sort((a, b) => late(b) * 30 + backlog(b) - (late(a) * 30 + backlog(a))).slice(0, 12)
+      const mb = Math.max(1, ...rows.map(backlog))
+      return panel('Where attention is owed', `top ${rows.length} · ▪ late milestone · inbox · drafts`,
+        rows.length ? h('div', { class: 'pp-att' },
+          h('div', { class: 'pp-att-row pp-att-h' }, h('span', {}, 'Project'), h('span', {}, 'Late'), h('span', {}, 'Waiting to be read'), h('span', { class: 'num' }, 'Items')),
+          rows.map((c) => h('button', { class: 'pp-att-row', onclick: () => detail(c.project), title: `${c.name}: ${late(c)} late, ${c.inbox || 0} inbox, ${c.drafts || 0} drafts` },
+            h('span', { class: 'pp-att-n' }, h('i', { style: `background:${HC[hl(c)]}` }), c.name),
+            h('span', { class: 'pp-sq' }, late(c) ? [...Array.from({ length: Math.min(10, late(c)) }, () => h('i', {})), late(c) > 10 ? h('b', {}, `+${late(c) - 10}`) : null] : h('span', { class: 'muted' }, 'none')),
+            h('span', { class: 'pp-bk' }, h('span', { class: 'ib', style: `width:${((c.inbox || 0) / mb) * 100}%` }), h('span', { class: 'dr', style: `width:${((c.drafts || 0) / mb) * 100}%` })),
+            h('span', { class: 'num' }, String(backlog(c)))))) : h('p', { class: 'muted' }, 'Nothing is late and nothing waits to be read.'))
+    }
+
+    function lifecycle(cs) {
+      const by = new Map()
+      for (const c of cs) { const k = stageOf(c); if (!by.has(k)) by.set(k, []); by.get(k).push(c) }
+      const keys = [...by.keys()].sort()
+      const mx = Math.max(1, ...[...by.values()].map((v) => v.length))
+      const label = (k) => { const ps = by.get(k).map((c) => (c.phase || '').replace(/^\d{2}-?/, '')).filter(Boolean); const top = [...new Set(ps)].slice(0, 3).map((x) => fmt.label(x).toLowerCase()).join(', '); return top }
+      const none = cs.filter((c) => hl(c) === 'unknown')
+      const first = by.get(keys[0])?.length || 0
+      const words = `For each of these projects with no reading (${none.slice(0, 12).map((c) => c.project).join(', ')}${none.length > 12 ? ', …' : ''}): propose three dated milestones from what the project already holds, for me to confirm.`
+      return panel('Where the projects are in their life', 'by phase number · coloured by health',
+        h('div', { class: 'pp-life' }, keys.map((k) => h('div', { class: 'pp-life-row' },
+          h('span', {}, h('b', {}, k), ' ', h('span', { class: 'muted' }, label(k))),
+          h('span', { class: 'pp-life-bar', style: `width:${(by.get(k).length / mx) * 100}%` }, by.get(k).sort((a, b) => HORDER.indexOf(hl(a)) - HORDER.indexOf(hl(b))).map((c) => h('button', { style: `background:${HC[hl(c)]}`, title: `${c.name} · ${c.phase || 'no phase'} · ${HL[hl(c)]}`, 'aria-label': `${c.name}, ${HL[hl(c)]}`, onclick: () => detail(c.project) }))),
+          h('b', { class: 'num' }, String(by.get(k).length))))),
+        keys.length && first > cs.length / 2 ? h('p', { class: 'pp-say' }, `${first} of ${cs.length} projects are still in their first phase${none.length ? `, and ${none.length} ${none.length === 1 ? 'has' : 'have'} no dated milestones, so nothing can say how ${none.length === 1 ? 'it stands' : 'they stand'}` : ''}.`) : none.length ? h('p', { class: 'pp-say' }, `${none.length} ${none.length === 1 ? 'project has' : 'projects have'} no dated milestones, so nothing can say how ${none.length === 1 ? 'it stands' : 'they stand'}.`) : null,
+        none.length ? promptBtn('dates', `Ask: first dates for the ${none.length}`) : null,
+        none.length && U.prompt === 'dates' ? promptBox(words) : null)
+    }
+
+    // ── cards grouped by a lens (health, type, phase, capability) ───────────────────────────────
+    function lensGroups() {
+      const refs = onBoard()
+      const by = new Map(), add = (k, label, ref, order) => { if (!by.has(k)) by.set(k, { label, refs: [], order }); by.get(k).refs.push(ref) }
+      for (const ref of refs) {
+        const c = card(ref)
+        if (U.lens === 'health') add(hl(c), HL[hl(c)], ref, HORDER.indexOf(hl(c)))
+        else if (U.lens === 'type') add(typeOf(c), typeOf(c), ref, c.kind ? 0 : 1)
+        else if (U.lens === 'phase') { const k = stageOf(c); add(k, k === '—' ? 'No phase' : `Phase ${k}`, ref, k === '—' ? 99 : Number(k)) }
+        else if (U.lens === 'capability') { const caps = c.capabilities || []; if (!caps.length) add('~none', 'No capability', ref, 1); for (const x of caps) add(x, x, ref, 0) }
+      }
+      return [...by.entries()].map(([k, v]) => ({ id: k, ...v })).sort((a, b) => a.order - b.order || b.refs.length - a.refs.length || a.label.localeCompare(b.label))
+    }
+    function lensCards() {
+      const secs = lensGroups().map((g) => ({ ...g, shown: ordered(g.refs) })).filter((g) => g.shown.length)
+      if (!secs.length) return PS.empty('No project matches.', { what: 'Clear the search or the filter to see every project.' })
+      return h('div', { class: 'pp-secs' }, secs.map((g) => {
+        const cs = g.shown.map(card)
+        const lt = cs.reduce((t, c) => t + late(c), 0), bk = cs.reduce((t, c) => t + backlog(c), 0)
+        return h('section', { class: 'pp-sec', 'aria-label': `${g.label}, ${g.shown.length} projects` },
+          h('div', { class: 'pp-sec-h' }, U.lens === 'health' ? h('i', { style: `background:${HC[g.id]}` }) : null, h('h2', {}, `${g.label} · ${g.shown.length}`),
+            h('span', { class: 'muted' }, [lt ? `${lt} late` : null, bk ? `${bk.toLocaleString()} waiting to be read` : null].filter(Boolean).join(' · '))),
+          h('div', { class: 'pp-grid' }, g.shown.map((r) => pcard(r, false, { grid: true }))))
+      }))
+    }
+
+    // ── board (My groups) ─────────────────────────────────────────────────────────────
     function board() {
       const cols = []
       if (B.ungrouped.length || dragRef) cols.push(column({ id: 'ungrouped', name: 'Ungrouped', projects: B.ungrouped }, -1))
@@ -3085,8 +3554,8 @@ PS.views.projects = {
     }
     function column(g, i) {
       const refs = ordered(g.projects), real = g.id !== 'ungrouped', closed = U.collapsed.has(g.id)
-      const late = sum(g.projects, 'overdue'), due = sum(g.projects, 'due_week'), drafts = sum(g.projects, 'drafts')
-      const filtered = U.q || U.attn || U.home !== 'all'
+      const lateN = g.projects.reduce((t, r) => t + late(card(r)), 0), due = sum(g.projects, 'due_week'), drafts = sum(g.projects, 'drafts')
+      const filtered = U.q || U.focus || U.home !== 'all'
       const body = h('div', { class: 'pb-col-body' }, refs.map((r) => pcard(r)),
         refs.length ? null : h('div', { class: 'pb-drop' }, g.projects.length ? 'No project here matches the filter.' : real ? 'Drop a project here.' : 'Everything is placed.'))
       let at = null
@@ -3118,8 +3587,8 @@ PS.views.projects = {
         U.confirm === g.id ? h('div', { class: 'pb-confirm' },
           h('span', {}, g.projects.length ? `Delete ${g.name}? Its ${g.projects.length} ${g.projects.length === 1 ? 'project goes' : 'projects go'} back to Ungrouped.` : `Delete ${g.name}?`),
           h('div', {}, h('button', { class: 'btn danger small', onclick: () => { U.confirm = null; deleteGroup(g, i) } }, 'Delete group'), h('button', { class: 'btn ghost small', onclick: () => { U.confirm = null; draw() } }, 'Keep it'))) : null,
-        !closed && (late || due || drafts) ? h('div', { class: 'pb-roll' },
-          late ? h('span', { class: 'crit' }, h('b', {}, String(late)), ' overdue') : null,
+        !closed && (lateN || due || drafts) ? h('div', { class: 'pb-roll' },
+          lateN ? h('span', { class: 'crit' }, h('b', {}, String(lateN)), ' late') : null,
           due ? h('span', {}, h('b', {}, String(due)), ' due this week') : null,
           drafts ? h('span', {}, h('b', {}, String(drafts)), ' to review') : null) : null,
         closed ? null : body)
@@ -3142,7 +3611,7 @@ PS.views.projects = {
       if (B.fallback) return
       const v = await PS.dialog({ title: 'New group', intro: 'A column on your board. Only you see it.', fields: [{ name: 'name', label: 'Name', value: '', required: true, hint: 'Clients, Internal, Personal, Professional services…' }], submit: 'Add group' })
       if (!v?.name?.trim()) return
-      U.view = 'board'
+      U.view = 'cards'; U.lens = 'mine'; PS.store.set('pb.lens', 'mine')
       const p = await change({ action: 'group_add', name: v.name.trim() }, { msg: `Added ${v.name.trim()}`, undo: (res) => [{ action: 'group_delete', group: res.group }] })
       if (p) wrap.querySelector('.pb-wrap')?.scrollTo({ left: 1e6, behavior: 'smooth' })
     }
@@ -3163,27 +3632,45 @@ PS.views.projects = {
       })
     }
 
+    // four measures, each a bar against the busiest project on the board, each opening the screen that deals with it
+    let scale = null
+    const scaleOf = () => scale || (scale = ['late', 'due', 'drafts', 'inbox'].reduce((o, k) => ({ ...o, [k]: Math.max(1, ...Object.values(B.projects).map((c) => (k === 'late' ? late(c) : k === 'due' ? (c.due_commitments ?? c.due_week ?? 0) : c[k] || 0))) }), {}))
+    function indicators(c) {
+      const mx = scaleOf()
+      const row = (k, label, n, view, tone, extra) => h('button', { class: `pp-ind ${n ? tone : 'zero'}`, title: `${label}: ${n}${extra ? ` (${extra})` : ''}. Opens ${view}.`, onclick: (e) => { e.stopPropagation(); PS.openProject(c.project, PS.has(view) ? view : undefined) } },
+        h('span', { class: 'k' }, label), h('span', { class: 'b' }, h('i', { style: `width:${n ? Math.max(4, Math.sqrt(n / mx[k]) * 100) : 0}%` })), h('span', { class: 'n' }, String(n)))
+      const dc = c.due_commitments ?? c.due_week ?? 0
+      return h('div', { class: 'pp-inds' },
+        row('late', 'Late', late(c), 'milestones', 'crit'),
+        row('due', 'Due', dc, 'today', 'warn', c.due_reports ? `plus ${c.due_reports} scheduled ${c.due_reports === 1 ? 'report' : 'reports'}` : null),
+        row('drafts', 'Drafts', c.drafts || 0, 'queue', 'ink'),
+        row('inbox', 'Inbox', c.inbox || 0, 'inputs', 'ink'))
+    }
+
     // ── a card ────────────────────────────────────────────────────────────────
-    function pcard(ref, isHidden = false) {
+    function pcard(ref, isHidden = false, { grid = false } = {}) {
       const c = card(ref), lv = level(c), pinned = B.pinned.includes(ref), quiet = quietDays(c)
       const open = () => detail(ref)
-      const el = h('article', { class: 'pb-card', tabindex: '0', 'data-ref': ref, draggable: isHidden || B.fallback ? null : 'true',
-        'aria-label': `${c.name}${lv ? `, ${lv[1]}` : ''}${c.overdue ? `, ${c.overdue} overdue` : ''}. Enter opens it; M opens its menu.`,
+      const el = h('article', { class: `pb-card${grid ? ' pp-card' : ''}`, style: `--hc:${HC[hl(c)]}`, tabindex: '0', 'data-ref': ref, draggable: grid || isHidden || B.fallback ? null : 'true',
+        'aria-label': `${c.name}${lv ? `, ${lv[1]}` : ''}${late(c) ? `, ${late(c)} late` : ''}. Enter opens it; M opens its menu.`,
         onclick: open,
         onkeydown: (e) => { if (e.target !== el) return; if (e.key === 'Enter') { e.preventDefault(); open() } else if (e.key.toLowerCase() === 'm' && !B.fallback) { e.preventDefault(); U.menu = ref; U.colMenu = null; draw(); wrap.querySelector('.pb-menu .mrow')?.focus() } },
         ondragstart: (e) => { dragRef = ref; e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', ref) } catch { /* some frames refuse it */ } setTimeout(() => el.classList.add('dragging'), 0) },
         ondragend: () => { dragRef = null; el.classList.remove('dragging'); wrap.querySelectorAll('.pb-line').forEach((n) => n.remove()); wrap.querySelectorAll('.pb-col.over').forEach((n) => n.classList.remove('over')) } },
         h('div', { class: 'pb-card-top' },
-          h('span', { class: `pb-dot ${lv ? lv[0] : 'none'}`, title: lv ? lv[1] : 'Health not read' }),
+          h('span', { class: `pb-dot ${lv ? lv[0] : 'none'}`, style: `background:${HC[hl(c)]}`, title: lv ? lv[1] : 'Health not read' }),
           h('span', { class: 'pb-title' }, c.name),
           pinned ? h('span', { class: 'pb-pin', title: 'Pinned' }, PS.icon('star', 12)) : null,
           B.fallback ? null : h('button', { class: 'pb-ib', 'aria-label': `Actions for ${c.name}`, 'aria-expanded': String(U.menu === ref), onclick: (e) => { e.stopPropagation(); U.menu = U.menu === ref ? null : ref; U.colMenu = null; draw(); if (U.menu) wrap.querySelector('.pb-menu .mrow')?.focus() } }, PS.icon('dots', 15))),
         h('div', { class: 'pb-meta' }, where(c)),
+        c.health_reasons?.[0] && c.health !== 'on_track' ? h('div', { class: 'pp-why' }, h('b', { style: `color:${HC[hl(c)]}` }, HL[hl(c)]), ' · ', c.health_reasons[0]) : null,
+        c.milestones?.total ? h('div', { class: 'pp-prog', title: `${c.milestones.done} of ${c.milestones.total} milestones done` }, h('span', { class: 'pp-prog-bar' }, h('i', { style: `width:${c.milestones.percent_done}%` })), h('span', {}, `${c.milestones.done}/${c.milestones.total} milestones`), c.phase ? h('span', { class: 'muted' }, ` · ${fmt.label(c.phase)}`) : null) : null,
+        B.fallback ? null : indicators(c),
+        (() => { const n = (c.next || []).find((i) => i.kind !== 'report') || (c.next || [])[0]; return n ? h('div', { class: `pp-next${n.late ? ' late' : ''}` }, h('span', { class: 'k' }, n.late ? 'Late' : 'Next'), h('span', { class: 't' }, n.title || n.what || ''), n.date ? h('span', { class: 'd' }, fmt.date ? fmt.date(n.date) : n.date) : null) : null })(),
         h('div', { class: 'chips pb-chips' },
-          c.phase ? PS.chip(fmt.label(c.phase)) : null,
-          c.overdue ? PS.chip(`${c.overdue} overdue`, 'crit') : null,
-          c.due_week ? h('span', { class: 'chip warn' }, PS.icon('clock', 11), `${c.due_week} due`) : null,
-          c.drafts ? h('span', { class: 'chip' }, PS.icon('inbox', 11), `${c.drafts} to review`) : null,
+          !c.milestones?.total && c.phase ? PS.chip(fmt.label(c.phase)) : null,
+          c.risks_high ? PS.chip(`${c.risks_high} high ${c.risks_high === 1 ? 'risk' : 'risks'}`, 'crit') : null,
+          c.decisions_open ? PS.chip(`${c.decisions_open} open ${c.decisions_open === 1 ? 'decision' : 'decisions'}`) : null,
           c.private ? h('span', { class: 'chip' }, PS.icon('lock', 11), 'Private') : null,
           c.access === 'viewer' ? h('span', { class: 'chip' }, PS.icon('eye', 11), 'Viewer') : null,
           c.error ? PS.chip('Couldn\'t read', 'crit') : null),
@@ -3216,26 +3703,29 @@ PS.views.projects = {
       [{ id: 'ungrouped', name: 'Ungrouped' }, ...B.groups].map((g) => h('option', { value: g.id, selected: placeOf(ref).group === g.id }, g.name)))
     function list() {
       const rows = []
-      const sections = [...(B.ungrouped.length ? [{ id: 'ungrouped', name: 'Ungrouped', projects: B.ungrouped }] : []), ...B.groups]
+      const sections = U.lens === 'mine' ? [...(B.ungrouped.length ? [{ id: 'ungrouped', name: 'Ungrouped', projects: B.ungrouped }] : []), ...B.groups] : lensGroups().map((g) => ({ id: g.id, name: g.label, projects: g.refs, lens: true }))
       for (const g of sections) {
         const refs = ordered(g.projects)
         if (!refs.length) continue
-        rows.push(h('tr', { class: 'pb-grp', style: `--gc:${gcolor(g)}` }, h('td', { colspan: '7' }, `${g.name} · ${refs.length}`)))
+        rows.push(h('tr', { class: 'pb-grp', style: `--gc:${g.lens ? (U.lens === 'health' ? HC[g.id] : 'var(--mid-2)') : gcolor(g)}` }, h('td', { colspan: '10' }, `${g.name} · ${refs.length}`)))
         for (const ref of refs) {
           const c = card(ref), lv = level(c)
           rows.push(h('tr', { class: 'pb-row', tabindex: '0', onclick: () => detail(ref), onkeydown: (e) => { if (e.key === 'Enter' && e.target === e.currentTarget) detail(ref) } },
             h('td', {}, h('div', { class: 'pb-nm' }, h('span', { class: `pb-dot ${lv ? lv[0] : 'none'}`, title: lv ? lv[1] : '' }), c.name, B.pinned.includes(ref) ? h('span', { class: 'pb-pin' }, PS.icon('star', 12)) : null), h('div', { class: 'pb-sub' }, where(c))),
             h('td', {}, groupSelect(ref, `pb-gs-${ref.replace(/[^a-z0-9]/gi, '-')}`)),
+            h('td', {}, h('span', { class: 'pp-hpill', style: `--hc:${HC[hl(c)]}` }, HL[hl(c)])),
             h('td', {}, c.phase ? PS.chip(fmt.label(c.phase)) : '–'),
-            h('td', { class: 'num' }, c.overdue ? PS.chip(`${c.overdue} overdue`, 'crit') : '–'),
-            h('td', { class: 'num' }, c.due_week ? String(c.due_week) : '–'),
+            h('td', { class: 'num' }, late(c) ? PS.chip(String(late(c)), 'crit') : '–'),
+            h('td', { class: 'num' }, c.due_week ? (c.due_reports != null ? `${c.due_commitments} · ${c.due_reports}` : String(c.due_week)) : '–'),
             h('td', { class: 'num' }, c.drafts ? String(c.drafts) : '–'),
+            h('td', { class: 'num' }, c.inbox ? String(c.inbox) : '–'),
+            h('td', { class: 'num' }, c.risks_high ? String(c.risks_high) : '–'),
             h('td', {}, h('span', { class: 'pb-home' }, PS.icon(c.home === 'server' ? 'cloud' : 'laptop', 13), c.home === 'server' ? 'Cloud' : 'Local mirror', c.as_of ? ` · ${fmt.ago(c.as_of)}` : ''))))
         }
       }
       if (!rows.length) return PS.empty('No project matches.', { what: 'Clear the search or the filter to see every project.' })
       return h('div', { class: 'pb-table panel' }, h('table', { class: 't' },
-        h('thead', {}, h('tr', {}, h('th', {}, 'Project'), h('th', {}, 'Group'), h('th', {}, 'Phase'), h('th', { class: 'num' }, 'Overdue'), h('th', { class: 'num' }, 'Due this week'), h('th', { class: 'num' }, 'To review'), h('th', {}, 'Lives'))),
+        h('thead', {}, h('tr', {}, h('th', {}, 'Project'), h('th', {}, 'Group'), h('th', {}, 'Health'), h('th', {}, 'Phase'), h('th', { class: 'num' }, 'Late'), h('th', { class: 'num' }, 'Due (commitments · reports)'), h('th', { class: 'num' }, 'Drafts'), h('th', { class: 'num' }, 'Inbox'), h('th', { class: 'num' }, 'High risks'), h('th', {}, 'Lives'))),
         h('tbody', {}, rows)))
     }
 
@@ -3269,11 +3759,13 @@ PS.views.projects = {
           h('div', { class: 'chips' }, lv ? PS.chip(lv[1], { clear: 'good', watch: 'warn', atrisk: 'accent', critical: 'crit' }[lv[0]] || '') : null, c.phase ? PS.chip(fmt.label(c.phase)) : null,
             c.private ? PS.chip('Private') : null, c.access === 'viewer' ? PS.chip('Viewer') : null),
           (c.health_reasons || []).length ? h('ul', { class: 'pb-reasons' }, c.health_reasons.map((r) => h('li', {}, r))) : null,
+          B.fallback ? null : h('div', { class: 'pb-sec' }, h('h3', {}, 'At a glance'), indicators(c),
+            h('p', { class: 'muted', style: 'margin-top:6px' }, [c.milestones?.total ? `${c.milestones.done} of ${c.milestones.total} milestones done${c.milestones.dated < c.milestones.total ? `, ${c.milestones.total - c.milestones.dated} undated` : ''}` : 'No milestones yet', c.risks_open ? `${c.risks_open} open ${c.risks_open === 1 ? 'risk' : 'risks'}${c.risks_high ? `, ${c.risks_high} high` : ''}` : null, c.decisions_open ? `${c.decisions_open} open ${c.decisions_open === 1 ? 'decision' : 'decisions'}` : null, c.last_activity ? `last activity ${fmt.ago(c.last_activity)}` : null].filter(Boolean).join(' · '))),
           B.hidden.includes(ref) ? h('div', { class: 'pb-sec' }, h('h3', {}, 'Your board'), h('p', { class: 'muted' }, 'Hidden from your board.'), h('button', { class: 'btn ghost small', onclick: () => { close(); show(ref) } }, 'Put back on my board'))
             : B.fallback ? null : h('div', { class: 'pb-sec' }, h('h3', {}, 'Your group'), groupSelect(ref, 'pb-drawer-group')),
           c.private ? sharing(ref, c, close) : null,
           h('div', { class: 'pb-sec' }, h('h3', {}, B.week ? `Due ${fmt.date ? fmt.date(B.week.start) : B.week.start} to ${fmt.date ? fmt.date(B.week.end) : B.week.end}` : 'Due this week'),
-            (c.next || []).length ? h('ul', { class: 'pb-due' }, c.next.map((i) => h('li', {}, h('span', { class: `w${i.late ? ' late' : ''}` }, i.late ? 'Overdue' : i.date ? (fmt.date ? fmt.date(i.date) : i.date) : ''), h('span', {}, i.title || i.what || '')))) : h('p', { class: 'muted' }, B.fallback ? 'Open the project to see what is due.' : 'Nothing due this week.')),
+            (c.next || []).length ? h('ul', { class: 'pb-due' }, c.next.map((i) => h('li', {}, h('span', { class: `w${i.late ? ' late' : ''}` }, i.late ? 'Overdue' : i.date ? (fmt.date ? fmt.date(i.date) : i.date) : ''), h('span', {}, i.title || i.what || '', i.kind === 'report' ? h('span', { class: 'muted' }, ' · scheduled report') : null)))) : h('p', { class: 'muted' }, B.fallback ? 'Open the project to see what is due.' : 'Nothing due this week.')),
           h('div', { class: 'pb-sec' }, h('h3', {}, 'About'), h('dl', { class: 'pb-kv' },
             kv('Project', h('span', { class: 'mono' }, c.project)),
             c.kind ? kv('Kind', fmt.label(c.kind)) : null,
@@ -3286,7 +3778,8 @@ PS.views.projects = {
           h('button', { class: 'btn', onclick: () => go('today') }, 'Open Today', PS.icon('arrow', 13)),
           PS.has('board') ? h('button', { class: 'btn ghost', onclick: () => go('board') }, 'Kanban') : null,
           PS.has('goals') ? h('button', { class: 'btn ghost', onclick: () => go('goals') }, 'Goals') : null,
-          PS.has('queue') ? h('button', { class: 'btn ghost', onclick: () => go('queue') }, 'Queue') : null))
+          PS.has('queue') ? h('button', { class: 'btn ghost', onclick: () => go('queue') }, 'Queue') : null,
+          PS.has('dashboard') ? h('button', { class: 'btn ghost', onclick: () => go('dashboard') }, 'Dashboard') : null))
       closeModal = PS.modal(dr, back)
       dr.querySelector('.close').focus()
     }
@@ -3295,122 +3788,225 @@ PS.views.projects = {
 
 // ── views/today.js
 // Today takes a position (docs/ux-study/INSIGHTS.md, item 1): what is true, why it matters, what to do next.
-// The briefing comes from the kanban app's own ranking, composed on the server (services/state-mcp/src/briefing.mjs);
-// the full week's lists follow it for anyone who wants every item.
+// The briefing comes from the kanban app's own ranking, composed on the server (services/state-mcp/src/briefing.mjs).
+// Since the upgrade (docs/TODAY-DASHBOARD-UPGRADE-PROPOSAL.md, rulings R1-R5): a strip of three charts, Start here,
+// then the five lanes, each item opening its own file and carrying its one action; an action the Console has no form
+// for gives a prompt for Claude. All from project data, no model call. The week's lists fold into one tabbed panel.
 PS.views.today = {
   tab: 'Today', title: 'Today', icon: 'sun', desc: 'What needs you this week', tools: ['view_today', 'get_entity', 'milestone_update'],
   mount(el, { project, watch }) {
     const { h, fmt } = PS
     const wrap = h('div', { class: 'page', style: 'padding:0' })
     el.append(wrap)
+    let horizon = 7, weekTab = null
+    const openPrompts = new Set()
 
     const open = (o, title) => (o?.path ? PS.openEntity(o.path, title) : o?.view ? PS.go(o.view) : null)
     const openBtn = (o, title, label = 'Open') => (o ? PS.actBtn(label, () => open(o, title), { cls: 'ghost' }) : null)
-    const sevOf = (score) => (score >= 90 ? 'tb-sev-crit' : score >= 60 ? 'tb-sev-warn' : '')
-    const lateCls = (days) => (days >= 90 ? 'tb-l-crit' : days >= 30 ? 'tb-l-warn' : 'tb-l-mild')
+    const LANE = { accountable: 'var(--terra)', 'this-week': 'var(--amber)', evidence: 'var(--green)', decisions: 'var(--accent)', stop: 'var(--rose)' }
+    const NS = 'http://www.w3.org/2000/svg'
+    const sv = (tag, attrs, text) => { const n = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) if (v != null) n.setAttribute(k, v); if (text != null) n.textContent = text; return n }
+    const projectName = () => PS.current()?.name || PS.project
+    let people = new Map()
+    const personName = (id) => people.get(id) || fmt.person(id)
 
-    const itemRow = (i, extra) => h('li', { class: `row${i.path && i.path !== 'reporting-matrix.yaml' ? ' clickable' : ''}`, onclick: i.path && i.path !== 'reporting-matrix.yaml' ? () => PS.openEntity(i.path, i.title) : null },
-      h('span', { class: 'when' }, fmt.day(i.date)),
-      h('span', { class: 'what' }, h('div', { class: 'title' }, i.title || i.id), h('div', { class: 'sub' }, i.what, i.audience ? ` · for ${fmt.label(i.audience)}` : '', i.surface ? ` · ${fmt.label(i.surface)}` : '')),
-      h('span', { class: 'chips' }, extra || null, PS.idChip(i.kind === 'report' ? null : i.id)))
-
-    // a list that shows the first few and opens the rest on request
-    const capped = (items, n, row, noun) => {
-      const ul = h('ul', { class: 'rows' }, items.slice(0, n).map(row))
-      if (items.length <= n) return ul
-      const more = h('button', { class: 'btn small ghost tb-more', onclick: () => { ul.append(...items.slice(n).map(row)); more.remove() } }, `Show all ${items.length} ${noun}`)
-      return h('div', {}, ul, more)
+    // ── an item's one action (ruling R2): a form, a screen, or a prompt for Claude ──
+    // A prompt opens in place under the item: the words, "Open in chat" when this person has the chat, and Copy.
+    const promptWords = (d) => `In ${projectName()}: ${d.prompt}`
+    const promptBox = (d) => {
+      const words = promptWords(d)
+      const ta = h('textarea', { class: 'tb-ask-ta', readonly: true, tabindex: '-1', 'aria-hidden': 'true' })
+      return h('div', { class: 'td-prompt' },
+        h('div', { class: 'tb-eyebrow' }, 'No form for this in the Console · ask Claude'),
+        h('div', { class: 'td-prompt-q' }, words),
+        h('div', { class: 'td-prompt-acts' },
+          PS.chatUrl ? h('button', { class: 'btn small', onclick: () => window.open(`${PS.chatUrl}#project=${encodeURIComponent(PS.project)}&ask=${encodeURIComponent(words)}`, '_blank', 'noopener') }, 'Open in chat') : null,
+          h('button', { class: `btn small${PS.chatUrl ? ' ghost' : ''}`, onclick: () => { ta.value = words; PS.copy(words, ta) } }, 'Copy the prompt'), ta),
+        h('div', { class: 'td-prompt-how' }, PS.chatUrl ? 'The chat opens with these words filled in; you send them.' : 'Paste it into Claude with the Project State connector.'))
+    }
+    // the button for an item's action; `toggle` redraws the item when a prompt opens or closes
+    const doBtn = (d, item, toggle, { primary = true } = {}) => {
+      if (!d) return openBtn(item.open, item.title)
+      if (d.kind === 'form') {
+        if (!d.path || !PS.canWrite()) return openBtn(item.open, item.title)
+        return PS.actBtn(d.verb, () => PS.updateMilestone(d.path), { cls: primary ? '' : 'ghost', icon: 'pen' })
+      }
+      if (d.kind === 'view') return PS.has?.(d.view) === false ? openBtn(item.open, item.title) : PS.actBtn(`${d.verb} ›`, () => PS.go(d.view), { cls: primary ? '' : 'ghost' })
+      return h('button', { class: 'btn small td-pbtn', 'aria-expanded': String(openPrompts.has(item.key)), title: 'No form for this yet: gives you a prompt for Claude', onclick: (e) => { e.stopPropagation(); toggle() } }, d.verb, ' ', h('span', { 'aria-hidden': 'true' }, '✎'))
     }
 
     // ── the briefing ──
-    const whose = (b, as) => b.people?.length > 1 || as !== 'all'
-      ? h('label', { class: 'tb-whose' }, 'Whose day ',
-        h('select', { onchange: (e) => load(e.target.value) },
-          h('option', { value: 'all', selected: as === 'all' }, 'Everyone'),
-          (b.people || []).map((p) => h('option', { value: p.id, selected: as === p.id }, p.name))))
-      : null
+    const controls = (b, as) => h('div', { class: 'td-controls' },
+      b.people?.length > 1 || as !== 'all'
+        ? h('label', { class: 'tb-whose' }, 'Whose day ',
+          h('select', { onchange: (e) => load(e.target.value) },
+            h('option', { value: 'all', selected: as === 'all' }, 'Everyone'),
+            (b.people || []).map((p) => h('option', { value: p.id, selected: as === p.id }, p.name))))
+        : null,
+      h('span', { class: 'db-seg', role: 'group', 'aria-label': 'How far ahead' }, [[7, 'This week'], [30, 'This month']].map(([n, l]) =>
+        h('button', { class: horizon === n ? 'on' : '', 'aria-pressed': String(horizon === n), onclick: () => { if (horizon !== n) { horizon = n; load(as) } } }, l))))
+
+    // the strip of three charts (ruling R3: project data only), each part clickable
+    const glance = (b, v) => {
+      const lanes = b.lanes || []
+      // each crucial item counted once, in the lane where it scored highest, so the ring adds up to the headline count
+      const byLane = b.crucial_by_lane || {}
+      const useCrucial = (b.counts?.crucial || 0) > 0
+      const nOf = (l) => (useCrucial ? byLane[l.question] ?? l.crucial : l.items.length)
+      const parts = lanes.map((l) => ({ l, n: nOf(l) })).filter((p) => p.n)
+      const total = parts.reduce((n, p) => n + p.n, 0)
+      // 1 · where the work is: a ring by lane
+      const R = 42, C = 2 * Math.PI * R
+      const ring = sv('svg', { viewBox: '0 0 120 120', width: 116, height: 116, role: 'img', 'aria-label': `${total} ${useCrucial ? 'crucial' : ''} items: ${parts.map((p) => `${p.n} ${p.l.title}`).join(', ')}` })
+      ring.append(sv('circle', { cx: 60, cy: 60, r: R, fill: 'none', stroke: 'var(--rule-soft)', 'stroke-width': 16 }))
+      let acc = 0
+      for (const p of parts) {
+        const len = (p.n / total) * C
+        ring.append(sv('circle', { cx: 60, cy: 60, r: R, fill: 'none', stroke: LANE[p.l.question], 'stroke-width': 16, 'stroke-dasharray': `${Math.max(1, len - (parts.length > 1 ? 2 : 0))} ${C}`, 'stroke-dashoffset': String(-acc), transform: 'rotate(-90 60 60)' }))
+        acc += len
+      }
+      ring.append(sv('text', { x: 60, y: 60, 'text-anchor': 'middle', class: 'td-ring-n' }, String(total)), sv('text', { x: 60, y: 77, 'text-anchor': 'middle', class: 'td-ring-l' }, useCrucial ? 'crucial' : 'on the lanes'))
+      const where = h('div', { class: 'td-card' }, h('div', { class: 'tb-eyebrow td-muted' }, 'Where the work is'),
+        total ? h('div', { class: 'td-ring' }, ring, h('ul', { class: 'td-legend' }, lanes.map((l) => h('li', {}, h('a', { href: `#lane-${l.question}`, onclick: (e) => { e.preventDefault(); wrap.querySelector(`#lane-${l.question}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }) } },
+          h('i', { style: `background:${LANE[l.question]}` }), l.title, ' ', h('b', {}, nOf(l)))))))
+          : h('div', { class: 'empty' }, 'Nothing on the lanes.'))
+
+      // 2 · pressure: days late when anything is, otherwise days to due
+      const late = b.pressure || []
+      const rows = late.length ? late.map((r) => ({ label: `${r.id} ${r.title}`, n: r.days, cls: r.days >= 30 ? 'tb-l-crit' : 'tb-l-warn', go: () => r.path && PS.openEntity(r.path, r.title) }))
+        : (b.upcoming || []).map((u) => ({ label: `${u.short ? `${u.short} ` : ''}${u.title}`, n: u.days, cls: u.days <= 2 ? 'tb-l-crit' : u.days <= 7 ? 'tb-l-warn' : '', go: () => open(u.open, u.title) }))
+      const max = Math.max(1, ...rows.map((r) => r.n))
+      const due = h('div', { class: 'td-card' }, h('div', { class: 'tb-eyebrow td-muted' }, late.length ? 'Where the pressure is · days late' : 'Coming due · days left'),
+        rows.length ? h('div', { class: 'td-bars' }, rows.map((r) => h('button', { class: 'tb-bar clickable td-bar', onclick: r.go, title: r.label },
+          h('span', { class: 'tb-bar-l' }, r.label),
+          h('span', { class: 'tb-track' }, h('span', { class: `tb-fill ${r.cls}`, style: `width:${Math.max(5, Math.round(100 * r.n / max))}%` })),
+          h('span', { class: 'tb-bar-v' }, `${r.n} d`))))
+          : h('div', { class: 'empty' }, 'Nothing dated in the next few weeks.'),
+        !late.length && rows.length ? h('div', { class: 'td-note' }, 'Shorter bar, sooner due.') : null)
+
+      // 3 · who holds the crucial few, with no owner in warning
+      const owners = b.owners || []
+      const oTotal = owners.reduce((n, o) => n + o.n, 0)
+      const OC = ['var(--terra)', 'var(--terra-soft)', 'var(--terra-deep)', 'var(--mid-2)', 'var(--rule)']
+      const colorOf = (o, i) => (o.id ? OC[i % OC.length] : null)
+      const who = h('div', { class: 'td-card' }, h('div', { class: 'tb-eyebrow td-muted' }, 'Who holds it'),
+        oTotal ? [
+          h('div', { class: 'td-stack', role: 'img', 'aria-label': owners.map((o) => `${o.id ? o.name || personName(o.id) : 'no owner'} ${o.n}`).join(', ') },
+            owners.map((o, i) => h('span', { class: o.id ? '' : 'td-none', style: `width:${(100 * o.n) / oTotal}%;${o.id ? `background:${colorOf(o, i)}` : ''}` }))),
+          h('ul', { class: 'td-owners' }, owners.map((o, i) => h('li', { class: o.id ? '' : 'td-warn' },
+            h('span', {}, h('i', { class: o.id ? '' : 'td-none', style: o.id ? `background:${colorOf(o, i)}` : null }), o.id ? o.name || personName(o.id) : 'No owner: assign one'), h('b', {}, o.n))))]
+          : h('div', { class: 'empty' }, 'Nothing crucial to hold.'))
+      return h('section', { class: 'td-glance', 'aria-label': 'The day at a glance' }, where, due, who)
+    }
 
     const startCard = (b) => {
       const s = b.start
       if (!s) return h('div', { class: 'callout good tb-start' }, h('b', {}, 'Clear. '), 'Nothing crosses the crucial line right now.')
-      return h('div', { class: `tb-start callout ${s.score >= 60 ? 'warn' : ''}` },
-        h('div', { class: 'tb-eyebrow' }, 'Start here'),
-        h('div', { class: 'tb-start-main' },
-          h('div', {},
-            h('div', { class: 'tb-start-title' }, s.short ? h('span', { class: 'chip id' }, s.short) : null, ' ', s.title),
-            h('div', { class: 'tb-start-why' }, s.context, s.reasons.length ? ` · ${s.reasons.join(' · ')}` : '')),
-          openBtn(s.open, s.title)),
-        b.win ? h('div', { class: 'tb-win' },
-          h('span', { class: 'tb-eyebrow' }, 'Fastest win'),
-          h('span', {}, b.win.short ? h('b', {}, `${b.win.short} `) : null, b.win.title, ` · ${b.win.pct}% done, ${b.win.late} d late`),
-          openBtn(b.win.open, b.win.title)) : null)
+      let promptOpen = false
+      const box = h('div', {})
+      const draw = () => {
+        const btn = doBtn(s.do, s, () => { promptOpen = !promptOpen; draw() })
+        PS.fill(box,
+          h('div', { class: 'tb-eyebrow' }, 'Start here'),
+          h('div', { class: 'tb-start-main' },
+            h('div', {},
+              h('div', { class: 'tb-start-title' }, s.short ? h('span', { class: 'chip id' }, s.short) : null, ' ', s.title),
+              h('div', { class: 'tb-start-why' }, s.context, s.reasons.length ? ` · ${s.reasons.join(' · ')}` : '')),
+            h('div', { class: 'td-acts' }, btn, s.do && s.open && !(s.do.kind === 'form' && !PS.canWrite()) ? openBtn(s.open, s.title) : null)),
+          promptOpen && s.do?.kind === 'prompt' ? promptBox(s.do) : null,
+          b.win ? h('div', { class: 'tb-win' },
+            h('span', { class: 'tb-eyebrow' }, 'Fastest win'),
+            h('span', {}, b.win.short ? h('b', {}, `${b.win.short} `) : null, b.win.title, ` · ${b.win.pct}% done, ${b.win.late} d late`),
+            doBtn(b.win.do, b.win, () => {}, { primary: false })) : null)
+      }
+      draw()
+      return h('div', { class: `tb-start callout ${s.score >= 60 ? 'warn' : ''}` }, box)
     }
 
-    const bars = (title, rows, { value, label, cls, onclick, unit = '' }) => {
-      const max = Math.max(1, ...rows.map(value))
-      return h('section', { class: 'section' }, h('div', { class: 'section-head' }, h('h2', {}, title)),
-        h('div', { class: 'panel tb-bars' }, rows.length ? rows.map((r) => h('div', { class: `tb-bar${onclick ? ' clickable' : ''}`, onclick: onclick ? () => onclick(r) : null, title: r.title || null },
-          h('span', { class: 'tb-bar-l' }, label(r)),
-          h('span', { class: 'tb-track' }, h('span', { class: `tb-fill ${cls ? cls(r, max) : ''}`, style: `width:${Math.max(4, Math.round(100 * value(r) / max))}%` })),
-          h('span', { class: 'tb-bar-v' }, `${value(r)}${unit}`))) : h('div', { class: 'empty' }, 'Nothing to show.')))
+    // one item on a lane: score bar, title (opens its file), context, reasons, its action, Open, owner
+    const laneItem = (it) => {
+      const li = h('li', { class: `td-item${it.crucial ? ' hot' : ''}` })
+      const draw = () => {
+        const toggle = () => { openPrompts.has(it.key) ? openPrompts.delete(it.key) : openPrompts.add(it.key); draw() }
+        const title = it.open ? h('a', { href: '#', class: 'td-title', onclick: (e) => { e.preventDefault(); open(it.open, it.title) } }, it.title) : h('span', { class: 'td-title' }, it.title)
+        PS.fill(li,
+          h('div', { class: 'td-score', title: 'Score from urgency, impact and ownership' }, h('b', {}, it.score), h('span', { class: 'td-sbar' }, h('i', { style: `width:${Math.max(0, Math.min(100, it.score))}%` }))),
+          h('div', { class: 'td-body' },
+            h('div', { class: 'td-head' }, it.short ? h('span', { class: 'chip id' }, it.short) : null, title),
+            it.context ? h('div', { class: 'td-ctx' }, it.context) : null,
+            it.reasons.length ? h('div', { class: 'tb-reasons' }, it.reasons.map((r) => PS.chip(r, /overdue|at risk/.test(r) ? 'crit' : /unowned|no owner/.test(r) ? 'warn' : ''))) : null,
+            openPrompts.has(it.key) && it.do?.kind === 'prompt' ? promptBox(it.do) : null),
+          h('div', { class: 'td-side' },
+            doBtn(it.do, it, toggle),
+            it.do && it.open && (it.do.kind !== 'view' || it.open.path) && !(it.do.kind === 'form' && !PS.canWrite()) ? h('a', { href: '#', class: 'td-open', onclick: (e) => { e.preventDefault(); open(it.open, it.title) } }, 'Open') : null,
+            h('span', { class: `td-owner${it.owner ? '' : ' td-warn'}` }, it.owner ? personName(it.owner) : 'No owner')))
+      }
+      draw()
+      return li
     }
+    const CREATE = {
+      accountable: { label: 'Add a milestone', prompt: 'add a milestone: its title, owner, planned start and end, and deliverables.' },
+      'this-week': { label: 'Add a deliverable', prompt: 'add a deliverable due this week, with its owner and date.' },
+      evidence: { label: 'Triage the inbox', view: 'inputs' },
+      decisions: { label: 'Open a decision', prompt: 'open a decision: the question, the options, who decides and by when.' },
+      stop: { label: 'Propose a stop', prompt: 'propose a stop: what to stop doing, why, and what to do instead.' },
+    }
+    const lane = (l) => {
+      const c = CREATE[l.question]
+      const foot = h('div', { class: 'td-foot' })
+      let showCreate = false
+      const drawFoot = () => PS.fill(foot,
+        c ? h('button', { class: 'td-create', onclick: () => { if (c.view) PS.go(c.view); else { showCreate = !showCreate; drawFoot() } } }, '＋ ', c.label) : null,
+        showCreate && c?.prompt ? promptBox({ prompt: c.prompt }) : null,
+        l.items.length && PS.has?.(laneView[l.question]) ? h('a', { href: '#', class: 'td-all', onclick: (e) => { e.preventDefault(); PS.go(laneView[l.question]) } }, 'See all ›') : null)
+      drawFoot()
+      return h('section', { class: 'td-lane', id: `lane-${l.question}`, 'aria-label': l.title },
+        h('div', { class: 'td-spine' },
+          h('div', { class: 'td-name' }, h('span', { class: 'td-tier' }, l.tier), h('i', { style: `background:${LANE[l.question]}` }), h('span', {}, l.title), h('span', { class: 'td-n' }, `· ${l.items.length}`)),
+          h('div', { class: 'td-q' }, l.prompt),
+          l.crucial ? h('div', { class: 'td-crux' }, `${l.crucial} crucial`) : null),
+        h('div', { class: 'td-main' },
+          l.items.length ? h('ul', { class: 'td-items' }, l.items.map(laneItem)) : h('div', { class: 'td-empty' }, `Nothing here ${horizon === 7 ? 'this week' : 'this month'}.`),
+          foot))
+    }
+    const laneView = { accountable: 'milestones', 'this-week': 'calendar', evidence: 'inputs', decisions: 'decisions', stop: 'decisions' }
 
-    const crucialRow = (c, i) => h('li', { class: 'tb-crux' },
-      h('span', { class: 'tb-rank' }, i + 1),
-      h('span', { class: `tb-score ${sevOf(c.score)}`, title: 'Score from urgency, impact and ownership' }, c.score),
-      h('span', { class: 'what' },
-        h('div', { class: 'title' }, c.short ? h('span', { class: 'chip id' }, c.short) : null, c.short ? ' ' : '', c.title),
-        h('div', { class: 'sub' }, c.context, c.owner ? ` · ${fmt.person(c.owner)}` : ' · no owner'),
-        c.reasons.length ? h('div', { class: 'tb-reasons' }, c.reasons.map((r) => PS.chip(r, /overdue|at risk/.test(r) ? 'crit' : ''))) : null),
-      h('span', { class: 'tb-acts' }, c.open?.path && /^milestones\//.test(c.open.path) && PS.canWrite() ? PS.actBtn('Update', () => PS.updateMilestone(c.open.path), { icon: 'pen' }) : null, openBtn(c.open, c.title)))
+    const rubric = (b) => {
+      const w = b.weights || { urgency: 0.4, impact: 0.4, ownership: 0.2 }
+      return h('div', { class: 'td-rubric' }, h('span', { class: 'mono' }, 'score = 100 · (', h('b', {}, w.urgency), '·urgency + ', h('b', {}, w.impact), '·impact + ', h('b', {}, w.ownership), '·ownership) · evidence'),
+        h('span', {}, ' 60 and over is crucial. Buttons marked ✎ have no Console form yet: they give you a prompt for Claude.'))
+    }
 
     const renderBriefing = (v, as) => {
       const b = v.briefing
+      people = new Map((b.people || []).map((p) => [p.id, p.name]))
       const head = PS.head({ section: `Today · ${fmt.day(v.today)}${as !== 'all' ? ` · ${b.as_name}` : ''}`, title: b.verdict.title, lede: b.verdict.sub })
-      const tiles = h('div', { class: 'stats' },
-        PS.tile(b.counts.crucial, 'crucial', b.counts.crucial ? 'warn' : 'good'),
-        PS.tile(b.counts.overdue, 'overdue', b.counts.overdue ? 'crit' : 'good'),
-        PS.tile(b.counts.unowned, 'without an owner', b.counts.unowned ? 'warn' : ''),
-        PS.tile(v.decisions_open.length, 'decisions waiting', v.decisions_open.length ? 'warn' : ''),
-        PS.tile(v.outbox.queue, 'drafts to review', v.outbox.queue ? 'warn' : ''))
-      const next = b.next.length ? h('div', { class: 'tb-next' }, b.next.map((n) => h('button', { class: `btn small${n.primary ? '' : ' ghost'}`, onclick: () => open(n.open, n.title || n.label) }, n.label, ' ›'))) : null
-
-      // the ranking caps each question at six items, so a per-question breakdown would always read 6: pressure only
-      const charts = b.pressure?.length ? bars('Where the pressure is · days late', b.pressure, { value: (r) => r.days, label: (r) => `${r.id} ${r.title}`, unit: ' d', cls: (r) => lateCls(r.days), onclick: (r) => r.path && PS.openEntity(r.path, r.title) }) : null
-
-      const crucial = PS.section('The crucial few', b.more_crucial ? h('span', { class: 'muted' }, `ranked · ${b.more_crucial} more below the line`) : h('span', { class: 'muted' }, 'ranked'))
-      PS.fill(crucial.body, b.crucial.length ? h('ol', { class: 'rows tb-cruxes' }, b.crucial.map(crucialRow)) : PS.empty('Nothing crosses the crucial line.', { what: 'A good day to get ahead on what lands next.', next: [{ label: 'See every milestone', go: 'milestones' }] }))
-
+      const lanes = b.lanes?.length ? b.lanes.map(lane) : [crucialFallback(b)]
       let stops = null
-      if (b.stops.length) {
-        stops = PS.section(`Stop-doing candidates · ${b.stops.length}`, h('span', { class: 'muted' }, 'late and barely started: still worth finishing?'))
-        PS.fill(stops.body,
-          h('table', { class: 'tb-stops' },
-            h('thead', {}, h('tr', {}, h('th', {}, 'Milestone'), h('th', {}, 'State'), h('th', {}, ''))),
-            h('tbody', {}, b.stops.map((s) => h('tr', {},
-              h('td', {}, s.short ? h('span', { class: 'chip id' }, s.short) : null, s.short ? ' ' : '', s.title),
-              h('td', { class: 'tb-state' }, `${s.late} d late · ${s.pct}%`),
-              h('td', { class: 'tb-act' }, openBtn(s.open, s.title, 'Review')))))),
-          b.tension ? h('div', { class: 'callout warn tb-tension' },
-            h('div', { class: 'tb-eyebrow' }, 'Tension to resolve'),
-            h('div', {}, h('b', {}, ((a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`))(b.tension.items.map((t) => t.short || t.title))), b.tension.items.length === 1 ? ' is' : ' are',
-              ' in the crucial few and on the stop list. Decide this week whether to commit or cut; don’t leave ', b.tension.items.length === 1 ? 'it' : 'them', ' half-alive.')) : null)
-      }
-      return [h('div', { class: 'tb-headrow' }, head, whose(b, as)), tiles, startCard(b), next, askBox(b), charts, crucial.el, stops?.el]
+      if (b.tension) stops = h('div', { class: 'callout warn tb-tension td-tension' },
+        h('div', { class: 'tb-eyebrow' }, 'Tension to resolve'),
+        h('div', {}, h('b', {}, ((a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`))(b.tension.items.map((t) => t.short || t.title))), b.tension.items.length === 1 ? ' is' : ' are',
+          ' in the crucial few and on the stop list. Decide this week whether to commit or cut; don’t leave ', b.tension.items.length === 1 ? 'it' : 'them', ' half-alive.'))
+      return [h('div', { class: 'tb-headrow' }, head, controls(b, as)), glance(b, v), startCard(b), stops, h('div', { class: 'td-lanes' }, lanes), rubric(b), askBox(b)]
+    }
+    // an older server sends no lanes: the ranked list as before
+    const crucialFallback = (b) => {
+      const s = PS.section('The crucial few', h('span', { class: 'muted' }, 'ranked'))
+      PS.fill(s.body, b.crucial.length ? h('ol', { class: 'rows tb-cruxes' }, b.crucial.map((c, i) => h('li', { class: 'tb-crux' },
+        h('span', { class: 'tb-rank' }, i + 1), h('span', { class: 'tb-score' }, c.score),
+        h('span', { class: 'what' }, h('div', { class: 'title' }, c.title), h('div', { class: 'sub' }, c.context)),
+        openBtn(c.open, c.title)))) : PS.empty('Nothing crosses the crucial line.'))
+      return s.el
     }
 
-    // ── questions worth asking about today (INSIGHTS.md item 8). The chat is its own place (/app), so each question opens
-    // it with the question filled in, for the person to send; never sent for them. With no chat for this person, the
-    // question is copied for Claude with the Project State connector. The question rides in the address's # part, so
-    // it never reaches a server log.
+    // ── questions worth asking about today (INSIGHTS.md item 8), each opening the chat or copied for Claude ──
     function askBox(b) {
       const qs = b.questions || []
       if (!qs.length) return null
-      const name = PS.current()?.name || PS.project
       const ta = h('textarea', { class: 'tb-ask-ta', readonly: true, tabindex: '-1', 'aria-hidden': 'true' })
       const ask = (q) => {
         if (PS.chatUrl) { window.open(`${PS.chatUrl}#project=${encodeURIComponent(PS.project)}&ask=${encodeURIComponent(q)}`, '_blank', 'noopener'); return }
-        const words = `In ${name}: ${q}`
+        const words = `In ${projectName()}: ${q}`
         ta.value = words; PS.copy(words, ta)
       }
       return h('section', { class: 'tb-ask', 'aria-label': 'Ask about today' },
@@ -3420,34 +4016,41 @@ PS.views.today = {
         ta)
     }
 
-    // ── the full week: every item, for reference ──
+    // ── the whole week, for reference: one panel with a tab per list ──
+    const itemRow = (i, extra) => h('li', { class: `row${i.path && i.path !== 'reporting-matrix.yaml' ? ' clickable' : ''}`, onclick: i.path && i.path !== 'reporting-matrix.yaml' ? () => PS.openEntity(i.path, i.title) : null },
+      h('span', { class: 'when' }, fmt.day(i.date)),
+      h('span', { class: 'what' }, h('div', { class: 'title' }, i.title || i.id), h('div', { class: 'sub' }, i.what, i.audience ? ` · for ${fmt.label(i.audience)}` : '', i.surface ? ` · ${fmt.label(i.surface)}` : '')),
+      h('span', { class: 'chips' }, extra || null, PS.idChip(i.kind === 'report' ? null : i.id)))
     const renderWeek = (v) => {
       const earlier = v.due.filter((i) => i.date < v.today), coming = v.due.filter((i) => i.date >= v.today)
-      const due = PS.section(`Still due this week · ${coming.length}`), done = earlier.length ? PS.section(`Due earlier this week · ${earlier.length}`, h('span', { class: 'muted' }, 'check each one went out')) : null
-      const overdue = PS.section(`Overdue · ${v.overdue.length}`), decisions = PS.section('Decisions waiting')
-      const outbox = PS.section(`Drafts waiting for review · ${v.outbox.queue}`), activity = PS.section('Recent activity')
-
-      PS.fill(due.body, coming.length ? h('ul', { class: 'rows' }, coming.map((i) => itemRow(i, i.date === v.today ? PS.chip('today', 'accent') : null))) : h('div', { class: 'empty' }, 'Nothing else is due this week.'),
-        v.not_computed ? h('div', { class: 'empty ruled' }, `${fmt.plural(v.not_computed, 'report runs', 'reports run')} on events or sprints, so ${v.not_computed === 1 ? 'it isn\'t' : 'they aren\'t'} placed on the calendar.`) : null)
-      if (done) done.body.replaceChildren(h('ul', { class: 'rows' }, earlier.map((i) => itemRow(i, PS.chip(`was due ${fmt.daysBetween(i.date, v.today)} d ago`, 'warn')))))
-      overdue.body.replaceChildren(v.overdue.length ? capped(v.overdue, 8, (i) => itemRow(i, PS.chip(`${fmt.daysBetween(i.date, v.today)} d late`, 'crit')), 'overdue') : h('div', { class: 'empty' }, 'Nothing is overdue.'))
-      decisions.body.replaceChildren(v.decisions_open.length ? h('ul', { class: 'rows' }, v.decisions_open.map((d) => h('li', { class: 'row' },
-        h('span', { class: 'when' }, d.needed_by ? fmt.short(d.needed_by) : 'no date'),
-        h('span', { class: 'what' }, h('div', { class: 'title tb-clamp' }, d.title), h('div', { class: 'sub' }, d.owner ? `Owner: ${fmt.person(d.owner)}` : 'No owner yet')),
-        PS.statusChip(d.status)))) : h('div', { class: 'empty' }, 'No decisions are waiting.'))
-      PS.fill(outbox.body, v.outbox.waiting.length ? h('ul', { class: 'rows' }, v.outbox.waiting.map((o) => h('li', { class: `row${o.path ? ' clickable' : ''}`, onclick: o.path ? () => PS.openEntity(o.path, o.title) : null },
-        h('span', { class: 'when' }, 'draft'), h('span', { class: 'what' }, h('div', { class: 'title' }, o.title))))) : PS.empty('No drafts are waiting.', { say: 'Draft this week\'s status report for {project}.' }),
-        v.outbox.queue > v.outbox.waiting.length ? h('div', { class: 'empty ruled' }, `${fmt.plural(v.outbox.queue - v.outbox.waiting.length, 'more draft is', 'more drafts are')} waiting; the queue lists every one.`) : null,
-        h('div', { class: 'empty ruled' }, `${v.outbox.approved} approved · ${v.outbox.sent} sent · ${v.outbox.dismissed} dismissed. `, h('a', { href: '#queue', onclick: (e) => { e.preventDefault(); PS.go('queue') } }, 'Open the queue'), '. Drafts are never sent without review.'),
-        v.outbox.uncarded?.length ? h('div', { class: 'empty ruled' }, `${fmt.plural(v.outbox.uncarded.length, 'more file sits', 'more files sit')} in the queue folder with no card, so the Queue can't show ${v.outbox.uncarded.length === 1 ? 'it' : 'them'}: ${v.outbox.uncarded.join(', ')}.`) : null)
-      activity.body.replaceChildren(v.activity.length ? h('ul', { class: 'rows' }, v.activity.slice(0, 8).map((a) => h('li', { class: 'row' },
-        h('span', { class: 'when', title: a.ts }, a.ts ? fmt.short(a.ts) : ''),
-        h('span', { class: 'what' }, h('div', { class: 'title tb-clamp' }, a.summary && a.summary !== a.event ? a.summary : fmt.label(a.event)), h('div', { class: 'sub' }, h('span', { title: a.event }, fmt.label(a.event)), a.actor ? ` · ${fmt.person(a.actor)}` : '')),
-        PS.idChip(a.id)))) : h('div', { class: 'empty' }, 'No activity recorded yet.'))
-
-      return [h('h2', { class: 'tb-divider' }, 'The full week'),
-        h('div', { class: 'grid-2' }, due.el, overdue.el), done ? done.el : null,
-        h('div', { class: 'grid-2' }, decisions.el, outbox.el), activity.el]
+      const tabs = [
+        ['due', `Still due · ${coming.length}`, () => [coming.length ? h('ul', { class: 'rows' }, coming.map((i) => itemRow(i, i.date === v.today ? PS.chip('today', 'accent') : null))) : h('div', { class: 'empty' }, 'Nothing else is due this week.'),
+          v.not_computed ? h('div', { class: 'empty ruled' }, `${fmt.plural(v.not_computed, 'report runs', 'reports run')} on events or sprints, so ${v.not_computed === 1 ? 'it isn\'t' : 'they aren\'t'} placed on the calendar.`) : null]],
+        ['earlier', `Due earlier · ${earlier.length}`, () => earlier.length ? h('ul', { class: 'rows' }, earlier.map((i) => itemRow(i, PS.chip(`was due ${fmt.daysBetween(i.date, v.today)} d ago`, 'warn')))) : h('div', { class: 'empty' }, 'Nothing was due earlier this week.')],
+        ['overdue', `Overdue · ${v.overdue.length}`, () => v.overdue.length ? h('ul', { class: 'rows' }, v.overdue.map((i) => itemRow(i, PS.chip(`${fmt.daysBetween(i.date, v.today)} d late`, 'crit')))) : h('div', { class: 'empty' }, 'Nothing is overdue.')],
+        ['decisions', `Decisions · ${v.decisions_open.length}`, () => v.decisions_open.length ? h('ul', { class: 'rows' }, v.decisions_open.map((d) => h('li', { class: 'row' },
+          h('span', { class: 'when' }, d.needed_by ? fmt.short(d.needed_by) : 'no date'),
+          h('span', { class: 'what' }, h('div', { class: 'title tb-clamp' }, d.title), h('div', { class: 'sub' }, d.owner ? `Owner: ${fmt.person(d.owner)}` : 'No owner yet')),
+          PS.statusChip(d.status)))) : h('div', { class: 'empty' }, 'No decisions are waiting.')],
+        ['drafts', `Drafts · ${v.outbox.queue}`, () => [v.outbox.waiting.length ? h('ul', { class: 'rows' }, v.outbox.waiting.map((o) => h('li', { class: `row${o.path ? ' clickable' : ''}`, onclick: o.path ? () => PS.openEntity(o.path, o.title) : null },
+          h('span', { class: 'when' }, 'draft'), h('span', { class: 'what' }, h('div', { class: 'title' }, o.title))))) : PS.empty('No drafts are waiting.', { say: 'Draft this week\'s status report for {project}.' }),
+          h('div', { class: 'empty ruled' }, `${v.outbox.approved} approved · ${v.outbox.sent} sent · ${v.outbox.dismissed} dismissed. `, h('a', { href: '#queue', onclick: (e) => { e.preventDefault(); PS.go('queue') } }, 'Open the queue'), '. Drafts are never sent without review.'),
+          v.outbox.uncarded?.length ? h('div', { class: 'empty ruled' }, `${fmt.plural(v.outbox.uncarded.length, 'more file sits', 'more files sit')} in the queue folder with no card, so the Queue can't show ${v.outbox.uncarded.length === 1 ? 'it' : 'them'}: ${v.outbox.uncarded.join(', ')}.`) : null]],
+        ['activity', 'Activity', () => v.activity.length ? h('ul', { class: 'rows' }, v.activity.slice(0, 10).map((a) => h('li', { class: 'row' },
+          h('span', { class: 'when', title: a.ts }, a.ts ? fmt.short(a.ts) : ''),
+          h('span', { class: 'what' }, h('div', { class: 'title tb-clamp' }, a.summary && a.summary !== a.event ? a.summary : fmt.label(a.event)), h('div', { class: 'sub' }, h('span', { title: a.event }, fmt.label(a.event)), a.actor ? ` · ${fmt.person(a.actor)}` : '')),
+          PS.idChip(a.id)))) : h('div', { class: 'empty' }, 'No activity recorded yet.')],
+      ]
+      // open on the first list with anything in it
+      if (!weekTab) weekTab = (v.overdue.length && 'overdue') || (coming.length && 'due') || (v.outbox.queue && 'drafts') || (earlier.length && 'earlier') || 'activity'
+      const body = h('div', { class: 'td-week-body', role: 'tabpanel' })
+      const bar = h('div', { class: 'tabs td-week-tabs', role: 'tablist' })
+      const show = () => {
+        PS.fill(bar, tabs.map(([k, l]) => h('button', { role: 'tab', 'aria-selected': String(k === weekTab), class: k === weekTab ? 'on' : '', onclick: () => { weekTab = k; show() } }, l)))
+        PS.fill(body, tabs.find(([k]) => k === weekTab)[2]())
+      }
+      show()
+      return h('section', { class: 'section', 'aria-label': 'The whole week' }, h('div', { class: 'section-head' }, h('h2', {}, 'The whole week'), h('span', { class: 'muted' }, 'for reference')), h('div', { class: 'panel' }, bar, body))
     }
 
     // the old head, when no briefing could be built
@@ -3459,8 +4062,9 @@ PS.views.today = {
       as = as || 'all'
       PS.setSubHash(as === 'all' ? '' : as)
       stop?.()
-      stop = watch(wrap, 'view_today', as === 'all' ? { project } : { project, as }, (v) => {
-        PS.fill(wrap, ...(v.briefing ? renderBriefing(v, as) : plainHead(v)), ...renderWeek(v))
+      const args = { project, ...(as === 'all' ? {} : { as }), ...(horizon === 30 ? { horizon: 30 } : {}) }
+      stop = watch(wrap, 'view_today', args, (v) => {
+        PS.fill(wrap, ...(v.briefing ? renderBriefing(v, as) : plainHead(v)), renderWeek(v))
       })
     }
     load(PS.subHash() || 'all')
@@ -3471,6 +4075,8 @@ PS.views.today = {
 // The Dashboard: the project at a glance, taking a position (docs/ux-study/INSIGHTS.md). A health verdict with its
 // reasons, six short tiles, a timeline whose bars show status and progress (and how far past its end a late one is),
 // then what is late and next, and the top risks, recent decisions and recent activity.
+// Upgraded (docs/TODAY-DASHBOARD-UPGRADE-PROPOSAL.md §4, R4): smaller tiles that open their screen, and under the
+// timeline (unchanged) Upkeep, Latest reports, the last stored executive summary and a risk grid. Project data only.
 // A title on at most `lines` lines of about `n` characters, broken between words (a word longer than a line is
 // split); only what does not fit on the last line is cut, with an ellipsis (M92 / W-254).
 PS.wrapLines = (text, n, lines = 2) => {
@@ -3491,7 +4097,7 @@ PS.wrapLines = (text, n, lines = 2) => {
 }
 
 PS.views.dashboard = {
-  tab: 'Dashboard', title: 'Dashboard', icon: 'grid', desc: 'Health, progress, the timeline, risks and recent work', tools: ['view_dashboard', 'get_entity'],
+  tab: 'Dashboard', title: 'Dashboard', icon: 'grid', desc: 'Health, progress, the timeline, upkeep, reports, risks and recent work', tools: ['view_dashboard', 'get_entity'],
   mount(el, { project, watch }) {
     const { h, fmt } = PS
     const wrap = h('div', { class: 'page', style: 'padding:0' })
@@ -3509,17 +4115,19 @@ PS.views.dashboard = {
 
       const verdict = h('div', { class: `db-verdict ${H[1]}` },
         h('span', { class: 'db-dot', 'aria-hidden': 'true' }),
-        h('div', {},
+        h('div', { class: 'db-vbody' },
           h('div', { class: 'db-vt' }, H[0]),
-          h('div', { class: 'db-vs' }, health.reasons.length ? sentence(health.reasons) : health.level === 'on_track' ? 'Nothing is late, nothing is marked at risk and no open risk is rated high or medium.' : 'Add milestones with dates and the dashboard will say how the project stands.')))
+          h('div', { class: 'db-vs' }, health.reasons.length ? sentence(health.reasons) : health.level === 'on_track' ? 'Nothing is late, nothing is marked at risk and no open risk is rated high or medium.' : 'Add milestones with dates and the dashboard will say how the project stands.')),
+        m.overdue ? goBtn('See what is late', 'milestones') : rl.high ? goBtn('See the risks', 'risks') : null)
 
-      const tiles = h('div', { class: 'stats db-tiles' },
-        PS.tile(v.current_phase || '—', 'Phase', 'accent', v.phase_preset ? `${v.phase_preset} preset` : null),
-        PS.tile(v.objectives.total, 'Objectives', (v.objectives.by_status.at_risk || v.objectives.by_status.off_track) ? 'warn' : '', (objs.length || v.objectives.retired) ? [...objs.map(([k, n]) => `${n} ${fmt.label(k).toLowerCase()}`), v.objectives.retired ? `${v.objectives.retired} retired` : null].filter(Boolean).join(' · ') : null),
-        tileWith(PS.tile(h('span', {}, `${m.done}/${m.total}`), 'Milestones done', '', `${m.percent_done}% done`), segs([{ n: m.done, label: 'done', color: 'var(--green)' }, { n: m.in_progress, label: 'in progress', color: 'var(--db-prog)' }, { n: planned, label: 'not started', color: 'var(--rule)' }])),
-        PS.tile(m.in_progress, 'In progress', '', m.at_risk ? `${m.at_risk} marked at risk` : null),
-        PS.tile(m.overdue, 'Late', m.overdue ? 'crit' : 'good', m.overdue ? 'past their end date' : 'nothing past its end date'),
-        tileWith(PS.tile(v.risks.open, 'Open risks', rl.high ? 'crit' : rl.medium ? 'warn' : '', rl.high ? `${rl.high} rated high` : rl.medium ? `${rl.medium} rated medium` : null), segs([{ n: rl.high, label: 'high', color: 'var(--rose)' }, { n: rl.medium, label: 'medium', color: 'var(--amber)' }, { n: rl.low, label: 'low', color: 'var(--green)' }, { n: rl.unrated, label: 'unrated', color: 'var(--rule)' }])))
+      // smaller tiles, each opening its screen (R4)
+      const tiles = h('div', { class: 'stats db-tiles db-small' },
+        go(PS.tile(v.current_phase || '—', 'Phase', 'accent', v.phase_preset ? `${v.phase_preset} preset` : null), 'timeline', 'the plan'),
+        go(PS.tile(v.objectives.total, 'Objectives', (v.objectives.by_status.at_risk || v.objectives.by_status.off_track) ? 'warn' : '', (objs.length || v.objectives.retired) ? [...objs.map(([k, n]) => `${n} ${fmt.label(k).toLowerCase()}`), v.objectives.retired ? `${v.objectives.retired} retired` : null].filter(Boolean).join(' · ') : null), 'goals', 'the goals'),
+        go(tileWith(PS.tile(h('span', {}, `${m.done}/${m.total}`), 'Milestones done', '', `${m.percent_done}% done`), segs([{ n: m.done, label: 'done', color: 'var(--green)' }, { n: m.in_progress, label: 'in progress', color: 'var(--db-prog)' }, { n: planned, label: 'not started', color: 'var(--rule)' }])), 'milestones', 'the milestones'),
+        go(PS.tile(m.in_progress, 'In progress', '', m.at_risk ? `${m.at_risk} marked at risk` : null), 'board', 'the board'),
+        go(PS.tile(m.overdue, 'Late', m.overdue ? 'crit' : 'good', m.overdue ? 'past their end date' : 'nothing past its end date'), 'milestones', 'the milestones'),
+        go(tileWith(PS.tile(v.risks.open, 'Open risks', rl.high ? 'crit' : rl.medium ? 'warn' : '', rl.high ? `${rl.high} rated high` : rl.medium ? `${rl.medium} rated medium` : null), segs([{ n: rl.high, label: 'high', color: 'var(--rose)' }, { n: rl.medium, label: 'medium', color: 'var(--amber)' }, { n: rl.low, label: 'low', color: 'var(--green)' }, { n: rl.unrated, label: 'unrated', color: 'var(--rule)' }])), 'risks', 'the risks'))
 
       const head = PS.head({ section: 'Dashboard', title: v.name || v.project, lede: lede(v.description),
         stats: [v.decisions.open ? [v.decisions.open, `decision${v.decisions.open === 1 ? '' : 's'} open`, true] : null].filter(Boolean) })
@@ -3529,11 +4137,105 @@ PS.views.dashboard = {
       drawTimeline()
 
       PS.fill(wrap, head, verdict, tiles, timeline.el,
+        v.upkeep || v.reports ? h('div', { class: 'grid-2' }, upkeepPanel(v), reportsPanel(v)) : null,
+        h('div', { class: 'grid-2' }, summaryPanel(v), risksPanel(v)),
         h('div', { class: 'grid-2' },
           list('Past their end date', m.overdue_top, v.today, true),
           list('Next due', m.next_due, v.today, false)),
-        h('div', { class: 'grid-3' }, risksPanel(v), decisionsPanel(v), activityPanel(v)))
+        h('div', { class: 'grid-2' }, decisionsPanel(v), activityPanel(v)))
     })
+
+    // a tile that opens a screen: clickable, keyboard-reachable, with the screen named
+    function go(tile, view, what) {
+      if (!PS.has?.(view)) return tile
+      tile.classList.add('clickable')
+      tile.setAttribute('role', 'link'); tile.tabIndex = 0
+      tile.setAttribute('aria-label', `${tile.querySelector('.l')?.textContent || ''}: open ${what}`)
+      tile.append(h('div', { class: 'db-go' }, `Open ${what} ›`))
+      tile.addEventListener('click', () => PS.go(view))
+      tile.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); PS.go(view) } })
+      return tile
+    }
+    function goBtn(label, view) { return PS.has?.(view) ? h('button', { class: 'btn small ghost', onclick: () => PS.go(view) }, label) : null }
+
+    // An action the Console has no form for gives a prompt for Claude (ruling R2), opened in place.
+    function promptFor(d) {
+      const words = `In ${PS.current()?.name || PS.project}: ${d.prompt}`
+      const ta = h('textarea', { class: 'tb-ask-ta', readonly: true, tabindex: '-1', 'aria-hidden': 'true' })
+      return h('div', { class: 'td-prompt' },
+        h('div', { class: 'td-prompt-q' }, words),
+        h('div', { class: 'td-prompt-acts' },
+          PS.chatUrl ? h('button', { class: 'btn small', onclick: () => window.open(`${PS.chatUrl}#project=${encodeURIComponent(PS.project)}&ask=${encodeURIComponent(words)}`, '_blank', 'noopener') }, 'Open in chat') : null,
+          h('button', { class: `btn small${PS.chatUrl ? ' ghost' : ''}`, onclick: () => { ta.value = words; PS.copy(words, ta) } }, 'Copy the prompt'), ta))
+    }
+    function actionOf(d, slot) {
+      if (!d) return null
+      if (d.kind === 'view') return PS.has?.(d.view) ? PS.actBtn(`${d.verb} ›`, () => PS.go(d.view), { cls: 'ghost' }) : null
+      let shown = false
+      return h('button', { class: 'btn small td-pbtn', 'aria-expanded': 'false', title: 'No form for this yet: gives you a prompt for Claude', onclick: (e) => { shown = !shown; e.currentTarget.setAttribute('aria-expanded', String(shown)); slot.replaceChildren(...(shown ? [promptFor(d)] : [])) } }, d.verb, ' ', h('span', { 'aria-hidden': 'true' }, '✎'))
+    }
+
+    // Upkeep: the routines that keep the state true, due ones first, each with its one action
+    function upkeepPanel(v) {
+      const rows = [...(v.upkeep || [])].sort((a, b) => Number(b.due) - Number(a.due))
+      const due = rows.filter((r) => r.due).length
+      const s = PS.section('Upkeep', h('span', { class: due ? 'db-due' : 'muted' }, due ? `${due} due` : 'all in good order'))
+      const when = (r) => {
+        if (r.id === 'inbox') return r.waiting ? `${fmt.plural(r.waiting, 'document is', 'documents are')} waiting` : 'nothing waiting'
+        if (r.id === 'report' && r.drafts) return `${fmt.plural(r.drafts, 'draft is', 'drafts are')} waiting for review`
+        if (r.id === 'risks' && r.stale) return `${fmt.plural(r.stale, 'risk', 'risks')} not reviewed in 30 days`
+        if (r.age === null) return `no record of a run · due ${r.every === 1 ? 'daily' : `every ${r.every} days`}`
+        return `last ${r.age === 0 ? 'today' : `${fmt.plural(r.age, 'day', 'days')} ago`} · ${r.due ? 'due' : `next in ${fmt.plural(Math.max(1, r.every - r.age), 'day', 'days')}`}`
+      }
+      s.body.replaceChildren(rows.length ? h('ul', { class: 'rows db-upkeep' }, rows.map((r) => {
+        const slot = h('div', { class: 'db-slot' })
+        return h('li', { class: 'row' },
+          h('span', { class: `db-ring${r.due ? ' due' : ''}`, 'aria-hidden': 'true' }),
+          h('span', { class: 'what' }, h('div', { class: 'title' }, r.label), h('div', { class: `sub${r.due ? ' db-due' : ''}` }, when(r)), slot),
+          h('span', { class: 'chips' }, actionOf(r.do, slot)))
+      })) : h('div', { class: 'empty' }, 'No routines to keep yet.'))
+      return s.el
+    }
+
+    // Latest reports: the Queue's cards, newest first
+    function reportsPanel(v) {
+      const s = PS.section('Latest reports', PS.has?.('outputs') ? more('All outputs', 'outputs') : PS.has?.('queue') ? more('The queue', 'queue') : null)
+      const rs = v.reports || []
+      const tone = { draft: 'warn', approved: 'accent', sent: 'good' }
+      s.body.replaceChildren(rs.length ? h('ul', { class: 'rows' }, rs.map((r) => h('li', { class: `row${r.path ? ' clickable' : ''}`, onclick: r.path ? () => PS.openEntity(r.path, r.title) : null },
+        h('span', { class: 'when' }, r.date ? fmt.short(r.date) : '—'),
+        h('span', { class: 'what' }, h('div', { class: 'title' }, r.title || r.id), h('div', { class: 'sub' }, [r.kind ? fmt.label(r.kind) : null, r.surface ? fmt.label(r.surface) : null].filter(Boolean).join(' · '))),
+        h('span', { class: 'chips' }, PS.chip(r.state, tone[r.state] || '')))))
+        : PS.empty('No reports yet.', { what: 'Reports the project drafts land in the Queue for review before anything is sent.', say: 'Draft this week\'s status report for {project}.' }))
+      return s.el
+    }
+
+    // The last executive summary the project stored, read-only (R3: no model call here)
+    function summaryPanel(v) {
+      const sm = v.summary
+      const s = PS.section('Executive summary', sm ? h('span', { class: 'muted' }, `stored ${fmt.short(String(sm.generated_at).slice(0, 10))}${sm.age_days ? ` · ${fmt.plural(sm.age_days, 'day', 'days')} old` : ''}`) : null)
+      const fresh = { prompt: 'write a fresh executive summary of this project from its current state: progress, the risks that matter, decisions owed, and what reporting is waiting.' }
+      const slot = h('div', {})
+      s.body.replaceChildren(
+        sm ? h('div', { class: 'db-summary' }, sm.text.split(/\n{2,}/).slice(0, 6).map((p) => h('p', {}, p.replace(/^#+\s*/, '')))) : h('div', { class: 'empty' }, 'No summary stored yet.'),
+        h('div', { class: 'db-sumact' }, actionOf({ ...fresh, verb: sm ? 'Ask for a fresh one' : 'Ask for one' }, slot)), slot)
+      return s.el
+    }
+
+    function risksPanel(v) {
+      const s = PS.section(`Risks · ${v.risks.open} open`, more('All risks', 'risks'))
+      const top = (v.risks.top || []).slice(0, 4)
+      const grid = v.risks.grid
+      const cellTone = (l, i) => (l * i >= 6 ? 'high' : l * i >= 3 ? 'medium' : 'low')
+      const heat = grid ? h('div', { class: 'db-heat', role: 'group', 'aria-label': 'Open risks by likelihood and impact' },
+        h('span', { class: 'db-heat-y' }, 'likelihood →'),
+        grid.flat().map((c) => h('button', { class: `db-cell ${c.ids.length ? cellTone(c.likelihood, c.impact) : 'none'}`, disabled: !c.ids.length, title: c.ids.length ? `${c.ids.join(', ')} · likelihood ${c.likelihood}, impact ${c.impact}` : `none · likelihood ${c.likelihood}, impact ${c.impact}`, onclick: () => PS.go('risks') }, c.ids.length || '')),
+        h('span', {}), h('span', { class: 'db-heat-x' }, 'impact →')) : null
+      s.body.replaceChildren(top.length ? h('div', { class: 'db-risks' }, heat, h('ul', { class: 'rows' }, top.map((r) => h('li', { class: `row db-row${r.path ? ' clickable' : ''}`, onclick: r.path ? () => PS.openEntity(r.path, r.title) : null },
+        h('span', { class: `db-score ${r.level}`, title: `score ${r.score ?? 'unrated'} · ${r.level}` }, r.score ?? '–'),
+        h('span', { class: 'what' }, h('div', { class: 'title' }, r.title || r.id), h('div', { class: 'sub' }, r.owner ? fmt.person(r.owner) : 'No owner')))))) : PS.empty('No open risks.', { what: 'The risks most likely to hurt the project, highest score first.', next: [{ label: 'Open the risks', go: 'risks' }], say: 'Log the top risks for {project}.' }))
+      return s.el
+    }
 
     // A long description folds to three lines with "More", never cut mid-sentence by the server (INSIGHTS.md item 5).
     function lede(text) {
@@ -3554,15 +4256,6 @@ PS.views.dashboard = {
         h('span', { class: 'when' }, fmt.short(x.planned_end)),
         h('span', { class: 'what' }, h('div', { class: 'title' }, x.title), h('div', { class: 'sub' }, fmt.label(x.status), x.owner ? ` · ${fmt.person(x.owner)}` : '')),
         h('span', { class: 'chips' }, late ? PS.chip(`${fmt.daysBetween(x.planned_end, today)} d late`, 'crit') : PS.chip(`in ${fmt.daysBetween(today, x.planned_end)} d`), PS.idChip(x.id))))) : h('div', { class: 'empty' }, late ? 'Nothing is late.' : 'Nothing scheduled.'))
-      return s.el
-    }
-
-    function risksPanel(v) {
-      const s = PS.section('Top risks', more('All risks', 'risks'))
-      const top = v.risks.top || []
-      s.body.replaceChildren(top.length ? h('ul', { class: 'rows' }, top.map((r) => h('li', { class: `row db-row${r.path ? ' clickable' : ''}`, onclick: r.path ? () => PS.openEntity(r.path, r.title) : null },
-        h('span', { class: `db-score ${r.level}`, title: `score ${r.score ?? 'unrated'} · ${r.level}` }, r.score ?? '–'),
-        h('span', { class: 'what' }, h('div', { class: 'title' }, r.title || r.id), h('div', { class: 'sub' }, r.owner ? fmt.person(r.owner) : 'No owner'))))) : PS.empty('No open risks.', { what: 'The risks most likely to hurt the project, highest score first.', next: [{ label: 'Open the risks', go: 'risks' }], say: 'Log the top risks for {project}.' }))
       return s.el
     }
 
@@ -6753,6 +7446,10 @@ PS.views['cap-time'] = {
     const thisMonth = (d) => String(d?.period?.from || d?.as_of || new Date().toISOString()).slice(0, 7)
     const pct = (a, b) => (b ? `${Math.round((100 * a) / b)}%` : '—')
     const money = (v, cur) => (v == null ? '—' : `${cur ? `${cur} ` : '$'}${Number(v).toFixed(2)}`)
+    // tokens (T-D24): output leads, all tokens beside; short forms, 1.12 B, 3.75 M, 145 k
+    const tok = (n) => { n = Number(n) || 0; const a = Math.abs(n)
+      return a >= 1e9 ? `${(n / 1e9).toFixed(2)} B` : a >= 1e6 ? `${(n / 1e6).toFixed(a >= 1e8 ? 0 : a >= 1e7 ? 1 : 2)} M` : a >= 1e3 ? `${Math.round(n / 1e3)} k` : String(Math.round(n)) }
+    const NOPANE = ['week', 'person', 'growth', 'tokens']
     watch(wrap, 'view_capability', { project, capability: org ? 'time-org' : 'time' }, (res) => { last = res; draw() })
     const TITLES = { project: 'Project', milestone: 'Milestone', work_package: 'Work package', person: 'Person' }
     const PLURAL = { project: 'projects', milestone: 'milestones', work_package: 'work packages', person: 'people' }
@@ -6845,6 +7542,7 @@ PS.views['cap-time'] = {
       const sub = (
         st.view === 'dash' ? null
           : st.view === 'week' || st.view === 'person' ? null
+          : st.view === 'tokens' ? (viewer ? seg([['me', 'Mine'], ['all', 'Everyone']], st.tscope || 'me', (k) => { st.tscope = k; draw() }, 'Whose') : null)
           : st.view === 'growth' ? seg([['innovation_track', 'Innovation track'], ['objective', 'Objective'], ['ip_asset', 'IP asset']], st.gdim || 'innovation_track', (k) => { st.gdim = k; draw() }, 'Track')
           : st.view === 'alloc' ? seg(T.allocMonths(d.allocation, thisMonth(d)).map((m) => [m, fmt.month ? fmt.month(m) : m]), st.amonth || thisMonth(d), (k) => { st.amonth = k; draw() }, 'Month')
           : st.view === 'reports' ? seg([['sheets', 'Timesheets'], ...(org ? [['project', 'By project']] : []), ['person', 'By person'], ['milestone', 'By milestone'], ['work_package', 'By package']], st.report, (k) => { st.report = k; draw() }, 'Report')
@@ -6852,17 +7550,17 @@ PS.views['cap-time'] = {
           ? seg(org ? [['proj', 'Project first'], ['pperson', 'Person first']] : [['ms', 'Milestone first'], ['person', 'Person first']], st.lens, (k) => { st.lens = k; st.sel = []; st.row = null; draw() }, 'Column order')
           : seg([...(org ? [['project', 'Project'], ['project_person', 'Project › person']] : []), ['milestone_wp', 'Milestone › package'], ['milestone', 'Milestone'], ['person', 'Person'], ['none', 'Rows only']], st.group, (k) => { st.group = k; st.shut = new Set(); st.pick = null; draw() }, 'Roll up by'))
       const bar = h('div', { class: 'tc-bar-row' },
-        seg([['week', 'My week'], ...(st.pkey ? [['person', 'Person']] : []), ['cols', 'Columns'], ['table', 'Table'], ['dash', 'Dashboard'], ['reports', 'Reports'], ...(org ? [['alloc', 'Allocation'], ['growth', 'Growth']] : [])], st.view, (k) => { st.view = k; st.pick = null; st.row = null; draw() }, 'View'),
+        seg([['week', 'My week'], ...(st.pkey ? [['person', 'Person']] : []), ['cols', 'Columns'], ['table', 'Table'], ['dash', 'Dashboard'], ...(!org && d.tokens ? [['tokens', 'Tokens']] : []), ['reports', 'Reports'], ...(org ? [['alloc', 'Allocation'], ['growth', 'Growth']] : [])], st.view, (k) => { st.view = k; st.pick = null; st.row = null; draw() }, 'View'),
         st.view === 'table' ? h('input', { type: 'search', class: 'tc-search', value: st.q, placeholder: 'Search people, milestones, packages, events…', 'aria-label': 'Search the time', 'data-focus': 'q',
           oninput: (e) => { st.q = e.target.value; st.all = false; clearTimeout(qTimer); qTimer = setTimeout(() => { st.focus = 'q'; draw() }, 180) } }) : null,
         h('span', { class: 'tc-grow' }),
         st.view === 'reports' ? PS.actBtn('Print', () => printReport(), { cls: 'ghost', title: 'Print this report alone' }) : null,
         st.view === 'reports' ? PS.actBtn('Export', () => exportReport(scope, name), { cls: 'ghost', title: 'This report as a CSV, as laid out' })
-          : ['week', 'person', 'growth'].includes(st.view) ? null : PS.actBtn('Export CSV', () => exportCsv(scope, label), { cls: 'ghost', title: 'The rows shown, with every field' }),
+          : NOPANE.includes(st.view) ? null : PS.actBtn('Export CSV', () => exportCsv(scope, label), { cls: 'ghost', title: 'The rows shown, with every field' }),
         h('div', { class: 'seg tc-toggles', role: 'group', 'aria-label': 'Show' },
           h('button', { 'aria-pressed': String(st.chart), title: st.chart ? 'Hide the chart' : 'Show the chart', onclick: () => { st.chart = !st.chart; draw() } }, 'Chart'),
           h('button', { 'aria-pressed': String(st.rail), 'aria-controls': 'tc-rail', title: st.rail ? 'Hide the details rail' : 'Show the details rail', onclick: () => { st.rail = !st.rail; draw() } }, 'Details')))
-      const main = st.view === 'cols' ? columns(C, label, name) : st.view === 'table' ? table(scope, label, name) : st.view === 'dash' ? dashboard(scope, name) : st.view === 'alloc' ? allocation(d, label, name) : st.view === 'week' ? myWeek() : st.view === 'person' ? personView() : st.view === 'growth' ? growth(d.growth, label) : reports(scope, name)
+      const main = st.view === 'cols' ? columns(C, label, name) : st.view === 'table' ? table(scope, label, name) : st.view === 'dash' ? dashboard(scope, name) : st.view === 'alloc' ? allocation(d, label, name) : st.view === 'week' ? myWeek() : st.view === 'tokens' ? tokensView(d, viewer, label, name) : st.view === 'person' ? personView() : st.view === 'growth' ? growth(d.growth, label) : reports(scope, name)
       return h('section', { class: 'section tc-wrap', 'aria-labelledby': 'tc-wf-h' },
         h('div', { class: 'section-head tc-wf-head' },
           h('h2', { id: 'tc-wf-h', class: 'tc-part' }, 'Where the time went'),
@@ -6871,10 +7569,10 @@ PS.views['cap-time'] = {
             dateIn('From', st.range.from, 'from'), dateIn('to', st.range.to, 'to'))),
         bar,
         pathRow(C, name, scope, sub),
-        st.chart && !['week', 'person', 'growth'].includes(st.view) ? chart(scope, label, name, setRange) : null,
-        h('div', { class: `tc-body${st.rail && !['week', 'person', 'growth'].includes(st.view) ? ' rail-on' : ''}` },
+        st.chart && !NOPANE.includes(st.view) ? chart(scope, label, name, setRange) : null,
+        h('div', { class: `tc-body${st.rail && !NOPANE.includes(st.view) ? ' rail-on' : ''}` },
           h('div', { class: 'tc-main' }, main),
-          st.rail && !['week', 'person', 'growth'].includes(st.view) ? h('aside', { id: 'tc-rail', class: 'tc-rail', 'aria-label': 'Details' }, rail(d, rows, C, viewer, label, name)) : null),
+          st.rail && !NOPANE.includes(st.view) ? h('aside', { id: 'tc-rail', class: 'tc-rail', 'aria-label': 'Details' }, rail(d, rows, C, viewer, label, name)) : null),
         h('div', { class: 'tc-key' },
           h('span', {}, h('i', { class: 'att' }), 'Attested'), h('span', {}, h('i', { class: 'dra' }), 'Draft, not yet attested'),
           h('span', { class: 'muted' }, 'Draft time is not yet attested by the person it belongs to. Agent time is counted apart, never in a person’s hours. Every group adds up to the one it sits in.'),
@@ -7054,7 +7752,13 @@ PS.views['cap-time'] = {
         PS.canWrite() ? PS.actBtn('Attest this event', () => PS.act('time_attest', { event: ev }, { confirm: `Attest your ${hrs(r.seconds)} h on "${r.event}"? It becomes part of the record the period closes on.`, done: 'Attested' }), { icon: 'check' })
           : h('p', { class: 'muted', style: 'margin:0' }, 'Open this project for editing to attest here.'))
       else act = h('div', { class: 'callout' }, `Only ${label(r.person)} can attest this. ${T.noWp(r) ? 'It is on no work package: they can split it when they attest.' : 'Nobody attests for anyone, the time lead included.'}`)
-      return h('div', { class: 'tc-rail-body' }, act, h('dl', { class: 'tc-dl' }, dl.map(([k, v]) => [h('dt', {}, k), h('dd', {}, v)])))
+      // their own agent runs on this event (T-D25): numbered, never by id; nobody else's are sent to this screen
+      const rn = mine ? (d.my_time?.runs || []).filter((x) => x.event === ev).sort((a, b) => a.n - b.n) : []
+      const runs = rn.length ? h('div', {}, h('h4', { class: 'tc-runs-h' }, `Your agent runs · ${tok(rn.reduce((n, x) => n + x.output, 0))} output`),
+        h('table', { class: 't tc-sheet tc-runs' }, h('thead', {}, h('tr', {}, ...['#', 'Last turn', 'Task', 'Output'].map((x, i) => h('th', { class: i > 2 ? 'num' : '' }, x)))),
+          h('tbody', {}, rn.map((x) => h('tr', {}, h('td', {}, String(x.n)), h('td', { class: 'mono' }, x.ts ? new Date(x.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '—'),
+            h('td', {}, x.work_package || h('span', { class: 'muted' }, 'none')), h('td', { class: 'num mono', title: `${tok(x.total)} all tokens` }, tok(x.output))))))) : null
+      return h('div', { class: 'tc-rail-body' }, act, h('dl', { class: 'tc-dl' }, dl.map(([k, v]) => [h('dt', {}, k), h('dd', {}, v)])), runs)
     }
 
     // ── Dashboard: the dates at a glance. Tiles, the three breakdowns, and who logged what on which day ──────────────
@@ -7088,10 +7792,63 @@ PS.views['cap-time'] = {
         h('div', { class: 'tc-tiles' },
           tile(hrs(tot), 'hours'), tile(pct(t.att, tot), 'attested', t.att < tot ? 'warn' : 'good'), tile(hrs(t.dra), 'draft hours', t.dra ? 'warn' : ''),
           tile(hrs(t.una), 'on no work package', t.una ? 'crit' : ''), tile(String(people), people === 1 ? 'person' : 'people'),
-          tile(pdays ? hrs(tot / pdays) : '0.0', 'h a person-day'), tile(String(days), days === 1 ? 'day with time' : 'days with time'), tile(String(open), 'open to act on', open ? 'warn' : '')),
+          tile(pdays ? hrs(tot / pdays) : '0.0', 'h a person-day'), tile(String(days), days === 1 ? 'day with time' : 'days with time'), tile(String(open), 'open to act on', open ? 'warn' : ''),
+          ...(last?.data?.tokens ? [tile(tok(last.data.tokens.filter((r) => r.date >= st.range.from && r.date <= st.range.to).reduce((n, r) => n + r.output, 0)), 'output tokens')] : [])),
         h('div', { class: 'tc-dgrid' }, org ? brk('project', 'By project', 'person', 'person') : null, brk('person', 'By person', org ? 'project' : 'milestone', org ? 'project' : 'milestone'), brk('milestone', 'By milestone', 'person', 'person'), org ? null : brk('work_package', 'By work package', 'person', 'person')),
         org ? crossCard(scope, name) : null,
         heat)
+    }
+
+    // ── Tokens (T-D24, T-D25): what the agent sessions used, beside the hours they served, for the dates picked. Output
+    // tokens lead; all tokens sit beside them (nearly all cache reads). Everyone's totals by day, milestone, work package,
+    // model and event; the viewer's own runs only in "Mine". Cost only where a key is metered (T-D27).
+    function tokensView(d, viewer, label, name) {
+      const lo = st.range.from, hi = st.range.to, mine = viewer && (st.tscope || 'me') === 'me'
+      const R = (d.tokens || []).filter((r) => r.date >= lo && r.date <= hi && (!mine || r.person === viewer))
+      const H = (d.timesheet?.rows || []).filter((r) => r.date >= lo && r.date <= hi && r.status !== 'agent' && (!mine || r.person === viewer))
+      const runs = mine ? (d.my_time?.runs || []).filter((r) => r.date >= lo && r.date <= hi) : []
+      const add = (rs, f) => rs.reduce((n, r) => n + (Number(r[f]) || 0), 0)
+      const out = add(R, 'output'), all = add(R, 'total'), secs = add(H, 'seconds'), cost = d.to_date?.totals?.cost
+      const group = (rs, key) => { const m = new Map(); for (const r of rs) { const k = key(r); const g = m.get(k) || { key: k, output: 0, total: 0, seconds: 0, rows: [] }; g.output += r.output || 0; g.total += r.total || 0; g.seconds += r.seconds || 0; g.rows.push(r); m.set(k, g) } return [...m.values()] }
+      const tile = (v, l, cls) => h('div', { class: `tc-tile${cls ? ` ${cls}` : ''}` }, h('b', {}, v), h('span', {}, l))
+      if (!R.length) return h('div', { class: 'tc-dash' }, h('p', { class: 'tc-empty' }, `No agent tokens ${mine ? 'of yours ' : ''}in these dates. Tokens arrive when someone attests an event: their session usage is joined to it then, on their own machine.`))
+      // by day: a bar each for output and all tokens, scaled apart (all tokens are hundreds of times output)
+      const days = group(R, (r) => r.date).sort((a, b) => (a.key < b.key ? -1 : 1)), mo = Math.max(1, ...days.map((g) => g.output)), ma = Math.max(1, ...days.map((g) => g.total))
+      const byDay = h('div', { class: 'tc-dcard' }, h('h3', {}, 'By day'),
+        h('div', { class: 'tc-tbars', role: 'img', 'aria-label': days.map((g) => `${g.key}: ${tok(g.output)} output, ${tok(g.total)} all`).join('; ') },
+          days.map((g) => h('div', { class: 'tc-tbar', title: `${fmt.date(g.key)}: ${tok(g.output)} output, ${tok(g.total)} all tokens` },
+            h('span', { class: 'tc-tv mono' }, tok(g.output)),
+            h('div', { class: 'tc-tpair' }, h('i', { class: 'all', style: `height:${Math.max(2, (g.total / ma) * 100)}%` }), h('i', { class: 'out', style: `height:${Math.max(2, (g.output / mo) * 100)}%` })),
+            h('span', { class: 'tc-tl' }, fmt.short ? fmt.short(g.key) : g.key)))),
+        h('div', { class: 'tc-key' }, h('span', {}, h('i', { class: 'tok-out' }), 'Output'), h('span', {}, h('i', { class: 'tok-all' }), 'All tokens (own scale)')))
+      // by milestone and work package, with the hours beside: tokens follow each event's split, like the hours
+      const hk = (r) => `${r.milestone}|${r.work_package}`, hrsBy = new Map(group(H, hk).map((g) => [g.key, g.seconds]))
+      const wp = group(R, hk).sort((a, b) => b.output - a.output)
+      const table = (title, head, numFrom, rows_) => h('div', { class: 'tc-dcard' }, h('h3', {}, title), h('div', { class: 'tc-tablewrap' }, h('table', { class: 't tc-sheet' },
+        h('thead', {}, h('tr', {}, head.map((x, i) => h('th', { class: i >= numFrom ? 'num' : '' }, x)))), h('tbody', {}, rows_))))
+      const byWp = table('By milestone and work package', ['Milestone', 'Work package', 'Hours', 'Output', 'All tokens', 'Output / h'], 2,
+        wp.map((g) => { const [m, w] = g.key.split('|'), s = hrsBy.get(g.key) || 0
+          return h('tr', {}, h('td', {}, name('milestone', m)), h('td', { class: w === UN ? 'muted' : '' }, w === UN ? 'none' : name('work_package', w)),
+            h('td', { class: 'num mono' }, hrs(s)), h('td', { class: 'num mono' }, tok(g.output)), h('td', { class: 'num mono' }, tok(g.total)), h('td', { class: 'num mono' }, s ? tok(g.output / (s / 3600)) : '—')) }))
+      const kinds = [['cache_read', 'Cache reads'], ['cache_creation', 'Cache writes'], ['output', 'Output'], ['input', 'Fresh input']]
+      const byKind = table('What the tokens are', ['Kind', 'Tokens', 'Share'], 1, kinds.map(([k, l]) => { const v = add(R, k); return h('tr', {}, h('td', {}, l), h('td', { class: 'num mono' }, tok(v)), h('td', { class: 'num mono' }, pct(v, all))) }))
+      const byModel = table('By model', ['Model', 'Output', 'All tokens'], 1, group(R, (r) => r.model).sort((a, b) => b.total - a.total).map((g) => h('tr', {}, h('td', { class: 'mono' }, g.key), h('td', { class: 'num mono' }, tok(g.output)), h('td', { class: 'num mono' }, tok(g.total)))))
+      const evs = group(R, (r) => `${r.date}|${r.event}|${r.person}`).sort((a, b) => (a.key < b.key ? 1 : -1))
+      const byEvent = table('By event', ['Day', 'Event', ...(mine ? ['Runs'] : ['Person']), 'Output', 'All tokens'], mine ? 2 : 3, evs.map((g) => { const r = g.rows[0]
+        return h('tr', {}, h('td', {}, fmt.short ? fmt.short(r.date) : r.date), h('td', {}, r.title || r.event),
+          mine ? h('td', { class: 'num mono' }, String(runs.filter((x) => x.event === r.event).length || '—')) : h('td', {}, name('person', r.person)),
+          h('td', { class: 'num mono' }, tok(g.output)), h('td', { class: 'num mono' }, tok(g.total))) }))
+      return h('div', { class: 'tc-dash' },
+        h('div', { class: 'tc-tiles' },
+          tile(tok(out), 'output tokens'), tile(tok(all), `all tokens · ${pct(add(R, 'cache_read'), all)} cache reads`),
+          ...(mine ? [tile(String(runs.length), runs.length === 1 ? 'session' : 'sessions')] : []),
+          tile(hrs(secs), mine ? 'your hours' : 'hours'), tile(secs ? tok(out / (secs / 3600)) : '—', 'output an hour'),
+          tile(cost != null ? money(cost, d.currency) : '—', cost != null ? 'model cost to date' : 'no cost: key not metered')),
+        byDay,
+        byWp,
+        h('div', { class: 'tc-dgrid' }, byKind, byModel),
+        byEvent,
+        h('p', { class: 'tc-rep-sign' }, 'Tokens come from each person\'s own sessions, joined to an event when they attest it. A session that carried a work package counts on it; the rest follow the event\'s split, like the hours. Everyone\'s figures are totals: only you see your own runs.'))
     }
 
     // ── My week (§8.2, W-340): the viewer's own week across all their projects, from time_my_week, which answers with
@@ -7120,12 +7877,14 @@ PS.views['cap-time'] = {
           PS.actBtn('My page', () => openPerson(W.person), { cls: 'ghost' })),
         note ? h('p', { class: 'callout' }, note) : null,
         W.projects.length ? h('div', { class: 'tc-tablewrap' }, h('table', { class: 't tc-sheet' },
-          h('thead', {}, h('tr', {}, ...['Project', 'Today h', 'This week h', 'Attested h', 'Draft h', 'Allocated', 'Planned h a week'].map((x, i) => h('th', { class: i ? 'num' : '' }, x)))),
+          h('thead', {}, h('tr', {}, ...['Project', 'Today h', 'This week h', 'Attested h', 'Draft h', 'Window h', 'Sessions', 'Output', 'All tokens', 'Allocated', 'Planned h a week'].map((x, i) => h('th', { class: i ? 'num' : '', title: x === 'Window h' ? 'Your working window this week: the stretches you were on this project, on and off, breaks over half an hour cut out. Beside your hours, never attested.' : x === 'Output' ? 'What your agent sessions wrote this week. All tokens adds what they read, nearly all of it from cache.' : null }, x)))),
           h('tbody', {}, W.projects.map((x) => { const a = W.allocation.filter((y) => y.portfolio === pfRef && `${String(y.portfolio).split('/')[0]}/${y.project}` === x.project); const sh = a.reduce((n, y) => n + y.share, 0)
             return h('tr', {}, h('td', {}, x.name || x.project, x.error || x.setup_pending ? h('div', { class: 'muted' }, x.error || 'time is not set up there yet') : null),
-              ...[x.today_s, x.week_s, x.attested_s, x.draft_s].map((v) => h('td', { class: 'num mono' }, v == null ? '—' : hrs(v))),
+              ...[x.today_s, x.week_s, x.attested_s, x.draft_s, x.window_s].map((v) => h('td', { class: 'num mono' }, v == null ? '—' : hrs(v))),
+              h('td', { class: 'num mono' }, x.sessions ? String(x.sessions) : '—'), h('td', { class: 'num mono' }, x.output_tokens ? tok(x.output_tokens) : '—'), h('td', { class: 'num mono' }, x.total_tokens ? tok(x.total_tokens) : '—'),
               h('td', { class: 'num' }, a.length ? `${Math.round(sh * 100)}%` : '—'), h('td', { class: 'num mono' }, a.length && a[0].week_h != null ? String(a.reduce((n, y) => n + (y.week_h || 0), 0)) : '—')) })))) : h('p', { class: 'tc-empty' }, 'You are not one of the people of any project with time on.'),
         W.unallocated ? h('p', { class: 'muted' }, `${Math.round(W.unallocated * 100)}% of your week is not allocated this month.`) : null,
+        windowDays(W, pname),
         h('h3', {}, 'To attest'),
         days.length ? days.map((dd) => { const qs = W.queue.filter((q) => q.date === dd), cl = qs.filter((q) => q.clean), ps = new Set(cl.map((q) => q.project))
           return h('div', { class: 'tc-wday' }, h('div', { class: 'tc-rep-head' }, h('b', {}, fmt.date(dd)),
@@ -7133,6 +7892,29 @@ PS.views['cap-time'] = {
             h('ul', { class: 'tc-rail-list' }, qs.map((q) => h('li', {}, h('span', {}, `${pname(q.project)} · ${q.event || q.id} `, q.clean ? null : PS.chip('needs you', 'warn')), h('span', { class: 'mono' }, `${hrs(q.seconds)} h`)))))
         }) : h('p', { class: 'tc-empty' }, 'Nothing of yours to attest this week.'),
         h('p', { class: 'tc-rep-sign' }, 'Clean rows are evidenced, on a milestone and with hours: one action attests them in each project, as time_attest does. The others need you in that project: place them on a work package, or give their hours.'))))
+    }
+
+    // ── The working window: per day, the stretches the viewer was on each project's work (sessions, agent runs and
+    // commits, breaks over half an hour cut out), on a strip of their own day, beside the attended hours. Theirs alone.
+    function windowDays(W, pname) {
+      const ws = (W.windows || []).filter((w) => w.window_s > 0)
+      if (!ws.length) return null
+      const hm = (t) => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      const strip = (w) => {
+        const d0 = new Date(`${w.date}T00:00:00`).getTime(), span = 864e5
+        const pos = (t) => Math.min(100, Math.max(0, ((new Date(t).getTime() - d0) / span) * 100))
+        return h('div', { class: 'tc-wstrip', role: 'img', 'aria-label': w.blocks.map((b) => `${hm(b[0])} to ${hm(b[1])}`).join(', ') },
+          ...[6, 12, 18].map((x) => h('i', { class: 'tc-wtick', style: `left:${(x / 24) * 100}%` })),
+          ...w.blocks.map((b) => h('span', { class: 'tc-wblk', style: `left:${pos(b[0])}%;width:${Math.max(0.4, pos(b[1]) - pos(b[0]))}%`, title: `${hm(b[0])}–${hm(b[1])}` })))
+      }
+      return h('div', {},
+        h('h3', {}, 'Working window'),
+        h('table', { class: 't tc-sheet tc-wtable' },
+          h('thead', {}, h('tr', {}, ...['Day', 'Project', 'When (your day, 00:00 to 24:00)', 'Window h', 'Attended h', 'Output'].map((x, i) => h('th', { class: i > 2 ? 'num' : '' }, x)))),
+          h('tbody', {}, ws.map((w) => h('tr', {}, h('td', {}, fmt.short ? fmt.short(w.date) : w.date), h('td', {}, pname(w.project)),
+            h('td', {}, strip(w), h('div', { class: 'muted mono tc-wtimes' }, w.blocks.map((b) => `${hm(b[0])}–${hm(b[1])}`).join(' · '))),
+            h('td', { class: 'num mono' }, hrs(w.window_s)), h('td', { class: 'num mono' }, hrs(w.attended_s)), h('td', { class: 'num mono' }, w.output_tokens ? tok(w.output_tokens) : '—'))))),
+        h('p', { class: 'tc-rep-sign' }, 'The window is how long you were on the work, on and off: your sessions, the agent runs they started and your commits, with breaks over half an hour cut out. Attended hours are the part at the keyboard. Only attended hours are attested; the window is shown beside them.'))
     }
 
     // ── Growth tracks (§8.2, W-343): hours, people and outputs along each objective, IP asset and innovation track, from
@@ -10661,6 +11443,6 @@ PS.views.server = {
   },
 }
 
-PS.BUILD = "2f69f6bc03ae"
+PS.BUILD = "e59fae4d6223"
 PS.boot({ viewIds: ["projects","today","dashboard","board","timeline","calendar","goals","milestones","inputs","harvest","decisions","risks","changes","lessons","documents","team","matrix","outputs","queue","gaps","processing","automation","costing","substrate","activity","wiki","admin","runs","server","cap-sred","cap-intel","cap-tender","cap-portfolio","cap-research","cap-pa","cap-time"], single: false, title: "Project State Console" })
 </script>

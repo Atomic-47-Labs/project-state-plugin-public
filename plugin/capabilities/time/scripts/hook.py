@@ -6,12 +6,14 @@ Claude Code runs it on four hook events, with the event's JSON on stdin:
     SessionStart  UserPromptSubmit  Stop  SessionEnd
 
     python3 hook.py                      (as the hook command: reads stdin, appends one line, prints nothing)
-    python3 hook.py map --person P --project ORG/P --folder PATH [--folder …]   this machine's folder → project map
+    python3 hook.py map --person P --project ORG/P --folder PATH [--folder …] [--tz ZONE]   folder → project map
     python3 hook.py install              print the settings.json "hooks" block for this machine (merged on the person's yes)
     python3 hook.py rows --project P --day D                                  the day's cc-lane rows, from the log
+    python3 hook.py task [W-NN | --clear] [--project P | --folder PATH]       the work package you are on (T-D28)
 
 Only metadata is kept, one line per event: time, event, session id, folder, branch, person and, at Stop, the turn's
-token counts read from the transcript's usage fields. Never the prompt (UserPromptSubmit carries it; it is dropped),
+token counts read from the transcript's usage fields, and the turn's work package (`task`): the person's own marker
+(`hook.py task W-NN`), else a W-NN in the branch name. Only the code is kept. Never the prompt (UserPromptSubmit carries it; it is dropped),
 never a reply, a tool call or a file. A folder that is not in this machine's map is not recorded at all, and with no
 map the hook does nothing: nothing is captured until the person sets it up, and never on a client machine until that
 client agrees (the time profile records the agreement).
@@ -30,6 +32,7 @@ import argparse
 import datetime as dt
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -37,6 +40,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import capture as cp  # noqa: E402
 
 EVENTS = {"SessionStart": "start", "UserPromptSubmit": "prompt", "Stop": "stop", "SessionEnd": "end"}
+TASK = re.compile(r"\bW-(\d{2,})\b", re.I)
 USAGE = ("input_tokens", "output_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")
 
 
@@ -50,6 +54,38 @@ def map_file() -> Path:
 
 def log_dir(project: str) -> Path:
     return base() / project.replace("/", "__") / "hooklog"
+
+
+def task_file(project: str) -> Path:
+    return base() / project.replace("/", "__") / "task.json"
+
+
+def task_of(project: str, branch: str | None) -> tuple[str | None, str | None]:
+    """The turn's work package and where it came from: the person's marker, else a W-NN in the branch name."""
+    mk = cp_yload_json(task_file(project))
+    if mk.get("task"):
+        return mk["task"], "marker"
+    hit = TASK.search(branch or "")
+    return (f"W-{hit.group(1)}", "branch") if hit else (None, None)
+
+
+def set_task(project: str, task: str | None) -> dict:
+    """Set (or, with None, clear) the person's marker for a project on this machine."""
+    f = task_file(project)
+    if not task:
+        f.unlink(missing_ok=True)
+        return {"project": project, "task": None}
+    hit = TASK.fullmatch(task.strip())
+    if not hit:
+        raise SystemExit(f"not a work package: {task!r} (expected W-NN)")
+    m = {"project": project, "task": f"W-{hit.group(1)}", "since": cp._iso(_now())}
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(json.dumps(m) + "\n", encoding="utf-8")
+    try:
+        os.chmod(f, 0o600)
+    except OSError:
+        pass
+    return m
 
 
 def _now() -> dt.datetime:
@@ -140,6 +176,10 @@ def record(payload: dict, now: dt.datetime | None = None) -> Path | None:
     now = now or _now()
     line = {"ts": cp._iso(now), "event": ev, "session": payload.get("session_id"), "folder": folder,
             "branch": branch_of(folder), "person": person}
+    if ev in ("prompt", "stop"):
+        task, source = task_of(project, line["branch"])
+        if task:
+            line["task"], line["task_from"] = task, source
     if ev == "stop" and payload.get("transcript_path"):
         t = turn_tokens(payload["transcript_path"])
         line["tokens"] = sum(t[k] for k in USAGE)
@@ -174,7 +214,8 @@ def rows(project: str, day: str) -> list[dict]:
     be in the next day's file (UTC midnight falls mid-afternoon in the Americas), so that file is read too."""
     d = dt.date.fromisoformat(day)
     lines = []
-    for f in (log_dir(project) / f"{day}.ndjson", log_dir(project) / f"{d + dt.timedelta(days=1)}.ndjson"):
+    # the log is filed by UTC day; the person's day (capture.zone) can start or end in either neighbour
+    for f in (log_dir(project) / f"{d + dt.timedelta(days=k)}.ndjson" for k in (-1, 0, 1)):
         if f.exists():
             for raw in f.read_text(encoding="utf-8").splitlines():
                 try:
@@ -201,7 +242,7 @@ def rows(project: str, day: str) -> list[dict]:
 
 
 def _turn(p: dict, end_ts: str, stop: dict | None, sid: str, day: str, interrupted: bool = False) -> list[dict]:
-    if p["ts"][:10] != day:
+    if cp.day_of(cp._t(p["ts"])) != day:
         return []
     s, e = cp._t(p["ts"]), max(cp._t(end_ts), cp._t(p["ts"]))
     split = s + dt.timedelta(seconds=cp.AGENT_AFTER)
@@ -209,6 +250,10 @@ def _turn(p: dict, end_ts: str, stop: dict | None, sid: str, day: str, interrupt
         e = min(e, split)
     b = {"pointer": f"cc:{sid}", "session": sid, "folder": p.get("folder"), "branch": p.get("branch"),
          "model": (stop or {}).get("model")}
+    # the turn serves the task set when it was prompted; a Stop line carries one only when the prompt had none
+    src = p if p.get("task") else (stop or {})
+    if src.get("task"):
+        b["task"], b["task_from"] = src["task"], src.get("task_from")
     r = [b | {"start": cp._iso(s), "end": cp._iso(min(e, split)), "mode": "attended",
               "tokens": int((stop or {}).get("tokens") or 0)}]
     if e > split:
@@ -232,9 +277,21 @@ def install_block() -> dict:
     return {"hooks": {name: [{"hooks": [{"type": "command", "command": cmd, "timeout": 10}]}] for name in EVENTS}}
 
 
-def set_map(person: str, project: str, folders: list[str]) -> dict:
+def local_zone() -> str | None:
+    """This machine's IANA zone name (macOS and Linux read /etc/localtime; elsewhere $TZ), or None."""
+    name = os.environ.get("TZ")
+    if not name:
+        real = os.path.realpath("/etc/localtime")
+        name = real.split("zoneinfo/", 1)[1] if "zoneinfo/" in real else None
+    return name or None
+
+
+def set_map(person: str, project: str, folders: list[str], tz: str | None = None) -> dict:
     m = cp_yload_json(map_file()) or {"person": person, "projects": []}
     m["person"] = m.get("person") or person
+    zone_name = tz or m.get("tz") or local_zone()
+    if zone_name:  # the person's day is cut in this zone (capture.zone)
+        m["tz"] = zone_name
     m["projects"] = [p for p in m.get("projects") or [] if p.get("project") != project]
     m["projects"].append({"project": project, "person": person, "folders": sorted(set(folders))})
     map_file().parent.mkdir(parents=True, exist_ok=True)
@@ -258,12 +315,30 @@ def main(argv=None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     m = sub.add_parser("map"); m.add_argument("--person", required=True); m.add_argument("--project", required=True)
     m.add_argument("--folder", action="append", required=True)
+    m.add_argument("--tz", help="the person's time zone, e.g. America/Vancouver (default: this machine's)")
     sub.add_parser("install")
     r = sub.add_parser("rows"); r.add_argument("--project", required=True); r.add_argument("--day", required=True)
     r.add_argument("--save", action="store_true", help="write them as the day's cc lane")
+    t = sub.add_parser("task", help="set, clear or show the work package you are on")
+    t.add_argument("task", nargs="?"); t.add_argument("--clear", action="store_true")
+    t.add_argument("--project"); t.add_argument("--folder")
     a = ap.parse_args(argv)
+    if a.cmd == "task":
+        project = a.project
+        if not project:
+            hit = project_for(a.folder or os.getcwd(), cp_yload_json(map_file()))
+            if not hit:
+                raise SystemExit("this folder is not mapped to a project: pass --project, or run hook.py map first")
+            project = hit[0]
+        if a.clear:
+            print(json.dumps(set_task(project, None)))
+        elif a.task:
+            print(json.dumps(set_task(project, a.task)))
+        else:
+            print(json.dumps(cp_yload_json(task_file(project)) or {"project": project, "task": None}))
+        return 0
     if a.cmd == "map":
-        print(json.dumps(set_map(a.person, a.project, a.folder), indent=1))
+        print(json.dumps(set_map(a.person, a.project, a.folder, a.tz), indent=1))
     elif a.cmd == "install":
         print(json.dumps(install_block(), indent=1))
     else:

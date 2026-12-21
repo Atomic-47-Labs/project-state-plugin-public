@@ -12,6 +12,10 @@ My time is the viewer's own and nobody else's: their draft days, what needs a de
 viewer, or one the project does not know, it is left out. The time lead named for today also gets coverage and burn
 (lead.py, W-322): counts and ages per person and week, and hours and fees against budget with a forecast. There is no per-person activity measure anywhere: hours only,
 never counts of commits, prompts or messages.
+
+Tokens (T-D24, T-D25): output and all tokens beside the hours, on every row; `tokens` lists them by day, event, person,
+milestone, work package and model for the Tokens screen, and `my_time.runs` the viewer's own agent runs, numbered.
+A cost line with its own work package (T-D28) goes to it; the rest follow the event's split.
 """
 from __future__ import annotations
 
@@ -29,9 +33,9 @@ import timecore as tc  # noqa: E402
 from close import period_of  # noqa: E402
 from costjoin import costs as cost_lines  # noqa: E402
 from prblock import _person  # noqa: E402
-from backfill import lead_on  # noqa: E402
+from backfill import lead_on, resolver  # noqa: E402
 import lead as ld  # noqa: E402
-from sheet import SHEET_MAX, _split, labels, timesheet  # noqa: E402,F401  (shared with the portfolio roll-up, orgroll.py)
+from sheet import SHEET_MAX, _split, labels, timesheet, windows  # noqa: E402,F401  (shared with the portfolio roll-up, orgroll.py)
 
 DIMS = ("milestone", "work_package", "person", "role", "type")
 UN = tc.UNASSIGNED
@@ -39,12 +43,71 @@ UN = tc.UNASSIGNED
 
 def _zero() -> dict:
     return {"attested_s": 0, "draft_s": 0, "agent_s": 0, "unassigned_s": 0, "needs_hours": 0,
-            "tokens": 0, "cost": 0.0, "metered": False}
+            "tokens": 0, "output": 0, "cost": 0.0, "metered": False}
 
 
 def _keys(alloc: dict, person: str | None, role: str | None, typ: str | None) -> dict:
     return {"milestone": alloc.get("milestone") or UN, "work_package": alloc.get("work_package") or UN,
             "person": person or UN, "role": role or UN, "type": typ or UN}
+
+
+KINDS = ("input", "output", "cache_creation", "cache_read")
+
+
+def cost_alloc(c: dict, ev: dict, from_ids) -> list[dict]:
+    """Where a cost line's tokens go: its own work package when the turn carried one that resolves (T-D28), else the
+    event's split, like the hours (T-D24)."""
+    if c.get("work_package"):
+        got = from_ids([c["work_package"]])
+        if got:
+            return got
+    return ev.get("allocation") or [{"milestone": UN, "share": 1}]
+
+
+def session_lines(costs: list[dict], evs: dict):
+    """Each session cost line once, with its event."""
+    seen = set()
+    for c in costs:
+        if c.get("source") != "session" or c.get("id") in seen or c.get("event") not in evs:
+            continue
+        seen.add(c.get("id"))
+        yield c, evs[c["event"]]
+
+
+def tokens(evs: dict, costs: list[dict], from_ids, limit: int = 3000) -> list[dict]:
+    """The Tokens screen's model (T-D24, T-D25): tokens per day, event, person, milestone, work package and model,
+    summed over sessions. No session, and no count of them, appears here: a count is an activity measure. The viewer's
+    own runs are in my_time.runs."""
+    agg: dict[tuple, dict] = {}
+    for c, ev in session_lines(costs, evs):
+        date = str(ev.get("start", ""))[:10]
+        for a in cost_alloc(c, ev, from_ids):
+            share = float(a.get("share", 1))
+            k = (date, c["event"], c.get("person") or UN, a.get("milestone") or UN, a.get("work_package") or UN,
+                 c.get("model") or "default")
+            r = agg.setdefault(k, {"date": k[0], "event": k[1], "title": ev.get("title") or k[1], "person": k[2],
+                                   "milestone": k[3], "work_package": k[4], "model": k[5], "total": 0,
+                                   **{x: 0 for x in KINDS}})
+            r["total"] += int(round(int(c.get("total_tokens") or 0) * share))
+            for x in KINDS:
+                r[x] += int(round(int(c.get(x) or 0) * share))
+    return sorted(agg.values(), key=lambda r: (r["date"], r["event"], r["person"], r["milestone"], r["work_package"]),
+                  reverse=True)[:limit]
+
+
+def runs(evs: dict, costs: list[dict], viewer: str, limit: int = 400) -> list[dict]:
+    """The viewer's own agent runs, per event, numbered by when their last turn ended: never a session id."""
+    by: dict[str, list] = defaultdict(list)
+    for c, ev in session_lines(costs, evs):
+        if c.get("person") == viewer:
+            by[c["event"]].append(c)
+    out = []
+    for eid, cs in by.items():
+        for n, c in enumerate(sorted(cs, key=lambda c: str(c.get("ts") or "")), 1):
+            out.append({"event": eid, "date": str(evs[eid].get("start", ""))[:10], "n": n, "ts": c.get("ts"),
+                        "model": c.get("model"), "work_package": c.get("work_package"),
+                        "output": int(c.get("output") or 0), "total": int(c.get("total_tokens") or 0)})
+    return sorted(out, key=lambda r: (r["date"], r["event"], r["n"]), reverse=True)[:limit]
 
 
 def window(ps: Path, lo: str | None, hi: str | None, evs: dict, live: list[dict], costs: list[dict]) -> dict:
@@ -62,7 +125,7 @@ def window(ps: Path, lo: str | None, hi: str | None, evs: dict, live: list[dict]
         w[field] += v
         if field in ("attested_s", "draft_s") and keys["milestone"] == UN:
             w["unassigned_s"] += v
-        if keys["person"] != UN and field != "tokens" and field != "cost":
+        if keys["person"] != UN and field not in ("tokens", "output", "cost"):
             p = w["people"][keys["person"]]
             p[field] += v
             if keys["role"] != UN:
@@ -89,20 +152,16 @@ def window(ps: Path, lo: str | None, hi: str | None, evs: dict, live: list[dict]
                 continue
             for a, s in _split(int(p.get("seconds") or 0), ev.get("allocation")):
                 add(_keys(a, p.get("person"), p.get("role"), ev.get("type")), field, s, eid)
-    seen = set()
-    for c in costs:  # model cost: the one cost store
-        if c.get("source") != "session" or c.get("id") in seen or c.get("event") not in evs:
-            continue
-        seen.add(c.get("id"))
-        ev = evs[c["event"]]
+    from_ids = resolver(ps)[1]
+    for c, ev in session_lines(costs, evs):  # tokens and model cost: the one cost store
         if not inside(str(ev.get("start", ""))[:10]):
             continue
         role = next((p.get("role") for p in ev.get("participants") or [] if p.get("person") == c.get("person")), None)
-        alloc = ev.get("allocation") or [{"milestone": UN, "share": 1}]
         priced = c.get("cost_usd") is not None and c.get("metered") is not False
-        for a in alloc:
+        for a in cost_alloc(c, ev, from_ids):
             k, share = _keys(a, c.get("person"), role, ev.get("type")), float(a.get("share", 1))
             add(k, "tokens", int(round(int(c.get("total_tokens") or 0) * share)))
+            add(k, "output", int(round(int(c.get("output") or 0) * share)))
             if priced:
                 add(k, "cost", float(c["cost_usd"]) * share)
                 for t in [tot, *(rows[d][k[d]] for d in DIMS), wps[k["work_package"]]]:
@@ -127,7 +186,7 @@ def window(ps: Path, lo: str | None, hi: str | None, evs: dict, live: list[dict]
     }
 
 
-def my_time(ps: Path, viewer: str, evs: dict, live: list[dict], today: str) -> dict:
+def my_time(ps: Path, viewer: str, evs: dict, live: list[dict], today: str, costs: list[dict] | None = None) -> dict:
     days = []
     for f in sorted((ps / "time" / "drafts" / viewer).glob("*.yaml")):
         d = tc.yload(f) or {}
@@ -149,9 +208,11 @@ def my_time(ps: Path, viewer: str, evs: dict, live: list[dict], today: str) -> d
             open_events.append({"id": eid, "title": ev.get("title") or eid, "type": ev.get("type"), "start": ev.get("start"),
                                 "seconds": int(p.get("seconds") or 0), "needs_hours": bool(p.get("needs_hours")),
                                 "path": ev.get("_path")})
+    gap = int(tc.profile(ps).get("window_gap_seconds") or tc.WINDOW_GAP)
     return {"person": viewer, "drafted_days": days, "needs_decision": sum(d["needs_decision"] for d in days),
+            "windows": windows(evs, today, gap, person=viewer)[:31],
             "attested_days": [{"date": k, "seconds": v} for k, v in sorted(attested.items(), reverse=True)[:14]],
-            "open_events": open_events}
+            "open_events": open_events, "runs": runs(evs, costs or [], viewer)}
 
 
 def lead_views(ps: Path, today: str) -> dict:
@@ -224,11 +285,13 @@ def build(ps: Path, today: str, viewer_email: str | None = None) -> dict:
         "period": window(ps, lo, hi, evs, live, costs),
         "to_date": window(ps, None, today, evs, live, costs),
         "labels": labels(ps, prof),
-        **({"my_time": my_time(ps, viewer, evs, live, today)} if viewer else {}),
+        **({"my_time": my_time(ps, viewer, evs, live, today, costs)} if viewer else {}),
         # the time lead's coverage and burn (W-322): to the lead named for today, and nobody else
         **({"lead": lead_views(ps, today)} if viewer and viewer == lead_on(prof, today) else {}),
         "automation": automation(ps, prof, today, viewer),
         "timesheet": timesheet(ps, today, evs, live, tc.worklog(ps)),
+        "windows": windows(evs, today, int(prof.get("window_gap_seconds") or tc.WINDOW_GAP))[:400],
+        "tokens": tokens(evs, costs, resolver(ps)[1]),
     }
 
 
